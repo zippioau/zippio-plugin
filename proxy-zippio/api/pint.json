@@ -1,0 +1,9 @@
+{
+  "preset": "laravel",
+  "indent": "  ",
+  "rules": {
+    "array_indentation": false,
+    "method_chaining_indentation": false,
+    "statement_indentation": false
+  }
+}

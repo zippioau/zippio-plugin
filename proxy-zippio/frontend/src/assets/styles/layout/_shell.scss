@@ -1,0 +1,196 @@
+
+.header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  padding-inline: 1.25rem;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: var(--header-height);
+  border-bottom: 1px solid var(--header-border);
+  background: var(--header);
+  color: var(--header-foreground);
+  box-shadow: var(--header-shadow);
+  z-index: 1001;
+}
+
+.header__start {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  min-height: inherit;
+}
+
+.header__collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--header-foreground);
+  cursor: pointer;
+}
+.header__collapse-toggle:hover {
+  background: var(--header-item-hover-bg);
+  color: var(--header-foreground-hover);
+}
+.header__collapse-toggle svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+@media (min-width: 48rem) {
+  .header__collapse-toggle {
+    display: none;
+  }
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  user-select: none;
+}
+.header-logo__text {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--header-logo-text);
+  overflow: hidden;
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 2.5);
+  min-height: inherit;
+}
+.header__actions .dark-toggle {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--header-foreground);
+}
+.header__actions .dark-toggle:hover {
+  background: var(--header-item-hover-bg);
+  color: var(--header-foreground-hover);
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  min-height: inherit;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.header-user__avatar.ui-avatar {
+  width: 2rem;
+  height: 2rem;
+  border-color: var(--header-foreground);
+  background-color: var(--header-foreground);
+}
+.header-user__avatar.ui-avatar .ui-avatar__fallback {
+  font-size: var(--text-lg);
+  color: var(--header);
+}
+
+.sidebar-wrapper {
+  flex-direction: column;
+}
+.sidebar-wrapper .ui-sidebar.ui-sidebar--fixed {
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+}
+.sidebar-wrapper .ui-sidebar.ui-sidebar--mobile {
+  padding-top: var(--header-height);
+}
+.sidebar-wrapper .ui-sidebar {
+  border-right: 1px solid var(--sidebar-border);
+  box-shadow: none;
+}
+.sidebar-wrapper .ui-sidebar-inset {
+  min-height: calc(100svh - var(--header-height));
+}
+
+.sidebar .ui-sidebar-content {
+  padding: 0.625rem;
+}
+
+.sidebar .ui-sidebar-menu {
+  gap: 0.125rem;
+}
+
+.sidebar .ui-sidebar-menu-button {
+  border-radius: 9999px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--sidebar-foreground);
+}
+
+.sidebar .ui-sidebar-menu-button:hover,
+.sidebar .ui-sidebar-menu-button[data-active='true'] {
+  font-weight: var(--font-weight-semibold);
+}
+
+.sidebar .ui-sidebar-menu-button svg {
+  width: 1rem;
+  height: 1rem;
+  opacity: 0.85;
+}
+
+.sidebar .ui-sidebar-menu-button a {
+  display: flex;
+  align-items: center;
+  gap: var(--sidebar-item-gap);
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Collapsible parent items (Vona .side-nav-link + .menu-arrow) */
+.sidebar .sidebar-nav-collapsible__trigger {
+  cursor: pointer;
+}
+
+.sidebar .sidebar-nav-collapsible__trigger[data-state='open'] {
+  color: var(--sidebar-accent-foreground);
+  background: var(--sidebar-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sidebar .sidebar-nav-collapsible__trigger[data-active='true']:not([data-state='open']) {
+  color: var(--sidebar-accent-foreground);
+  background: var(--sidebar-accent);
+}
+
+/* Nested items (Vona .sub-menu .side-nav-link) */
+.sidebar .ui-sidebar-menu-sub {
+  padding-left: var(--sidebar-sub-indent);
+  padding-bottom: 0.625rem;
+}
+
+.sidebar .ui-sidebar-menu-sub .ui-sidebar-menu-sub-button {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-normal);
+}
+
+.sidebar .ui-sidebar-menu-sub .ui-sidebar-menu-sub-button[data-active='true'] {
+  font-weight: var(--font-weight-semibold);
+  color: var(--sidebar-accent-foreground);
+}
+
+.sidebar .ui-sidebar-menu-sub .ui-sidebar-menu-sub-button:hover {
+  color: var(--sidebar-accent-foreground);
+}

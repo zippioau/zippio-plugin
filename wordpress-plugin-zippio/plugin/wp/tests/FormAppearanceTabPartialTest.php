@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Zippio\Tests;
+
+use Zippio_Form_Appearance;
+
+/**
+ * APPEAR-004: Form editor Appearance tab PHP shell.
+ *
+ * @coversNothing
+ */
+final class FormAppearanceTabPartialTest extends TestCase {
+  protected function setUp(): void {
+    parent::setUp();
+
+    if (!defined('ZIPPIO_PLUGIN_DIR')) {
+      define('ZIPPIO_PLUGIN_DIR', dirname(__DIR__).'/');
+    }
+  }
+
+  /**
+   * @param array<string, mixed> $appearance_settings
+   */
+  private function render_appearance_tab(array $appearance_settings = []): string {
+    if ($appearance_settings === []) {
+      $appearance_settings = Zippio_Form_Appearance::get_defaults();
+    }
+
+    ob_start();
+    include ZIPPIO_PLUGIN_DIR.'admin/partials/appearance-tab.php';
+
+    return (string) ob_get_clean();
+  }
+
+  public function test_partial_renders_six_appearance_sub_tabs(): void {
+    $html = $this->render_appearance_tab();
+
+    $sub_tabs = [
+      'appearance-general',
+      'appearance-styles',
+      'appearance-buttons',
+      'appearance-fields',
+      'appearance-messages',
+      'appearance-css',
+    ];
+
+    foreach ($sub_tabs as $tab) {
+      $this->assertStringContainsString('data-tab="'.$tab.'"', $html);
+    }
+  }
+
+  public function test_partial_renders_preview_shell_and_hidden_appearance_input(): void {
+    $html = $this->render_appearance_tab();
+
+    $this->assertStringContainsString('id="zippio-appearance-panel"', $html);
+    $this->assertStringContainsString('id="zippio-appearance-preview"', $html);
+    $this->assertStringContainsString('zippio-appearance__preview-root', $html);
+    $this->assertStringContainsString('name="appearance"', $html);
+    $this->assertStringContainsString('id="zippio-appearance-input"', $html);
+  }
+
+  public function test_partial_renders_reset_and_generated_css_without_preset_selector(): void {
+    $html = $this->render_appearance_tab();
+
+    $this->assertStringNotContainsString('id="zippio-appearance-preset"', $html);
+    $this->assertStringNotContainsString('Theme preset', $html);
+    $this->assertStringContainsString('js-appearance-reset', $html);
+    $this->assertStringContainsString('js-appearance-generated-css', $html);
+    $this->assertStringNotContainsString('id="zippio-appearance-theme-indicator"', $html);
+  }
+
+  public function test_partial_serializes_appearance_settings_into_hidden_input(): void {
+    $settings = Zippio_Form_Appearance::get_defaults();
+    $settings['theme'] = Zippio_Form_Appearance::THEME_MINIMAL;
+    $settings['general']['maxWidth'] = '640px';
+
+    $html = $this->render_appearance_tab($settings);
+
+    $this->assertStringContainsString('id="zippio-appearance-input"', $html);
+    $this->assertStringContainsString('640px', $html);
+  }
+
+  public function test_form_editor_places_appearance_tab_after_servicem8(): void {
+    $source = (string) file_get_contents(dirname(__DIR__).'/admin/form-editor.php');
+
+    $servicem8_include = strpos($source, "include ZIPPIO_PLUGIN_DIR.'admin/partials/form-editor/tab-servicem8.php'");
+    $appearance_include = strpos($source, "include ZIPPIO_PLUGIN_DIR.'admin/partials/appearance-tab.php'");
+
+    $this->assertNotFalse($servicem8_include);
+    $this->assertNotFalse($appearance_include);
+    $this->assertLessThan($appearance_include, $servicem8_include);
+    $this->assertStringContainsString(
+      "include ZIPPIO_PLUGIN_DIR.'admin/partials/appearance-tab.php'",
+      $source
+    );
+  }
+}

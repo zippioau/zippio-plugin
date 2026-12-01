@@ -1,0 +1,205 @@
+export COMPOSE_PROJECT_NAME ?= zippio
+COMPOSE := docker-compose
+
+.PHONY: init init-ci up down restart update-deps seed \
+	docker-up docker-down docker-down-clear docker-remove docker-pull docker-build \
+	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-zip plugin-wp-verify-release-assets \
+	plugin-schema-codegen \
+	plugin-admin-init plugin-admin-npm-install plugin-admin-npm-upgrade \
+	plugin-admin-npm-build plugin-admin-npm-build-only plugin-admin-npm-test \
+	plugin-public-init plugin-public-npm-install plugin-public-npm-upgrade \
+	plugin-public-npm-build plugin-public-npm-build-only plugin-public-npm-test plugin-assets-build \
+	lint phpcs eslint plugin-wp-check-metadata ci \
+	wordpress-clear wordpress-init wordpress-install wordpress-fix-permissions
+
+seed:
+	docker compose run --rm wordpress-cli wp zippio seed
+
+init: init-ci
+init-ci: docker-down-clear \
+	wordpress-clear \
+	docker-pull docker-build docker-up \
+	plugin-wp-init plugin-admin-init plugin-public-init wordpress-init seed \
+	wordpress-fix-permissions
+up: docker-up
+down: docker-down
+restart: down up
+
+update-deps: plugin-wp-composer-update plugin-admin-npm-upgrade plugin-public-npm-upgrade restart
+
+docker-up:
+	$(COMPOSE) up -d
+	./scripts/fix-bind-mount-permissions.sh
+
+docker-down:
+	$(COMPOSE) down --remove-orphans
+
+docker-down-clear:
+	$(COMPOSE) down -v --remove-orphans
+
+docker-remove:
+	$(COMPOSE) stop
+	$(COMPOSE) down -v --rmi all --remove-orphans
+
+docker-pull:
+	$(COMPOSE) pull
+
+docker-build:
+	$(COMPOSE) build --pull
+
+plugin-wp-init: plugin-wp-composer-install
+
+plugin-wp-composer-install:
+	@echo "No Composer dependencies (plugin/wp/composer.json not found)"
+
+plugin-wp-composer-update:
+	@echo "No Composer dependencies (plugin/wp/composer.json not found)"
+
+PLUGIN_WP_DIR := plugin/wp
+PLUGIN_WP_SLUG := zippio
+PLUGIN_WP_DIST_DIR := dist
+PLUGIN_WP_VERSION ?= $(shell grep "ZIPPIO_VERSION" $(PLUGIN_WP_DIR)/zippio.php | head -1 | sed -n "s/.*'\([^']*\)'.*/\1/p")
+PLUGIN_WP_PHPUNIT_PHAR := plugin/wp/tests/bin/phpunit.phar
+PLUGIN_WP_PHPUNIT_URL := https://phar.phpunit.de/phpunit-10.5.phar
+PLUGIN_WP_PHPUNIT := $(if $(shell command -v phpunit 2>/dev/null),phpunit,php $(PLUGIN_WP_PHPUNIT_PHAR))
+
+# Vendored Freemius SDK — pinned in plugin/wp/freemius/VERSION (audit A21/S19).
+# To upgrade: edit VERSION, run `make plugin-wp-freemius-update`, then `make plugin-wp-test`.
+FREEMIUS_SDK_VERSION := $(shell tr -d ' \n\r' < $(PLUGIN_WP_DIR)/freemius/VERSION 2>/dev/null || echo unknown)
+
+plugin-wp-freemius-update:
+	@test -f $(PLUGIN_WP_DIR)/freemius/VERSION || (echo "Missing $(PLUGIN_WP_DIR)/freemius/VERSION" && exit 1)
+	@VERSION=$$(tr -d ' \n\r' < $(PLUGIN_WP_DIR)/freemius/VERSION); \
+	test -n "$$VERSION" || (echo "Empty Freemius VERSION file" && exit 1); \
+	echo "Updating Freemius SDK to $$VERSION..."; \
+	TMP=$$(mktemp -d); \
+	curl -LsSf "https://github.com/Freemius/wordpress-sdk/archive/refs/tags/$$VERSION.tar.gz" -o "$$TMP/freemius.tar.gz"; \
+	tar -xzf "$$TMP/freemius.tar.gz" -C "$$TMP"; \
+	rm -rf $(PLUGIN_WP_DIR)/freemius; \
+	mkdir -p $(PLUGIN_WP_DIR)/freemius; \
+	cp -a "$$TMP/wordpress-sdk-$$VERSION/." $(PLUGIN_WP_DIR)/freemius/; \
+	echo "$$VERSION" > $(PLUGIN_WP_DIR)/freemius/VERSION; \
+	rm -rf "$$TMP"; \
+	echo "Freemius SDK updated to $$VERSION"
+
+plugin-schema-codegen:
+	node plugin/schema/generate-field-types.mjs
+
+plugin-wp-test: plugin-schema-codegen
+	@mkdir -p plugin/wp/tests/bin
+	@if ! command -v phpunit >/dev/null 2>&1 && [ ! -f $(PLUGIN_WP_PHPUNIT_PHAR) ]; then \
+		echo "Downloading PHPUnit phar..."; \
+		curl -LsSf $(PLUGIN_WP_PHPUNIT_URL) -o $(PLUGIN_WP_PHPUNIT_PHAR); \
+	fi
+	$(PLUGIN_WP_PHPUNIT) -c plugin/wp/tests/phpunit.xml.dist
+
+PLUGIN_WP_ENV_FILE := $(if $(wildcard $(CURDIR)/.env.production),$(CURDIR)/.env.production,$(CURDIR)/.env)
+
+plugin-wp-zip: plugin-assets-build plugin-wp-verify-release-assets
+	@test -n "$(PLUGIN_WP_VERSION)" || (echo "Could not detect ZIPPIO_VERSION from $(PLUGIN_WP_DIR)/zippio.php" && exit 1)
+	@mkdir -p $(PLUGIN_WP_DIST_DIR)
+	@rm -rf /tmp/zippio-release
+	@mkdir -p /tmp/zippio-release/$(PLUGIN_WP_SLUG)
+	rsync -a \
+		--exclude 'tests' \
+		--exclude '.phpunit.cache' \
+		$(PLUGIN_WP_DIR)/ /tmp/zippio-release/$(PLUGIN_WP_SLUG)/
+	@chmod +x scripts/inject-freemius-product-config.sh scripts/inject-proxy-product-config.sh
+	./scripts/inject-freemius-product-config.sh "$(PLUGIN_WP_ENV_FILE)" \
+		"/tmp/zippio-release/$(PLUGIN_WP_SLUG)/includes/freemius-product-config.php"
+	./scripts/inject-proxy-product-config.sh "$(PLUGIN_WP_ENV_FILE)" \
+		"/tmp/zippio-release/$(PLUGIN_WP_SLUG)/includes/proxy-product-config.php"
+	cd /tmp/zippio-release && zip -qr "$(CURDIR)/$(PLUGIN_WP_DIST_DIR)/$(PLUGIN_WP_SLUG)-$(PLUGIN_WP_VERSION).zip" $(PLUGIN_WP_SLUG)/
+	@rm -rf /tmp/zippio-release
+	@echo "Created $(PLUGIN_WP_DIST_DIR)/$(PLUGIN_WP_SLUG)-$(PLUGIN_WP_VERSION).zip"
+
+plugin-admin-init: plugin-admin-npm-install
+
+plugin-admin-npm-install:
+	docker run --rm -v ${PWD}/plugin/admin:/app -w /app alpine sh -c 'chown -R 1000:1000 node_modules 2>/dev/null || true'
+	docker-compose run --rm plugin-admin-node-cli npm ci
+
+plugin-admin-npm-upgrade:
+	docker-compose run --rm plugin-admin-node-cli npm update
+
+plugin-admin-npm-build:
+	docker-compose run --rm \
+		-v ./plugin/wp:/wp \
+		-e NODE_ENV=production \
+		-e VITE_BUILD_OUT_DIR=/wp/assets/admin \
+		plugin-admin-node-cli npm run build-only
+
+plugin-admin-npm-build-only:
+	docker-compose run --rm plugin-admin-node-cli npm run build-only
+
+plugin-admin-npm-test:
+	docker-compose run --rm plugin-admin-node-cli npm run test
+
+plugin-public-init: plugin-public-npm-install
+
+plugin-public-npm-install:
+	docker run --rm -v ${PWD}/plugin/public:/app -w /app alpine sh -c 'chown -R 1000:1000 node_modules 2>/dev/null || true'
+	docker-compose run --rm plugin-public-node-cli npm ci
+
+plugin-public-npm-upgrade:
+	docker-compose run --rm plugin-public-node-cli npm update
+
+plugin-public-npm-build:
+	docker-compose run --rm \
+		-v ./plugin/wp:/wp \
+		-e NODE_ENV=production \
+		-e VITE_BUILD_OUT_DIR=/wp/assets/public \
+		plugin-public-node-cli npm run build-only
+
+plugin-public-npm-build-only:
+	docker-compose run --rm plugin-public-node-cli npm run build-only
+
+plugin-public-npm-test:
+	docker-compose run --rm plugin-public-node-cli npm run test
+
+plugin-assets-build: plugin-schema-codegen plugin-admin-npm-build plugin-public-npm-build
+
+plugin-wp-verify-release-assets:
+	@chmod +x scripts/verify-plugin-release-assets.sh
+	./scripts/verify-plugin-release-assets.sh
+
+PHPCS_DIR := tools/phpcs
+PHPCS_BIN := $(PHPCS_DIR)/vendor/bin/phpcs
+
+phpcs-install:
+	@composer install --no-interaction --working-dir=$(PHPCS_DIR)
+
+phpcs: phpcs-install
+	$(PHPCS_BIN) --standard=phpcs.xml
+
+eslint:
+	npm --prefix plugin/admin run lint
+	npm --prefix plugin/public run lint
+
+lint: phpcs eslint plugin-wp-check-metadata
+
+plugin-wp-check-metadata:
+	@chmod +x scripts/check-plugin-release-metadata.sh
+	./scripts/check-plugin-release-metadata.sh
+
+ci: lint plugin-admin-npm-test plugin-public-npm-test plugin-wp-test
+
+wordpress-clear:
+	@echo "Removing WordPress data volume (DB volume is preserved)..."
+	-$(COMPOSE) down --remove-orphans
+	@for vol in $$(docker volume ls -q --filter label=com.docker.compose.volume=wordpress); do \
+		echo "Removing volume $$vol..."; \
+		docker volume rm -f $$vol || true; \
+	done
+
+wordpress-init: wordpress-install
+
+wordpress-fix-permissions:
+	./scripts/fix-bind-mount-permissions.sh
+
+wordpress-install:
+	./scripts/wait-for-wordpress.sh
+	./scripts/wait-for-db.sh
+	docker-compose run --rm --no-deps --user root wordpress-cli chown 1000:1000 /var/www/html -R
+	./scripts/fix-bind-mount-permissions.sh
+	docker-compose run --rm --no-deps -T -v ./wordpress/docker/development/wordpress-install.sh:/tmp/wordpress-install.sh -v ./wordpress/docker/development/plugins:/tmp/plugins wordpress-cli sh -c "sh /tmp/wordpress-install.sh"

@@ -1,0 +1,52 @@
+# Zippio Plugin — PHPUnit Tests
+
+Pure unit tests for helpers, validators, and sanitizers run **without** Composer or a full WordPress install. WordPress functions are stubbed in `stubs/wordpress.php` and loaded via `bootstrap.php`.
+
+## Requirements
+
+- PHP 8.1+ (for PHPUnit 10)
+- `curl` (only when downloading the PHPUnit phar via Make)
+
+## Run tests (recommended)
+
+From the repository root:
+
+```bash
+make plugin-wp-test
+```
+
+This downloads `tests/bin/phpunit.phar` on first run (if missing) and executes the suite.
+
+## Run tests manually
+
+```bash
+# Download PHPUnit phar (first time only)
+mkdir -p plugin/wp/tests/bin
+curl -LsSf https://phar.phpunit.de/phpunit-10.5.phar -o plugin/wp/tests/bin/phpunit.phar
+
+# Run from plugin/wp/tests
+cd plugin/wp/tests
+php bin/phpunit.phar -c phpunit.xml.dist
+
+# Or if phpunit is installed globally
+phpunit -c phpunit.xml.dist
+```
+
+## Layout
+
+| Path | Purpose |
+|------|---------|
+| `bootstrap.php` | Defines `ABSPATH`, loads stubs and plugin includes |
+| `stubs/wordpress.php` | Minimal WordPress function stubs |
+| `TestCase.php` | Base class extending `PHPUnit\Framework\TestCase` |
+| `*Test.php` | Test classes (suffix `Test.php`) |
+| `phpunit.xml.dist` | PHPUnit configuration |
+| `bin/phpunit.phar` | PHPUnit binary (created by Make, not committed) |
+
+## Adding tests
+
+1. Create `SomethingTest.php` extending `Zippio\Tests\TestCase`.
+2. Test pure logic in `includes/` — avoid functions that need a real database or HTTP unless you stub them.
+3. Add new WordPress stubs to `stubs/wordpress.php` when production code calls unstubbed functions.
+
+Integration tests against a real WordPress database are not part of this harness; use the project's Docker WordPress stack for manual or future integration coverage.

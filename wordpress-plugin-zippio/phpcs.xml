@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<ruleset name="Zippio">
+  <description>Security-focused PHPCS checks for the Zippio integration layer.</description>
+
+  <file>plugin/wp/includes/integrations</file>
+
+  <rule ref="WordPress.Security"/>
+  <rule ref="WordPress.DB.PreparedSQL"/>
+
+  <config name="testVersion" value="8.1-"/>
+</ruleset>

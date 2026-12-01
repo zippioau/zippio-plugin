@@ -1,0 +1,76 @@
+#!/bin/sh
+# Ensure plugin/wp release metadata stays aligned across zippio.php and readme.txt.
+
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+PLUGIN_FILE="$ROOT_DIR/plugin/wp/zippio.php"
+README_FILE="$ROOT_DIR/plugin/wp/readme.txt"
+
+extract_plugin_header() {
+  field=$1
+  sed -n "s/^ \* ${field}:[[:space:]]*//p" "$PLUGIN_FILE" | head -1 | tr -d '\r'
+}
+
+extract_readme_field() {
+  field=$1
+  sed -n "s/^${field}:[[:space:]]*//p" "$README_FILE" | head -1 | tr -d '\r'
+}
+
+plugin_version=$(extract_plugin_header "Version")
+define_version=$(grep "define('ZIPPIO_VERSION'" "$PLUGIN_FILE" | sed -n "s/.*'\([^']*\)'.*/\1/p" | head -1)
+readme_stable_tag=$(extract_readme_field "Stable tag")
+plugin_requires_wp=$(extract_plugin_header "Requires at least")
+plugin_requires_php=$(extract_plugin_header "Requires PHP")
+readme_requires_wp=$(extract_readme_field "Requires at least")
+readme_requires_php=$(extract_readme_field "Requires PHP")
+
+errors=0
+
+fail() {
+  printf '%s\n' "$1" >&2
+  errors=$((errors + 1))
+}
+
+if [ -z "$plugin_version" ]; then
+  fail "Could not read Version from $PLUGIN_FILE"
+fi
+
+if [ -z "$define_version" ]; then
+  fail "Could not read ZIPPIO_VERSION from $PLUGIN_FILE"
+fi
+
+if [ -z "$readme_stable_tag" ]; then
+  fail "Could not read Stable tag from $README_FILE"
+fi
+
+if [ -z "$plugin_requires_wp" ] || [ -z "$readme_requires_wp" ]; then
+  fail "Could not read Requires at least from plugin header and readme.txt"
+fi
+
+if [ -z "$plugin_requires_php" ] || [ -z "$readme_requires_php" ]; then
+  fail "Could not read Requires PHP from plugin header and readme.txt"
+fi
+
+if [ "$plugin_version" != "$define_version" ]; then
+  fail "Version mismatch: plugin header has '$plugin_version', ZIPPIO_VERSION is '$define_version'"
+fi
+
+if [ "$plugin_version" != "$readme_stable_tag" ]; then
+  fail "Version mismatch: plugin header has '$plugin_version', readme Stable tag is '$readme_stable_tag'"
+fi
+
+if [ "$plugin_requires_wp" != "$readme_requires_wp" ]; then
+  fail "Requires at least mismatch: plugin header has '$plugin_requires_wp', readme.txt has '$readme_requires_wp'"
+fi
+
+if [ "$plugin_requires_php" != "$readme_requires_php" ]; then
+  fail "Requires PHP mismatch: plugin header has '$plugin_requires_php', readme.txt has '$readme_requires_php'"
+fi
+
+if [ "$errors" -gt 0 ]; then
+  exit 1
+fi
+
+printf 'Plugin release metadata is consistent (%s, WP %s, PHP %s).\n' \
+  "$plugin_version" "$plugin_requires_wp" "$plugin_requires_php"

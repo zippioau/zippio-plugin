@@ -1,0 +1,158 @@
+{
+  "$comment": "Single source of truth for Zippio form field types. Run `make plugin-schema-codegen` to regenerate PHP constants.",
+  "version": "1.0",
+  "fieldTypes": {
+    "text": {
+      "label": "Text Field",
+      "properties": ["label", "variable", "placeholder", "is_required"]
+    },
+    "email": {
+      "label": "Email Field",
+      "properties": ["label", "variable", "placeholder", "is_required"]
+    },
+    "textarea": {
+      "label": "Textarea",
+      "properties": ["label", "variable", "placeholder", "is_required"]
+    },
+    "select": {
+      "label": "Select Dropdown",
+      "properties": ["label", "variable", "placeholder", "is_required", "is_show_note", "options"]
+    },
+    "address": {
+      "label": "Address Field with Autocomplete",
+      "properties": ["label", "variable", "placeholder", "is_required"]
+    },
+    "date": {
+      "label": "Date Picker",
+      "properties": ["label", "variable", "placeholder", "is_required", "enabled_days"]
+    },
+    "time": {
+      "label": "Time Picker",
+      "properties": ["label", "variable", "placeholder", "is_required", "is_show_note", "options"]
+    },
+    "file": {
+      "label": "File Upload",
+      "properties": ["label", "variable", "is_required", "max_files"]
+    },
+    "editor": {
+      "label": "WordPress Editor",
+      "properties": ["content"]
+    }
+  },
+  "properties": {
+    "type": {
+      "type": "string",
+      "required": true,
+      "description": "Field type key. Must be one of the fieldTypes keys."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "Display label shown to form users. Required for all types except editor."
+    },
+    "variable": {
+      "type": "string",
+      "required": true,
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Submission key for the field value. Required for input types; omitted for editor."
+    },
+    "placeholder": {
+      "type": "string",
+      "required": false,
+      "description": "Placeholder text for text-like inputs."
+    },
+    "is_required": {
+      "type": "boolean",
+      "required": false,
+      "description": "Whether the field must be filled on submit. Accepts true, 1, or \"1\" in stored JSON."
+    },
+    "is_show_note": {
+      "type": "boolean",
+      "required": false,
+      "description": "Whether option notes are shown for select and time fields."
+    },
+    "content": {
+      "type": "string",
+      "required": false,
+      "description": "Rich text HTML content for editor fields."
+    },
+    "options": {
+      "type": "array",
+      "required": true,
+      "description": "Selectable values for select and time fields.",
+      "items": {
+        "value": {
+          "type": "string",
+          "required": true,
+          "description": "Option value. Time options use HH:MM format."
+        },
+        "note": {
+          "type": "string",
+          "required": false,
+          "description": "Optional note displayed with the option."
+        },
+        "enabled_days": {
+          "type": "array",
+          "required": false,
+          "description": "Weekdays (0=Sunday through 6=Saturday) when a time option is available.",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        }
+      }
+    },
+    "enabled_days": {
+      "type": "array",
+      "required": false,
+      "description": "Weekdays (0=Sunday through 6=Saturday) allowed in the date picker. Defaults to all days.",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      }
+    },
+    "max_files": {
+      "type": "integer",
+      "required": false,
+      "minimum": 1,
+      "description": "Maximum number of uploads allowed for file fields."
+    }
+  },
+  "groups": {
+    "validFieldTypes": [
+      "text",
+      "email",
+      "textarea",
+      "select",
+      "address",
+      "date",
+      "time",
+      "file",
+      "editor"
+    ],
+    "variableRequiredTypes": [
+      "text",
+      "email",
+      "textarea",
+      "select",
+      "address",
+      "date",
+      "time",
+      "file"
+    ],
+    "placeholderTypes": [
+      "text",
+      "email",
+      "textarea",
+      "select",
+      "address",
+      "date",
+      "time"
+    ]
+  },
+  "defaults": {
+    "max_files": 10
+  }
+}

@@ -1,0 +1,170 @@
+@mixin cc-theme-alignment($alignment) {
+  @if $alignment == 'left' {
+    --cc-container-margin: 0 auto 0 0;
+  } @else if $alignment == 'right' {
+    --cc-container-margin: 0 0 0 auto;
+  } @else {
+    --cc-container-margin: 0 auto;
+  }
+}
+
+@mixin cc-theme-input-border($mode: 'box') {
+  @if $mode == 'underline' {
+    --cc-input-border: none;
+    --cc-input-border-bottom: var(--cc-fields-border-width) var(--cc-fields-border-style) var(--cc-fields-border-color);
+    --cc-input-border-radius: 0;
+  } @else {
+    --cc-input-border: var(--cc-fields-border-width) var(--cc-fields-border-style) var(--cc-fields-border-color);
+    --cc-input-border-bottom: none;
+    --cc-input-border-radius: var(--cc-container-border-radius);
+  }
+}
+
+@mixin cc-theme-tokens(
+  $max-width,
+  $padding,
+  $alignment,
+  $background,
+  $text-color,
+  $font-family,
+  $font-size,
+  $border-radius,
+  $field-gap,
+  $box-shadow,
+  $field-border-style,
+  $field-border-color,
+  $field-border-width,
+  $field-background,
+  $placeholder-color,
+  $focus-color,
+  $focus-ring,
+  $error-color,
+  $label-font-weight,
+  $input-font-size,
+  $input-min-height,
+  $input-padding,
+  $button-bg,
+  $button-color,
+  $button-border-color,
+  $button-border-radius,
+  $button-hover-bg,
+  $button-hover-color,
+  $button-hover-border-color,
+  $button-active-bg,
+  $button-active-color,
+  $button-active-border-color,
+  $button-text-transform,
+  $button-font-weight,
+  $button-min-height,
+  $button-padding,
+  $message-success-bg,
+  $message-success-color,
+  $message-success-border,
+  $message-error-bg,
+  $message-error-color,
+  $message-error-border,
+  $input-border-mode: 'box'
+) {
+  --cc-container-max-width: #{$max-width};
+  --cc-container-padding: #{$padding};
+  --cc-container-background: #{$background};
+  --cc-container-color: #{$text-color};
+  --cc-container-font-family: #{$font-family};
+  --cc-container-font-size: #{$font-size};
+  --cc-container-border-radius: #{$border-radius};
+  --cc-fields-gap: #{$field-gap};
+  --cc-container-box-shadow: #{$box-shadow};
+  --cc-container-border-top: 0;
+  --cc-container-border-right: 0;
+  --cc-container-border-bottom: 0;
+  --cc-container-border-left: 0;
+
+  --cc-fields-border-style: #{$field-border-style};
+  --cc-fields-border-color: #{$field-border-color};
+  --cc-fields-border-width: #{$field-border-width};
+  --cc-fields-background: #{$field-background};
+  --cc-fields-placeholder-color: #{$placeholder-color};
+  --cc-fields-focus-color: #{$focus-color};
+  --cc-fields-focus-ring: #{$focus-ring};
+  --cc-fields-error-color: #{$error-color};
+  --cc-fields-label-font-weight: #{$label-font-weight};
+  --cc-input-font-size: #{$input-font-size};
+  --cc-input-min-height: #{$input-min-height};
+  --cc-input-padding: #{$input-padding};
+
+  --cc-button-bg: #{$button-bg};
+  --cc-button-color: #{$button-color};
+  --cc-button-border-color: #{$button-border-color};
+  --cc-button-border-radius: #{$button-border-radius};
+  --cc-button-hover-bg: #{$button-hover-bg};
+  --cc-button-hover-color: #{$button-hover-color};
+  --cc-button-hover-border-color: #{$button-hover-border-color};
+  --cc-button-active-bg: #{$button-active-bg};
+  --cc-button-active-color: #{$button-active-color};
+  --cc-button-active-border-color: #{$button-active-border-color};
+  --cc-button-text-transform: #{$button-text-transform};
+  --cc-button-font-weight: #{$button-font-weight};
+  --cc-button-min-height: #{$button-min-height};
+  --cc-button-padding: #{$button-padding};
+
+  --cc-message-success-bg: #{$message-success-bg};
+  --cc-message-success-color: #{$message-success-color};
+  --cc-message-success-border: #{$message-success-border};
+  --cc-message-error-bg: #{$message-error-bg};
+  --cc-message-error-color: #{$message-error-color};
+  --cc-message-error-border: #{$message-error-border};
+
+  @include cc-theme-alignment($alignment);
+  @include cc-theme-input-border($input-border-mode);
+}
+
+.cc-container:not(.cc-theme-custom),
+.cc-theme-minimal {
+  @include cc-theme-tokens(
+    $max-width: 800px,
+    $padding: 32px,
+    $alignment: left,
+    $background: #FFFFFF,
+    $text-color: #333333,
+    $font-family: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, Noto Sans, sans-serif',
+    $font-size: 16px,
+    $border-radius: 4px,
+    $field-gap: 20px,
+    $box-shadow: none,
+    $field-border-style: solid,
+    $field-border-color: #E2E2E2,
+    $field-border-width: 1px,
+    $field-background: #FFFFFF,
+    $placeholder-color: #B2B2B2,
+    $focus-color: #333333,
+    $focus-ring: rgba(0, 0, 0, 0.1),
+    $error-color: #dc3545,
+    $label-font-weight: 600,
+    $input-font-size: 18px,
+    $input-min-height: 47px,
+    $input-padding: 6px 16px,
+    $button-bg: #000000,
+    $button-color: #FFFFFF,
+    $button-border-color: #000000,
+    $button-border-radius: 4px,
+    $button-hover-bg: #FFA220,
+    $button-hover-color: #FFFFFF,
+    $button-hover-border-color: #FFA220,
+    $button-active-bg: #FFA220,
+    $button-active-color: #FFFFFF,
+    $button-active-border-color: #FFA220,
+    $button-text-transform: none,
+    $button-font-weight: 600,
+    $button-min-height: 47px,
+    $button-padding: 0 32px,
+    $message-success-bg: #4CAF50,
+    $message-success-color: #FFFFFF,
+    $message-success-border: #4CAF50,
+    $message-error-bg: #F44336,
+    $message-error-color: #FFFFFF,
+    $message-error-border: #F44336,
+    $input-border-mode: box
+  );
+}
+
+// Custom mode: inline CSS variables only — no preset token defaults here.

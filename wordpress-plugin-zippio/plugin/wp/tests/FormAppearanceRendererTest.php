@@ -1,0 +1,248 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Zippio\Tests;
+
+use Zippio_Form_Appearance;
+use Zippio_Form_Appearance_Renderer;
+use Zippio_Shortcode;
+
+/**
+ * @covers \Zippio_Form_Appearance_Renderer
+ */
+final class FormAppearanceRendererTest extends TestCase {
+  protected function setUp(): void {
+    parent::setUp();
+
+    if (!defined('ZIPPIO_PLUGIN_DIR')) {
+      define('ZIPPIO_PLUGIN_DIR', dirname(__DIR__).'/');
+    }
+
+    if (!defined('ZIPPIO_PLUGIN_URL')) {
+      define('ZIPPIO_PLUGIN_URL', 'https://example.com/wp-content/plugins/zippio/');
+    }
+
+    if (!defined('ZIPPIO_VERSION')) {
+      define('ZIPPIO_VERSION', '1.0.0');
+    }
+
+    require_once dirname(__DIR__).'/includes/class-form-appearance-renderer.php';
+    require_once dirname(__DIR__).'/includes/class-shortcode.php';
+
+    zippio_test_reset_wpdb();
+    zippio_test_reset_options();
+    zippio_test_reset_enqueued_assets();
+    Zippio_Form_Appearance_Renderer::reset_enqueue_state();
+    \Zippio_Asset_Loader::reset_enqueue_state();
+  }
+
+  protected function tearDown(): void {
+    zippio_test_reset_wpdb();
+    zippio_test_reset_options();
+    zippio_test_reset_enqueued_assets();
+    Zippio_Form_Appearance_Renderer::reset_enqueue_state();
+    \Zippio_Asset_Loader::reset_enqueue_state();
+
+    parent::tearDown();
+  }
+
+  public function test_get_form_appearance_decodes_stored_form_settings(): void {
+    zippio_test_seed_form(7, [
+      'appearance' => wp_json_encode([
+        'theme' => 'minimal',
+        'general' => [
+          'maxWidth' => '640px',
+        ],
+      ]),
+    ]);
+
+    $appearance = Zippio_Form_Appearance_Renderer::get_form_appearance(7);
+
+    $this->assertSame('minimal', $appearance['theme']);
+    $this->assertSame('640px', $appearance['general']['maxWidth']);
+  }
+
+  public function test_get_form_appearance_falls_back_to_minimal_defaults_when_missing(): void {
+    zippio_test_seed_form(8, [
+      'appearance' => null,
+    ]);
+
+    $appearance = Zippio_Form_Appearance_Renderer::get_form_appearance(8);
+
+    $this->assertSame(Zippio_Form_Appearance::get_defaults(), $appearance);
+  }
+
+  public function test_get_form_appearance_ignores_global_defaults(): void {
+    zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, [
+      'theme' => 'classic',
+      'general' => [
+        'maxWidth' => '900px',
+      ],
+    ]);
+
+    zippio_test_seed_form(9, [
+      'appearance' => wp_json_encode([
+        'theme' => 'minimal',
+        'general' => [
+          'maxWidth' => '700px',
+        ],
+      ]),
+    ]);
+
+    $appearance = Zippio_Form_Appearance_Renderer::get_form_appearance(9);
+
+    $this->assertSame('minimal', $appearance['theme']);
+    $this->assertSame('700px', $appearance['general']['maxWidth']);
+    $this->assertNotSame('900px', $appearance['general']['maxWidth']);
+  }
+
+  public function test_render_container_attributes_includes_theme_class_and_css_vars(): void {
+    $settings = Zippio_Form_Appearance::get_defaults();
+    $attributes = Zippio_Form_Appearance_Renderer::render_container_attributes($settings, 42, 'display:none;');
+
+    $this->assertStringContainsString('class="cc-container cc-theme-custom"', $attributes);
+    $this->assertStringContainsString('data-form-id="42"', $attributes);
+    $this->assertStringContainsString('style="display:none"', $attributes);
+    $this->assertStringNotContainsString('--cc-container-max-width', $attributes);
+    $this->assertStringNotContainsString('--cc-button-hover-bg', $attributes);
+  }
+
+  public function test_render_container_attributes_uses_minimal_class_for_legacy_themes(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'classic',
+    ]);
+    $attributes = Zippio_Form_Appearance_Renderer::render_container_attributes($settings, 43);
+
+    $this->assertStringContainsString('class="cc-container cc-theme-custom"', $attributes);
+  }
+
+  public function test_generate_css_matches_admin_output_shape(): void {
+    $settings = Zippio_Form_Appearance::get_defaults();
+    $css = Zippio_Form_Appearance_Renderer::generate_css($settings, 42);
+
+    $this->assertStringContainsString('/* Theme: minimal (cc-theme-minimal) */', $css);
+    $this->assertStringContainsString('.cc-container[data-form-id="42"] {', $css);
+    $this->assertStringContainsString('  --cc-container-max-width: 800px;', $css);
+    $this->assertStringContainsString('  --cc-container-margin: 0 auto 0 0;', $css);
+    $this->assertStringContainsString('  --cc-message-error-border: #F44336;', $css);
+  }
+
+  public function test_settings_to_css_vars_uses_general_margin(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'general' => [
+        'margin' => [
+          'top' => '24px',
+          'right' => '32px',
+          'bottom' => '24px',
+          'left' => '32px',
+        ],
+        'alignment' => 'left',
+      ],
+    ]);
+
+    $vars = Zippio_Form_Appearance_Renderer::settings_to_css_vars($settings);
+
+    $this->assertSame('24px 32px 24px 32px', $vars['--cc-container-margin']);
+  }
+
+  public function test_scope_custom_css_prefixes_selectors_with_form_container(): void {
+    $scoped = Zippio_Form_Appearance_Renderer::scope_custom_css(
+      '.cc-submit { background-color: #123456; }',
+      15
+    );
+
+    $this->assertSame(
+      '.cc-container[data-form-id="15"] .cc-submit { background-color: #123456; }',
+      trim($scoped)
+    );
+  }
+
+  public function test_scope_custom_css_scopes_container_root_without_descendant_combinator(): void {
+    $scoped = Zippio_Form_Appearance_Renderer::scope_custom_css(
+      '.cc-container { color: red; }',
+      15
+    );
+
+    $this->assertSame(
+      '.cc-container[data-form-id="15"] { color: red; }',
+      trim($scoped)
+    );
+  }
+
+  public function test_scope_custom_css_scopes_rules_inside_grouping_at_rules(): void {
+    $scoped = Zippio_Form_Appearance_Renderer::scope_custom_css(
+      "/* mobile */\n@media (max-width: 600px) { .cc-submit { width: 100%; } }\n.cc-input { color: red; }",
+      15
+    );
+
+    $this->assertSame(
+      "@media (max-width: 600px) {\n.cc-container[data-form-id=\"15\"] .cc-submit { width: 100%; }\n}\n"
+        .'.cc-container[data-form-id="15"] .cc-input { color: red; }',
+      $scoped
+    );
+  }
+
+  public function test_scope_custom_css_keeps_non_grouping_at_rules_unscoped(): void {
+    $scoped = Zippio_Form_Appearance_Renderer::scope_custom_css(
+      '@keyframes pulse { from { opacity: 0; } to { opacity: 1; } } .cc-submit { animation: pulse 1s; }',
+      15
+    );
+
+    $this->assertSame(
+      "@keyframes pulse { from { opacity: 0; } to { opacity: 1; } }\n"
+        .'.cc-container[data-form-id="15"] .cc-submit { animation: pulse 1s; }',
+      $scoped
+    );
+  }
+
+  public function test_enqueue_form_styles_appends_scoped_custom_css(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'customCss' => '.cc-submit { color: red; }',
+    ]);
+
+    Zippio_Form_Appearance_Renderer::enqueue_form_styles($settings, 21);
+
+    $inline_styles = zippio_test_get_inline_styles();
+    $this->assertArrayHasKey('zippio-form-appearance-21', $inline_styles);
+    $this->assertNotEmpty($inline_styles['zippio-form-appearance-21']);
+
+    $css = implode("\n", $inline_styles['zippio-form-appearance-21']);
+    $this->assertStringContainsString('.cc-container[data-form-id="21"] {', $css);
+    $this->assertStringContainsString('/* Additional CSS */', $css);
+    $this->assertStringContainsString('.cc-container[data-form-id="21"] .cc-submit { color: red; }', $css);
+  }
+
+  public function test_shortcode_output_uses_form_specific_appearance(): void {
+    zippio_test_seed_asset_manifest('public', true);
+    zippio_test_seed_form(30, [
+      'fields' => wp_json_encode([
+        [
+          'type' => 'text',
+          'label' => 'Name',
+          'variable' => 'name',
+        ],
+      ]),
+      'appearance' => wp_json_encode([
+        'theme' => 'classic',
+        'general' => [
+          'maxWidth' => '620px',
+        ],
+      ]),
+    ]);
+
+    $shortcode = (new \ReflectionClass(Zippio_Shortcode::class))->newInstanceWithoutConstructor();
+    $html = $shortcode->render_form(['id' => 30]);
+
+    $this->assertIsString($html);
+    $this->assertStringContainsString('class="cc-container cc-theme-custom"', $html);
+    $this->assertStringContainsString('data-form-id="30"', $html);
+    $this->assertStringNotContainsString('--cc-container-max-width', $html);
+
+    $inline_styles = zippio_test_get_inline_styles();
+    $this->assertArrayHasKey('zippio-form-appearance-30', $inline_styles);
+    $enqueued_css = implode("\n", $inline_styles['zippio-form-appearance-30']);
+    $this->assertStringContainsString('.cc-container[data-form-id="30"]', $enqueued_css);
+    $this->assertStringContainsString('--cc-container-max-width: 620px;', $enqueued_css);
+  }
+}

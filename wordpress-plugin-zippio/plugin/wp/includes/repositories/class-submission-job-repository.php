@@ -1,0 +1,186 @@
+<?php
+
+defined('ABSPATH') || exit;
+
+class Zippio_Submission_Job_Repository {
+  public const STATUS_PENDING = 'pending';
+
+  public const STATUS_SENT = 'sent';
+
+  public const STATUS_FAILED = 'failed';
+
+  public const STATUS_DEAD_LETTER = 'dead_letter';
+
+  public const TYPE_SERVICEM8 = 'servicem8';
+
+  public const TYPE_EMAIL_ADMIN = 'email_admin';
+
+  public const TYPE_EMAIL_CUSTOMER = 'email_customer';
+
+  /**
+   * @param array<string, mixed> $payload
+   */
+  public function create(
+    string $job_id,
+    string $type,
+    int $form_id,
+    array $payload,
+    int $max_attempts,
+    string $next_run_at,
+  ): int|false {
+    global $wpdb;
+
+    $encoded_payload = wp_json_encode($payload);
+    if ($encoded_payload === false) {
+      return false;
+    }
+
+    $result = $wpdb->insert(
+      $this->get_table(),
+      [
+        'job_id' => $job_id,
+        'type' => $type,
+        'form_id' => $form_id,
+        'payload' => $encoded_payload,
+        'status' => self::STATUS_PENDING,
+        'attempts' => 0,
+        'max_attempts' => $max_attempts,
+        'next_run_at' => $next_run_at,
+        'last_error' => null,
+      ],
+      ['%s', '%s', '%d', '%s', '%s', '%d', '%d', '%s', '%s']
+    );
+
+    if ($result === false) {
+      return false;
+    }
+
+    return (int) $wpdb->insert_id;
+  }
+
+  /**
+   * @return array<string, mixed>|null
+   */
+  public function find_by_job_id(string $job_id): ?array {
+    global $wpdb;
+
+    $table = $this->get_table();
+    $row = $wpdb->get_row(
+      $wpdb->prepare("SELECT * FROM $table WHERE job_id = %s", $job_id),
+      ARRAY_A
+    );
+
+    return is_array($row) ? $row : null;
+  }
+
+  /**
+   * @return array<int, array<string, mixed>>
+   */
+  public function find_due_pending(string $now, int $limit = 10): array {
+    global $wpdb;
+
+    $table = $this->get_table();
+    $rows = $wpdb->get_results(
+      $wpdb->prepare(
+        "SELECT * FROM $table WHERE status = %s AND next_run_at <= %s ORDER BY next_run_at ASC LIMIT %d",
+        self::STATUS_PENDING,
+        $now,
+        $limit
+      ),
+      ARRAY_A
+    );
+
+    return is_array($rows) ? $rows : [];
+  }
+
+  /**
+   * @return array<int, array<string, mixed>>
+   */
+  public function find_retryable(string $now, int $limit = 10): array {
+    global $wpdb;
+
+    $table = $this->get_table();
+    $rows = $wpdb->get_results(
+      $wpdb->prepare(
+        "SELECT * FROM $table WHERE status IN (%s, %s) AND next_run_at <= %s ORDER BY next_run_at ASC LIMIT %d",
+        self::STATUS_PENDING,
+        self::STATUS_FAILED,
+        $now,
+        $limit
+      ),
+      ARRAY_A
+    );
+
+    return is_array($rows) ? $rows : [];
+  }
+
+  public function count_by_status(string $status): int {
+    global $wpdb;
+
+    $table = $this->get_table();
+    $count = $wpdb->get_var(
+      $wpdb->prepare("SELECT COUNT(*) FROM $table WHERE status = %s", $status)
+    );
+
+    return is_numeric($count) ? (int) $count : 0;
+  }
+
+  /**
+   * @param array<string, mixed> $fields
+   */
+  public function update_by_job_id(string $job_id, array $fields): bool {
+    global $wpdb;
+
+    $allowed = ['status', 'attempts', 'next_run_at', 'last_error'];
+    $values = [];
+    $formats = [];
+
+    foreach ($allowed as $column) {
+      if (!array_key_exists($column, $fields)) {
+        continue;
+      }
+
+      $values[$column] = $fields[$column];
+      if ($column === 'attempts') {
+        $formats[] = '%d';
+        continue;
+      }
+
+      $formats[] = '%s';
+    }
+
+    if ($values === []) {
+      return false;
+    }
+
+    $result = $wpdb->update(
+      $this->get_table(),
+      $values,
+      ['job_id' => $job_id],
+      $formats,
+      ['%s']
+    );
+
+    return $result !== false;
+  }
+
+  public function mark_sent(string $job_id): bool {
+    return $this->update_by_job_id($job_id, [
+      'status' => self::STATUS_SENT,
+    ]);
+  }
+
+  public function delete_by_job_id(string $job_id): bool {
+    global $wpdb;
+
+    $result = $wpdb->delete($this->get_table(), ['job_id' => $job_id], ['%s']);
+
+    return $result !== false;
+  }
+
+  private function get_table(): string {
+    global $wpdb;
+
+    return $wpdb->prefix.'zippio_submission_jobs';
+  }
+}

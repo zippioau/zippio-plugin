@@ -1,0 +1,322 @@
+.zippio-setup-wizard {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-right: 20px;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.zippio-setup-wizard__header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.zippio-setup-wizard__header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.zippio-setup-wizard__exit-form {
+  margin: 0;
+}
+
+.zippio-setup-wizard__summary {
+  margin: 0;
+  color: #50575e;
+}
+
+.zippio-setup-wizard__progress-slider {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.zippio-setup-wizard__progress-nav {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  background: #fff;
+  color: #1d2327;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--zippio-color-primary, #2271b1);
+    color: var(--zippio-color-primary, #2271b1);
+    outline: none;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.zippio-setup-wizard__progress {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  touch-action: pan-x;
+
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  &.zippio-setup-wizard__progress--dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+    user-select: none;
+  }
+}
+
+.zippio-setup-wizard__progress-list {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: max-content;
+}
+
+.zippio-setup-wizard__progress-item {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  margin-bottom: 0 !important;
+}
+
+.zippio-setup-wizard__progress-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.3;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover,
+  &:focus {
+    border-color: var(--zippio-color-primary, #2271b1);
+    color: var(--zippio-color-primary, #2271b1);
+  }
+}
+
+.zippio-setup-wizard__progress-link--disabled {
+  cursor: default;
+  opacity: 0.55;
+
+  &:hover,
+  &:focus {
+    border-color: #c3c4c7;
+    color: inherit;
+  }
+}
+
+.zippio-setup-wizard__progress-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: #f0f0f1;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.zippio-setup-wizard__progress-label {
+  max-width: 9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zippio-setup-wizard__progress-item--current {
+  .zippio-setup-wizard__progress-link {
+    border-color: var(--zippio-color-primary, #2271b1);
+    background: #f0f6fc;
+    color: var(--zippio-color-primary, #2271b1);
+    font-weight: 600;
+  }
+
+  .zippio-setup-wizard__progress-marker {
+    background: var(--zippio-color-primary, #2271b1);
+    color: #fff;
+  }
+}
+
+.zippio-setup-wizard__progress-item--complete {
+  .zippio-setup-wizard__progress-marker {
+    background: #d5f0d5;
+    color: #1e4620;
+  }
+}
+
+.zippio-setup-wizard__progress-item--skipped {
+  .zippio-setup-wizard__progress-link {
+    border-style: dashed;
+  }
+
+  .zippio-setup-wizard__progress-marker {
+    background: #fcf0e3;
+    color: #8a4b00;
+  }
+}
+
+.zippio-setup-wizard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  background: #fff;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.zippio-setup-wizard__step-title {
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.zippio-setup-wizard__content {
+  min-height: 120px;
+
+  h3,
+  .zippio-section__title {
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+    font-size: 1.25em;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+}
+
+$wizard-embedded-settings-step-slugs: (
+  'places-autocomplete',
+  'google-recaptcha',
+  'customer-email',
+  'email-delivery',
+  'form-email',
+  'servicem8-mapping',
+);
+
+@each $step-slug in $wizard-embedded-settings-step-slugs {
+  .zippio-setup-wizard__content[data-zippio-wizard-step-slug='#{$step-slug}'] {
+    .zippio-section > .zippio-section__title {
+      display: none;
+    }
+
+    .zippio-panel {
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+    }
+  }
+}
+
+.zippio-setup-wizard__placeholder {
+  margin: 0;
+  color: #646970;
+}
+
+.zippio-setup-wizard__welcome-lead {
+  font-size: 1.05em;
+  max-width: 42rem;
+}
+
+.zippio-setup-wizard__welcome-note {
+  margin-top: 1rem;
+  color: #646970;
+}
+
+.zippio-setup-wizard__completion-lead {
+  font-size: 1.05em;
+  margin-bottom: 1.5em;
+}
+
+.zippio-setup-wizard__completion-links {
+  list-style: disc;
+  margin: 1.5em 0 0 1.25em;
+  padding: 0;
+
+  li + li {
+    margin-top: 0.35em;
+  }
+}
+
+.zippio-setup-wizard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.zippio-setup-wizard__actions-start,
+.zippio-setup-wizard__actions-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.zippio-setup-wizard__action-form {
+  margin: 0;
+}
+
+.zippio-setup-wizard--ready {
+  .zippio-setup-wizard__step-title:focus {
+    outline: none;
+  }
+}

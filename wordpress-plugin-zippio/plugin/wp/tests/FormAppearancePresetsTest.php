@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Zippio\Tests;
+
+use Zippio_Form_Appearance;
+use Zippio_Form_Appearance_Presets;
+
+/**
+ * @covers \Zippio_Form_Appearance_Presets
+ */
+final class FormAppearancePresetsTest extends TestCase {
+  /**
+   * @return list<string>
+   */
+  private function preset_top_level_keys(): array {
+    return ['general', 'styles', 'fields', 'buttons', 'messages', 'customCss'];
+  }
+
+  public function test_get_minimal_returns_complete_preset_shape(): void {
+    $minimal = Zippio_Form_Appearance_Presets::get_minimal();
+
+    foreach ($this->preset_top_level_keys() as $key) {
+      $this->assertArrayHasKey($key, $minimal);
+    }
+
+    $this->assertIsArray($minimal['general']);
+    $this->assertIsArray($minimal['styles']);
+    $this->assertIsArray($minimal['fields']);
+    $this->assertIsArray($minimal['buttons']);
+    $this->assertIsArray($minimal['messages']);
+    $this->assertSame('', $minimal['customCss']);
+    $this->assertArrayHasKey('normal', $minimal['buttons']);
+    $this->assertArrayHasKey('hover', $minimal['buttons']);
+    $this->assertArrayHasKey('active', $minimal['buttons']);
+    $this->assertArrayHasKey('success', $minimal['messages']);
+    $this->assertArrayHasKey('error', $minimal['messages']);
+  }
+
+  public function test_get_minimal_has_expected_token_values(): void {
+    $minimal = Zippio_Form_Appearance_Presets::get_minimal();
+
+    $this->assertSame('800px', $minimal['general']['maxWidth']);
+    $this->assertSame('32px', $minimal['general']['padding']['top']);
+    $this->assertSame('0', $minimal['general']['margin']['top']);
+    $this->assertSame('auto', $minimal['general']['margin']['right']);
+    $this->assertSame('left', $minimal['general']['alignment']);
+    $this->assertSame('#FFFFFF', $minimal['styles']['backgroundColor']);
+    $this->assertSame(
+      '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif',
+      $minimal['styles']['fontFamily']
+    );
+    $this->assertSame('none', $minimal['styles']['boxShadow']);
+    $this->assertSame('#E2E2E2', $minimal['styles']['frameBorderColor']);
+    $this->assertSame('1px', $minimal['styles']['frameBorderWidth']);
+    $this->assertFalse($minimal['styles']['frameBorderTop']);
+    $this->assertFalse($minimal['styles']['frameBorderRight']);
+    $this->assertFalse($minimal['styles']['frameBorderBottom']);
+    $this->assertFalse($minimal['styles']['frameBorderLeft']);
+    $this->assertSame('rgba(0, 0, 0, 0.1)', $minimal['fields']['focusRingColor']);
+    $this->assertSame('#FFA220', $minimal['buttons']['hover']['backgroundColor']);
+    $this->assertSame('none', $minimal['buttons']['textTransform']);
+    $this->assertSame('4px', $minimal['buttons']['normal']['borderRadius']);
+    $this->assertSame('#4CAF50', $minimal['messages']['success']['backgroundColor']);
+    $this->assertSame('#F44336', $minimal['messages']['error']['backgroundColor']);
+  }
+
+  public function test_legacy_get_modern_and_classic_delegate_to_minimal(): void {
+    $minimal = Zippio_Form_Appearance_Presets::get_minimal();
+
+    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_modern());
+    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_classic());
+  }
+
+  public function test_get_preset_returns_minimal_for_any_theme_slug(): void {
+    $minimal = Zippio_Form_Appearance_Presets::get_minimal();
+
+    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_preset(Zippio_Form_Appearance::THEME_MINIMAL));
+    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_preset(Zippio_Form_Appearance::THEME_MODERN));
+    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_preset(Zippio_Form_Appearance::THEME_CLASSIC));
+    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_preset('neon'));
+  }
+
+  public function test_get_preset_settings_always_uses_minimal_theme_key(): void {
+    $minimal = Zippio_Form_Appearance_Presets::get_preset_settings(Zippio_Form_Appearance::THEME_MINIMAL);
+    $modern = Zippio_Form_Appearance_Presets::get_preset_settings(Zippio_Form_Appearance::THEME_MODERN);
+    $classic = Zippio_Form_Appearance_Presets::get_preset_settings(Zippio_Form_Appearance::THEME_CLASSIC);
+    $unknown = Zippio_Form_Appearance_Presets::get_preset_settings('custom');
+
+    $this->assertSame('minimal', $minimal['theme']);
+    $this->assertSame('minimal', $modern['theme']);
+    $this->assertSame('minimal', $classic['theme']);
+    $this->assertSame('minimal', $unknown['theme']);
+
+    $this->assertSame(Zippio_Form_Appearance_Presets::get_minimal(), array_diff_key($minimal, ['theme' => true]));
+    $this->assertSame('left', $minimal['general']['alignment']);
+    $this->assertSame('none', $minimal['styles']['boxShadow']);
+  }
+}

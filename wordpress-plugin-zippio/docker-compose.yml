@@ -1,0 +1,177 @@
+# Image tags are pinned for reproducible local dev. Bump versions intentionally when upgrading.
+# Project name must match Traefik's docker provider constraint (see traefik.command).
+name: zippio
+
+services:
+  traefik:
+    image: traefik:3
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedByDefault=false
+      - --providers.docker.constraints=Label(`com.docker.compose.project`,`zippio`)
+      - --entryPoints.http.address=:80
+    ports:
+      - '8000:80'
+    networks:
+      - traefik-public
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-public
+
+  plugin-admin-node:
+    build:
+      context: plugin/admin/docker/development/node
+    working_dir: /plugin/admin
+    volumes:
+      - ./plugin:/plugin
+    command: sh -c "npm run dev -- --host 0.0.0.0"
+    tty: true
+    ports:
+      - '127.0.0.1:8002:5173'
+
+  plugin-admin-node-cli:
+    build:
+      context: plugin/admin/docker/development/node
+    working_dir: /plugin/admin
+    volumes:
+      - ./plugin:/plugin
+
+  plugin-public-node:
+    build:
+      context: plugin/public/docker/development/node
+    working_dir: /plugin/public
+    volumes:
+      - ./plugin:/plugin
+    command: sh -c "npm run dev -- --host 0.0.0.0"
+    tty: true
+    ports:
+      - '127.0.0.1:8003:5174'
+
+  plugin-public-node-cli:
+    build:
+      context: plugin/public/docker/development/node
+    working_dir: /plugin/public
+    volumes:
+      - ./plugin:/plugin
+
+  wordpress:
+    depends_on:
+      - db
+    image: wordpress:7.1-php8.2-apache
+    volumes:
+      - wordpress:/var/www/html
+      - ./plugin/wp:/var/www/html/wp-content/plugins/zippio
+      - ./theme/wp:/var/www/html/wp-content/themes/starter
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DEBUG: ${WORDPRESS_DEBUG}
+      WORDPRESS_CONFIG_EXTRA: "define('WP_DEBUG_DISPLAY', false);"
+      WORDPRESS_ENV: ${WORDPRESS_ENV}
+      ZIPPIO_DEV_ASSETS: ${ZIPPIO_DEV_ASSETS:-true}
+      ZIPPIO_FS_ID: ${ZIPPIO_FS_ID}
+      ZIPPIO_FS_PUBLIC_KEY: ${ZIPPIO_FS_PUBLIC_KEY}
+      ZIPPIO_FS_SECRET_KEY: ${ZIPPIO_FS_SECRET_KEY:-}
+      ZIPPIO_ENCRYPTION_KEY: ${ZIPPIO_ENCRYPTION_KEY:-}
+      WP_FS__DEV_MODE: ${WP_FS__DEV_MODE}
+      MAILER_HOST: ${MAILER_HOST}
+      MAILER_PORT: ${MAILER_PORT}
+      MAILER_FROM: ${MAILER_FROM}
+      MAILER_USERNAME: ${MAILER_USERNAME}
+      MAILER_PASSWORD: ${MAILER_PASSWORD:-}
+      MAILER_TO: ${MAILER_TO}
+      ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL: ${ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL:-}
+      ZIPPIO_PLACES_PROXY_URL: ${ZIPPIO_PLACES_PROXY_URL:-}
+      GOOGLE_RECAPTCHA_PUBLIC_KEY: ${GOOGLE_RECAPTCHA_PUBLIC_KEY:-}
+      GOOGLE_RECAPTCHA_SECRET_KEY: ${GOOGLE_RECAPTCHA_SECRET_KEY:-}
+      PLACES_COUNTRY: ${PLACES_COUNTRY:-AU}
+    networks:
+      - traefik-public
+      - default
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-public
+      - traefik.http.routers.wordpress.rule=Host(`localhost`) || Host(`www.localhost`)
+      - traefik.http.routers.wordpress.entryPoints=http
+      - traefik.http.services.wordpress.loadBalancer.server.port=80
+      - traefik.http.middlewares.wordpress-redirect.redirectRegex.regex=^(https?://)www.localhost/(.*)$$
+      - traefik.http.middlewares.wordpress-redirect.redirectRegex.replacement=$${1}localhost/$${2}
+      - traefik.http.middlewares.wordpress-redirect.redirectRegex.permanent=true
+      - traefik.http.routers.wordpress.middlewares=wordpress-redirect
+
+  wordpress-cli:
+    depends_on:
+      - db
+      - wordpress
+    image: wordpress:cli-php8.2
+    user: '1000:1000'
+    volumes:
+      - wordpress:/var/www/html
+      - ./plugin/wp:/var/www/html/wp-content/plugins/zippio
+      - ./theme/wp:/var/www/html/wp-content/themes/starter
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_ADMIN_PASSWORD: ${WORDPRESS_ADMIN_PASSWORD:-}
+      WORDPRESS_DEBUG: ${WORDPRESS_DEBUG}
+      WORDPRESS_CONFIG_EXTRA: "define('WP_DEBUG_DISPLAY', false);"
+      WORDPRESS_ENV: ${WORDPRESS_ENV}
+      ZIPPIO_DEV_ASSETS: ${ZIPPIO_DEV_ASSETS:-true}
+      ZIPPIO_FS_ID: ${ZIPPIO_FS_ID}
+      ZIPPIO_FS_PUBLIC_KEY: ${ZIPPIO_FS_PUBLIC_KEY}
+      ZIPPIO_FS_SECRET_KEY: ${ZIPPIO_FS_SECRET_KEY:-}
+      ZIPPIO_ENCRYPTION_KEY: ${ZIPPIO_ENCRYPTION_KEY:-}
+      WP_FS__DEV_MODE: ${WP_FS__DEV_MODE}
+      MAILER_HOST: ${MAILER_HOST}
+      MAILER_PORT: ${MAILER_PORT}
+      MAILER_FROM: ${MAILER_FROM}
+      MAILER_USERNAME: ${MAILER_USERNAME}
+      MAILER_PASSWORD: ${MAILER_PASSWORD:-}
+      MAILER_TO: ${MAILER_TO}
+      ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL: ${ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL:-}
+      ZIPPIO_PLACES_PROXY_URL: ${ZIPPIO_PLACES_PROXY_URL:-}
+      GOOGLE_RECAPTCHA_PUBLIC_KEY: ${GOOGLE_RECAPTCHA_PUBLIC_KEY:-}
+      GOOGLE_RECAPTCHA_SECRET_KEY: ${GOOGLE_RECAPTCHA_SECRET_KEY:-}
+      PLACES_COUNTRY: ${PLACES_COUNTRY:-AU}
+      WP_CLI_CACHE_DIR: /tmp/.wp-cli/cache
+
+  db:
+    image: mariadb:latest
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  phpmyadmin:
+    depends_on:
+      - db
+    image: phpmyadmin/phpmyadmin:latest
+    ports:
+      - '127.0.0.1:8001:80'
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_ROOT_PASSWORD}
+
+volumes:
+  wordpress:
+  db:
+
+networks:
+  traefik-public:
+    name: traefik-public

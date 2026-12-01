@@ -1,0 +1,587 @@
+.zippio {
+  --zippio-color-primary: #2271b1;
+}
+
+@import 'appearance';
+@import 'setup-wizard';
+
+// Utility
+.zippio-hidden {
+  display: none !important;
+}
+
+// Page
+.zippio-page-title {
+  margin-bottom: 16px !important;
+}
+
+// Form layout
+.zippio-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+// Tabs
+.zippio-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.zippio-tabs__nav {
+  border-bottom: 1px solid #d1d5db;
+}
+
+.zippio-tabs__list {
+  display: flex;
+  gap: 32px;
+}
+
+.zippio-tabs__button {
+  padding: 8px 4px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+
+  &--active {
+    border-bottom-color: var(--zippio-color-primary, #2271b1);
+    color: var(--zippio-color-primary, #2271b1);
+    font-weight: bold !important;
+  }
+
+  &--with-icon {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.zippio-tabs__status {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+// Section
+.zippio-section {
+  display: flex;
+  flex-direction: column;
+
+  &--spaced {
+    gap: 32px;
+  }
+}
+
+.zippio-section__title {
+  margin-top: 0 !important;
+  margin-bottom: 16px !important;
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.js-tab-content[data-tab='form'] {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// Panel
+.zippio-panel {
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  background-color: #fff;
+}
+
+// Form table overrides
+.zippio-form-table {
+  margin-top: 0 !important;
+}
+
+.zippio-form-table__label {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  width: 200px !important;
+
+  &--flex {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.zippio-form-table__cell {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  width: calc(100% - 200px);
+
+  &--full {
+    width: 100%;
+  }
+}
+
+// Form name row
+.zippio-section--form-name {
+  .zippio-form-table__label.zippio-form-name__label {
+    vertical-align: middle;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 1.3em !important;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .zippio-form-table__cell {
+    vertical-align: middle;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+.zippio-form-name__label {
+  text-align: left;
+  width: 100px !important;
+}
+
+.zippio-form-name__input {
+  width: 200px !important;
+}
+
+// Fields list
+.zippio-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.zippio-fields__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zippio-fields__select {
+  width: 100% !important;
+  max-width: 200px;
+}
+
+.zippio-fields__button {
+  margin: 0 !important;
+}
+
+// Settings panel
+.zippio-settings-panel {
+  margin-top: 16px;
+}
+
+.zippio-settings-panel__hint {
+  margin-bottom: 16px;
+}
+
+// Checkbox label
+.zippio-checkbox-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.zippio-checkbox-label__input {
+  margin-top: 0 !important;
+  margin-right: 8px;
+}
+
+// Select
+.zippio-select {
+  max-width: 200px;
+}
+
+// Shortcode
+.zippio-shortcode {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.zippio-panel .zippio-shortcode {
+  margin-top: 8px;
+}
+
+.zippio-shortcode__code {
+  display: inline-block;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  cursor: pointer;
+
+  &:hover {
+    color: #2271b1;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &--copied {
+    color: #00a32a;
+  }
+}
+
+// Status icon (forms list)
+.zippio-status-icon {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+// Settings page
+.zippio-data-list {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  background-color: #fff;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.zippio-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.zippio-actions__status {
+  font-size: 14px;
+}
+
+// Secret field (settings)
+.zippio-secret-field {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+
+  .regular-text {
+    padding-right: 36px;
+    width: 25em;
+    max-width: 100%;
+  }
+}
+
+.zippio-secret-field__toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 2px;
+  cursor: pointer;
+  color: #646970;
+  line-height: 1;
+
+  &:hover {
+    color: #2271b1;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  .dashicons {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+// Variable tag
+.zippio-variable-tag {
+  display: inline-block;
+  padding: 4px 8px;
+  font-size: 12px;
+  background-color: #dbeafe;
+  color: #1e40af;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 4px;
+  margin-bottom: 4px;
+  border: 1px solid #bfdbfe;
+  transition: all 0.15s;
+
+  &:hover {
+    background-color: #bfdbfe;
+  }
+}
+
+// Form field (dynamic)
+.zippio-form-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  background-color: #f3f4f6;
+}
+
+.zippio-form-field__drag-handle {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  color: #6b7280;
+  cursor: grab;
+  touch-action: none;
+
+  &:hover {
+    color: #374151;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.zippio-form-field__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.zippio-form-field__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.zippio-form-field__remove {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 2px;
+  font-family: Ubuntu, Arial, sans-serif;
+  line-height: 25px;
+  text-align: center;
+  background-color: #f87171;
+  font-size: 16px;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background-color: #ef4444;
+  }
+}
+
+.zippio-form-field__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zippio-form-field__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.zippio-form-field__group {
+  width: 100%;
+
+  @media (min-width: 768px) {
+    width: 200px;
+  }
+
+  &--narrow {
+    @media (min-width: 768px) {
+      width: 60px;
+    }
+  }
+
+  &--show-note {
+    @media (min-width: 768px) {
+      width: 70px;
+    }
+  }
+
+  &--full {
+    @media (min-width: 768px) {
+      width: 100%;
+    }
+  }
+}
+
+.zippio-form-field__group-label {
+  margin-bottom: 4px;
+}
+
+.zippio-form-field__input {
+  width: 100%;
+}
+
+.zippio-form-field__editor {
+  width: 100%;
+  min-height: 200px;
+}
+
+.zippio-form-field__group--full .js-editor-container,
+.zippio-form-field__group--full .wp-editor-wrap {
+  width: 100%;
+  max-width: 100%;
+}
+
+.zippio-form-field__checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  cursor: pointer;
+}
+
+.zippio-form-field__note {
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.zippio-form-field__section {
+  padding-top: 16px;
+  border-top: 1px solid #d1d5db;
+}
+
+.zippio-form-field__section-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.zippio-form-field__section-title {
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.zippio-form-field__weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zippio-form-field__weekday {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.zippio-form-field__hint {
+  font-size: 12px;
+  color: #4b5563;
+  margin-top: 4px;
+
+  &--spaced {
+    margin-bottom: 8px;
+  }
+}
+
+.zippio-form-field__options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.zippio-form-field__option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+
+  &--row {
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    border: none;
+  }
+}
+
+.zippio-form-field__option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zippio-form-field__option-input {
+  &--time {
+    width: 100px;
+  }
+
+  &--note {
+    flex-grow: 1;
+  }
+
+  &--value {
+    flex-grow: 1;
+
+    @media (min-width: 768px) {
+      width: 200px;
+    }
+  }
+}
+
+.zippio-form-field__option-days {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zippio-form-field__option-days-label {
+  font-size: 12px;
+  font-weight: 500;
+  width: 100px;
+}
+
+.zippio-form-field__option-days-list {
+  display: flex;
+  gap: 4px;
+}
+
+.zippio-form-field__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.zippio-form-field__day-name {
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+.zippio-form-field__day-checkbox {
+  margin-right: 0 !important;
+}
+
+.zippio-form-field__btn-remove {
+  border-color: #f87171 !important;
+  color: #f87171 !important;
+  transition: all 0.15s;
+
+  &:hover {
+    background-color: #ef4444 !important;
+    color: #fff !important;
+  }
+}
+
+.zippio-form-field__btn-add {
+  width: 100px;
+}

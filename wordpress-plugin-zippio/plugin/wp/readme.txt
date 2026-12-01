@@ -1,0 +1,41 @@
+=== Zippio ===
+Tags: crm, form, recaptcha, servicem8
+Requires at least: 6.7.2
+Tested up to: 7.1
+Requires PHP: 8.2
+Stable tag: 1.0.5
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Zippio builds custom WordPress forms that deliver submissions to email and CRM systems. Licensed through Freemius.
+
+== Description ==
+
+Zippio is a WordPress plugin for building custom forms that send submissions to email and integrated CRM systems. Use the admin form editor and frontend renderer to collect leads without custom code.
+
+Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-side Google address autocomplete, and reCAPTCHA. An guided setup wizard helps you configure integrations after activation. Form appearance can be customized with themes, live preview, and per-form CSS. Updates are distributed through Freemius licensing.
+
+== Changelog ==
+
+= 1.0.5 =
+* Freemius trial aligned with product dashboard: 7 days with payment method required at signup (`is_require_payment`).
+* Vendored Freemius WordPress SDK 2.13.5 (no integration changes).
+
+= 1.0.4 =
+* Bake production ServiceM8 OAuth and Google Places proxy URLs into the Freemius release ZIP so customer sites work without wp-config secrets.
+* Authenticate outbound proxy requests with Freemius install credentials instead of shared HMAC or API keys in the distributed package.
+* Send Google Places (New) session tokens on autocomplete and place-details requests so billing groups as one session.
+* Setup wizard can create a published "Get a Quote" page containing your form shortcode.
+* Author contact URI and expanded plugin readme for release metadata.
+
+= 1.0.3 =
+* Zippio product rebrand (plugin slugs, text domain, shortcode, and database migration from legacy CRM Connect identifiers).
+* Eleven-step activation setup wizard; form appearance customization with presets and live preview.
+* ServiceM8 OAuth 2 connect flow via hosted proxy; async form submission with delivery job queue and retries.
+* Server-side address autocomplete proxy (no browser-exposed API keys).
+* Freemius licensing, copy-shortcode controls, and form editor UX improvements.
+
+== Upgrade Notice ==
+
+= 1.0.4 =
+Recommended for all sites: proxy integrations work from the Freemius ZIP alone with an active license. Deploy Zippio Proxy 1.0.4 before or with this plugin release.

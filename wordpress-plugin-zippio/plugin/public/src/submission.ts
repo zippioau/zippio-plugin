@@ -1,0 +1,128 @@
+import { getAjaxErrorMessage, getAjaxFieldErrors, parseAjaxResponse } from './ajax';
+import type { FormControl } from './dom';
+import { getAddressAutocompleteDisplayValue } from './validation';
+
+function showFormMessage(form: Element, message: string, type: 'success' | 'error'): void {
+  const messageEl = document.createElement('div');
+  messageEl.className = `cc-message cc-message--${type}`;
+  messageEl.textContent = message;
+  form.appendChild(messageEl);
+}
+
+function applyFieldErrors(form: Element, fieldErrors: Record<string, string>): void {
+  Object.entries(fieldErrors).forEach(([name, message]) => {
+    const input = form.querySelector<HTMLElement>(`[name="${CSS.escape(name)}"]`);
+    const field = input?.closest('.cc-field');
+    if (!field) {
+      return;
+    }
+
+    field.classList.add('cc-field--error');
+    field.querySelectorAll('.cc-field__error').forEach(el => el.remove());
+
+    const errorEl = document.createElement('div');
+    errorEl.className = 'cc-field__error';
+    errorEl.textContent = message;
+    field.appendChild(errorEl);
+  });
+}
+
+export async function submitForm(
+  form: Element,
+  btn: HTMLButtonElement,
+  config: ZippioSettings,
+): Promise<void> {
+  const payload = new FormData();
+  payload.append('nonce', config.ajax.nonce);
+  payload.append('action', 'zippio_submit');
+
+  const formIdInput = form.querySelector<HTMLInputElement>('input[name="form_id"]');
+  if (formIdInput) {
+    payload.append('form_id', formIdInput.value);
+  }
+
+  const data: Record<string, unknown> = {};
+  form.querySelectorAll('input, textarea, select, .js-cc-address-autocomplete').forEach(el => {
+    const input = el as FormControl & HTMLElement;
+    if (input instanceof HTMLInputElement && input.type === 'file') return;
+    if (input.name === 'form_id') return;
+    if (input instanceof HTMLInputElement && input.type === 'checkbox') {
+      data[input.name] = input.checked;
+    } else if (input instanceof HTMLInputElement && input.type === 'radio') {
+      if (input.checked) data[input.name] = input.value;
+    } else if (input.classList.contains('js-cc-address-parts')) {
+      const raw = input.value.trim();
+      let value: Record<string, unknown> = {};
+      if (raw !== '') {
+        try {
+          const parsed = JSON.parse(raw);
+          value = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch (err) {
+          console.error('Failed to parse address field value', err);
+        }
+      }
+      data[input.name] = value;
+    } else if (input.classList.contains('js-cc-address-autocomplete')) {
+      data[input.name] = getAddressAutocompleteDisplayValue(input);
+    } else {
+      data[input.name] = input.value;
+    }
+  });
+  payload.append('data', JSON.stringify(data));
+
+  form.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach(input => {
+    if (!input.files) return;
+    Array.from(input.files).forEach((file, idx) => {
+      payload.append(`${input.name}[${idx}]`, file);
+    });
+  });
+
+  if (config.google_recaptcha.enabled == 1) {
+    const publicKey = config.google_recaptcha.public_key;
+    if (publicKey) {
+      const token = await grecaptcha.execute(publicKey, { action: 'zippio_submit' });
+      payload.append('recaptcha_token', token);
+    }
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<svg class="cc-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity:.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path style="opacity:.75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+
+  try {
+    const res = await fetch(config.ajax.url, {
+      method: 'POST',
+      body: payload,
+    });
+
+    const result = parseAjaxResponse<{ message?: string }>(await res.text());
+
+    if (result.success) {
+      const submitSuccessEvent = new CustomEvent('submitSuccess', { detail: result });
+      form.dispatchEvent(submitSuccessEvent);
+
+      const successMessage = typeof result.data === 'object' && result.data !== null && 'message' in result.data
+        ? String(result.data.message ?? 'Form submitted successfully!')
+        : 'Form submitted successfully!';
+      showFormMessage(form, successMessage, 'success');
+    } else {
+      const errorMessage = getAjaxErrorMessage(result.data);
+      showFormMessage(form, errorMessage, 'error');
+
+      const fieldErrors = getAjaxFieldErrors(result.data);
+      if (Object.keys(fieldErrors).length > 0) {
+        applyFieldErrors(form, fieldErrors);
+      }
+    }
+  } catch (err) {
+    console.error('Form submission failed', err);
+    showFormMessage(form, 'Something went wrong. Try again later.', 'error');
+  }
+
+  const messageEl = form.querySelector('.cc-message');
+  if (messageEl) {
+    messageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  btn.innerHTML = 'Send';
+  btn.disabled = false;
+}

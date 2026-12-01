@@ -1,0 +1,328 @@
+<?php
+
+use App\Models\GoogleApiSetting;
+use App\Models\ServiceM8Setting;
+use App\Models\SmtpSetting;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
+use Laravel\Passport\Passport;
+use Tests\TestCase;
+
+pest()->extend(TestCase::class)
+  ->use(RefreshDatabase::class)
+  ->beforeEach(function () {
+    ensurePassportKeysExist();
+  })
+  ->in('Feature');
+
+pest()->extend(TestCase::class)
+  ->in('Unit');
+
+function seedRolesAndPermissions(): void
+{
+  test()->seed(RolesAndPermissionsSeeder::class);
+}
+
+function createApiUser(array $roles = ['operator']): User
+{
+  $user = User::factory()->create();
+  $user->syncRoles($roles);
+
+  return $user;
+}
+
+function passportTestKeys(): array
+{
+  static $cached = null;
+
+  if (is_array($cached)) {
+    return $cached;
+  }
+
+  $key = openssl_pkey_new([
+    'private_key_bits' => 2048,
+    'private_key_type' => OPENSSL_KEYTYPE_RSA,
+  ]);
+
+  if ($key === false) {
+    throw new RuntimeException('Unable to generate Passport encryption keys for tests.');
+  }
+
+  openssl_pkey_export($key, $privateKey);
+  $details = openssl_pkey_get_details($key);
+  $publicKey = $details['key'] ?? null;
+
+  if (! is_string($privateKey) || ! is_string($publicKey)) {
+    throw new RuntimeException('Unable to export Passport encryption keys for tests.');
+  }
+
+  $cached = [
+    'private' => $privateKey,
+    'public' => $publicKey,
+  ];
+
+  return $cached;
+}
+
+function ensurePassportKeysExist(): void
+{
+  Passport::$validateKeyPermissions = false;
+
+  $keys = passportTestKeys();
+  Config::set('passport.private_key', $keys['private']);
+  Config::set('passport.public_key', $keys['public']);
+}
+
+function actingAsApiUser(User $user): void
+{
+  ensurePassportKeysExist();
+  Passport::actingAs($user);
+}
+
+function proxyGooglePath(string $path): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/proxy/google/'.ltrim($path, '/');
+}
+
+function servicem8OAuthPath(string $path): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/servicem8/oauth/'.ltrim($path, '/');
+}
+
+/**
+ * @return array{
+ *   return_url: string,
+ *   site_url: string,
+ *   ts: int,
+ *   sig: string,
+ *   install_id: int,
+ *   install_uid: string,
+ * }
+ */
+function servicem8InstallConnectQuery(
+  string $returnUrl,
+  string $siteUrl,
+  ?int $timestamp = null,
+  int $installId = 12345,
+  string $installUid = '0123456789abcdef0123456789abcdef',
+  string $installSecret = 'sk_install_secret_for_tests',
+): array {
+  $timestamp ??= time();
+
+  /** @var \App\Services\ZippioInstallAuthService $service */
+  $service = app(\App\Services\ZippioInstallAuthService::class);
+  $canonical = $service->canonicalString(
+    'GET',
+    'oauth/connect',
+    '',
+    $timestamp,
+    (string) $installId,
+    $siteUrl,
+  );
+  $signature = $service->signCanonicalString($canonical, $installSecret);
+
+  return [
+    'return_url' => $returnUrl,
+    'site_url' => $siteUrl,
+    'ts' => $timestamp,
+    'sig' => $signature,
+    'install_id' => $installId,
+    'install_uid' => $installUid,
+  ];
+}
+
+function configureServiceM8Settings(array $attributes = []): ServiceM8Setting
+{
+  $defaults = [
+    'app_id' => 'servicem8-app-id',
+    'client_secret' => 'servicem8-client-secret-value',
+    'oauth_enabled' => false,
+  ];
+
+  $settings = ServiceM8Setting::current();
+  $settings->fill(array_merge($defaults, $attributes));
+  $settings->save();
+
+  return $settings->fresh();
+}
+
+function configureSmtpSettings(array $attributes = []): SmtpSetting
+{
+  $defaults = [
+    'host' => 'smtp.example.com',
+    'port' => 465,
+    'username' => 'smtp-user',
+    'password' => 'smtp-password-value',
+    'from_address' => 'noreply@example.com',
+    'from_name' => 'Zippio Proxy',
+  ];
+
+  $settings = SmtpSetting::current();
+  $settings->fill(array_merge($defaults, $attributes));
+  $settings->save();
+
+  app(\App\Services\SmtpMailConfigService::class)->applyFromDatabase();
+
+  return $settings->fresh();
+}
+
+function configureGoogleApiSettings(array $attributes = []): GoogleApiSetting
+{
+  $defaults = [
+    'google_api_key' => 'google-api-key-value-here',
+    'places_enabled' => true,
+  ];
+
+  $settings = GoogleApiSetting::current();
+  $settings->fill(array_merge($defaults, $attributes));
+  $settings->save();
+
+  return $settings->fresh();
+}
+
+function googlePlacesAuthHeaders(string $path, array $payload): array
+{
+  return zippioInstallAuthHeaders('POST', $path, $payload);
+}
+
+function configureZippioInstallAuthForFeatureTests(): void
+{
+  Config::set('cache.default', 'array');
+  \Illuminate\Support\Facades\Cache::flush();
+
+  Config::set('freemius.product_id', 9001);
+  Config::set('freemius.api.bearer_token', 'bearer-test');
+  Config::set('freemius.api.base_url', 'https://api.freemius.com');
+  Config::set('zippio.install_auth_replay_cache_seconds', 0);
+  Config::set('zippio.install_auth_cache_seconds', 120);
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function freemiusInstallPayloadForFeature(int $installId = 12345): array
+{
+  return [
+    'id' => (string) $installId,
+    'url' => 'https://crm.example.com',
+    'secret_key' => 'sk_install_secret_for_tests',
+    'license_id' => '99',
+  ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function freemiusLicensePayloadForFeature(): array
+{
+  return [
+    'is_cancelled' => false,
+    'expiration' => null,
+  ];
+}
+
+function fakeFreemiusApiForInstall(): void
+{
+  \Illuminate\Support\Facades\Http::fake([
+    'api.freemius.com/*' => function ($request) {
+      $url = $request->url();
+
+      if (preg_match('#/installs/(\d+)/licenses\.json#', $url, $matches) === 1) {
+        return \Illuminate\Support\Facades\Http::response([
+          'licenses' => [
+            array_merge(freemiusLicensePayloadForFeature(), ['id' => '99']),
+          ],
+        ], 200);
+      }
+
+      if (preg_match('#/installs/(\d+)/license#', $url) === 1) {
+        return \Illuminate\Support\Facades\Http::response(freemiusLicensePayloadForFeature(), 200);
+      }
+
+      if (preg_match('#/installs/(\d+)(?:\.json)(?:\?|$)#', $url, $matches) === 1) {
+        return \Illuminate\Support\Facades\Http::response(
+          freemiusInstallPayloadForFeature((int) $matches[1]),
+          200,
+        );
+      }
+
+      return \Illuminate\Support\Facades\Http::response('not found', 404);
+    },
+  ]);
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ * @return array<string, string>
+ */
+function zippioInstallAuthHeaders(
+  string $method,
+  string $canonicalPath,
+  array $payload,
+  int $installId = 12345,
+  string $siteUrl = 'https://crm.example.com',
+): array {
+  $productId = 9001;
+  $installUid = '0123456789abcdef0123456789abcdef';
+  $installSecret = 'sk_install_secret_for_tests';
+  $timestamp = time();
+  $rawBody = $payload === [] ? '' : (string) json_encode($payload, JSON_THROW_ON_ERROR);
+
+  /** @var \App\Services\ZippioInstallAuthService $service */
+  $service = app(\App\Services\ZippioInstallAuthService::class);
+  $canonical = $service->canonicalString(
+    $method,
+    $canonicalPath,
+    $rawBody,
+    $timestamp,
+    (string) $installId,
+    $siteUrl,
+  );
+  $signature = $service->signCanonicalString($canonical, $installSecret);
+
+  return [
+    'X-Zippio-Product-Id' => (string) $productId,
+    'X-Zippio-Install-Id' => (string) $installId,
+    'X-Zippio-Install-Uid' => $installUid,
+    'X-Zippio-Site-Url' => $siteUrl,
+    'X-Zippio-Timestamp' => (string) $timestamp,
+    'X-Zippio-Signature' => $signature,
+    'Accept' => 'application/json',
+    'Content-Type' => 'application/json',
+  ];
+}
+
+function sampleGoogleServiceAccountCredentials(): array
+{
+  static $cached = null;
+
+  if (is_array($cached)) {
+    return $cached;
+  }
+
+  $key = openssl_pkey_new([
+    'private_key_bits' => 2048,
+    'private_key_type' => OPENSSL_KEYTYPE_RSA,
+  ]);
+
+  openssl_pkey_export($key, $privateKey);
+
+  $cached = [
+    'type' => 'service_account',
+    'project_id' => 'sample-project',
+    'private_key_id' => 'key-id',
+    'private_key' => $privateKey,
+    'client_email' => 'billing@sample-project.iam.gserviceaccount.com',
+    'client_id' => '123456789',
+    'auth_uri' => 'https://accounts.google.com/o/oauth2/auth',
+    'token_uri' => 'https://oauth2.googleapis.com/token',
+  ];
+
+  return $cached;
+}

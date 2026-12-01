@@ -1,0 +1,103 @@
+import { qsa } from '../dom';
+import { DEFAULT_MAX_FILES, fieldHasProperty } from '../field-types';
+import type { SavedFieldData, SavedFieldOption } from './types';
+
+export function updateFormFields(fieldsHiddenInput: HTMLInputElement | null): void {
+  const fields: SavedFieldData[] = [];
+
+  qsa<HTMLElement>('.js-form-field').forEach((fieldEl) => {
+    const fieldData: SavedFieldData = {
+      type: fieldEl.dataset.fieldType || '',
+      options: [],
+    };
+
+    if (fieldData.type === 'editor') {
+      const editorId = fieldEl.querySelector<HTMLElement>('.js-editor-container')?.dataset.editorId;
+      let content = '';
+
+      if (typeof wp !== 'undefined' && wp.editor && wp.editor.getContent) {
+        try {
+          content = wp.editor.getContent(editorId);
+        } catch (e) {
+          content = (fieldEl.querySelector<HTMLTextAreaElement>('.js-field-content')?.value) || '';
+        }
+      } else if (typeof tinymce !== 'undefined') {
+        const editor = tinymce.get(editorId);
+        if (editor) {
+          content = editor.getContent();
+        } else {
+          content = (fieldEl.querySelector<HTMLTextAreaElement>('.js-field-content')?.value) || '';
+        }
+      } else {
+        content = (fieldEl.querySelector<HTMLTextAreaElement>('.js-field-content')?.value) || '';
+      }
+
+      fieldData.content = content;
+    } else {
+      fieldData.label = fieldEl.querySelector<HTMLInputElement>('.js-field-label')?.value || '';
+      fieldData.variable = fieldEl.querySelector<HTMLInputElement>('.js-field-variable')?.value || '';
+      fieldData.is_required = !!fieldEl.querySelector<HTMLInputElement>('.js-field-required')?.checked;
+
+      if (fieldHasProperty(fieldData.type, 'placeholder')) {
+        fieldData.placeholder = fieldEl.querySelector<HTMLInputElement>('.js-field-placeholder')?.value || '';
+      }
+
+      if (fieldHasProperty(fieldData.type, 'is_show_note')) {
+        fieldData.is_show_note = !!fieldEl.querySelector<HTMLInputElement>('.js-field-show-note')?.checked;
+      }
+
+      if (fieldHasProperty(fieldData.type, 'max_files')) {
+        const maxFilesValue = fieldEl.querySelector<HTMLInputElement>('.js-field-max-files')?.value || String(DEFAULT_MAX_FILES);
+        const maxFiles = parseInt(maxFilesValue, 10);
+        if (!Number.isNaN(maxFiles) && maxFiles >= 1) {
+          fieldData.max_files = maxFiles;
+        }
+      }
+
+      if (fieldHasProperty(fieldData.type, 'enabled_days')) {
+        const enabledDays: number[] = [];
+        fieldEl.querySelectorAll<HTMLInputElement>('.js-field-enabled-day:checked').forEach((cb) => {
+          enabledDays.push(parseInt(cb.value, 10));
+        });
+        fieldData.enabled_days = enabledDays;
+      }
+
+      fieldEl.querySelectorAll<HTMLElement>('.js-option-item').forEach((optionEl) => {
+        const optionValue = (optionEl.querySelector<HTMLInputElement>('.js-option-value')?.value || '').trim();
+        const noteValue = (optionEl.querySelector<HTMLInputElement>('.js-note-value')?.value || '').trim();
+        if (optionValue !== '') {
+          const optionData: SavedFieldOption = {
+            value: optionValue,
+            note: noteValue,
+          };
+
+          if (fieldData.type === 'time') {
+            const enabledDays: number[] = [];
+            optionEl.querySelectorAll<HTMLInputElement>('.js-day-checkbox:checked').forEach((cb) => {
+              enabledDays.push(parseInt(cb.value, 10));
+            });
+            optionData.enabled_days = enabledDays;
+          }
+
+          fieldData.options!.push(optionData);
+        }
+      });
+    }
+
+    fields.push(fieldData);
+  });
+
+  if (fieldsHiddenInput) {
+    fieldsHiddenInput.value = JSON.stringify(fields);
+  }
+}
+
+export function updateFieldNumbers(): void {
+  qsa<HTMLElement>('.js-form-field').forEach((fieldEl, index) => {
+    const newNumber = index + 1;
+    fieldEl.dataset.fieldNumber = String(newNumber);
+    fieldEl.querySelectorAll<HTMLElement>('.field_counter').forEach((el) => {
+      el.textContent = String(newNumber);
+    });
+  });
+}

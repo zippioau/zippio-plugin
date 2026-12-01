@@ -1,0 +1,8 @@
+/dist/
+/docs-dev/
+/plugin/wp/assets/
+/plugin/wp/tests/.phpunit.cache/
+/plugin/wp/tests/bin/
+/tools/**/vendor/
+.env*
+!.env*.example

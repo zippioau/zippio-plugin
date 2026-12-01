@@ -1,0 +1,4 @@
+/docs-dev/
+/frontend/.ready
+.env*
+!.env*.example

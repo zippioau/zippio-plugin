@@ -1,0 +1,269 @@
+name: zippio-proxy
+
+services:
+  traefik:
+    image: traefik:3
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedByDefault=false
+      - --providers.docker.constraints=Label(`com.docker.compose.project`,`zippio-proxy`)
+      - --entryPoints.http.address=:80
+    ports:
+      - "8200:80"
+    networks:
+      - traefik-public
+    # Dev-only: Docker socket enables dynamic routing via the Docker provider.
+    # Do not mount /var/run/docker.sock in production; use file or static providers instead.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-public
+
+  frontend:
+    build:
+      context: frontend/docker/development/nginx
+    networks:
+      - traefik-public
+      - default
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-public
+      - traefik.http.routers.frontend.rule=Host(`localhost`) || Host(`www.localhost`)
+      - traefik.http.routers.frontend.entryPoints=http
+      - traefik.http.services.frontend.loadBalancer.server.port=80
+      - traefik.http.middlewares.frontend-redirect.redirectRegex.regex=^(https?://)www.localhost/(.*)$$
+      - traefik.http.middlewares.frontend-redirect.redirectRegex.replacement=$${1}localhost/$${2}
+      - traefik.http.middlewares.frontend-redirect.redirectRegex.permanent=true
+      - traefik.http.routers.frontend.middlewares=frontend-redirect
+
+  frontend-node:
+    build:
+      context: frontend/docker/development/node
+    environment:
+      VITE_APP_NAME: ${APP_NAME}
+    volumes:
+      - ./frontend:/app
+    command: sh -c "until [ -f .ready ] ; do sleep 1 ; done && npm run dev"
+    tty: true
+
+  frontend-node-cli:
+    build:
+      context: frontend/docker/development/node
+    environment:
+      VITE_APP_NAME: ${APP_NAME}
+    volumes:
+      - ./frontend:/app
+
+  api:
+    build:
+      context: api/docker
+      dockerfile: development/nginx/Dockerfile
+    volumes:
+      - ./api:/app
+      - ./.env:/app/.env
+    networks:
+      traefik-public:
+        aliases:
+          - zippio-proxy-api
+      default: {}
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-public
+      - traefik.http.routers.api.rule=Host(`api.localhost`)
+      - traefik.http.routers.api.entryPoints=http
+      - traefik.http.services.api.loadBalancer.server.port=80
+      - traefik.http.middlewares.api-headers.headers.customRequestHeaders.X-Forwarded-Port=8200
+      - traefik.http.middlewares.api-headers.headers.customRequestHeaders.X-Forwarded-Proto=http
+      - traefik.http.routers.api.middlewares=api-headers
+
+  api-php-fpm:
+    build:
+      context: api/docker
+      dockerfile: development/php-fpm/Dockerfile
+    environment:
+      APP_NAME: ${APP_NAME}
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL}
+      APP_LOCALE: ${APP_LOCALE}
+      APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE}
+      APP_FAKER_LOCALE: ${APP_FAKER_LOCALE}
+      APP_MAINTENANCE_DRIVER: ${APP_MAINTENANCE_DRIVER}
+      PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS}
+      LOG_CHANNEL: ${LOG_CHANNEL}
+      LOG_STACK: ${LOG_STACK}
+      LOG_DEPRECATIONS_CHANNEL: ${LOG_DEPRECATIONS_CHANNEL}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      DB_CONNECTION: ${DB_CONNECTION}
+      DB_HOST: api-mysql
+      DB_PORT: ${DB_PORT}
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_DRIVER: ${SESSION_DRIVER}
+      SESSION_LIFETIME: ${SESSION_LIFETIME}
+      SESSION_ENCRYPT: ${SESSION_ENCRYPT}
+      SESSION_PATH: ${SESSION_PATH}
+      SESSION_DOMAIN: ${SESSION_DOMAIN}
+      BROADCAST_CONNECTION: ${BROADCAST_CONNECTION}
+      FILESYSTEM_DISK: ${FILESYSTEM_DISK}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION}
+      CACHE_STORE: ${CACHE_STORE}
+      MEMCACHED_HOST: ${MEMCACHED_HOST}
+      REDIS_CLIENT: ${REDIS_CLIENT}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_PORT: ${REDIS_PORT}
+      MAIL_MAILER: ${MAIL_MAILER}
+      MAIL_SCHEME: ${MAIL_SCHEME}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+      AWS_BUCKET: ${AWS_BUCKET}
+      AWS_USE_PATH_STYLE_ENDPOINT: ${AWS_USE_PATH_STYLE_ENDPOINT}
+      PHP_IDE_CONFIG: serverName=API
+      DB_TEST_CONNECTION: mariadb
+      DB_TEST_HOST: api-mysql-test
+      DB_TEST_PORT: 3306
+      DB_TEST_DATABASE: ${DB_TEST_DATABASE}
+      DB_TEST_USERNAME: ${DB_TEST_USERNAME}
+      DB_TEST_PASSWORD: ${DB_TEST_PASSWORD}
+      DB_TEST_ROOT_PASSWORD: ${DB_TEST_ROOT_PASSWORD}
+      FRONTEND_URL: ${FRONTEND_URL}
+      FREEMIUS_PRODUCT_ID: ${FREEMIUS_PRODUCT_ID:-}
+      FREEMIUS_API_BEARER_TOKEN: ${FREEMIUS_API_BEARER_TOKEN:-}
+      FREEMIUS_API_SANDBOX: ${FREEMIUS_API_SANDBOX:-false}
+      FREEMIUS_API_BASE_URL: ${FREEMIUS_API_BASE_URL:-}
+    volumes:
+      - ./api:/app
+      - ./.env:/app/.env
+
+  api-php-cli:
+    build:
+      context: api/docker
+      dockerfile: development/php-cli/Dockerfile
+    environment:
+      APP_NAME: ${APP_NAME}
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL}
+      APP_LOCALE: ${APP_LOCALE}
+      APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE}
+      APP_FAKER_LOCALE: ${APP_FAKER_LOCALE}
+      APP_MAINTENANCE_DRIVER: ${APP_MAINTENANCE_DRIVER}
+      PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS}
+      LOG_CHANNEL: ${LOG_CHANNEL}
+      LOG_STACK: ${LOG_STACK}
+      LOG_DEPRECATIONS_CHANNEL: ${LOG_DEPRECATIONS_CHANNEL}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      DB_HOST: api-mysql
+      DB_PORT: ${DB_PORT}
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_DRIVER: ${SESSION_DRIVER}
+      SESSION_LIFETIME: ${SESSION_LIFETIME}
+      SESSION_ENCRYPT: ${SESSION_ENCRYPT}
+      SESSION_PATH: ${SESSION_PATH}
+      SESSION_DOMAIN: ${SESSION_DOMAIN}
+      BROADCAST_CONNECTION: ${BROADCAST_CONNECTION}
+      FILESYSTEM_DISK: ${FILESYSTEM_DISK}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION}
+      CACHE_STORE: ${CACHE_STORE}
+      MEMCACHED_HOST: ${MEMCACHED_HOST}
+      REDIS_CLIENT: ${REDIS_CLIENT}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_PORT: ${REDIS_PORT}
+      MAIL_MAILER: ${MAIL_MAILER}
+      MAIL_SCHEME: ${MAIL_SCHEME}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+      AWS_BUCKET: ${AWS_BUCKET}
+      AWS_USE_PATH_STYLE_ENDPOINT: ${AWS_USE_PATH_STYLE_ENDPOINT}
+      DB_TEST_CONNECTION: mariadb
+      DB_TEST_HOST: api-mysql-test
+      DB_TEST_PORT: 3306
+      DB_TEST_DATABASE: ${DB_TEST_DATABASE}
+      DB_TEST_USERNAME: ${DB_TEST_USERNAME}
+      DB_TEST_PASSWORD: ${DB_TEST_PASSWORD}
+      DB_TEST_ROOT_PASSWORD: ${DB_TEST_ROOT_PASSWORD}
+      FRONTEND_URL: ${FRONTEND_URL}
+      FREEMIUS_PRODUCT_ID: ${FREEMIUS_PRODUCT_ID:-}
+      FREEMIUS_API_BEARER_TOKEN: ${FREEMIUS_API_BEARER_TOKEN:-}
+      FREEMIUS_API_SANDBOX: ${FREEMIUS_API_SANDBOX:-false}
+      FREEMIUS_API_BASE_URL: ${FREEMIUS_API_BASE_URL:-}
+    volumes:
+      - ./api:/app
+      - ./.env:/app/.env
+
+  api-mysql:
+    image: mariadb:latest
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - api-mysql:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  api-mysql-test:
+    image: mariadb:latest
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_TEST_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_TEST_DATABASE}
+      MARIADB_USER: ${DB_TEST_USERNAME}
+      MARIADB_PASSWORD: ${DB_TEST_PASSWORD}
+    volumes:
+      - api-mysql-test:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  phpmyadmin:
+    depends_on:
+      - api-mysql
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - '127.0.0.1:8201:80'
+    environment:
+      PMA_HOST: api-mysql
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_ROOT_PASSWORD}
+
+volumes:
+  api-mysql:
+  api-mysql-test:
+
+networks:
+  traefik-public:
+    name: traefik-public

@@ -1,0 +1,129 @@
+export const APPEARANCE_THEMES = ['minimal', 'custom'] as const;
+
+export type PresetAppearanceTheme = 'minimal';
+
+export type AppearanceTheme = PresetAppearanceTheme | 'custom';
+
+export const DEFAULT_APPEARANCE_THEME: PresetAppearanceTheme = 'minimal';
+
+export const APPEARANCE_ALIGNMENTS = ['left', 'center', 'right'] as const;
+export type AppearanceAlignment = (typeof APPEARANCE_ALIGNMENTS)[number];
+
+export const APPEARANCE_BORDER_STYLES = ['none', 'solid', 'dashed', 'dotted'] as const;
+export type AppearanceBorderStyle = (typeof APPEARANCE_BORDER_STYLES)[number];
+
+export const APPEARANCE_TEXT_TRANSFORMS = ['none', 'uppercase', 'lowercase', 'capitalize'] as const;
+export type AppearanceTextTransform = (typeof APPEARANCE_TEXT_TRANSFORMS)[number];
+
+export interface BoxSpacing {
+  top: string;
+  right: string;
+  bottom: string;
+  left: string;
+}
+
+export interface AppearanceGeneral {
+  maxWidth: string;
+  padding: BoxSpacing;
+  margin: BoxSpacing;
+  alignment: AppearanceAlignment;
+}
+
+export interface AppearanceStyles {
+  backgroundColor: string;
+  textColor: string;
+  fontFamily: string;
+  fontSize: string;
+  borderRadius: string;
+  fieldGap: string;
+  boxShadow: string;
+  frameBorderColor: string;
+  frameBorderWidth: string;
+  frameBorderTop: boolean;
+  frameBorderRight: boolean;
+  frameBorderBottom: boolean;
+  frameBorderLeft: boolean;
+}
+
+export interface AppearanceFields {
+  borderStyle: AppearanceBorderStyle;
+  borderColor: string;
+  borderWidth: string;
+  borderTop: boolean;
+  borderRight: boolean;
+  borderBottom: boolean;
+  borderLeft: boolean;
+  backgroundColor: string;
+  placeholderColor: string;
+  focusColor: string;
+  focusRingColor: string;
+  errorColor: string;
+  labelFontWeight: string;
+  inputFontSize: string;
+  inputMinHeight: string;
+  inputPadding: BoxSpacing;
+}
+
+export interface AppearanceButtonState {
+  backgroundColor: string;
+  textColor: string;
+  borderColor: string;
+  borderRadius: string;
+}
+
+export interface AppearanceButtons {
+  normal: AppearanceButtonState;
+  hover: AppearanceButtonState;
+  active: AppearanceButtonState;
+  borderWidth: string;
+  borderTop: boolean;
+  borderRight: boolean;
+  borderBottom: boolean;
+  borderLeft: boolean;
+  textTransform: AppearanceTextTransform;
+  fontWeight: string;
+  minHeight: string;
+  padding: BoxSpacing;
+}
+
+export interface AppearanceMessageStyle {
+  backgroundColor: string;
+  textColor: string;
+  borderColor: string;
+}
+
+export interface AppearanceMessages {
+  success: AppearanceMessageStyle;
+  error: AppearanceMessageStyle;
+}
+
+export interface AppearanceSettingsBase {
+  general: AppearanceGeneral;
+  styles: AppearanceStyles;
+  fields: AppearanceFields;
+  buttons: AppearanceButtons;
+  messages: AppearanceMessages;
+  customCss: string;
+}
+
+export type PresetAppearanceSettings = AppearanceSettingsBase & {
+  theme: PresetAppearanceTheme;
+};
+
+export type CustomAppearanceSettings = AppearanceSettingsBase & {
+  theme: 'custom';
+};
+
+export type FormAppearanceSettings = PresetAppearanceSettings | CustomAppearanceSettings;
+
+export function isCustomAppearanceSettings(
+  settings: FormAppearanceSettings,
+): settings is CustomAppearanceSettings {
+  return settings.theme === 'custom';
+}
+
+export function isPresetAppearanceSettings(
+  settings: FormAppearanceSettings,
+): settings is PresetAppearanceSettings {
+  return settings.theme !== 'custom';
+}

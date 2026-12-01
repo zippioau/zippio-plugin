@@ -1,0 +1,21 @@
+#!/bin/bash
+LOCKFILE="/tmp/`basename $0`"
+LOCKFD=99
+
+_lock() { flock -$1 $LOCKFD; }
+_no_more_locking() { _lock u; _lock xn && rm -f $LOCKFILE; }
+_prepare_locking() { eval "exec $LOCKFD>\"$LOCKFILE\""; trap _no_more_locking EXIT; }
+
+_prepare_locking
+
+exlock_now() { _lock xn; }  # obtain an exclusive lock immediately or fail
+exlock() { _lock x; } # obtain an exclusive lock
+shlock() { _lock s; } # obtain a shared lock
+unlock() { _lock u; } # drop a lock
+
+exlock_now || { echo 'Script already running'; exit 1; }
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PHP="${PHP_BIN:-/opt/alt/php85/usr/bin/php}"
+
+"$PHP" "$DIR/artisan" google:billing-check-balance

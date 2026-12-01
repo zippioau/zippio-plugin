@@ -1,0 +1,129 @@
+<?php
+
+defined('ABSPATH') || exit;
+
+?>
+<div <?php echo Zippio_Form_Appearance_Renderer::render_container_attributes($appearance, (int) $form->id, 'display:none;'); ?>>
+  <form class="cc-form" data-id="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" novalidate>
+    <input type="hidden" name="form_id" value="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" />
+    <?php if (!empty($fields)): ?>
+      <div class="cc-fields">
+        <?php foreach ($fields as $field): ?>
+          <?php if (!empty($field['type'])): ?>
+            <?php $validation_attrs = zippio_field_validation_attributes($field); ?>
+            <div class="cc-field<?php if (!empty($field['is_required'])) echo ' cc-field--required'; ?>" data-variable="<?php echo !empty($field['variable']) ? esc_attr($field['variable']) : ''; ?>">
+              <?php
+              switch ($field['type']) {
+                case 'text':
+                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="cc-field__input">';
+                    echo '<input class="cc-input" type="text" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
+                  echo '</div>';
+                  break;
+
+                case 'email':
+                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="cc-field__input">';
+                    echo '<input class="cc-input" type="email" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
+                  echo '</div>';
+                  break;
+
+                case 'address':
+                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="cc-field__input">';
+                    echo '<input class="cc-input js-cc-address" type="text" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
+                    echo '<input class="js-cc-address-parts" type="hidden" name="'.esc_attr($field['variable']).'_parts" />';
+                  echo '</div>';
+                  break;
+
+                case 'select':
+                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="cc-field__input">';
+                    echo '<select class="js-cc-select" name="'.esc_attr($field['variable']).'" data-placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : 'Select...').'">';
+                    echo '<option selected disabled></option>';
+                    if (!empty($field['options'])) {
+                      foreach ($field['options'] as $option) {
+                        echo '<option value="'.esc_attr($option['value']).'"'.(!empty($option['note']) ? ' data-note="'.esc_attr($option['note']).'"' : '').'>'.esc_html($option['value']).'</option>';
+                      }
+                    }
+                    echo '</select>';
+                  echo '</div>';
+                  if (!empty($field['options'])) {
+                    foreach ($field['options'] as $index => $option) {
+                      if (!empty($option['note'])) {
+                        echo '<div class="cc-field__note" data-index="'.($index + 1).'" style="display:none">'.esc_html($option['note']).'</div>';
+                      }
+                    }
+                  }
+                  break;
+
+                case 'time':
+                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="cc-field__input">';
+                    echo '<select class="js-cc-select js-cc-time" name="'.esc_attr($field['variable']).'" data-placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : 'Select time...').'"'.$validation_attrs.'>';
+                    echo '<option selected disabled></option>';
+                    if (!empty($field['options'])) {
+                      foreach ($field['options'] as $option) {
+                        $enabledDays = !empty($option['enabled_days']) ? $option['enabled_days'] : [1, 2, 3, 4, 5, 6, 0];
+                        $enabledDaysJson = esc_attr(json_encode($enabledDays));
+                        echo '<option value="'.esc_attr($option['value']).'"'.
+                            (!empty($option['note']) ? ' data-note="'.esc_attr($option['note']).'"' : '').
+                            ' data-enabled-days="'.$enabledDaysJson.'">'.
+                            esc_html($option['value']).
+                            '</option>';
+                      }
+                    }
+                    echo '</select>';
+                  echo '</div>';
+                  if (!empty($field['options'])) {
+                    foreach ($field['options'] as $index => $option) {
+                      if (!empty($option['note'])) {
+                        echo '<div class="cc-field__note" data-index="'.($index + 1).'" style="display:none">'.esc_html($option['note']).'</div>';
+                      }
+                    }
+                  }
+                  break;
+
+                case 'textarea':
+                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="cc-field__input">';
+                    echo '<textarea class="cc-input" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'" rows="4"'.$validation_attrs.'></textarea>';
+                  echo '</div>';
+                  break;
+
+                case 'date':
+                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="cc-field__input">';
+                    // Create a data attribute with allowed days of the week
+                    $enabledDays = !empty($field['enabled_days']) ? $field['enabled_days'] : [1, 2, 3, 4, 5, 6, 0];
+                    $enabledDaysJson = esc_attr(json_encode($enabledDays));
+                    echo '<input class="cc-input js-cc-datepicker" type="text" name="'.esc_attr($field['variable']).'" data-enabled-days="'.$enabledDaysJson.'" />';
+                  echo '</div>';
+                  break;
+
+                case 'file':
+                  $file_field_id = 'cc-form-'.(!empty($form->id) ? esc_attr($form->id) : '').'-'.(!empty($field['variable']) ? esc_attr($field['variable']) : '');
+                  echo '<label for="'.$file_field_id.'" class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</label>';
+                    echo '<div class="cc-field__input">';
+                    echo '<input id="'.$file_field_id.'" class="cc-input-file" type="file" name="'.esc_attr($field['variable']).'"'.$validation_attrs.' multiple />';
+                  echo '</div>';
+                  break;
+
+                case 'editor':
+                  if (!empty($field['content'])) {
+                    echo '<div class="cc-content">'.wp_kses_post($field['content']).'</div>';
+                  }
+                  break;
+              }
+              ?>
+            </div>
+          <?php endif; ?>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+
+    <div class="cc-submit-wrapper">
+      <button class="cc-submit" type="submit">Send</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,360 @@
+<?php
+
+defined('ABSPATH') || exit;
+
+require_once ZIPPIO_PLUGIN_DIR.'admin/partials/appearance-field-helpers.php';
+
+if (!isset($appearance_settings) || !is_array($appearance_settings)) {
+  $appearance_settings = Zippio_Form_Appearance::get_defaults();
+}
+
+$appearance_input_name = isset($appearance_input_name) && is_string($appearance_input_name)
+  ? $appearance_input_name
+  : 'appearance';
+$appearance_show_reset = isset($appearance_show_reset) ? (bool) $appearance_show_reset : true;
+$appearance_wrap_form_editor_tab = !isset($appearance_wrap_form_editor_tab) || (bool) $appearance_wrap_form_editor_tab;
+
+$appearance_open_wrapper = static function () use ($appearance_wrap_form_editor_tab): void {
+  if ($appearance_wrap_form_editor_tab) {
+    echo '<div class="js-tab-content zippio-hidden" data-tab="appearance">';
+  }
+};
+
+$appearance_close_wrapper = static function () use ($appearance_wrap_form_editor_tab): void {
+  if ($appearance_wrap_form_editor_tab) {
+    echo '</div>';
+  }
+};
+
+$appearance_open_wrapper();
+?>
+
+  <div id="zippio-appearance-panel" class="zippio-appearance">
+    <div class="zippio-appearance__layout">
+      <div class="zippio-appearance__settings">
+        <?php if ($appearance_show_reset): ?>
+        <div class="zippio-appearance__toolbar">
+          <div class="zippio-appearance__toolbar-group">
+            <button type="button" class="button js-appearance-reset">
+              <?php esc_html_e('Reset to default', 'zippio'); ?>
+            </button>
+          </div>
+        </div>
+        <?php endif; ?>
+
+        <div class="zippio-tabs zippio-appearance__sub-tabs">
+          <div class="zippio-tabs__nav">
+            <div class="zippio-tabs__list">
+              <button type="button" class="js-tab-button zippio-tabs__button zippio-tabs__button--active" data-tab="appearance-general">
+                <?php esc_html_e('General', 'zippio'); ?>
+              </button>
+              <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-styles">
+                <?php esc_html_e('Styles', 'zippio'); ?>
+              </button>
+              <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-buttons">
+                <?php esc_html_e('Buttons', 'zippio'); ?>
+              </button>
+              <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-fields">
+                <?php esc_html_e('Fields', 'zippio'); ?>
+              </button>
+              <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-messages">
+                <?php esc_html_e('Messages', 'zippio'); ?>
+              </button>
+              <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-css">
+                <?php esc_html_e('CSS', 'zippio'); ?>
+              </button>
+            </div>
+          </div>
+
+          <div class="js-tab-content" data-tab="appearance-general">
+            <div class="zippio-panel zippio-appearance__panel">
+              <table class="form-table zippio-form-table">
+                <?php
+                zippio_appearance_render_box_spacing_row(
+                  __('Margin', 'zippio'),
+                  'appearance-general-margin',
+                  'general.margin',
+                  is_array($appearance_settings['general']['margin'] ?? null) ? $appearance_settings['general']['margin'] : []
+                );
+                zippio_appearance_render_box_spacing_row(
+                  __('Padding', 'zippio'),
+                  'appearance-general-padding',
+                  'general.padding',
+                  is_array($appearance_settings['general']['padding'] ?? null) ? $appearance_settings['general']['padding'] : []
+                );
+                ?>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label">
+                    <label for="appearance-general-max-width"><?php esc_html_e('Max width', 'zippio'); ?></label>
+                  </th>
+                  <td class="zippio-form-table__cell">
+                    <input type="text" id="appearance-general-max-width" class="regular-text js-appearance-control" data-appearance-field="general.maxWidth" value="<?php echo esc_attr((string) ($appearance_settings['general']['maxWidth'] ?? '')); ?>" placeholder="800px" />
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label">
+                    <label for="appearance-general-alignment"><?php esc_html_e('Alignment', 'zippio'); ?></label>
+                  </th>
+                  <td class="zippio-form-table__cell">
+                    <select id="appearance-general-alignment" class="zippio-select js-appearance-control" data-appearance-field="general.alignment">
+                      <option value="left" <?php selected($appearance_settings['general']['alignment'] ?? '', 'left'); ?>><?php esc_html_e('Left', 'zippio'); ?></option>
+                      <option value="center" <?php selected($appearance_settings['general']['alignment'] ?? '', 'center'); ?>><?php esc_html_e('Center', 'zippio'); ?></option>
+                      <option value="right" <?php selected($appearance_settings['general']['alignment'] ?? '', 'right'); ?>><?php esc_html_e('Right', 'zippio'); ?></option>
+                    </select>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="js-tab-content zippio-hidden" data-tab="appearance-styles">
+            <div class="zippio-panel zippio-appearance__panel">
+              <table class="form-table zippio-form-table">
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-styles-font-family"><?php esc_html_e('Font family', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell"><input type="text" id="appearance-styles-font-family" class="large-text js-appearance-control" data-appearance-field="styles.fontFamily" value="<?php echo esc_attr((string) ($appearance_settings['styles']['fontFamily'] ?? '')); ?>" /></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-styles-font-size"><?php esc_html_e('Font size', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell"><input type="text" id="appearance-styles-font-size" class="regular-text js-appearance-control" data-appearance-field="styles.fontSize" value="<?php echo esc_attr((string) ($appearance_settings['styles']['fontSize'] ?? '')); ?>" /></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-styles-frame-color"><?php esc_html_e('Border color', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-styles-frame-color', 'styles.frameBorderColor', (string) ($appearance_settings['styles']['frameBorderColor'] ?? '')); ?></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-styles-frame-width"><?php esc_html_e('Border width', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell"><input type="text" id="appearance-styles-frame-width" class="regular-text js-appearance-control" data-appearance-field="styles.frameBorderWidth" value="<?php echo esc_attr((string) ($appearance_settings['styles']['frameBorderWidth'] ?? '')); ?>" placeholder="1px" /></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><?php esc_html_e('Border sides', 'zippio'); ?></th>
+                  <td class="zippio-form-table__cell">
+                    <div class="zippio-appearance__frame-sides">
+                      <?php
+                      zippio_appearance_render_frame_side_toggle(
+                        'appearance-styles-frame-top',
+                        'styles.frameBorderTop',
+                        __('Top', 'zippio'),
+                        (bool) ($appearance_settings['styles']['frameBorderTop'] ?? false)
+                      );
+                      zippio_appearance_render_frame_side_toggle(
+                        'appearance-styles-frame-right',
+                        'styles.frameBorderRight',
+                        __('Right', 'zippio'),
+                        (bool) ($appearance_settings['styles']['frameBorderRight'] ?? false)
+                      );
+                      zippio_appearance_render_frame_side_toggle(
+                        'appearance-styles-frame-bottom',
+                        'styles.frameBorderBottom',
+                        __('Bottom', 'zippio'),
+                        (bool) ($appearance_settings['styles']['frameBorderBottom'] ?? false)
+                      );
+                      zippio_appearance_render_frame_side_toggle(
+                        'appearance-styles-frame-left',
+                        'styles.frameBorderLeft',
+                        __('Left', 'zippio'),
+                        (bool) ($appearance_settings['styles']['frameBorderLeft'] ?? false)
+                      );
+                      ?>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-styles-border-radius"><?php esc_html_e('Border radius', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell"><input type="text" id="appearance-styles-border-radius" class="regular-text js-appearance-control" data-appearance-field="styles.borderRadius" value="<?php echo esc_attr((string) ($appearance_settings['styles']['borderRadius'] ?? '')); ?>" /></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-styles-field-gap"><?php esc_html_e('Field gap', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell"><input type="text" id="appearance-styles-field-gap" class="regular-text js-appearance-control" data-appearance-field="styles.fieldGap" value="<?php echo esc_attr((string) ($appearance_settings['styles']['fieldGap'] ?? '')); ?>" /></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-styles-background"><?php esc_html_e('Background color', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-styles-background', 'styles.backgroundColor', (string) ($appearance_settings['styles']['backgroundColor'] ?? '')); ?></td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-styles-text"><?php esc_html_e('Text color', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-styles-text', 'styles.textColor', (string) ($appearance_settings['styles']['textColor'] ?? '')); ?></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="js-tab-content zippio-hidden" data-tab="appearance-buttons">
+            <div class="zippio-panel zippio-appearance__panel">
+              <table class="form-table zippio-form-table">
+                <?php
+                zippio_appearance_render_box_spacing_row(
+                  __('Padding', 'zippio'),
+                  'appearance-buttons-padding',
+                  'buttons.padding',
+                  is_array($appearance_settings['buttons']['padding'] ?? null) ? $appearance_settings['buttons']['padding'] : []
+                );
+                ?>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-min-height"><?php esc_html_e('Min. height', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><input type="text" id="appearance-buttons-min-height" class="regular-text js-appearance-control" data-appearance-field="buttons.minHeight" value="<?php echo esc_attr((string) ($appearance_settings['buttons']['minHeight'] ?? '')); ?>" /></td></tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-font-weight"><?php esc_html_e('Font weight', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell">
+                    <select id="appearance-buttons-font-weight" class="zippio-select js-appearance-control" data-appearance-field="buttons.fontWeight">
+                      <?php foreach (['100', '200', '300', '400', '500', '600', '700', '800', '900', 'normal', 'bold'] as $weight): ?>
+                        <option value="<?php echo esc_attr($weight); ?>" <?php selected($appearance_settings['buttons']['fontWeight'] ?? '', $weight); ?>><?php echo esc_html($weight); ?></option>
+                      <?php endforeach; ?>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-text-transform"><?php esc_html_e('Text transform', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell">
+                    <select id="appearance-buttons-text-transform" class="zippio-select js-appearance-control" data-appearance-field="buttons.textTransform">
+                      <option value="none" <?php selected($appearance_settings['buttons']['textTransform'] ?? '', 'none'); ?>><?php esc_html_e('None', 'zippio'); ?></option>
+                      <option value="uppercase" <?php selected($appearance_settings['buttons']['textTransform'] ?? '', 'uppercase'); ?>><?php esc_html_e('Uppercase', 'zippio'); ?></option>
+                      <option value="lowercase" <?php selected($appearance_settings['buttons']['textTransform'] ?? '', 'lowercase'); ?>><?php esc_html_e('Lowercase', 'zippio'); ?></option>
+                      <option value="capitalize" <?php selected($appearance_settings['buttons']['textTransform'] ?? '', 'capitalize'); ?>><?php esc_html_e('Capitalize', 'zippio'); ?></option>
+                    </select>
+                  </td>
+                </tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-border-width"><?php esc_html_e('Border width', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><input type="text" id="appearance-buttons-border-width" class="regular-text js-appearance-control" data-appearance-field="buttons.borderWidth" value="<?php echo esc_attr((string) ($appearance_settings['buttons']['borderWidth'] ?? '')); ?>" placeholder="1px" /></td></tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><?php esc_html_e('Border sides', 'zippio'); ?></th>
+                  <td class="zippio-form-table__cell">
+                    <?php zippio_appearance_render_border_sides('appearance-buttons-border', 'buttons', (array) ($appearance_settings['buttons'] ?? [])); ?>
+                  </td>
+                </tr>
+              </table>
+
+              <h4 class="zippio-appearance__subsection-title"><?php esc_html_e('Normal state', 'zippio'); ?></h4>
+              <table class="form-table zippio-form-table">
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-normal-border"><?php esc_html_e('Border color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-normal-border', 'buttons.normal.borderColor', (string) ($appearance_settings['buttons']['normal']['borderColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-normal-radius"><?php esc_html_e('Border radius', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><input type="text" id="appearance-buttons-normal-radius" class="regular-text js-appearance-control" data-appearance-field="buttons.normal.borderRadius" value="<?php echo esc_attr((string) ($appearance_settings['buttons']['normal']['borderRadius'] ?? '')); ?>" /></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-normal-bg"><?php esc_html_e('Background color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-normal-bg', 'buttons.normal.backgroundColor', (string) ($appearance_settings['buttons']['normal']['backgroundColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-normal-text"><?php esc_html_e('Text color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-normal-text', 'buttons.normal.textColor', (string) ($appearance_settings['buttons']['normal']['textColor'] ?? '')); ?></td></tr>
+              </table>
+
+              <h4 class="zippio-appearance__subsection-title"><?php esc_html_e('Hover state', 'zippio'); ?></h4>
+              <table class="form-table zippio-form-table">
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-hover-border"><?php esc_html_e('Border color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-hover-border', 'buttons.hover.borderColor', (string) ($appearance_settings['buttons']['hover']['borderColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-hover-radius"><?php esc_html_e('Border radius', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><input type="text" id="appearance-buttons-hover-radius" class="regular-text js-appearance-control" data-appearance-field="buttons.hover.borderRadius" value="<?php echo esc_attr((string) ($appearance_settings['buttons']['hover']['borderRadius'] ?? '')); ?>" /></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-hover-bg"><?php esc_html_e('Background color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-hover-bg', 'buttons.hover.backgroundColor', (string) ($appearance_settings['buttons']['hover']['backgroundColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-hover-text"><?php esc_html_e('Text color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-hover-text', 'buttons.hover.textColor', (string) ($appearance_settings['buttons']['hover']['textColor'] ?? '')); ?></td></tr>
+              </table>
+
+              <h4 class="zippio-appearance__subsection-title"><?php esc_html_e('Active state', 'zippio'); ?></h4>
+              <table class="form-table zippio-form-table">
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-active-border"><?php esc_html_e('Border color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-active-border', 'buttons.active.borderColor', (string) ($appearance_settings['buttons']['active']['borderColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-active-radius"><?php esc_html_e('Border radius', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><input type="text" id="appearance-buttons-active-radius" class="regular-text js-appearance-control" data-appearance-field="buttons.active.borderRadius" value="<?php echo esc_attr((string) ($appearance_settings['buttons']['active']['borderRadius'] ?? '')); ?>" /></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-active-bg"><?php esc_html_e('Background color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-active-bg', 'buttons.active.backgroundColor', (string) ($appearance_settings['buttons']['active']['backgroundColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-buttons-active-text"><?php esc_html_e('Text color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-buttons-active-text', 'buttons.active.textColor', (string) ($appearance_settings['buttons']['active']['textColor'] ?? '')); ?></td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="js-tab-content zippio-hidden" data-tab="appearance-fields">
+            <div class="zippio-panel zippio-appearance__panel">
+              <h4 class="zippio-appearance__subsection-title"><?php esc_html_e('Label', 'zippio'); ?></h4>
+              <table class="form-table zippio-form-table">
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><label for="appearance-fields-label-font-weight"><?php esc_html_e('Font weight', 'zippio'); ?></label></th>
+                  <td class="zippio-form-table__cell">
+                    <select id="appearance-fields-label-font-weight" class="zippio-select js-appearance-control" data-appearance-field="fields.labelFontWeight">
+                      <?php foreach (['100', '200', '300', '400', '500', '600', '700', '800', '900'] as $weight): ?>
+                        <option value="<?php echo esc_attr($weight); ?>" <?php selected($appearance_settings['fields']['labelFontWeight'] ?? '', $weight); ?>><?php echo esc_html($weight); ?></option>
+                      <?php endforeach; ?>
+                    </select>
+                  </td>
+                </tr>
+              </table>
+
+              <h4 class="zippio-appearance__subsection-title"><?php esc_html_e('Input', 'zippio'); ?></h4>
+              <table class="form-table zippio-form-table">
+                <?php
+                zippio_appearance_render_box_spacing_row(
+                  __('Padding', 'zippio'),
+                  'appearance-fields-input-padding',
+                  'fields.inputPadding',
+                  is_array($appearance_settings['fields']['inputPadding'] ?? null) ? $appearance_settings['fields']['inputPadding'] : []
+                );
+                ?>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-input-font-size"><?php esc_html_e('Font size', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><input type="text" id="appearance-fields-input-font-size" class="regular-text js-appearance-control" data-appearance-field="fields.inputFontSize" value="<?php echo esc_attr((string) ($appearance_settings['fields']['inputFontSize'] ?? '')); ?>" /></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-input-min-height"><?php esc_html_e('Min height', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><input type="text" id="appearance-fields-input-min-height" class="regular-text js-appearance-control" data-appearance-field="fields.inputMinHeight" value="<?php echo esc_attr((string) ($appearance_settings['fields']['inputMinHeight'] ?? '')); ?>" /></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-border-width"><?php esc_html_e('Border width', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><input type="text" id="appearance-fields-border-width" class="regular-text js-appearance-control" data-appearance-field="fields.borderWidth" value="<?php echo esc_attr((string) ($appearance_settings['fields']['borderWidth'] ?? '')); ?>" /></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-border-color"><?php esc_html_e('Border color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-fields-border-color', 'fields.borderColor', (string) ($appearance_settings['fields']['borderColor'] ?? '')); ?></td></tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label"><?php esc_html_e('Border sides', 'zippio'); ?></th>
+                  <td class="zippio-form-table__cell">
+                    <?php zippio_appearance_render_border_sides('appearance-fields-border', 'fields', (array) ($appearance_settings['fields'] ?? [])); ?>
+                  </td>
+                </tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-background"><?php esc_html_e('Background color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-fields-background', 'fields.backgroundColor', (string) ($appearance_settings['fields']['backgroundColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-placeholder"><?php esc_html_e('Placeholder color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-fields-placeholder', 'fields.placeholderColor', (string) ($appearance_settings['fields']['placeholderColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-focus"><?php esc_html_e('Focus color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-fields-focus', 'fields.focusColor', (string) ($appearance_settings['fields']['focusColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-focus-ring"><?php esc_html_e('Focus ring color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-fields-focus-ring', 'fields.focusRingColor', (string) ($appearance_settings['fields']['focusRingColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-fields-error"><?php esc_html_e('Error color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-fields-error', 'fields.errorColor', (string) ($appearance_settings['fields']['errorColor'] ?? '')); ?></td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="js-tab-content zippio-hidden" data-tab="appearance-messages">
+            <div class="zippio-panel zippio-appearance__panel">
+              <h4 class="zippio-appearance__subsection-title"><?php esc_html_e('Success message', 'zippio'); ?></h4>
+              <table class="form-table zippio-form-table">
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-messages-success-border"><?php esc_html_e('Border color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-messages-success-border', 'messages.success.borderColor', (string) ($appearance_settings['messages']['success']['borderColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-messages-success-bg"><?php esc_html_e('Background color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-messages-success-bg', 'messages.success.backgroundColor', (string) ($appearance_settings['messages']['success']['backgroundColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-messages-success-text"><?php esc_html_e('Text color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-messages-success-text', 'messages.success.textColor', (string) ($appearance_settings['messages']['success']['textColor'] ?? '')); ?></td></tr>
+              </table>
+
+              <h4 class="zippio-appearance__subsection-title"><?php esc_html_e('Error message', 'zippio'); ?></h4>
+              <table class="form-table zippio-form-table">
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-messages-error-border"><?php esc_html_e('Border color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-messages-error-border', 'messages.error.borderColor', (string) ($appearance_settings['messages']['error']['borderColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-messages-error-bg"><?php esc_html_e('Background color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-messages-error-bg', 'messages.error.backgroundColor', (string) ($appearance_settings['messages']['error']['backgroundColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-messages-error-text"><?php esc_html_e('Text color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-messages-error-text', 'messages.error.textColor', (string) ($appearance_settings['messages']['error']['textColor'] ?? '')); ?></td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="js-tab-content zippio-hidden" data-tab="appearance-css">
+            <div class="zippio-panel zippio-appearance__panel">
+              <table class="form-table zippio-form-table">
+                <tr>
+                  <th scope="row" class="zippio-form-table__label">
+                    <label for="appearance-generated-css"><?php esc_html_e('Generated CSS', 'zippio'); ?></label>
+                  </th>
+                  <td class="zippio-form-table__cell">
+                    <textarea id="appearance-generated-css" class="large-text code js-appearance-generated-css" rows="8" readonly placeholder="<?php esc_attr_e('Generated CSS will appear here.', 'zippio'); ?>"></textarea>
+                    <p class="description"><?php esc_html_e('Auto-generated from your appearance settings.', 'zippio'); ?></p>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="zippio-form-table__label">
+                    <label for="appearance-custom-css"><?php esc_html_e('Additional CSS', 'zippio'); ?></label>
+                  </th>
+                  <td class="zippio-form-table__cell">
+                    <textarea id="appearance-custom-css" class="large-text code js-appearance-control" data-appearance-field="customCss" rows="8" placeholder="<?php esc_attr_e('Add custom CSS overrides here.', 'zippio'); ?>"><?php echo esc_textarea((string) ($appearance_settings['customCss'] ?? '')); ?></textarea>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <input
+          type="hidden"
+          name="<?php echo esc_attr($appearance_input_name); ?>"
+          id="zippio-appearance-input"
+          value="<?php echo esc_attr(zippio_json_encode_for_script($appearance_settings)); ?>"
+        />
+      </div>
+
+      <div class="zippio-appearance__preview">
+        <h3 class="zippio-appearance__preview-title"><?php esc_html_e('Live preview', 'zippio'); ?></h3>
+        <div class="zippio-appearance__preview-frame">
+          <div id="zippio-appearance-preview" class="zippio-appearance__preview-root" aria-live="polite">
+            <p class="zippio-appearance__preview-placeholder">
+              <?php esc_html_e('Form preview will render here.', 'zippio'); ?>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<?php
+$appearance_close_wrapper();
