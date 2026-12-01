@@ -22,6 +22,11 @@ describe('ZippioInstallAuthService', function () {
     $this->service = app(ZippioInstallAuthService::class);
   });
 
+  it('hashes the empty JSON array body differently from an empty string', function () {
+    expect($this->service->bodySha256Hex('[]'))
+      ->not->toBe($this->service->bodySha256Hex(''));
+  });
+
   it('builds the install auth canonical string', function () {
     $body = '{"handoff":"abc"}';
 
@@ -118,6 +123,22 @@ describe('ZippioInstallAuthService', function () {
       ->and($result->context?->installId)->toBe(12345)
       ->and($result->context?->productId)->toBe(9001)
       ->and($result->context?->siteUrl)->toBe('https://crm.example');
+  });
+
+  it('calls Freemius install and license APIs on validate when success cache is disabled', function () {
+    Config::set('zippio.install_auth_cache_seconds', 0);
+
+    Http::fake([
+      'api.freemius.com/*' => Http::sequence()
+        ->push(freemiusInstallPayload())
+        ->push(freemiusLicensePayload()),
+    ]);
+
+    $this->service->validate(validInstallAuthInput(time()));
+
+    Http::assertSentCount(2);
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/installs/12345'));
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/license'));
   });
 
   it('returns success cache hit on a repeated valid request when cache TTLs are enabled', function () {

@@ -206,12 +206,16 @@ function configureZippioInstallAuthForFeatureTests(): void
 /**
  * @return array<string, mixed>
  */
-function freemiusInstallPayloadForFeature(int $installId = 12345): array
+function freemiusInstallPayloadForFeature(
+  int $installId = 12345,
+  string $siteUrl = 'https://crm.example.com',
+  string $installSecret = 'sk_install_secret_for_tests',
+): array
 {
   return [
     'id' => (string) $installId,
-    'url' => 'https://crm.example.com',
-    'secret_key' => 'sk_install_secret_for_tests',
+    'url' => $siteUrl,
+    'secret_key' => $installSecret,
     'license_id' => '99',
   ];
 }
@@ -227,34 +231,85 @@ function freemiusLicensePayloadForFeature(): array
   ];
 }
 
+/**
+ * @return \Closure(\Illuminate\Http\Client\Request): (\GuzzleHttp\Promise\PromiseInterface|\Illuminate\Http\Client\Response|null)
+ */
+function freemiusHttpFakeHandler(): Closure
+{
+  return function ($request) {
+    $url = $request->url();
+
+    if (preg_match('#/installs/(\d+)/licenses\.json#', $url, $matches) === 1) {
+      return \Illuminate\Support\Facades\Http::response([
+        'licenses' => [
+          array_merge(freemiusLicensePayloadForFeature(), ['id' => '99']),
+        ],
+      ], 200);
+    }
+
+    if (preg_match('#/installs/(\d+)/license#', $url) === 1) {
+      return \Illuminate\Support\Facades\Http::response(freemiusLicensePayloadForFeature(), 200);
+    }
+
+    if (preg_match('#/installs/(\d+)(?:\.json)(?:\?|$)#', $url, $matches) === 1) {
+      $installId = (int) $matches[1];
+
+      return \Illuminate\Support\Facades\Http::response(
+        freemiusInstallPayloadForFeature(
+          $installId,
+          $installId === 67890 ? 'https://other-crm.example.com' : 'https://crm.example.com',
+          $installId === 67890 ? 'sk_other_install_secret' : 'sk_install_secret_for_tests',
+        ),
+        200,
+      );
+    }
+
+    return \Illuminate\Support\Facades\Http::response('not found', 404);
+  };
+}
+
 function fakeFreemiusApiForInstall(): void
 {
   \Illuminate\Support\Facades\Http::fake([
-    'api.freemius.com/*' => function ($request) {
-      $url = $request->url();
-
-      if (preg_match('#/installs/(\d+)/licenses\.json#', $url, $matches) === 1) {
-        return \Illuminate\Support\Facades\Http::response([
-          'licenses' => [
-            array_merge(freemiusLicensePayloadForFeature(), ['id' => '99']),
-          ],
-        ], 200);
-      }
-
-      if (preg_match('#/installs/(\d+)/license#', $url) === 1) {
-        return \Illuminate\Support\Facades\Http::response(freemiusLicensePayloadForFeature(), 200);
-      }
-
-      if (preg_match('#/installs/(\d+)(?:\.json)(?:\?|$)#', $url, $matches) === 1) {
-        return \Illuminate\Support\Facades\Http::response(
-          freemiusInstallPayloadForFeature((int) $matches[1]),
-          200,
-        );
-      }
-
-      return \Illuminate\Support\Facades\Http::response('not found', 404);
-    },
+    'api.freemius.com/*' => freemiusHttpFakeHandler(),
   ]);
+}
+
+/**
+ * Stub outbound HTTP for proxy feature tests without dropping the Freemius fake.
+ *
+ * @param  array<string, mixed>  $urlResponses  URL prefix or full URL => response or callback
+ */
+function fakeHttpWithFreemiusForProxy(array $urlResponses = []): void
+{
+  $freemius = freemiusHttpFakeHandler();
+
+  \Illuminate\Support\Facades\Http::fake(function ($request) use ($urlResponses, $freemius) {
+    $url = $request->url();
+
+    foreach ($urlResponses as $pattern => $response) {
+      $pattern = (string) $pattern;
+      if ($url === $pattern || str_starts_with($url, $pattern)) {
+        return is_callable($response) ? $response($request) : $response;
+      }
+    }
+
+    if (str_contains($url, 'api.freemius.com')) {
+      return $freemius($request);
+    }
+
+    return null;
+  });
+}
+
+/**
+ * Raw request body bytes for install-auth signing (matches Laravel postJson encoding).
+ *
+ * @param  array<string, mixed>  $payload
+ */
+function zippioInstallAuthRawBodyForPayload(array $payload): string
+{
+  return (string) json_encode($payload, JSON_THROW_ON_ERROR);
 }
 
 /**
@@ -267,12 +322,12 @@ function zippioInstallAuthHeaders(
   array $payload,
   int $installId = 12345,
   string $siteUrl = 'https://crm.example.com',
+  string $installSecret = 'sk_install_secret_for_tests',
+  string $installUid = '0123456789abcdef0123456789abcdef',
 ): array {
   $productId = 9001;
-  $installUid = '0123456789abcdef0123456789abcdef';
-  $installSecret = 'sk_install_secret_for_tests';
   $timestamp = time();
-  $rawBody = $payload === [] ? '' : (string) json_encode($payload, JSON_THROW_ON_ERROR);
+  $rawBody = zippioInstallAuthRawBodyForPayload($payload);
 
   /** @var \App\Services\ZippioInstallAuthService $service */
   $service = app(\App\Services\ZippioInstallAuthService::class);

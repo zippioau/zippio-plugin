@@ -34,21 +34,24 @@ describe('Google Places proxy', function () {
   });
 
   it('forwards country filter to Google autocomplete', function () {
-    Http::fake([
-      config('google_maps.places_autocomplete_url') => Http::response(['suggestions' => []], 200),
+    $googleUrl = (string) config('google_maps.places_autocomplete_url');
+    fakeHttpWithFreemiusForProxy([
+      $googleUrl => Http::response(['suggestions' => []], 200),
     ]);
 
     $payload = ['input' => 'Paris', 'country' => 'FR'];
     $this->postJson(proxyGooglePath('autocomplete'), $payload, googlePlacesAuthHeaders('autocomplete', $payload))->assertOk();
 
-    Http::assertSent(function ($request) {
-      return $request->data()['includedRegionCodes'] === ['FR'];
+    Http::assertSent(function ($request) use ($googleUrl) {
+      return str_starts_with($request->url(), $googleUrl)
+        && ($request->data()['includedRegionCodes'] ?? null) === ['FR'];
     });
   });
 
   it('forwards sessionToken to Google autocomplete', function () {
-    Http::fake([
-      config('google_maps.places_autocomplete_url') => Http::response(['suggestions' => []], 200),
+    $googleUrl = (string) config('google_maps.places_autocomplete_url');
+    fakeHttpWithFreemiusForProxy([
+      $googleUrl => Http::response(['suggestions' => []], 200),
     ]);
 
     $sessionToken = 'session-token-uuid-for-billing';
@@ -56,8 +59,9 @@ describe('Google Places proxy', function () {
     $payload = ['input' => 'Paris', 'sessionToken' => $sessionToken];
     $this->postJson(proxyGooglePath('autocomplete'), $payload, googlePlacesAuthHeaders('autocomplete', $payload))->assertOk();
 
-    Http::assertSent(function ($request) use ($sessionToken) {
-      return $request->data()['sessionToken'] === $sessionToken;
+    Http::assertSent(function ($request) use ($sessionToken, $googleUrl) {
+      return str_starts_with($request->url(), $googleUrl)
+        && ($request->data()['sessionToken'] ?? null) === $sessionToken;
     });
   });
 
@@ -65,16 +69,12 @@ describe('Google Places proxy', function () {
     $sessionToken = 'session-token-uuid-for-billing';
     $detailsBase = config('google_maps.places_details_url').'/ChIJ';
 
-    Http::fake(function ($request) use ($detailsBase) {
-      if (! str_starts_with($request->url(), $detailsBase)) {
-        return null;
-      }
-
-      return Http::response([
+    fakeHttpWithFreemiusForProxy([
+      $detailsBase => Http::response([
         'id' => 'places/ChIJ',
         'formattedAddress' => 'Paris, France',
-      ], 200);
-    });
+      ], 200),
+    ]);
 
     $payload = ['place_id' => 'ChIJ', 'sessionToken' => $sessionToken];
     $this->postJson(proxyGooglePath('place-details'), $payload, googlePlacesAuthHeaders('place-details', $payload))->assertOk();
