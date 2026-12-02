@@ -204,7 +204,12 @@ class Zippio_Form_Validator {
    * @param array<string, mixed> $uploaded_files
    * @return array{valid: bool, data?: array<string, mixed>, message?: string, field_errors?: array<string, string>}
    */
-  public function validate_submission(mixed $data, mixed $fields, array $uploaded_files = []): array {
+  public function validate_submission(
+    mixed $data,
+    mixed $fields,
+    array $uploaded_files = [],
+    ?\DateTimeImmutable $now = null
+  ): array {
     if (!is_array($data)) {
       return [
         'valid' => false,
@@ -221,9 +226,17 @@ class Zippio_Form_Validator {
       ];
     }
 
+    $site_timezone = wp_timezone();
+    $now = $now ?? new \DateTimeImmutable('now', $site_timezone);
+    $now = $now->setTimezone($site_timezone)->setTime(
+      (int) $now->format('H'),
+      (int) $now->format('i'),
+      0
+    );
+    $site_today = $now->format('d/m/Y');
+
     $sanitized = ['files' => []];
     $field_errors = [];
-    $selected_date_day = $this->get_submission_date_day_of_week($data, $fields);
 
     foreach ($fields as $field) {
       if (!is_array($field) || empty($field['type'])) {
@@ -267,7 +280,10 @@ class Zippio_Form_Validator {
             $field['options'] ?? [],
             $is_required,
             $label,
-            $selected_date_day
+            $fields,
+            $field,
+            $data,
+            $now
           );
           break;
 
@@ -276,7 +292,9 @@ class Zippio_Form_Validator {
             $raw_value,
             $field['enabled_days'] ?? [1, 2, 3, 4, 5, 6, 0],
             $is_required,
-            $label
+            $label,
+            $field['no_same_day'] ?? false,
+            $site_today
           );
           break;
 
@@ -432,7 +450,16 @@ class Zippio_Form_Validator {
    * @param array<int, array<string, mixed>> $options
    * @return array{value?: string, error?: string}
    */
-  private function validate_submission_time(mixed $value, array $options, bool $is_required, string $label, ?int $selected_date_day): array {
+  private function validate_submission_time(
+    mixed $value,
+    array $options,
+    bool $is_required,
+    string $label,
+    array $fields,
+    array $time_field,
+    array $data,
+    \DateTimeImmutable $now
+  ): array {
     if ($this->is_empty_submission_value($value)) {
       if ($is_required) {
         return ['error' => sprintf('%s is required.', $label)];
@@ -455,11 +482,39 @@ class Zippio_Form_Validator {
       return ['error' => sprintf('%s has an invalid time.', $label)];
     }
 
-    if ($selected_date_day !== null) {
-      $enabled_days = $matched_option['enabled_days'] ?? [];
-      if (is_array($enabled_days) && !empty($enabled_days) && !in_array($selected_date_day, $enabled_days, true)) {
-        return ['error' => sprintf('%s is not available for the selected date.', $label)];
-      }
+    $paired_date_variable = zippio_time_field_paired_date_variable($fields, $time_field);
+    if ($paired_date_variable === null) {
+      return ['value' => $sanitized];
+    }
+
+    if (!array_key_exists($paired_date_variable, $data) || $this->is_empty_submission_value($data[$paired_date_variable])) {
+      return ['value' => $sanitized];
+    }
+
+    $site_timezone = wp_timezone();
+    $paired_date = DateTimeImmutable::createFromFormat(
+      '!d/m/Y',
+      trim((string) $data[$paired_date_variable]),
+      $site_timezone
+    );
+    if ($paired_date === false) {
+      return ['value' => $sanitized];
+    }
+
+    $selected_date_day = (int) $paired_date->format('w');
+    $enabled_days = $matched_option['enabled_days'] ?? [];
+    if (is_array($enabled_days) && !empty($enabled_days) && !in_array($selected_date_day, $enabled_days, true)) {
+      return ['error' => sprintf('%s is not available for the selected date.', $label)];
+    }
+
+    $minimum_notice_hours = 0;
+    if (isset($time_field['minimum_notice_hours']) && is_int($time_field['minimum_notice_hours'])) {
+      $minimum_notice_hours = max(0, $time_field['minimum_notice_hours']);
+    }
+
+    $paired_date_dmy = $paired_date->format('d/m/Y');
+    if (!$this->is_submission_slot_bookable($paired_date_dmy, $sanitized, $minimum_notice_hours, $now)) {
+      return ['error' => sprintf('%s is not available. Choose a later time.', $label)];
     }
 
     return ['value' => $sanitized];
@@ -470,7 +525,14 @@ class Zippio_Form_Validator {
    * @param int[] $enabled_days
    * @return array{value?: string, error?: string}
    */
-  private function validate_submission_date(mixed $value, array $enabled_days, bool $is_required, string $label): array {
+  private function validate_submission_date(
+    mixed $value,
+    array $enabled_days,
+    bool $is_required,
+    string $label,
+    mixed $no_same_day,
+    string $site_today
+  ): array {
     if ($this->is_empty_submission_value($value)) {
       if ($is_required) {
         return ['error' => sprintf('%s is required.', $label)];
@@ -488,13 +550,32 @@ class Zippio_Form_Validator {
       return ['error' => sprintf('%s must be a valid date.', $label)];
     }
 
-    $day_of_week = (int) $parsed->format('w');
+    $site_timezone = wp_timezone();
+    $submitted = DateTimeImmutable::createFromFormat(
+      '!d/m/Y',
+      $parsed->format('d/m/Y'),
+      $site_timezone
+    );
+    $today = DateTimeImmutable::createFromFormat('!d/m/Y', $site_today, $site_timezone);
+    if ($submitted === false || $today === false) {
+      return ['error' => sprintf('%s must be a valid date.', $label)];
+    }
+
+    if ($submitted < $today) {
+      return ['error' => sprintf('%s is not available. Choose a later date.', $label)];
+    }
+
+    if ($this->is_field_required($no_same_day) && $submitted->format('d/m/Y') === $site_today) {
+      return ['error' => sprintf('%s is not available. Choose a later date.', $label)];
+    }
+
+    $day_of_week = (int) $submitted->format('w');
     $allowed_days = is_array($enabled_days) ? $enabled_days : [1, 2, 3, 4, 5, 6, 0];
     if (!in_array($day_of_week, $allowed_days, true)) {
       return ['error' => sprintf('%s is not available on the selected day.', $label)];
     }
 
-    return ['value' => $parsed->format('d/m/Y')];
+    return ['value' => $submitted->format('d/m/Y')];
   }
 
   /**
@@ -557,28 +638,20 @@ class Zippio_Form_Validator {
     return [];
   }
 
-  /**
-   * @param array<string, mixed> $data
-   * @param array<int, array<string, mixed>> $fields
-   */
-  private function get_submission_date_day_of_week(array $data, array $fields): ?int {
-    foreach ($fields as $field) {
-      if (!is_array($field) || ($field['type'] ?? '') !== 'date' || empty($field['variable'])) {
-        continue;
-      }
-
-      $variable = $field['variable'];
-      if (!array_key_exists($variable, $data) || $this->is_empty_submission_value($data[$variable])) {
-        continue;
-      }
-
-      $parsed = $this->parse_submission_date((string) $data[$variable]);
-      if ($parsed !== null) {
-        return (int) $parsed->format('w');
-      }
+  private function is_submission_slot_bookable(
+    string $date_dmy,
+    string $time_hm,
+    int $minimum_notice_hours,
+    \DateTimeImmutable $now
+  ): bool {
+    $site_timezone = wp_timezone();
+    $earliest = $now->modify('+'.$minimum_notice_hours.' hours');
+    $slot = DateTimeImmutable::createFromFormat('!d/m/Y H:i', $date_dmy.' '.$time_hm, $site_timezone);
+    if ($slot === false) {
+      return false;
     }
 
-    return null;
+    return $slot >= $earliest;
   }
 
   /**

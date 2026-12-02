@@ -14,6 +14,7 @@ class FormValidatorTest extends TestCase {
 
   protected function setUp(): void {
     parent::setUp();
+    zippio_test_set_option('timezone_string', 'Australia/Sydney');
     $this->validator = new Zippio_Form_Validator();
   }
 
@@ -471,17 +472,23 @@ class FormValidatorTest extends TestCase {
       ],
     ];
 
+    $clock = new \DateTimeImmutable('2026-08-16 08:00:00', new \DateTimeZone('Australia/Sydney'));
+
     // 17/08/2026 is a Monday (day 1).
     $valid = $this->validator->validate_submission(
       ['appointment_date' => '17/08/2026', 'appointment_time' => '09:00'],
-      $fields
+      $fields,
+      [],
+      $clock
     );
     $this->assertTrue($valid['valid']);
 
     // 16/08/2026 is a Sunday (day 0).
     $invalid = $this->validator->validate_submission(
       ['appointment_date' => '16/08/2026', 'appointment_time' => '09:00'],
-      $fields
+      $fields,
+      [],
+      $clock
     );
     $this->assertFalse($invalid['valid']);
     $this->assertSame('Time is not available for the selected date.', $invalid['field_errors']['appointment_time']);
@@ -572,5 +579,217 @@ class FormValidatorTest extends TestCase {
 
     $this->assertFalse($result['valid']);
     $this->assertSame('Resume is required.', $result['field_errors']['resume']);
+  }
+
+  /**
+   * @param array<int, array<string, mixed>>|null $fields
+   * @param array<string, string> $expected_errors
+   *
+   * @dataProvider frozenMinimumNoticeSubmissionProvider
+   */
+  public function test_frozen_minimum_notice_submissions(
+    string $clock_time,
+    int $notice_hours,
+    bool $no_same_day,
+    array $data,
+    bool $expect_valid,
+    array $expected_errors,
+    ?array $fields = null,
+  ): void {
+    $fields ??= $this->demoBookingFields(
+      $no_same_day ? ['no_same_day' => true] : [],
+      $notice_hours > 0 ? ['minimum_notice_hours' => $notice_hours] : [],
+    );
+
+    $clock = $this->frozenClock($clock_time);
+    $result = $this->validator->validate_submission($data, $fields, [], $clock);
+
+    $this->assertSame($expect_valid, $result['valid']);
+  foreach ($expected_errors as $variable => $message) {
+      $this->assertSame($message, $result['field_errors'][$variable] ?? null);
+    }
+    if ($expected_errors === []) {
+      $this->assertSame([], $result['field_errors'] ?? []);
+    }
+  }
+
+  /**
+   * @return array<string, array<mixed>>
+   */
+  public static function frozenMinimumNoticeSubmissionProvider(): array {
+    return [
+      'row 1 past slot today' => [
+        '15:00:00', 0, false,
+        ['preferred_date' => '02/12/2026', 'preferred_time' => '09:00'],
+        false,
+        ['preferred_time' => 'Preferred Time is not available. Choose a later time.'],
+      ],
+      'row 2 tomorrow morning' => [
+        '15:00:00', 0, false,
+        ['preferred_date' => '03/12/2026', 'preferred_time' => '09:00'],
+        true,
+        [],
+      ],
+      'row 3 twenty four hour notice' => [
+        '15:00:00', 24, false,
+        ['preferred_date' => '03/12/2026', 'preferred_time' => '09:00'],
+        false,
+        ['preferred_time' => 'Preferred Time is not available. Choose a later time.'],
+      ],
+      'row 4 exact notice boundary' => [
+        '09:00:00', 24, false,
+        ['preferred_date' => '03/12/2026', 'preferred_time' => '09:00'],
+        true,
+        [],
+      ],
+      'row 5 truncate seconds' => [
+        '09:00:30', 0, false,
+        ['preferred_date' => '02/12/2026', 'preferred_time' => '09:00'],
+        true,
+        [],
+      ],
+      'row 6 no same day' => [
+        '08:00:00', 0, true,
+        ['preferred_date' => '02/12/2026'],
+        false,
+        ['preferred_date' => 'Preferred Date is not available. Choose a later date.'],
+      ],
+      'row 7 time only' => [
+        '15:00:00', 24, false,
+        ['preferred_time' => '09:00'],
+        true,
+        [],
+      ],
+      'row 8 yesterday' => [
+        '15:00:00', 0, false,
+        ['preferred_date' => '01/12/2026', 'preferred_time' => '09:00'],
+        false,
+        [
+          'preferred_date' => 'Preferred Date is not available. Choose a later date.',
+          'preferred_time' => 'Preferred Time is not available. Choose a later time.',
+        ],
+      ],
+      'row 9 weekend date' => [
+        '15:00:00', 0, false,
+        ['preferred_date' => '05/12/2026', 'preferred_time' => '09:00'],
+        false,
+        ['preferred_date' => 'Preferred Date is not available on the selected day.'],
+      ],
+      'row 10 no date field on form' => [
+        '15:00:00', 24, false,
+        ['preferred_time' => '09:00'],
+        true,
+        [],
+        [
+          [
+            'type' => 'time',
+            'label' => 'Preferred Time',
+            'variable' => 'preferred_time',
+            'options' => [
+              ['value' => '09:00', 'note' => '', 'enabled_days' => [1, 2, 3, 4, 5]],
+            ],
+          ],
+        ],
+      ],
+      'row 11 unpaired date saved' => [
+        '08:00:00', 0, false,
+        ['first_date' => '02/12/2026'],
+        true,
+        [],
+        [
+          [
+            'type' => 'date',
+            'label' => 'First',
+            'variable' => 'first_date',
+            'enabled_days' => [1, 2, 3, 4, 5],
+          ],
+          [
+            'type' => 'date',
+            'label' => 'Second',
+            'variable' => 'second_date',
+            'enabled_days' => [1, 2, 3, 4, 5],
+          ],
+          [
+            'type' => 'time',
+            'label' => 'Preferred Time',
+            'variable' => 'preferred_time',
+            'options' => [
+              ['value' => '09:00', 'note' => '', 'enabled_days' => [1, 2, 3, 4, 5]],
+            ],
+            'date_variable' => 'second_date',
+          ],
+        ],
+      ],
+      'row 12 stale date variable' => [
+        '15:00:00', 0, false,
+        ['preferred_date' => '02/12/2026', 'preferred_time' => '09:00'],
+        false,
+        ['preferred_time' => 'Preferred Time is not available. Choose a later time.'],
+        [
+          [
+            'type' => 'date',
+            'label' => 'Preferred Date',
+            'variable' => 'preferred_date',
+            'enabled_days' => [1, 2, 3, 4, 5],
+          ],
+          [
+            'type' => 'time',
+            'label' => 'Preferred Time',
+            'variable' => 'preferred_time',
+            'options' => [
+              ['value' => '09:00', 'note' => '', 'enabled_days' => [1, 2, 3, 4, 5]],
+            ],
+            'date_variable' => 'removed_date',
+          ],
+        ],
+      ],
+    ];
+  }
+
+  public function test_validate_submission_skips_notice_when_paired_date_empty(): void {
+    $fields = $this->demoBookingFields();
+    $clock = $this->frozenClock('15:00:00');
+
+    $result = $this->validator->validate_submission(
+      ['preferred_time' => '09:00'],
+      $fields,
+      [],
+      $clock
+    );
+
+    $this->assertTrue($result['valid']);
+    $this->assertSame('09:00', $result['data']['preferred_time']);
+  }
+
+  /**
+   * @param array<string, mixed> $date_overrides
+   * @param array<string, mixed> $time_overrides
+   * @return array<int, array<string, mixed>>
+   */
+  private function demoBookingFields(array $date_overrides = [], array $time_overrides = []): array {
+    $date = array_merge([
+      'type' => 'date',
+      'label' => 'Preferred Date',
+      'variable' => 'preferred_date',
+      'enabled_days' => [1, 2, 3, 4, 5],
+      'is_required' => false,
+    ], $date_overrides);
+
+    $time = array_merge([
+      'type' => 'time',
+      'label' => 'Preferred Time',
+      'variable' => 'preferred_time',
+      'is_required' => false,
+      'options' => [
+        ['value' => '09:00', 'note' => '', 'enabled_days' => [1, 2, 3, 4, 5]],
+        ['value' => '13:00', 'note' => '', 'enabled_days' => [1, 2, 3, 4, 5]],
+      ],
+    ], $time_overrides);
+
+    return [$date, $time];
+  }
+
+  private function frozenClock(string $time): \DateTimeImmutable {
+    return new \DateTimeImmutable('2026-12-02 '.$time, new \DateTimeZone('Australia/Sydney'));
   }
 }

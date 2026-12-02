@@ -2147,3 +2147,38 @@ function zippio_send_ajax_error(string $context, $detail, ?int $http_status = nu
 
   wp_send_json_error($response, $http_status ?? 500);
 }
+
+/**
+ * Resolve which date field variable a time field pairs with for booking rules.
+ *
+ * @param array<int, array<string, mixed>> $fields
+ * @param array<string, mixed> $time_field
+ */
+function zippio_time_field_paired_date_variable(array $fields, array $time_field): ?string {
+  $date_variables = [];
+
+  foreach ($fields as $field) {
+    if (!is_array($field) || ($field['type'] ?? '') !== 'date') {
+      continue;
+    }
+
+    if (!isset($field['variable']) || !is_string($field['variable']) || $field['variable'] === '') {
+      continue;
+    }
+
+    $date_variables[] = $field['variable'];
+  }
+
+  if ($date_variables === []) {
+    return null;
+  }
+
+  if (isset($time_field['date_variable']) && is_string($time_field['date_variable'])) {
+    $candidate = sanitize_key($time_field['date_variable']);
+    if ($candidate !== '' && in_array($candidate, $date_variables, true)) {
+      return $candidate;
+    }
+  }
+
+  return $date_variables[0];
+}
