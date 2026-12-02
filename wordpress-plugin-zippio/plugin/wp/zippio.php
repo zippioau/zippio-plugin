@@ -19,6 +19,8 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 define('ZIPPIO_VERSION', '1.0.5');
+define('ZIPPIO_MIN_WORDPRESS_VERSION', '6.7.2');
+define('ZIPPIO_MIN_PHP_VERSION', '8.2');
 define('ZIPPIO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ZIPPIO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('ZIPPIO_PLUGIN_FILE', __FILE__);
@@ -97,6 +99,19 @@ if (!defined('ZIPPIO_ENCRYPTION_KEY')) {
     'ZIPPIO_ENCRYPTION_KEY',
     ($zippio_encryption_key !== false && $zippio_encryption_key !== '')
       ? $zippio_encryption_key
+      : '',
+  );
+}
+
+if (!defined('ZIPPIO_INSTALL_CHECKOUT_URL')) {
+  $zippio_install_checkout_url = getenv('ZIPPIO_INSTALL_CHECKOUT_URL');
+  $zippio_install_checkout_url_trimmed = is_string($zippio_install_checkout_url)
+    ? trim($zippio_install_checkout_url)
+    : '';
+  define(
+    'ZIPPIO_INSTALL_CHECKOUT_URL',
+    ($zippio_install_checkout_url !== false && $zippio_install_checkout_url_trimmed !== '')
+      ? $zippio_install_checkout_url_trimmed
       : '',
   );
 }

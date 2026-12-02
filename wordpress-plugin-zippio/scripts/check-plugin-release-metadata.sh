@@ -24,6 +24,14 @@ plugin_requires_wp=$(extract_plugin_header "Requires at least")
 plugin_requires_php=$(extract_plugin_header "Requires PHP")
 readme_requires_wp=$(extract_readme_field "Requires at least")
 readme_requires_php=$(extract_readme_field "Requires PHP")
+define_min_wp=$(
+  grep "define('ZIPPIO_MIN_WORDPRESS_VERSION'" "$PLUGIN_FILE" \
+    | sed -n "s/.*'\([^']*\)'.*/\1/p" | head -1
+)
+define_min_php=$(
+  grep "define('ZIPPIO_MIN_PHP_VERSION'" "$PLUGIN_FILE" \
+    | sed -n "s/.*'\([^']*\)'.*/\1/p" | head -1
+)
 
 errors=0
 
@@ -52,6 +60,10 @@ if [ -z "$plugin_requires_php" ] || [ -z "$readme_requires_php" ]; then
   fail "Could not read Requires PHP from plugin header and readme.txt"
 fi
 
+if [ -z "$define_min_wp" ] || [ -z "$define_min_php" ]; then
+  fail "Could not read ZIPPIO_MIN_WORDPRESS_VERSION or ZIPPIO_MIN_PHP_VERSION from $PLUGIN_FILE"
+fi
+
 if [ "$plugin_version" != "$define_version" ]; then
   fail "Version mismatch: plugin header has '$plugin_version', ZIPPIO_VERSION is '$define_version'"
 fi
@@ -66,6 +78,22 @@ fi
 
 if [ "$plugin_requires_php" != "$readme_requires_php" ]; then
   fail "Requires PHP mismatch: plugin header has '$plugin_requires_php', readme.txt has '$readme_requires_php'"
+fi
+
+if [ "$plugin_requires_wp" != "$define_min_wp" ]; then
+  fail "Requires at least mismatch: plugin header has '$plugin_requires_wp', ZIPPIO_MIN_WORDPRESS_VERSION is '$define_min_wp'"
+fi
+
+if [ "$readme_requires_wp" != "$define_min_wp" ]; then
+  fail "Requires at least mismatch: readme.txt has '$readme_requires_wp', ZIPPIO_MIN_WORDPRESS_VERSION is '$define_min_wp'"
+fi
+
+if [ "$plugin_requires_php" != "$define_min_php" ]; then
+  fail "Requires PHP mismatch: plugin header has '$plugin_requires_php', ZIPPIO_MIN_PHP_VERSION is '$define_min_php'"
+fi
+
+if [ "$readme_requires_php" != "$define_min_php" ]; then
+  fail "Requires PHP mismatch: readme.txt has '$readme_requires_php', ZIPPIO_MIN_PHP_VERSION is '$define_min_php'"
 fi
 
 if [ "$errors" -gt 0 ]; then
