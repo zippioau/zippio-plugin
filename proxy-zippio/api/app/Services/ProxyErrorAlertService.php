@@ -46,7 +46,7 @@ class ProxyErrorAlertService
       return;
     }
 
-    $requestId ??= (string) Str::uuid();
+    $requestId = $this->resolveRequestId($requestId);
     $redactedMessage = ProxyErrorAlertRedactor::redact($safeMessage);
 
     Log::error('Proxy external failure', [
@@ -85,6 +85,21 @@ class ProxyErrorAlertService
   public function throttleCacheKey(string $endpoint, string $failureClass): string
   {
     return 'proxy_error_alert:'.hash('sha256', $endpoint.'|'.$failureClass);
+  }
+
+  private function resolveRequestId(?string $requestId): string
+  {
+    if (is_string($requestId) && $requestId !== '') {
+      return $requestId;
+    }
+
+    $fromRequest = request()->attributes->get('proxy_alert_request_id');
+
+    if (is_string($fromRequest) && $fromRequest !== '') {
+      return $fromRequest;
+    }
+
+    return (string) Str::uuid();
   }
 
   private function mailIsConfigured(): bool

@@ -17,6 +17,11 @@ beforeEach(function () {
   Notification::fake();
 });
 
+afterEach(function () {
+  Mockery::close();
+  Notification::fake();
+});
+
 function configureProxyAlertRecipients(): ProxyAlertSetting
 {
   $settings = ProxyAlertSetting::current();
@@ -43,7 +48,8 @@ describe('ProxyErrorAlertService', function () {
     Notification::assertSentOnDemand(
       ProxyErrorAlertNotification::class,
       function (ProxyErrorAlertNotification $notification, array $channels, object $notifiable) {
-        return $notification->failureClass === 'http_5xx'
+        return ($notifiable->routes['mail'] ?? null) === ['ops-one@example.com', 'ops-two@example.com']
+          && $notification->failureClass === 'http_5xx'
           && $notification->endpoint === 'proxy/google/autocomplete'
           && $notification->requestId === 'req-1';
       }
@@ -118,10 +124,52 @@ describe('ProxyErrorAlertService', function () {
     $service = app(ProxyErrorAlertService::class);
     $key = $service->throttleCacheKey('proxy/google/autocomplete', 'http_5xx');
 
-    Notification::shouldReceive('route')->andThrow(new RuntimeException('queue failed'));
+    Notification::swap(new class
+    {
+      public function route($channel, $recipients)
+      {
+        throw new RuntimeException('queue failed');
+      }
+    });
 
-    $service->maybeNotify('proxy/google/autocomplete', 'http_5xx', 'Failure', 'req-1');
+    try {
+      $service->maybeNotify('proxy/google/autocomplete', 'http_5xx', 'Failure', 'req-1');
+    } finally {
+      Notification::fake();
+    }
 
     expect(Cache::has($key))->toBeFalse();
+  });
+
+  it('logs redacted safe message context without secret fixtures', function () {
+    Log::spy();
+    Config::set('mail.default', 'array');
+    configureProxyAlertRecipients();
+
+    $fixture = implode(' ', [
+      'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
+      'AIzaSyDummydummykeydummykeydummy01',
+      'client_secret=super-secret-value',
+      'code=oauth-auth-code-value',
+      'refresh_token=long-refresh-token-value',
+    ]);
+
+    app(ProxyErrorAlertService::class)->maybeNotify(
+      'proxy/google/place-details',
+      'http_5xx',
+      $fixture,
+      'req-log-1',
+    );
+
+    Log::shouldHaveReceived('error')
+      ->with('Proxy external failure', \Mockery::on(function (array $context) {
+        return $context['request_id'] === 'req-log-1'
+          && $context['endpoint'] === 'proxy/google/place-details'
+          && $context['failure_class'] === 'http_5xx'
+          && str_contains($context['safe_message'], 'Bearer [REDACTED]')
+          && ! str_contains($context['safe_message'], 'super-secret-value')
+          && ! str_contains($context['safe_message'], 'oauth-auth-code-value');
+      }))
+      ->once();
   });
 });
