@@ -60,8 +60,8 @@ describe('booking slot rules', () => {
     expect(isSlotBookable(2026, 12, 3, '09:00', 24, now)).toBe(false);
     expect(isSlotBookable(2026, 12, 3, '13:00', 24, now)).toBe(false);
     expect(calendarSelectable(2026, 12, 3, 24, false, now)).toBe(false);
-    expect(isSlotBookable(2026, 12, 5, '09:00', 24, now)).toBe(true);
-    expect(calendarSelectable(2026, 12, 5, 24, false, now)).toBe(true);
+    expect(isSlotBookable(2026, 12, 4, '09:00', 24, now)).toBe(true);
+    expect(calendarSelectable(2026, 12, 4, 24, false, now)).toBe(true);
   });
 
   it('matches row 4 twenty four hour boundary', () => {
