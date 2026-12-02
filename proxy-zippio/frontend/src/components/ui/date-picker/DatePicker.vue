@@ -106,7 +106,7 @@ const handleDateSelect = (value: any) => {
   <Popover v-model:open="isOpen" class="ui-date-picker">
     <PopoverTrigger as-child>
       <Button
-        variant="outline"
+        variant="secondary-outline"
         :class="[
           'ui-date-picker__trigger',
           !props.modelValue && 'ui-date-picker__trigger--placeholder',

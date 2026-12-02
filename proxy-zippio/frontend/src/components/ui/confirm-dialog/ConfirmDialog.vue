@@ -43,12 +43,12 @@ const emit = defineEmits<{
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel as-child>
-          <Button variant="gray-outline" :disabled="props.loading">
+          <Button variant="secondary-outline" :disabled="props.loading">
             {{ props.cancelLabel }}
           </Button>
         </AlertDialogCancel>
         <AlertDialogAction as-child>
-          <Button variant="black" @click="emit('confirm')" :disabled="props.loading">
+          <Button variant="primary" @click="emit('confirm')" :disabled="props.loading">
             <Spinner v-if="props.loading" />
             {{ props.confirmLabel }}
           </Button>

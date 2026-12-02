@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<{
   >
     <slot />
     <DialogClose v-if="showCloseButton" as-child>
-      <Button variant="outline">Close</Button>
+      <Button variant="secondary-outline">Close</Button>
     </DialogClose>
   </div>
 </template>

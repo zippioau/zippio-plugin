@@ -18,7 +18,7 @@ const forwardedProps = useForwardProps(delegatedProps);
   <RangeCalendarPrev
     data-slot="range-calendar-prev-button"
     :class="[
-      buttonVariants({ variant: 'outline' }),
+      buttonVariants({ variant: 'secondary-outline' }),
       'ui-range-calendar__prev-button',
       props.class,
     ]"

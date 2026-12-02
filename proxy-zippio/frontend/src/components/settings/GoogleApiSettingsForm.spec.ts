@@ -94,7 +94,10 @@ describe('GoogleApiSettingsForm', () => {
     const submitEvents = wrapper.emitted('submit');
     expect(submitEvents).toBeTruthy();
 
-    const submit = submitEvents?.[0]?.[0] as { payload: { places_enabled?: boolean } };
+    const submit = submitEvents?.[0]?.[0] as {
+      payload: { places_enabled?: boolean };
+      billingCredentialsFile: File | null;
+    };
     expect(submit.payload.places_enabled).toBe(false);
     expect(submit.billingCredentialsFile).toBeNull();
   });

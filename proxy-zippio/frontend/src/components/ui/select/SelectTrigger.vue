@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<SelectTriggerProps & {
   size?: SelectTriggerVariants['size'];
   class?: HTMLAttributes['class'];
 }>(), {
-  size: 'default',
+  size: 'md',
 });
 
 const delegatedProps = reactiveOmit(props, 'class', 'size');

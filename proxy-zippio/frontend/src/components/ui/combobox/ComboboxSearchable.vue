@@ -61,7 +61,7 @@ const filteredOptions = computed(() => {
   <Combobox :model-value="modelValue" @update:model-value="onChange">
     <ComboboxAnchor as-child>
       <ComboboxTrigger as-child class="w-full text-overflow-ellipsis overflow-hidden">
-        <Button variant="outline" class="justify-between">
+        <Button variant="secondary-outline" class="justify-between">
           <span v-if="modelValue" class="text-left truncate">{{ modelValue.name }}</span>
           <span v-else class="text-muted-foreground">{{ placeholder }}</span>
           <svg-icon type="mdi" :path="mdiChevronDown" class="size-4 text-muted-foreground opacity-50" />

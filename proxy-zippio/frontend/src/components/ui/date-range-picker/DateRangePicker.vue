@@ -34,7 +34,7 @@ const firstDayOfWeek = 0;
   <Popover>
     <PopoverTrigger as-child>
       <Button
-        variant="outline"
+        variant="secondary-outline"
         class="ui-date-range-picker__trigger"
         :class="{ 'ui-date-range-picker__trigger--empty': !value }"
       >
