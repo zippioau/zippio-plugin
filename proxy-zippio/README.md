@@ -21,6 +21,8 @@ make init   # build images, install deps, migrate, seed, passport keys
 make up     # start containers in background
 ```
 
+`make up` also starts `api-queue-listen`, a local-only queue listener (`php artisan queue:listen`) that drains the default database queue (registration mail, billing alerts, proxy error alerts). Production deployments keep their existing queue workers.
+
 Open the app:
 
 | Service | URL |
