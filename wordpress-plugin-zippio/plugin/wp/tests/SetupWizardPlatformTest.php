@@ -15,42 +15,41 @@ final class SetupWizardPlatformTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
     $this->plugin_main_file = dirname(__DIR__).'/zippio.php';
-    $this->ensure_minimum_constants_from_plugin_file();
   }
 
   private function setUpForBootstrapEnvTests(): void {
     require_once __DIR__.'/support/freemius-bootstrap.php';
   }
 
-  private function ensure_minimum_constants_from_plugin_file(): void {
+  /**
+   * @return array{wordpress: string, php: string}
+   */
+  private function minimum_versions_from_plugin_source(): array {
     $source = file_get_contents($this->plugin_main_file);
     $this->assertIsString($source);
+    $this->assertMatchesRegularExpression(
+      "/define\\('ZIPPIO_MIN_WORDPRESS_VERSION',\\s*'([^']+)'\\)/",
+      $source,
+    );
+    $this->assertMatchesRegularExpression(
+      "/define\\('ZIPPIO_MIN_PHP_VERSION',\\s*'([^']+)'\\)/",
+      $source,
+    );
+    preg_match(
+      "/define\\('ZIPPIO_MIN_WORDPRESS_VERSION',\\s*'([^']+)'\\)/",
+      $source,
+      $wp_matches,
+    );
+    preg_match(
+      "/define\\('ZIPPIO_MIN_PHP_VERSION',\\s*'([^']+)'\\)/",
+      $source,
+      $php_matches,
+    );
 
-    if (!defined('ZIPPIO_MIN_WORDPRESS_VERSION')) {
-      $this->assertMatchesRegularExpression(
-        "/define\\('ZIPPIO_MIN_WORDPRESS_VERSION',\\s*'([^']+)'\\)/",
-        $source,
-      );
-      preg_match(
-        "/define\\('ZIPPIO_MIN_WORDPRESS_VERSION',\\s*'([^']+)'\\)/",
-        $source,
-        $matches,
-      );
-      define('ZIPPIO_MIN_WORDPRESS_VERSION', $matches[1]);
-    }
-
-    if (!defined('ZIPPIO_MIN_PHP_VERSION')) {
-      $this->assertMatchesRegularExpression(
-        "/define\\('ZIPPIO_MIN_PHP_VERSION',\\s*'([^']+)'\\)/",
-        $source,
-      );
-      preg_match(
-        "/define\\('ZIPPIO_MIN_PHP_VERSION',\\s*'([^']+)'\\)/",
-        $source,
-        $matches,
-      );
-      define('ZIPPIO_MIN_PHP_VERSION', $matches[1]);
-    }
+    return [
+      'wordpress' => $wp_matches[1],
+      'php' => $php_matches[1],
+    ];
   }
 
   private function extract_plugin_docblock_header(string $field): string {
@@ -65,15 +64,17 @@ final class SetupWizardPlatformTest extends TestCase {
   }
 
   public function test_plugin_header_requires_at_least_matches_minimum_constant(): void {
+    $minimums = $this->minimum_versions_from_plugin_source();
     $this->assertSame(
-      ZIPPIO_MIN_WORDPRESS_VERSION,
+      $minimums['wordpress'],
       $this->extract_plugin_docblock_header('Requires at least'),
     );
   }
 
   public function test_plugin_header_requires_php_matches_minimum_constant(): void {
+    $minimums = $this->minimum_versions_from_plugin_source();
     $this->assertSame(
-      ZIPPIO_MIN_PHP_VERSION,
+      $minimums['php'],
       $this->extract_plugin_docblock_header('Requires PHP'),
     );
   }
@@ -83,15 +84,16 @@ final class SetupWizardPlatformTest extends TestCase {
   }
 
   public function test_minimum_constants_match_readme_requires_fields(): void {
+    $minimums = $this->minimum_versions_from_plugin_source();
     $readme = file_get_contents(dirname(__DIR__).'/readme.txt');
     $this->assertIsString($readme);
 
     $this->assertMatchesRegularExpression(
-      '/^Requires at least:\s*'.preg_quote(ZIPPIO_MIN_WORDPRESS_VERSION, '/').'\s*$/m',
+      '/^Requires at least:\s*'.preg_quote($minimums['wordpress'], '/').'\s*$/m',
       $readme,
     );
     $this->assertMatchesRegularExpression(
-      '/^Requires PHP:\s*'.preg_quote(ZIPPIO_MIN_PHP_VERSION, '/').'\s*$/m',
+      '/^Requires PHP:\s*'.preg_quote($minimums['php'], '/').'\s*$/m',
       $readme,
     );
   }
