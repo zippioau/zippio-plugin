@@ -34,8 +34,7 @@ describe('Proxy alert settings admin API', function () {
       ->assertJsonStructure([
         'data' => [
           'id',
-          'recipient_one',
-          'recipient_two',
+          'recipients',
           'throttle_minutes',
           'updated_at',
         ],
@@ -46,8 +45,7 @@ describe('Proxy alert settings admin API', function () {
     actingAsApiUser(createApiUser(['operator']));
 
     $this->putJson('/api/proxy-alert-settings', [
-      'recipient_one' => 'ops-one@example.com',
-      'recipient_two' => 'ops-two@example.com',
+      'recipients' => ['ops-one@example.com'],
       'throttle_minutes' => 30,
     ])->assertForbidden();
   });
@@ -56,42 +54,50 @@ describe('Proxy alert settings admin API', function () {
     actingAsApiUser(createApiUser(['admin']));
 
     $response = $this->putJson('/api/proxy-alert-settings', [
-      'recipient_one' => 'ops-one@example.com',
-      'recipient_two' => 'ops-two@example.com',
+      'recipients' => ['ops-one@example.com', 'ops-two@example.com'],
       'throttle_minutes' => 30,
     ]);
 
     $response->assertOk()
-      ->assertJsonPath('data.recipient_one', 'ops-one@example.com')
-      ->assertJsonPath('data.recipient_two', 'ops-two@example.com')
+      ->assertJsonPath('data.recipients', ['ops-one@example.com', 'ops-two@example.com'])
       ->assertJsonPath('data.throttle_minutes', 30);
 
     $settings = ProxyAlertSetting::current();
-    expect($settings->recipient_one)->toBe('ops-one@example.com')
-      ->and($settings->recipient_two)->toBe('ops-two@example.com')
+    expect($settings->configuredRecipientEmails())->toBe(['ops-one@example.com', 'ops-two@example.com'])
       ->and($settings->throttle_minutes)->toBe(30);
+  });
+
+  it('accepts a single recipient', function () {
+    actingAsApiUser(createApiUser(['admin']));
+
+    $response = $this->putJson('/api/proxy-alert-settings', [
+      'recipients' => ['solo@example.com'],
+      'throttle_minutes' => 45,
+    ]);
+
+    $response->assertOk()
+      ->assertJsonPath('data.recipients', ['solo@example.com']);
+
+    expect(ProxyAlertSetting::current()->configuredRecipientEmails())->toBe(['solo@example.com']);
   });
 
   it('validates recipient emails and throttle bounds', function () {
     actingAsApiUser(createApiUser(['admin']));
 
     $this->putJson('/api/proxy-alert-settings', [
-      'recipient_one' => 'not-an-email',
-      'recipient_two' => 'ops-one@example.com',
+      'recipients' => ['not-an-email'],
       'throttle_minutes' => 0,
     ])->assertUnprocessable()
-      ->assertJsonValidationErrors(['recipient_one', 'throttle_minutes']);
+      ->assertJsonValidationErrors(['recipients.0', 'throttle_minutes']);
 
     $this->putJson('/api/proxy-alert-settings', [
-      'recipient_one' => 'ops-one@example.com',
-      'recipient_two' => 'ops-one@example.com',
+      'recipients' => ['ops-one@example.com', 'ops-one@example.com'],
       'throttle_minutes' => 30,
     ])->assertUnprocessable()
-      ->assertJsonValidationErrors(['recipient_two']);
+      ->assertJsonValidationErrors(['recipients.1']);
 
     $this->putJson('/api/proxy-alert-settings', [
-      'recipient_one' => 'ops-one@example.com',
-      'recipient_two' => 'ops-two@example.com',
+      'recipients' => ['ops-one@example.com'],
       'throttle_minutes' => 2000,
     ])->assertUnprocessable()
       ->assertJsonValidationErrors(['throttle_minutes']);
@@ -102,8 +108,7 @@ describe('Proxy alert settings admin API', function () {
     actingAsApiUser(createApiUser(['admin']));
 
     $this->putJson('/api/proxy-alert-settings', [
-      'recipient_one' => 'ops-one@example.com',
-      'recipient_two' => 'ops-two@example.com',
+      'recipients' => ['ops-one@example.com', 'ops-two@example.com'],
       'throttle_minutes' => 60,
     ])->assertOk();
 
@@ -126,8 +131,7 @@ describe('Proxy alert settings admin API', function () {
     actingAsApiUser(createApiUser(['admin']));
 
     $this->putJson('/api/proxy-alert-settings', [
-      'recipient_one' => 'ops-one@example.com',
-      'recipient_two' => 'ops-two@example.com',
+      'recipients' => ['ops-one@example.com'],
       'throttle_minutes' => 60,
     ]);
 

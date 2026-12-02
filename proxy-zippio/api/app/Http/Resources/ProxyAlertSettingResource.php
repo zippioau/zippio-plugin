@@ -15,8 +15,7 @@ class ProxyAlertSettingResource extends JsonResource
 
     return [
       'id' => $settings->id,
-      'recipient_one' => $settings->recipient_one,
-      'recipient_two' => $settings->recipient_two,
+      'recipients' => $settings->configuredRecipientEmails(),
       'throttle_minutes' => $settings->throttle_minutes,
       'updated_at' => $settings->updated_at?->toIso8601String(),
     ];

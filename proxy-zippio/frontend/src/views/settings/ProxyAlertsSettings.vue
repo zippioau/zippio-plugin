@@ -51,7 +51,7 @@ const onForceTest = async () => {
   try {
     const response = await proxyAlertSettingsService.test();
     if (response.sent) {
-      rootStore.setNotify({ type: 'success', message: 'Test alert queued to both recipients' });
+      rootStore.setNotify({ type: 'success', message: 'Test alert queued to configured recipients' });
       return;
     }
 

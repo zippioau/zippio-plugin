@@ -242,8 +242,7 @@ describe('ServiceM8 external OAuth', function () {
       fakeFreemiusApiForInstall();
 
       $settings = ProxyAlertSetting::current();
-      $settings->recipient_one = 'ops-one@example.com';
-      $settings->recipient_two = 'ops-two@example.com';
+      $settings->recipients = ['ops-one@example.com', 'ops-two@example.com'];
       $settings->save();
     });
 

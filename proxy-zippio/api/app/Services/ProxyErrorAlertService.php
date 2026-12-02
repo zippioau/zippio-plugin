@@ -25,10 +25,9 @@ class ProxyErrorAlertService
     ?string $requestId = null,
   ): bool {
     $settings = ProxyAlertSetting::current();
-    $recipientOne = is_string($settings->recipient_one) ? trim($settings->recipient_one) : '';
-    $recipientTwo = is_string($settings->recipient_two) ? trim($settings->recipient_two) : '';
+    $recipients = $settings->configuredRecipientEmails();
 
-    if ($recipientOne === '' || $recipientTwo === '') {
+    if ($recipients === []) {
       return false;
     }
 
@@ -59,7 +58,7 @@ class ProxyErrorAlertService
     $occurredAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
     try {
-      Notification::route('mail', [$recipientOne, $recipientTwo])->notify(
+      Notification::route('mail', $recipients)->notify(
         new ProxyErrorAlertNotification(
           $requestId,
           $endpoint,
@@ -89,13 +88,9 @@ class ProxyErrorAlertService
     return $this->mailIsConfigured();
   }
 
-  public function hasBothRecipientsConfigured(): bool
+  public function hasRecipientsConfigured(): bool
   {
-    $settings = ProxyAlertSetting::current();
-    $recipientOne = is_string($settings->recipient_one) ? trim($settings->recipient_one) : '';
-    $recipientTwo = is_string($settings->recipient_two) ? trim($settings->recipient_two) : '';
-
-    return $recipientOne !== '' && $recipientTwo !== '';
+    return ProxyAlertSetting::current()->configuredRecipientEmails() !== [];
   }
 
   public function throttleCacheKey(string $endpoint, string $failureClass): string

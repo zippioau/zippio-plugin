@@ -4,7 +4,7 @@
 
 Operators can configure proxy failure email alerts from **Settings → Proxy alerts** in the admin SPA.
 
-- **Recipients:** two required operator inboxes; both receive the same queued message on one mail route.
+- **Recipients:** one or more operator inboxes (at least one required); all configured addresses receive the same queued message on one mail route.
 - **Throttle:** duplicate failures share a cache key per endpoint and failure class; the default window is 60 minutes (configurable from 1–1440 minutes).
 - **Failure classes:** `http_5xx` and `unhandled_exception` on external Google Places and ServiceM8 routes; `oauth_failure` when ServiceM8 authorization is rejected or code exchange fails; `test` from the force-test button.
 - **Content:** emails include timestamp, endpoint, failure class, redacted safe message, and request ID — never OAuth codes, tokens, or upstream bodies.

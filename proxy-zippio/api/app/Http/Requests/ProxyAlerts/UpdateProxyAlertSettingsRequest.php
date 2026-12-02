@@ -14,8 +14,8 @@ class UpdateProxyAlertSettingsRequest extends ApiFormRequest
   public function rules(): array
   {
     return [
-      'recipient_one' => ['required', 'email', 'max:255'],
-      'recipient_two' => ['required', 'email', 'max:255', 'different:recipient_one'],
+      'recipients' => ['required', 'array', 'min:1', 'max:10'],
+      'recipients.*' => ['required', 'email', 'max:255', 'distinct'],
       'throttle_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
     ];
   }

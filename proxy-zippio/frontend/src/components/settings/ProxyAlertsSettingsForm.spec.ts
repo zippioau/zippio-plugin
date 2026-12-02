@@ -10,8 +10,7 @@ vi.mock('@/lib/translations', () => ({
 function buildSettings(overrides: Partial<ProxyAlertSettings> = {}): ProxyAlertSettings {
   return {
     id: 1,
-    recipient_one: 'ops-one@example.com',
-    recipient_two: 'ops-two@example.com',
+    recipients: ['ops-one@example.com', 'ops-two@example.com'],
     throttle_minutes: 60,
     updated_at: '2026-01-01T00:00:00+00:00',
     ...overrides,
@@ -28,16 +27,16 @@ async function submitMountedForm(wrapper: VueWrapper): Promise<void> {
 }
 
 describe('ProxyAlertsSettingsForm', () => {
-  it('does not submit when recipient one is missing', async () => {
+  it('does not submit when the primary recipient is missing', async () => {
     const wrapper = mount(ProxyAlertsSettingsForm, {
-      props: { initialData: buildSettings({ recipient_one: null }) },
+      props: { initialData: buildSettings({ recipients: [] }) },
     });
 
-    await wrapper.find('input[placeholder="ops-one@example.com"]').setValue('');
+    await wrapper.find('input[type="email"]').setValue('');
     await submitMountedForm(wrapper);
 
     expect(wrapper.emitted('submit')).toBeUndefined();
-    expect(wrapper.text()).toContain('Enter a valid email for recipient one');
+    expect(wrapper.text()).toContain('Enter a valid email address');
   });
 
   it('does not submit when recipients match', async () => {
@@ -45,11 +44,25 @@ describe('ProxyAlertsSettingsForm', () => {
       props: { initialData: buildSettings() },
     });
 
-    await wrapper.find('input[placeholder="ops-two@example.com"]').setValue('ops-one@example.com');
+    const emailInputs = wrapper.findAll('input[type="email"]');
+    await emailInputs[1].setValue('ops-one@example.com');
     await submitMountedForm(wrapper);
 
     expect(wrapper.emitted('submit')).toBeUndefined();
-    expect(wrapper.text()).toContain('Recipient two must differ from recipient one');
+    expect(wrapper.text()).toContain('Each recipient must be unique');
+  });
+
+  it('allows a single recipient without a second field', async () => {
+    const wrapper = mount(ProxyAlertsSettingsForm, {
+      props: { initialData: buildSettings({ recipients: ['solo@example.com'] }) },
+    });
+
+    expect(wrapper.findAll('input[type="email"]')).toHaveLength(1);
+
+    await submitMountedForm(wrapper);
+
+    const submit = wrapper.emitted('submit')?.[0]?.[0] as { payload: { recipients: string[] } };
+    expect(submit.payload.recipients).toEqual(['solo@example.com']);
   });
 
   it('does not submit when throttle is zero', async () => {
@@ -57,8 +70,7 @@ describe('ProxyAlertsSettingsForm', () => {
       props: { initialData: buildSettings() },
     });
 
-    const throttleInput = wrapper.find('input[type="number"]');
-    await throttleInput.setValue(0);
+    await wrapper.find('input[type="number"]').setValue(0);
     await submitMountedForm(wrapper);
 
     expect(wrapper.emitted('submit')).toBeUndefined();
@@ -70,22 +82,21 @@ describe('ProxyAlertsSettingsForm', () => {
       props: { initialData: buildSettings() },
     });
 
-    await wrapper.find('input[placeholder="ops-one@example.com"]').setValue('alerts-a@example.com');
-    await wrapper.find('input[placeholder="ops-two@example.com"]').setValue('alerts-b@example.com');
+    const emailInputs = wrapper.findAll('input[type="email"]');
+    await emailInputs[0].setValue('alerts-a@example.com');
+    await emailInputs[1].setValue('alerts-b@example.com');
     await wrapper.find('input[type="number"]').setValue(120);
     await submitMountedForm(wrapper);
 
     const submit = wrapper.emitted('submit')?.[0]?.[0] as {
       payload: {
-        recipient_one: string;
-        recipient_two: string;
+        recipients: string[];
         throttle_minutes: number;
       };
     };
 
     expect(submit.payload).toEqual({
-      recipient_one: 'alerts-a@example.com',
-      recipient_two: 'alerts-b@example.com',
+      recipients: ['alerts-a@example.com', 'alerts-b@example.com'],
       throttle_minutes: 120,
     });
   });

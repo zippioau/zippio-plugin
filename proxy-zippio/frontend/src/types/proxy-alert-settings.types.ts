@@ -1,23 +1,21 @@
-export type ProxyAlertSettings = {
+export interface ProxyAlertSettings {
   id: number;
-  recipient_one: string | null;
-  recipient_two: string | null;
+  recipients: string[];
   throttle_minutes: number;
   updated_at: string | null;
-};
+}
 
-export type UpdateProxyAlertSettingsPayload = {
-  recipient_one: string;
-  recipient_two: string;
+export interface UpdateProxyAlertSettingsPayload {
+  recipients: string[];
   throttle_minutes: number;
-};
+}
 
-export type ProxyAlertSettingsFormSubmit = {
+export interface ProxyAlertSettingsFormSubmit {
   payload: UpdateProxyAlertSettingsPayload;
-};
+}
 
-export type ProxyAlertTestResponse = {
+export interface ProxyAlertTestResponse {
   success: boolean;
   sent: boolean;
   message?: string;
-};
+}

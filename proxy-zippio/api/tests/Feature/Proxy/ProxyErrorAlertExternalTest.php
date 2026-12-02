@@ -18,8 +18,7 @@ describe('Proxy error alerts on external routes', function () {
     Config::set('mail.default', 'array');
 
     $settings = ProxyAlertSetting::current();
-    $settings->recipient_one = 'ops-one@example.com';
-    $settings->recipient_two = 'ops-two@example.com';
+    $settings->recipients = ['ops-one@example.com', 'ops-two@example.com'];
     $settings->throttle_minutes = 60;
     $settings->save();
   });

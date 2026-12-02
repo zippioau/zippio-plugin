@@ -48,10 +48,10 @@ class ProxyAlertSettingController extends Controller
     $settings = app(ProxyAlertSettingsService::class)->current();
     $this->authorize('update', $settings);
 
-    if (! $alertService->hasBothRecipientsConfigured() || ! $alertService->mailIsConfiguredForAlerts()) {
+    if (! $alertService->hasRecipientsConfigured() || ! $alertService->mailIsConfiguredForAlerts()) {
       return response()->json([
         'success' => false,
-        'message' => 'Configure both recipient emails and outbound mail before sending a test alert.',
+        'message' => 'Configure at least one recipient email and outbound mail before sending a test alert.',
       ], 422);
     }
 

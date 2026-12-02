@@ -16,8 +16,7 @@ describe('AlertExternalProxyFailures middleware', function () {
     Config::set('mail.default', 'array');
 
     $settings = ProxyAlertSetting::current();
-    $settings->recipient_one = 'ops-one@example.com';
-    $settings->recipient_two = 'ops-two@example.com';
+    $settings->recipients = ['ops-one@example.com', 'ops-two@example.com'];
     $settings->save();
   });
 

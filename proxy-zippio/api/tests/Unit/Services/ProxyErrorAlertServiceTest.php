@@ -22,11 +22,10 @@ afterEach(function () {
   Notification::fake();
 });
 
-function configureProxyAlertRecipients(): ProxyAlertSetting
+function configureProxyAlertRecipients(array $recipients = ['ops-one@example.com', 'ops-two@example.com']): ProxyAlertSetting
 {
   $settings = ProxyAlertSetting::current();
-  $settings->recipient_one = 'ops-one@example.com';
-  $settings->recipient_two = 'ops-two@example.com';
+  $settings->recipients = $recipients;
   $settings->throttle_minutes = 60;
   $settings->save();
 
@@ -34,7 +33,7 @@ function configureProxyAlertRecipients(): ProxyAlertSetting
 }
 
 describe('ProxyErrorAlertService', function () {
-  it('queues one on-demand notification to both recipients', function () {
+  it('queues one on-demand notification to all configured recipients', function () {
     Config::set('mail.default', 'array');
     configureProxyAlertRecipients();
 
@@ -81,11 +80,27 @@ describe('ProxyErrorAlertService', function () {
     Notification::assertCount(3);
   });
 
-  it('skips when either recipient is empty and does not set throttle', function () {
+  it('queues a notification when only one recipient is configured', function () {
+    Config::set('mail.default', 'array');
+    configureProxyAlertRecipients(['solo@example.com']);
+
+    app(ProxyErrorAlertService::class)->maybeNotify(
+      'proxy/google/autocomplete',
+      'http_5xx',
+      'Failure',
+      'req-solo',
+    );
+
+    Notification::assertSentOnDemand(
+      ProxyErrorAlertNotification::class,
+      fn (ProxyErrorAlertNotification $notification, array $channels, object $notifiable) => ($notifiable->routes['mail'] ?? null) === ['solo@example.com'],
+    );
+  });
+
+  it('skips when no recipients are configured and does not set throttle', function () {
     Config::set('mail.default', 'array');
     $settings = ProxyAlertSetting::current();
-    $settings->recipient_one = 'ops-one@example.com';
-    $settings->recipient_two = null;
+    $settings->recipients = [];
     $settings->save();
 
     $service = app(ProxyErrorAlertService::class);
