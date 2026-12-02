@@ -17,6 +17,7 @@ class RolesAndPermissionsSeeder extends Seeder
       'google_api_settings' => ['show', 'update'],
       'servicem8_settings' => ['show', 'update'],
       'smtp_settings' => ['show', 'update'],
+      'proxy_alert_settings' => ['show', 'update'],
     ];
 
     foreach ($guards as $guard) {
