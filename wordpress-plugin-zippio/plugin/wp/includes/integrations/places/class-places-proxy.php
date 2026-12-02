@@ -167,10 +167,12 @@ class Zippio_Places_Proxy {
   }
 
   private function parse_session_token_from_request(): ?string {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified before proxy call.
     if (!isset($_POST['session_token'])) {
       return null;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashed then sanitized below.
     $raw = wp_unslash($_POST['session_token']);
     if (!is_string($raw) || $raw === '') {
       return null;

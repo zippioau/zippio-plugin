@@ -91,6 +91,14 @@ function apply_filters(string $hook, mixed $value, mixed ...$args): mixed {
   return $value;
 }
 
+function get_bloginfo(string $show = '', string $filter = 'raw'): string {
+  if ($show === 'version') {
+    return '6.7.2';
+  }
+
+  return '';
+}
+
 function get_option(string $option, mixed $default = false): mixed {
   if (isset($GLOBALS['zippio_test_options'][$option])) {
     return $GLOBALS['zippio_test_options'][$option];
@@ -1027,6 +1035,17 @@ function check_ajax_referer(string $action, string|false $query_arg = false, boo
 
 function wp_create_nonce(string $action): string {
   return 'test-nonce-'.$action;
+}
+
+function wp_nonce_field(string $action, string $name = '_wpnonce', bool $referer = true, bool $display = true): string {
+  $field = '<input type="hidden" id="'.$name.'" name="'.$name.'" value="'.esc_attr(wp_create_nonce($action)).'" />';
+  if ($display) {
+    echo $field;
+
+    return '';
+  }
+
+  return $field;
 }
 
 function wp_nonce_url(string $actionurl, string $action = '-1', string $name = '_wpnonce'): string {

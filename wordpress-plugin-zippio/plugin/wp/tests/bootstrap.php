@@ -21,6 +21,14 @@ if (!defined('ZIPPIO_ENCRYPTION_KEY')) {
   define('ZIPPIO_ENCRYPTION_KEY', 'zippio-test-encryption-key');
 }
 
+if (!defined('ZIPPIO_MIN_WORDPRESS_VERSION')) {
+  define('ZIPPIO_MIN_WORDPRESS_VERSION', '6.7.2');
+}
+
+if (!defined('ZIPPIO_MIN_PHP_VERSION')) {
+  define('ZIPPIO_MIN_PHP_VERSION', '8.2');
+}
+
 require_once $plugin_root.'/includes/helpers.php';
 require_once $plugin_root.'/includes/class-setup-wizard-constants.php';
 require_once $plugin_root.'/includes/class-admin-access.php';

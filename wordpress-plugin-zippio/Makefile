@@ -3,13 +3,13 @@ COMPOSE := docker-compose
 
 .PHONY: init init-ci up down restart update-deps seed \
 	docker-up docker-down docker-down-clear docker-remove docker-pull docker-build \
-	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-zip plugin-wp-verify-release-assets \
+	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-gate-test plugin-wp-zip plugin-wp-verify-release-assets \
 	plugin-schema-codegen \
 	plugin-admin-init plugin-admin-npm-install plugin-admin-npm-upgrade \
 	plugin-admin-npm-build plugin-admin-npm-build-only plugin-admin-npm-test \
 	plugin-public-init plugin-public-npm-install plugin-public-npm-upgrade \
 	plugin-public-npm-build plugin-public-npm-build-only plugin-public-npm-test plugin-assets-build \
-	lint phpcs eslint plugin-wp-check-metadata ci \
+	lint phpcs eslint eslint-docker plugin-wp-check-metadata ci ci-gate \
 	wordpress-clear wordpress-init wordpress-install wordpress-fix-permissions
 
 seed:
@@ -93,6 +93,18 @@ plugin-wp-test: plugin-schema-codegen
 	fi
 	$(PLUGIN_WP_PHPUNIT) -c plugin/wp/tests/phpunit.xml.dist
 
+PLUGIN_WP_GATE_PHPUNIT_FILTER ?= SetupWizardPlatform|SetupWizardActions|SetupWizardTest|AdminFormController
+
+plugin-wp-gate-test: plugin-schema-codegen
+	@mkdir -p plugin/wp/tests/bin
+	@if ! command -v phpunit >/dev/null 2>&1 && [ ! -f $(PLUGIN_WP_PHPUNIT_PHAR) ]; then \
+		echo "Downloading PHPUnit phar..."; \
+		curl -LsSf $(PLUGIN_WP_PHPUNIT_URL) -o $(PLUGIN_WP_PHPUNIT_PHAR); \
+	fi
+	$(PLUGIN_WP_PHPUNIT) -c plugin/wp/tests/phpunit.xml.dist \
+		--do-not-fail-on-warning --do-not-fail-on-deprecation \
+		--filter '$(PLUGIN_WP_GATE_PHPUNIT_FILTER)'
+
 PLUGIN_WP_ENV_FILE := $(if $(wildcard $(CURDIR)/.env.production),$(CURDIR)/.env.production,$(CURDIR)/.env)
 
 plugin-wp-zip: plugin-assets-build plugin-wp-verify-release-assets
@@ -169,18 +181,28 @@ PHPCS_BIN := $(PHPCS_DIR)/vendor/bin/phpcs
 phpcs-install:
 	@composer install --no-interaction --working-dir=$(PHPCS_DIR)
 
-phpcs: phpcs-install
+phpcs:
+	@if [ ! -x "$(PHPCS_BIN)" ]; then $(MAKE) phpcs-install; fi
 	$(PHPCS_BIN) --standard=phpcs.xml
 
 eslint:
 	npm --prefix plugin/admin run lint
 	npm --prefix plugin/public run lint
 
-lint: phpcs eslint plugin-wp-check-metadata
+eslint-docker:
+	docker-compose run --rm plugin-admin-node-cli npm run lint
+	docker-compose run --rm plugin-public-node-cli npm run lint
+
+# Docker lint keeps `make ci` usable without host npm (same idea as proxy-zippio CI).
+lint: phpcs eslint-docker plugin-wp-check-metadata
 
 plugin-wp-check-metadata:
 	@chmod +x scripts/check-plugin-release-metadata.sh
 	./scripts/check-plugin-release-metadata.sh
+
+ci-gate: plugin-wp-check-metadata plugin-wp-gate-test
+
+ci-gate-full: ci-gate eslint-docker plugin-admin-npm-test plugin-public-npm-test
 
 ci: lint plugin-admin-npm-test plugin-public-npm-test plugin-wp-test
 
