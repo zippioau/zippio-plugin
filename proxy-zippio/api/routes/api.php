@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\GoogleApiDashboardController;
 use App\Http\Controllers\Api\GoogleApiSettingController;
 use App\Http\Controllers\Api\ServiceM8SettingController;
+use App\Http\Controllers\Api\ProxyAlertSettingController;
 use App\Http\Controllers\Api\SmtpSettingController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Resources\UserResource;
@@ -56,4 +57,8 @@ Route::middleware('auth:api')->group(function () {
 
   Route::get('smtp-settings', [SmtpSettingController::class, 'show']);
   Route::put('smtp-settings', [SmtpSettingController::class, 'update']);
+
+  Route::get('proxy-alert-settings', [ProxyAlertSettingController::class, 'show']);
+  Route::put('proxy-alert-settings', [ProxyAlertSettingController::class, 'update']);
+  Route::post('proxy-alert-settings/test', [ProxyAlertSettingController::class, 'testAlert']);
 });

@@ -23,13 +23,13 @@ class ProxyErrorAlertService
     string $failureClass,
     string $safeMessage,
     ?string $requestId = null,
-  ): void {
+  ): bool {
     $settings = ProxyAlertSetting::current();
     $recipientOne = is_string($settings->recipient_one) ? trim($settings->recipient_one) : '';
     $recipientTwo = is_string($settings->recipient_two) ? trim($settings->recipient_two) : '';
 
     if ($recipientOne === '' || $recipientTwo === '') {
-      return;
+      return false;
     }
 
     if (! $this->mailIsConfigured()) {
@@ -38,12 +38,12 @@ class ProxyErrorAlertService
         Cache::put(self::MAIL_SKIP_LOG_CACHE_KEY, true, self::MAIL_SKIP_LOG_TTL_SECONDS);
       }
 
-      return;
+      return false;
     }
 
     $throttleKey = $this->throttleCacheKey($endpoint, $failureClass);
     if (Cache::has($throttleKey)) {
-      return;
+      return false;
     }
 
     $requestId = $this->resolveRequestId($requestId);
@@ -76,10 +76,26 @@ class ProxyErrorAlertService
         'error' => $exception->getMessage(),
       ]);
 
-      return;
+      return false;
     }
 
     Cache::put($throttleKey, true, $settings->throttle_minutes * 60);
+
+    return true;
+  }
+
+  public function mailIsConfiguredForAlerts(): bool
+  {
+    return $this->mailIsConfigured();
+  }
+
+  public function hasBothRecipientsConfigured(): bool
+  {
+    $settings = ProxyAlertSetting::current();
+    $recipientOne = is_string($settings->recipient_one) ? trim($settings->recipient_one) : '';
+    $recipientTwo = is_string($settings->recipient_two) ? trim($settings->recipient_two) : '';
+
+    return $recipientOne !== '' && $recipientTwo !== '';
   }
 
   public function throttleCacheKey(string $endpoint, string $failureClass): string
