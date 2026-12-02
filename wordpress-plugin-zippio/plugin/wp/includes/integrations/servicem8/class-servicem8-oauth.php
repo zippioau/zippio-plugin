@@ -220,7 +220,7 @@ class Zippio_ServiceM8_OAuth {
   }
 
   private function capture_connect_return_context_from_request(): void {
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
     $return_to = isset($_GET[self::RETURN_TO_ARG])
       ? sanitize_key(wp_unslash((string) $_GET[self::RETURN_TO_ARG]))
       : '';

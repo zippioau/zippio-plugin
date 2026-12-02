@@ -181,7 +181,8 @@ PHPCS_BIN := $(PHPCS_DIR)/vendor/bin/phpcs
 phpcs-install:
 	@composer install --no-interaction --working-dir=$(PHPCS_DIR)
 
-phpcs: phpcs-install
+phpcs:
+	@if [ ! -x "$(PHPCS_BIN)" ]; then $(MAKE) phpcs-install; fi
 	$(PHPCS_BIN) --standard=phpcs.xml
 
 eslint:
@@ -192,7 +193,8 @@ eslint-docker:
 	docker-compose run --rm plugin-admin-node-cli npm run lint
 	docker-compose run --rm plugin-public-node-cli npm run lint
 
-lint: phpcs eslint plugin-wp-check-metadata
+# Docker lint keeps `make ci` usable without host npm (same idea as proxy-zippio CI).
+lint: phpcs eslint-docker plugin-wp-check-metadata
 
 plugin-wp-check-metadata:
 	@chmod +x scripts/check-plugin-release-metadata.sh
