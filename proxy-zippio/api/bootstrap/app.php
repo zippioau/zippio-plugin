@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AlertExternalProxyFailures;
 use App\Http\Middleware\AuthenticateZippioInstall;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     health: '/up',
     then: function () {
       Route::prefix(config('external.route_prefix'))
+        ->middleware(AlertExternalProxyFailures::class)
         ->group(base_path('routes/external.php'));
     },
   )
