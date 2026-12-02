@@ -1,4 +1,11 @@
 import flatpickr from 'flatpickr';
+import {
+  type BookingClockParts,
+  isDateSelectable,
+  isSlotBookable,
+  parseBookingNow,
+  siteTodayDate,
+} from './booking';
 import { dispatchChange } from './dom';
 
 const DEFAULT_ENABLED_DAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -16,35 +23,111 @@ function parseEnabledDays(raw: string, fallback: number[] = DEFAULT_ENABLED_DAYS
   return fallback;
 }
 
-function filterTimeOptionsByDay(datepickerField: HTMLElement, dayOfWeek: number): void {
+function getFormBookingNow(form: HTMLFormElement | null): BookingClockParts | null {
+  if (!form) {
+    return null;
+  }
+
+  return parseBookingNow(form.dataset.bookingNow);
+}
+
+function dateHasBookableSlotForField(
+  form: HTMLFormElement,
+  dateFieldVariable: string,
+  year: number,
+  month: number,
+  day: number,
+  now: BookingClockParts,
+): boolean {
+  const pairedTimeSelects = Array.from(form.querySelectorAll<HTMLSelectElement>('.js-cc-time')).filter(
+    (select) => (select.dataset.dateField || '') === dateFieldVariable,
+  );
+
+  if (pairedTimeSelects.length === 0) {
+    return true;
+  }
+
+  return pairedTimeSelects.some((select) => {
+    const notice = Number.parseInt(select.dataset.minimumNoticeHours || '0', 10);
+    return Array.from(select.options).some((option) => {
+      const value = option.value.trim();
+      if (value === '') {
+        return false;
+      }
+
+      const enabledDays = option.dataset.enabledDays
+        ? parseEnabledDays(option.dataset.enabledDays, [])
+        : DEFAULT_ENABLED_DAYS;
+      const weekday = civilDate(year, month, day).getDay();
+      if (enabledDays.length > 0 && !enabledDays.includes(weekday)) {
+        return false;
+      }
+
+      return isSlotBookable(year, month, day, value, notice, now);
+    });
+  });
+}
+
+function civilDate(year: number, month: number, day: number): Date {
+  return new Date(year, month - 1, day);
+}
+
+function filterTimeOptionsForPairedDate(
+  datepickerField: HTMLInputElement,
+  selectedDate: Date,
+  now: BookingClockParts,
+): void {
   const form = datepickerField.closest('form');
   if (!form) return;
 
-  form.querySelectorAll<HTMLSelectElement>('.js-cc-time').forEach(timeSelect => {
+  const dateVariable = datepickerField.name;
+  const year = selectedDate.getFullYear();
+  const month = selectedDate.getMonth() + 1;
+  const day = selectedDate.getDate();
+
+  form.querySelectorAll<HTMLSelectElement>('.js-cc-time').forEach((timeSelect) => {
+    if ((timeSelect.dataset.dateField || '') !== dateVariable) {
+      return;
+    }
+
     const timeSelectWrapper = timeSelect.closest('.cc-select');
     if (!timeSelectWrapper) return;
 
+    const notice = Number.parseInt(timeSelect.dataset.minimumNoticeHours || '0', 10);
     const dropdownItems = timeSelectWrapper.querySelectorAll('.cc-select-dropdown__item');
     const selectedItem = timeSelectWrapper.querySelector('.cc-select-dropdown__item--selected');
     let selectedItemStillValid = false;
 
-    dropdownItems.forEach(item => {
+    dropdownItems.forEach((item) => {
       const el = item as HTMLElement;
-      if (el.dataset.enabledDays) {
-        const enabledDays = parseEnabledDays(el.dataset.enabledDays, []);
-        if (enabledDays.length === 0 || enabledDays.includes(dayOfWeek)) {
-          el.style.display = '';
-          if (selectedItem && item === selectedItem) {
-            selectedItemStillValid = true;
-          }
-        } else {
-          el.style.display = 'none';
+      const optionIndex = Number.parseInt(el.dataset.index || '0', 10);
+      const nativeOption = optionIndex > 0 ? timeSelect.options[optionIndex] : null;
+      const value = nativeOption?.value || '';
+      if (value === '') {
+        el.style.display = 'none';
+        return;
+      }
+
+      let bookable = true;
+      if (nativeOption?.dataset.enabledDays) {
+        const enabledDays = parseEnabledDays(nativeOption.dataset.enabledDays, []);
+        const weekday = selectedDate.getDay();
+        if (enabledDays.length > 0 && !enabledDays.includes(weekday)) {
+          bookable = false;
         }
-      } else {
+      }
+
+      if (bookable && !isSlotBookable(year, month, day, value, notice, now)) {
+        bookable = false;
+      }
+
+      if (bookable) {
         el.style.display = '';
         if (selectedItem && item === selectedItem) {
           selectedItemStillValid = true;
         }
+      } else {
+        el.style.display = 'none';
       }
     });
 
@@ -61,37 +144,57 @@ function filterTimeOptionsByDay(datepickerField: HTMLElement, dayOfWeek: number)
 
       const field = timeSelect.closest('.cc-field');
       if (field) {
-        field.querySelectorAll<HTMLElement>('.cc-field__note').forEach(el => el.style.display = 'none');
+        field.querySelectorAll<HTMLElement>('.cc-field__note').forEach((el) => (el.style.display = 'none'));
       }
     }
   });
 }
 
 export function initDatepickers(root: ParentNode): void {
-  root.querySelectorAll<HTMLInputElement>('.js-cc-datepicker').forEach(input => {
-    let enabledDays = DEFAULT_ENABLED_DAYS;
-
-    if (input.dataset.enabledDays) {
-      enabledDays = parseEnabledDays(input.dataset.enabledDays);
+  root.querySelectorAll<HTMLInputElement>('.js-cc-datepicker').forEach((input) => {
+    const form = input.closest('form');
+    const now = getFormBookingNow(form);
+    if (!now) {
+      return;
     }
 
+    const enabledDays = input.dataset.enabledDays
+      ? parseEnabledDays(input.dataset.enabledDays)
+      : DEFAULT_ENABLED_DAYS;
+    const noSameDay = input.dataset.noSameDay === '1';
+    const siteToday = siteTodayDate(now);
+    const dateFieldVariable = input.name;
+
     const config = {
-      minDate: 'today',
+      minDate: siteToday,
       dateFormat: 'd/m/Y',
       enable: [
         function (date: Date) {
-          return enabledDays.includes(date.getDay());
-        }
+          const year = date.getFullYear();
+          const month = date.getMonth() + 1;
+          const day = date.getDate();
+          const hasBookableSlot = form
+            ? dateHasBookableSlotForField(form, dateFieldVariable, year, month, day, now)
+            : true;
+
+          return isDateSelectable(year, month, day, enabledDays, noSameDay, now, hasBookableSlot);
+        },
       ],
       onChange: function (selectedDates: Date[]) {
         if (selectedDates.length > 0) {
-          const selectedDate = selectedDates[0];
-          const dayOfWeek = selectedDate.getDay();
-          filterTimeOptionsByDay(input, dayOfWeek);
+          filterTimeOptionsForPairedDate(input, selectedDates[0], now);
         }
-      }
+      },
     };
 
     flatpickr(input, config);
   });
 }
+
+export {
+  earliestBookableInstant,
+  isDateSelectable,
+  isSlotBookable,
+  parseBookingNow,
+  siteTodayDate,
+} from './booking';

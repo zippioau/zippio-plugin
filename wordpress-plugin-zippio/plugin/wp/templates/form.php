@@ -4,7 +4,8 @@ defined('ABSPATH') || exit;
 
 ?>
 <div <?php echo Zippio_Form_Appearance_Renderer::render_container_attributes($appearance, (int) $form->id, 'display:none;'); ?>>
-  <form class="cc-form" data-id="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" novalidate>
+  <?php $booking_now = wp_date('Y-m-d\TH:i:s', null, wp_timezone()); ?>
+  <form class="cc-form" data-id="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" data-booking-now="<?php echo esc_attr($booking_now); ?>" novalidate>
     <input type="hidden" name="form_id" value="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" />
     <?php if (!empty($fields)): ?>
       <div class="cc-fields">
@@ -58,9 +59,18 @@ defined('ABSPATH') || exit;
                   break;
 
                 case 'time':
+                  $minimum_notice_hours = isset($field['minimum_notice_hours']) && is_int($field['minimum_notice_hours'])
+                    ? max(0, $field['minimum_notice_hours'])
+                    : 0;
+                  $paired_date_variable = zippio_time_field_paired_date_variable($fields, $field);
+                  $time_booking_attrs =
+                    ' data-minimum-notice-hours="'.esc_attr((string) $minimum_notice_hours).'"';
+                  if ($paired_date_variable !== null) {
+                    $time_booking_attrs .= ' data-date-field="'.esc_attr($paired_date_variable).'"';
+                  }
                   echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
                   echo '<div class="cc-field__input">';
-                    echo '<select class="js-cc-select js-cc-time" name="'.esc_attr($field['variable']).'" data-placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : 'Select time...').'"'.$validation_attrs.'>';
+                    echo '<select class="js-cc-select js-cc-time" name="'.esc_attr($field['variable']).'" data-placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : 'Select time...').'"'.$validation_attrs.$time_booking_attrs.'>';
                     echo '<option selected disabled></option>';
                     if (!empty($field['options'])) {
                       foreach ($field['options'] as $option) {
@@ -97,7 +107,9 @@ defined('ABSPATH') || exit;
                     // Create a data attribute with allowed days of the week
                     $enabledDays = !empty($field['enabled_days']) ? $field['enabled_days'] : [1, 2, 3, 4, 5, 6, 0];
                     $enabledDaysJson = esc_attr(json_encode($enabledDays));
-                    echo '<input class="cc-input js-cc-datepicker" type="text" name="'.esc_attr($field['variable']).'" data-enabled-days="'.$enabledDaysJson.'" />';
+                    $no_same_day = !empty($field['no_same_day'])
+                      && ($field['no_same_day'] === true || $field['no_same_day'] === 1 || $field['no_same_day'] === '1');
+                    echo '<input class="cc-input js-cc-datepicker" type="text" name="'.esc_attr($field['variable']).'" data-enabled-days="'.$enabledDaysJson.'" data-no-same-day="'.($no_same_day ? '1' : '0').'" />';
                   echo '</div>';
                   break;
 
