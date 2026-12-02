@@ -63,6 +63,8 @@ class Zippio_Form_Validator {
       return $this->error('Form fields must be a JSON array.');
     }
 
+    $date_field_variables = $this->collect_date_field_variables($fields);
+
     $sanitized_fields = [];
     $variables = [];
 
@@ -148,6 +150,32 @@ class Zippio_Form_Validator {
         }
 
         $sanitized_field['enabled_days'] = $enabled_days_result['enabled_days'];
+      }
+
+      if (Zippio_Field_Types_Schema::field_has_property($type, 'no_same_day')) {
+        $sanitized_field['no_same_day'] = $this->is_field_required($field['no_same_day'] ?? false);
+      }
+
+      if (Zippio_Field_Types_Schema::field_has_property($type, 'minimum_notice_hours')) {
+        $notice_result = $this->sanitize_minimum_notice_hours(
+          $field['minimum_notice_hours'] ?? null,
+          $field_number
+        );
+        if (!$notice_result['valid']) {
+          return $notice_result;
+        }
+
+        $sanitized_field['minimum_notice_hours'] = $notice_result['minimum_notice_hours'];
+      }
+
+      if (
+        Zippio_Field_Types_Schema::field_has_property($type, 'date_variable')
+        && count($date_field_variables) >= 2
+      ) {
+        $sanitized_field['date_variable'] = $this->resolve_date_variable(
+          $field['date_variable'] ?? null,
+          $date_field_variables
+        );
       }
 
       if (Zippio_Field_Types_Schema::field_has_property($type, 'max_files') && isset($field['max_files'])) {
@@ -560,6 +588,95 @@ class Zippio_Form_Validator {
    */
   private function is_field_required(mixed $value): bool {
     return $value === true || $value === '1' || $value === 1;
+  }
+
+  /**
+   * @param array<int, mixed> $fields
+   * @return list<string>
+   */
+  private function collect_date_field_variables(array $fields): array {
+    $date_variables = [];
+
+    foreach ($fields as $field) {
+      if (!is_array($field) || ($field['type'] ?? '') !== 'date') {
+        continue;
+      }
+
+      if (!isset($field['variable']) || !is_string($field['variable'])) {
+        continue;
+      }
+
+      $variable = sanitize_key($field['variable']);
+      if ($variable === '' || !preg_match('/^[a-z0-9_]+$/', $variable)) {
+        continue;
+      }
+
+      $date_variables[] = $variable;
+    }
+
+    return $date_variables;
+  }
+
+  /**
+   * @param list<string> $date_field_variables
+   */
+  private function resolve_date_variable(mixed $submitted, array $date_field_variables): string {
+    if ($date_field_variables === []) {
+      return '';
+    }
+
+    if (is_string($submitted)) {
+      $candidate = sanitize_key($submitted);
+      if ($candidate !== '' && in_array($candidate, $date_field_variables, true)) {
+        return $candidate;
+      }
+    }
+
+    return $date_field_variables[0];
+  }
+
+  /**
+   * @return array{valid: bool, minimum_notice_hours?: int, error?: string}
+   */
+  private function sanitize_minimum_notice_hours(mixed $value, int $field_number): array {
+    if ($value === null || $value === false) {
+      return ['valid' => true, 'minimum_notice_hours' => 0];
+    }
+
+    if (is_string($value) && trim($value) === '') {
+      return ['valid' => true, 'minimum_notice_hours' => 0];
+    }
+
+    if (is_int($value)) {
+      if ($value < 0) {
+        return $this->error(sprintf('Field %d has an invalid minimum_notice_hours value.', $field_number));
+      }
+
+      return ['valid' => true, 'minimum_notice_hours' => $value];
+    }
+
+    if (is_float($value)) {
+      if ($value < 0 || (float) (int) $value !== $value) {
+        return $this->error(sprintf('Field %d has an invalid minimum_notice_hours value.', $field_number));
+      }
+
+      return ['valid' => true, 'minimum_notice_hours' => (int) $value];
+    }
+
+    if (is_string($value)) {
+      if (!preg_match('/^-?\d+$/', trim($value))) {
+        return $this->error(sprintf('Field %d has an invalid minimum_notice_hours value.', $field_number));
+      }
+
+      $hours = (int) $value;
+      if ($hours < 0) {
+        return $this->error(sprintf('Field %d has an invalid minimum_notice_hours value.', $field_number));
+      }
+
+      return ['valid' => true, 'minimum_notice_hours' => $hours];
+    }
+
+    return $this->error(sprintf('Field %d has an invalid minimum_notice_hours value.', $field_number));
   }
 
   /**

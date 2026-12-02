@@ -226,6 +226,9 @@ final class SeederTest extends TestCase {
       ['09:00', '13:00'],
       array_column($fields_by_variable['preferred_time']['options'], 'value'),
     );
+    $this->assertArrayNotHasKey('no_same_day', $fields_by_variable['preferred_date']);
+    $this->assertArrayNotHasKey('minimum_notice_hours', $fields_by_variable['preferred_time']);
+    $this->assertArrayNotHasKey('date_variable', $fields_by_variable['preferred_time']);
     $this->assertSame(2, $fields_by_variable['attachment']['max_files']);
 
     $editor_field = $fields[10];

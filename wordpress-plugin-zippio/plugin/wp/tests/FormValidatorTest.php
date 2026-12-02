@@ -199,6 +199,169 @@ class FormValidatorTest extends TestCase {
     $this->assertFalse($decoded[1]['is_required']);
   }
 
+  /**
+   * @return array<string, array{0: mixed, 1: bool}>
+   */
+  public static function noSameDayProvider(): array {
+    return [
+      'missing defaults false' => [null, false],
+      'false' => [false, false],
+      'true' => [true, true],
+      'string one' => ['1', true],
+      'integer one' => [1, true],
+      'string zero' => ['0', false],
+      'string true' => ['true', false],
+    ];
+  }
+
+  /**
+   * @dataProvider noSameDayProvider
+   */
+  public function test_validate_and_sanitize_stores_no_same_day_on_date_fields(mixed $value, bool $expected): void {
+    $field = [
+      'type' => 'date',
+      'label' => 'Date',
+      'variable' => 'appointment_date',
+      'enabled_days' => [1, 2, 3, 4, 5],
+    ];
+    if ($value !== null) {
+      $field['no_same_day'] = $value;
+    }
+
+    $result = $this->validator->validate_and_sanitize(wp_json_encode([$field]));
+
+    $this->assertTrue($result['valid']);
+    $decoded = json_decode($result['fields'], true);
+    $this->assertSame($expected, $decoded[0]['no_same_day']);
+  }
+
+  public function test_validate_and_sanitize_stores_minimum_notice_hours_on_time_fields(): void {
+    $fields = wp_json_encode([
+      [
+        'type' => 'time',
+        'label' => 'Time',
+        'variable' => 'appointment_time',
+        'options' => [['value' => '09:00', 'note' => '']],
+      ],
+      [
+        'type' => 'time',
+        'label' => 'Other',
+        'variable' => 'other_time',
+        'options' => [['value' => '09:00', 'note' => '']],
+        'minimum_notice_hours' => 4,
+      ],
+    ]);
+
+    $result = $this->validator->validate_and_sanitize($fields);
+
+    $this->assertTrue($result['valid']);
+    $decoded = json_decode($result['fields'], true);
+    $this->assertSame(0, $decoded[0]['minimum_notice_hours']);
+    $this->assertSame(4, $decoded[1]['minimum_notice_hours']);
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  public static function invalidMinimumNoticeProvider(): array {
+    return [
+      'negative integer' => [-1],
+      'negative string' => ['-1'],
+      'fraction' => [1.5],
+      'fraction string' => ['1.5'],
+      'non numeric' => ['soon'],
+    ];
+  }
+
+  /**
+   * @dataProvider invalidMinimumNoticeProvider
+   */
+  public function test_validate_and_sanitize_rejects_invalid_minimum_notice_hours(mixed $value): void {
+    $fields = wp_json_encode([
+      [
+        'type' => 'time',
+        'label' => 'Time',
+        'variable' => 'appointment_time',
+        'options' => [['value' => '09:00', 'note' => '']],
+        'minimum_notice_hours' => $value,
+      ],
+    ]);
+
+    $result = $this->validator->validate_and_sanitize($fields);
+
+    $this->assertFalse($result['valid']);
+    $this->assertSame('Field 1 has an invalid minimum_notice_hours value.', $result['error']);
+  }
+
+  public function test_validate_and_sanitize_omits_date_variable_when_only_one_date_field(): void {
+    $fields = wp_json_encode([
+      [
+        'type' => 'date',
+        'label' => 'Date',
+        'variable' => 'preferred_date',
+        'enabled_days' => [1, 2, 3, 4, 5],
+      ],
+      [
+        'type' => 'time',
+        'label' => 'Time',
+        'variable' => 'preferred_time',
+        'options' => [['value' => '09:00', 'note' => '']],
+        'date_variable' => 'preferred_date',
+      ],
+    ]);
+
+    $result = $this->validator->validate_and_sanitize($fields);
+
+    $this->assertTrue($result['valid']);
+    $decoded = json_decode($result['fields'], true);
+    $this->assertArrayNotHasKey('date_variable', $decoded[1]);
+  }
+
+  public function test_validate_and_sanitize_resolves_date_variable_for_two_date_fields(): void {
+    $fields = wp_json_encode([
+      [
+        'type' => 'date',
+        'label' => 'First',
+        'variable' => 'first_date',
+        'enabled_days' => [1, 2, 3, 4, 5],
+      ],
+      [
+        'type' => 'date',
+        'label' => 'Second',
+        'variable' => 'second_date',
+        'enabled_days' => [1, 2, 3, 4, 5],
+      ],
+      [
+        'type' => 'time',
+        'label' => 'Time',
+        'variable' => 'appointment_time',
+        'options' => [['value' => '09:00', 'note' => '']],
+      ],
+      [
+        'type' => 'time',
+        'label' => 'Paired',
+        'variable' => 'paired_time',
+        'options' => [['value' => '09:00', 'note' => '']],
+        'date_variable' => 'second_date',
+      ],
+      [
+        'type' => 'time',
+        'label' => 'Fallback',
+        'variable' => 'fallback_time',
+        'options' => [['value' => '09:00', 'note' => '']],
+        'date_variable' => 'unknown_date',
+      ],
+    ]);
+
+    $result = $this->validator->validate_and_sanitize($fields);
+
+    $this->assertTrue($result['valid']);
+    $decoded = json_decode($result['fields'], true);
+    $this->assertSame('first_date', $decoded[2]['date_variable']);
+    $this->assertSame('second_date', $decoded[3]['date_variable']);
+    $this->assertSame('first_date', $decoded[4]['date_variable']);
+  }
+
   public function test_validate_submission_rejects_non_array_data(): void {
     $result = $this->validator->validate_submission('bad', []);
 
