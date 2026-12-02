@@ -37,6 +37,45 @@ final class Zippio_Setup_Wizard {
   }
 
   /**
+   * @return list<array{platform: string, detected: string, required: string}>
+   */
+  public static function platform_failures(?string $wordpress = null, ?string $php = null): array {
+    if ($wordpress === null) {
+      $wordpress = (string) apply_filters(
+        'zippio_setup_wizard_wordpress_version',
+        get_bloginfo('version'),
+      );
+    }
+
+    if ($php === null) {
+      $php = (string) apply_filters(
+        'zippio_setup_wizard_php_version',
+        PHP_VERSION,
+      );
+    }
+
+    $failures = [];
+
+    if (!version_compare($wordpress, ZIPPIO_MIN_WORDPRESS_VERSION, '>=')) {
+      $failures[] = [
+        'platform' => 'wordpress',
+        'detected' => $wordpress,
+        'required' => ZIPPIO_MIN_WORDPRESS_VERSION,
+      ];
+    }
+
+    if (!version_compare($php, ZIPPIO_MIN_PHP_VERSION, '>=')) {
+      $failures[] = [
+        'platform' => 'php',
+        'detected' => $php,
+        'required' => ZIPPIO_MIN_PHP_VERSION,
+      ];
+    }
+
+    return $failures;
+  }
+
+  /**
    * Run on plugin activation: queue redirect and ensure default wizard state.
    */
   public static function handle_plugin_activation(): void {

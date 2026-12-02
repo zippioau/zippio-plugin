@@ -91,6 +91,14 @@ function apply_filters(string $hook, mixed $value, mixed ...$args): mixed {
   return $value;
 }
 
+function get_bloginfo(string $show = '', string $filter = 'raw'): string {
+  if ($show === 'version') {
+    return '6.7.2';
+  }
+
+  return '';
+}
+
 function get_option(string $option, mixed $default = false): mixed {
   if (isset($GLOBALS['zippio_test_options'][$option])) {
     return $GLOBALS['zippio_test_options'][$option];

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Zippio\Tests;
 
+use Zippio_Setup_Wizard;
+
 /**
  * Setup wizard platform gate — constants, metadata, and version checks.
  *
@@ -175,5 +177,88 @@ final class SetupWizardPlatformTest extends TestCase {
     );
 
     $this->assertSame('https://predefined.example.com/install', ZIPPIO_INSTALL_CHECKOUT_URL);
+  }
+
+  /**
+   * @param list<array{platform: string, detected: string, required: string}> $failures
+   * @param list<array{platform: string, detected: string, required: string}> $expected
+   */
+  private function assert_platform_failures(array $failures, array $expected): void {
+    $this->assertSame($expected, $failures);
+  }
+
+  public function test_platform_failures_reports_wordpress_only_when_wordpress_is_older(): void {
+    $failures = Zippio_Setup_Wizard::platform_failures('6.7.1', '8.2.12');
+    $this->assert_platform_failures($failures, [
+      [
+        'platform' => 'wordpress',
+        'detected' => '6.7.1',
+        'required' => '6.7.2',
+      ],
+    ]);
+  }
+
+  public function test_platform_failures_reports_php_only_when_php_is_older(): void {
+    $failures = Zippio_Setup_Wizard::platform_failures('6.7.2', '8.1.32');
+    $this->assert_platform_failures($failures, [
+      [
+        'platform' => 'php',
+        'detected' => '8.1.32',
+        'required' => '8.2',
+      ],
+    ]);
+  }
+
+  public function test_platform_failures_lists_wordpress_before_php_when_both_fail(): void {
+    $failures = Zippio_Setup_Wizard::platform_failures('6.7.1', '8.1.32');
+    $this->assert_platform_failures($failures, [
+      [
+        'platform' => 'wordpress',
+        'detected' => '6.7.1',
+        'required' => '6.7.2',
+      ],
+      [
+        'platform' => 'php',
+        'detected' => '8.1.32',
+        'required' => '8.2',
+      ],
+    ]);
+  }
+
+  /**
+   * @return array<string, array{0: string, 1: string}>
+   */
+  public static function supportedPlatformVersionProvider(): array {
+    return [
+      'minimum patch versions' => ['6.7.2', '8.2'],
+      'php patch' => ['6.7.2', '8.2.0'],
+      'php newer patch' => ['6.7.2', '8.2.12'],
+      'newer pair' => ['7.1', '8.3.0'],
+    ];
+  }
+
+  /**
+   * @dataProvider supportedPlatformVersionProvider
+   */
+  public function test_platform_failures_returns_empty_for_supported_versions(
+    string $wordpress,
+    string $php,
+  ): void {
+    $this->assertSame([], Zippio_Setup_Wizard::platform_failures($wordpress, $php));
+  }
+
+  public function test_platform_failures_rejects_wordpress_prerelease_below_minimum(): void {
+    $failures = Zippio_Setup_Wizard::platform_failures('6.7.2-RC1', '8.2');
+    $this->assert_platform_failures($failures, [
+      [
+        'platform' => 'wordpress',
+        'detected' => '6.7.2-RC1',
+        'required' => '6.7.2',
+      ],
+    ]);
+  }
+
+  public function test_platform_failures_with_no_arguments_uses_host_versions(): void {
+    $this->assertSame([], Zippio_Setup_Wizard::platform_failures());
   }
 }
