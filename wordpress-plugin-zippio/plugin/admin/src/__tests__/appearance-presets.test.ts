@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   APPEARANCE_THEME_LABELS,
   FORM_APPEARANCE_DEFAULTS,

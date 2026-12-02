@@ -1,6 +1,6 @@
 import { PREVIEW_FORM_SELECTOR } from './preview-styles';
 
-const CONTAINER_ROOT_PATTERN = /^\.cc-container(?=[:.#\[>+~\s,]|$)/;
+const CONTAINER_ROOT_PATTERN = /^\.cc-container(?=[:.#[>+~\s,]|$)/;
 
 export function scopeSelectorPart(part: string, scope: string): string {
   const trimmed = part.trim();
