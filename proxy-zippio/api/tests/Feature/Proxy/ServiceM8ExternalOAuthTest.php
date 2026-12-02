@@ -1,8 +1,11 @@
 <?php
 
+use App\Models\ProxyAlertSetting;
+use App\Notifications\ProxyErrorAlertNotification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 
 describe('ServiceM8 external OAuth', function () {
   beforeEach(function () {
@@ -228,6 +231,103 @@ describe('ServiceM8 external OAuth', function () {
 
       $response->assertStatus(401)
         ->assertJsonPath('code', 'invalid_refresh_token');
+    });
+  });
+
+  describe('proxy error alerts', function () {
+    beforeEach(function () {
+      Notification::fake();
+      Cache::flush();
+      Config::set('mail.default', 'array');
+      fakeFreemiusApiForInstall();
+
+      $settings = ProxyAlertSetting::current();
+      $settings->recipient_one = 'ops-one@example.com';
+      $settings->recipient_two = 'ops-two@example.com';
+      $settings->save();
+    });
+
+    function servicem8ConnectState(): string
+    {
+      $returnUrl = 'https://crm.example.com/oauth/done';
+      $siteUrl = 'https://crm.example.com';
+      $query = servicem8InstallConnectQuery($returnUrl, $siteUrl);
+
+      $connectResponse = test()->get(servicem8OAuthPath('connect').'?'.http_build_query($query));
+      $connectResponse->assertRedirect();
+      parse_str((string) parse_url((string) $connectResponse->headers->get('Location'), PHP_URL_QUERY), $authorizeQuery);
+
+      return (string) ($authorizeQuery['state'] ?? '');
+    }
+
+    it('alerts oauth_failure when authorization code exchange fails', function () {
+      Http::fake([
+        'api.freemius.com/*' => function ($request) {
+          if (preg_match('#/installs/(\d+)/license#', $request->url()) === 1) {
+            return Http::response(freemiusLicensePayloadForFeature(), 200);
+          }
+
+          return Http::response(freemiusInstallPayloadForFeature(), 200);
+        },
+        config('servicem8.oauth_token_url') => Http::response(['error' => 'invalid_grant'], 400),
+      ]);
+
+      $state = servicem8ConnectState();
+
+      $response = $this->get(servicem8OAuthPath('callback').'?'.http_build_query([
+        'code' => 'leaked-auth-code-value',
+        'state' => $state,
+      ]));
+
+      $response->assertRedirect();
+      expect((string) $response->headers->get('Location'))->toContain('servicem8_oauth=error');
+
+      Notification::assertSentOnDemand(
+        ProxyErrorAlertNotification::class,
+        function (ProxyErrorAlertNotification $notification) {
+          $html = $notification->toMail(new \stdClass)->render();
+
+          return $notification->failureClass === 'oauth_failure'
+            && $notification->endpoint === 'servicem8/oauth/callback'
+            && $notification->safeMessage === 'ServiceM8 authorization code exchange failed.'
+            && ! str_contains($html, 'leaked-auth-code-value');
+        },
+      );
+    });
+
+    it('alerts oauth_failure when the provider returns an error query', function () {
+      $state = servicem8ConnectState();
+
+      $response = $this->get(servicem8OAuthPath('callback').'?'.http_build_query([
+        'error' => 'access_denied',
+        'error_description' => 'User denied the request',
+        'state' => $state,
+      ]));
+
+      $response->assertRedirect();
+
+      Notification::assertSentOnDemand(
+        ProxyErrorAlertNotification::class,
+        function (ProxyErrorAlertNotification $notification) {
+          $html = $notification->toMail(new \stdClass)->render();
+
+          return $notification->failureClass === 'oauth_failure'
+            && $notification->safeMessage === 'ServiceM8 authorization was rejected.'
+            && ! str_contains($html, 'access_denied')
+            && ! str_contains($html, 'User denied the request');
+        },
+      );
+    });
+
+    it('does not alert on invalid connect signature', function () {
+      $returnUrl = 'https://crm.example.com/done';
+      $siteUrl = 'https://crm.example.com';
+      $query = servicem8InstallConnectQuery($returnUrl, $siteUrl);
+      $query['sig'] = str_repeat('a', 64);
+
+      $this->get(servicem8OAuthPath('connect').'?'.http_build_query($query))->assertForbidden();
+
+      Notification::assertNothingSent();
     });
   });
 });

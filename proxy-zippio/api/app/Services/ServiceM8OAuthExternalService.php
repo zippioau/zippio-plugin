@@ -15,12 +15,15 @@ class ServiceM8OAuthExternalService
 {
   private const OAUTH_STATE_COOKIE = 'servicem8_oauth_state';
 
+  private const CALLBACK_ENDPOINT = 'servicem8/oauth/callback';
+
   public function __construct(
     private readonly ServiceM8OAuthGuard $oauthGuard,
     private readonly ServiceM8OAuthConnectSignatureValidator $connectSignatureValidator,
     private readonly ServiceM8OAuthStateStore $stateStore,
     private readonly ServiceM8OAuthHandoffStore $handoffStore,
     private readonly ServiceM8TokenExchangeService $tokenExchangeService,
+    private readonly ProxyErrorAlertService $proxyErrorAlertService,
   ) {}
 
   /**
@@ -121,6 +124,12 @@ class ServiceM8OAuthExternalService
     $tokenPayload = $this->tokenExchangeService->exchangeAuthorizationCode($code);
 
     if ($tokenPayload === null) {
+      $this->proxyErrorAlertService->maybeNotify(
+        self::CALLBACK_ENDPOINT,
+        'oauth_failure',
+        'ServiceM8 authorization code exchange failed.',
+      );
+
       return redirect()
         ->away($this->appendQueryParams($returnUrl, [
           'servicem8_oauth' => 'error',
@@ -195,6 +204,12 @@ class ServiceM8OAuthExternalService
     string $oauthError,
     mixed $errorDescription,
   ): JsonResponse|RedirectResponse {
+    $this->proxyErrorAlertService->maybeNotify(
+      self::CALLBACK_ENDPOINT,
+      'oauth_failure',
+      'ServiceM8 authorization was rejected.',
+    );
+
     if (is_string($state) && $state !== '') {
       $stored = $this->stateStore->pull($state);
       if ($stored !== null) {
