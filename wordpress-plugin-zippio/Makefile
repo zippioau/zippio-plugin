@@ -18,8 +18,10 @@ seed:
 init: init-ci
 init-ci: docker-down-clear \
 	wordpress-clear \
-	docker-pull docker-build docker-up \
-	plugin-wp-init plugin-admin-init plugin-public-init wordpress-init seed \
+	docker-pull docker-build \
+	plugin-wp-init plugin-admin-init plugin-public-init \
+	docker-up \
+	wordpress-init seed \
 	wordpress-fix-permissions
 up: docker-up
 down: docker-down
@@ -130,6 +132,7 @@ plugin-admin-init: plugin-admin-npm-install
 plugin-admin-npm-install:
 	docker run --rm -v ${PWD}/plugin/admin:/app -w /app alpine sh -c 'chown -R 1000:1000 node_modules 2>/dev/null || true'
 	docker-compose run --rm plugin-admin-node-cli npm ci
+	rm -rf plugin/admin/node_modules/.vite
 
 plugin-admin-npm-upgrade:
 	docker-compose run --rm plugin-admin-node-cli npm update
@@ -152,6 +155,7 @@ plugin-public-init: plugin-public-npm-install
 plugin-public-npm-install:
 	docker run --rm -v ${PWD}/plugin/public:/app -w /app alpine sh -c 'chown -R 1000:1000 node_modules 2>/dev/null || true'
 	docker-compose run --rm plugin-public-node-cli npm ci
+	rm -rf plugin/public/node_modules/.vite
 
 plugin-public-npm-upgrade:
 	docker-compose run --rm plugin-public-node-cli npm update
