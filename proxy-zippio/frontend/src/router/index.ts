@@ -105,6 +105,17 @@ const routes: RouteRecordRaw[] = [
       permissions: ['smtp_settings.show'],
     },
   },
+  {
+    path: '/settings/proxy-alerts',
+    name: 'proxy-alerts-settings',
+    component: () => import('@/views/settings/ProxyAlertsSettings.vue'),
+    meta: {
+      layout: 'main',
+      auth: true,
+      roles: ['superadmin', 'admin'],
+      permissions: ['proxy_alert_settings.show'],
+    },
+  },
 
   // 404
   {

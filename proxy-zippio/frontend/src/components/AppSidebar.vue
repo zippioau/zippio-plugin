@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import SvgIcon from '@jamescoyle/vue-icon';
-import { mdiEmailOutline, mdiGoogleMaps, mdiLinkVariant, mdiViewDashboard } from '@mdi/js';
+import { mdiBellOutline, mdiEmailOutline, mdiGoogleMaps, mdiLinkVariant, mdiViewDashboard } from '@mdi/js';
 import {
   Sidebar,
   SidebarContent,
@@ -49,6 +49,12 @@ const mainItems: SidebarItem[] = [
     title: 'SMTP',
     url: '/settings/smtp',
     icon: mdiEmailOutline,
+    roles: ['superadmin', 'admin'],
+  },
+  {
+    title: 'Proxy alerts',
+    url: '/settings/proxy-alerts',
+    icon: mdiBellOutline,
     roles: ['superadmin', 'admin'],
   },
 ];
