@@ -167,7 +167,7 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
   });
 
   const updateTriggerSelector =
-    '.js-field-label, .js-field-placeholder, .js-field-required, .js-field-show-note, .js-field-max-files, .js-option-value, .js-note-value, .js-field-content, .js-field-enabled-day, .js-day-checkbox';
+    '.js-field-label, .js-field-variable, .js-field-placeholder, .js-field-required, .js-field-show-note, .js-field-max-files, .js-field-no-same-day, .js-field-minimum-notice-hours, .js-field-date-variable, .js-option-value, .js-note-value, .js-field-content, .js-field-enabled-day, .js-day-checkbox';
 
   ['input', 'change', 'keyup'].forEach((eventType) => {
     document.body.addEventListener(eventType, (e) => {

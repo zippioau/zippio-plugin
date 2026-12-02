@@ -204,6 +204,40 @@ describe('buildFieldHtml', () => {
     });
   });
 
+  describe('booking controls', () => {
+    it('renders no same-day checkbox on date fields', () => {
+      const html = buildFieldHtml(
+        'date',
+        { variable: 'preferred_date', label: 'Preferred Date', no_same_day: true },
+        1,
+        availableFieldTypes,
+      );
+
+      expect(html).toContain('class="js-field-no-same-day"');
+      expect(html).toContain('No same-day bookings');
+      expect(html).toContain('checked');
+    });
+
+    it('renders minimum notice input on time fields', () => {
+      const html = buildFieldHtml(
+        'time',
+        {
+          variable: 'preferred_time',
+          label: 'Preferred Time',
+          minimum_notice_hours: 4,
+          options: [{ value: '09:00', note: '' }],
+        },
+        1,
+        availableFieldTypes,
+      );
+
+      expect(html).toContain('class="js-field-minimum-notice-hours"');
+      expect(html).toContain('Minimum notice (hours)');
+      expect(html).toContain('value="4"');
+      expect(html).toContain('class="js-field-date-variable"');
+    });
+  });
+
   describe('text fields', () => {
     it('does not use the --full group modifier', () => {
       const html = buildFieldHtml(

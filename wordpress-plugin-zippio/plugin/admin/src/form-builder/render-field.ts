@@ -103,6 +103,10 @@ export function buildFieldHtml(
     o +=
       '</div>' +
       '<div class="zippio-form-field__hint">Select which days of the week should be available in the date picker</div>' +
+      '<label class="zippio-form-field__checkbox-label zippio-form-field__checkbox-label--block">' +
+      `<input type="checkbox" class="js-field-no-same-day" ${savedData.no_same_day === true || savedData.no_same_day === '1' || savedData.no_same_day === 1 ? 'checked' : ''} />` +
+      '<span>No same-day bookings</span>' +
+      '</label>' +
       '</div>' +
       '</div>';
   }
@@ -110,6 +114,20 @@ export function buildFieldHtml(
   if (type === 'time') {
     const showNote = savedData.is_show_note == '1';
     const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const noticeHours = savedData.minimum_notice_hours ?? 0;
+    const savedDateVariable = escapeHtml(savedData.date_variable || '');
+
+    o +=
+      '<div class="zippio-form-field__row">' +
+      '<div class="zippio-form-field__group">' +
+      '<div class="zippio-form-field__group-label">Minimum notice (hours):</div>' +
+      `<input type="number" class="js-field-minimum-notice-hours zippio-form-field__input" min="0" step="1" value="${noticeHours}" />` +
+      '</div>' +
+      '</div>' +
+      '<div class="js-field-date-variable-wrap zippio-form-field__group" hidden>' +
+      '<div class="zippio-form-field__group-label">Appointment date:</div>' +
+      `<select class="js-field-date-variable zippio-form-field__input" data-initial-date-variable="${savedDateVariable}"></select>` +
+      '</div>';
 
     o +=
       '<div class="zippio-form-field__section">' +

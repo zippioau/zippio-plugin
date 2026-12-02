@@ -1,8 +1,13 @@
 import { qsa } from '../dom';
 import { DEFAULT_MAX_FILES, fieldHasProperty } from '../field-types';
+import { refreshAppointmentDateSelects } from './appointment-date-sync';
 import type { SavedFieldData, SavedFieldOption } from './types';
 
 export function updateFormFields(fieldsHiddenInput: HTMLInputElement | null): void {
+  refreshAppointmentDateSelects();
+
+  const dateFieldCount = qsa<HTMLElement>('.js-form-field[data-field-type="date"]').length;
+
   const fields: SavedFieldData[] = [];
 
   qsa<HTMLElement>('.js-form-field').forEach((fieldEl) => {
@@ -60,6 +65,24 @@ export function updateFormFields(fieldsHiddenInput: HTMLInputElement | null): vo
           enabledDays.push(parseInt(cb.value, 10));
         });
         fieldData.enabled_days = enabledDays;
+      }
+
+      if (fieldHasProperty(fieldData.type, 'no_same_day')) {
+        fieldData.no_same_day = !!fieldEl.querySelector<HTMLInputElement>('.js-field-no-same-day')?.checked;
+      }
+
+      if (fieldHasProperty(fieldData.type, 'minimum_notice_hours')) {
+        const raw = fieldEl.querySelector<HTMLInputElement>('.js-field-minimum-notice-hours')?.value ?? '0';
+        const trimmed = raw.trim();
+        const parsed = trimmed === '' ? 0 : parseInt(trimmed, 10);
+        fieldData.minimum_notice_hours = Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      }
+
+      if (fieldHasProperty(fieldData.type, 'date_variable') && dateFieldCount >= 2) {
+        const dateVariable = fieldEl.querySelector<HTMLSelectElement>('.js-field-date-variable')?.value ?? '';
+        if (dateVariable !== '') {
+          fieldData.date_variable = dateVariable;
+        }
       }
 
       fieldEl.querySelectorAll<HTMLElement>('.js-option-item').forEach((optionEl) => {

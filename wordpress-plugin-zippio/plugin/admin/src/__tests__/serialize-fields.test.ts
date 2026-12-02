@@ -132,4 +132,65 @@ describe('updateFormFields', () => {
       expect(roundTripped[0].max_files).toBe(3);
     });
   });
+
+  describe('booking rules', () => {
+    it('serializes no_same_day and minimum_notice_hours defaults', () => {
+      addField('date', { variable: 'preferred_date', label: 'Preferred Date' }, 1);
+      addField(
+        'time',
+        {
+          variable: 'preferred_time',
+          label: 'Preferred Time',
+          options: [{ value: '09:00', note: '' }],
+        },
+        2,
+      );
+
+      updateFormFields(fieldsHiddenInput);
+
+      const fields = JSON.parse(fieldsHiddenInput.value);
+      expect(fields[0].no_same_day).toBe(false);
+      expect(fields[1].minimum_notice_hours).toBe(0);
+      expect(fields[1].date_variable).toBeUndefined();
+    });
+
+    it('omits date_variable when only one date field exists', () => {
+      addField('date', { variable: 'only_date', label: 'Only Date' }, 1);
+      addField(
+        'time',
+        {
+          variable: 'preferred_time',
+          label: 'Preferred Time',
+          options: [{ value: '09:00', note: '' }],
+          date_variable: 'only_date',
+        },
+        2,
+      );
+
+      updateFormFields(fieldsHiddenInput);
+
+      const fields = JSON.parse(fieldsHiddenInput.value);
+      expect(fields[1].date_variable).toBeUndefined();
+    });
+
+    it('persists date_variable when two date fields exist', () => {
+      addField('date', { variable: 'first_date', label: 'First Date' }, 1);
+      addField('date', { variable: 'second_date', label: 'Second Date' }, 2);
+      addField(
+        'time',
+        {
+          variable: 'preferred_time',
+          label: 'Preferred Time',
+          options: [{ value: '09:00', note: '' }],
+          date_variable: 'second_date',
+        },
+        3,
+      );
+
+      updateFormFields(fieldsHiddenInput);
+
+      const fields = JSON.parse(fieldsHiddenInput.value);
+      expect(fields[2].date_variable).toBe('second_date');
+    });
+  });
 });
