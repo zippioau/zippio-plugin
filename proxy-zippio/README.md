@@ -81,7 +81,7 @@ Do not commit `.env`. Use `.env.example` as a template. Full variable list is in
 
 ## Production deploy checklist (handoff)
 
-Complete before or with **Zippio plugin 1.0.4** release:
+Complete before pointing production traffic at the proxy:
 
 1. **`APP_URL`** — Public HTTPS API base (no trailing slash). Drives ServiceM8 `redirect_uri`: `{APP_URL}/api/external/servicem8/oauth/callback`.
 2. **ServiceM8 Store Connect** — Register that redirect URI exactly; set activation/return URL on the **same host** as `APP_URL`. Enable scopes matching `api/config/servicem8.php` (includes `manage_attachments` for form uploads).
