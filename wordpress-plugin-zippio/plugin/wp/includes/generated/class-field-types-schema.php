@@ -87,6 +87,7 @@ class Zippio_Field_Types_Schema {
         'placeholder',
         'is_required',
         'enabled_days',
+        'no_same_day',
       ],
       'time' => [
         'label',
@@ -95,6 +96,8 @@ class Zippio_Field_Types_Schema {
         'is_required',
         'is_show_note',
         'options',
+        'minimum_notice_hours',
+        'date_variable',
       ],
       'file' => [
         'label',

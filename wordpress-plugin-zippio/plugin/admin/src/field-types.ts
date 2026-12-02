@@ -46,7 +46,10 @@ export interface InputFormField extends BaseFormField {
   is_required?: boolean | string | number;
   is_show_note?: boolean | string;
   enabled_days?: number[];
+  no_same_day?: boolean | string | number;
   options?: FieldOption[];
+  minimum_notice_hours?: number;
+  date_variable?: string;
   max_files?: number;
 }
 

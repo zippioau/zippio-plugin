@@ -24,11 +24,11 @@
     },
     "date": {
       "label": "Date Picker",
-      "properties": ["label", "variable", "placeholder", "is_required", "enabled_days"]
+      "properties": ["label", "variable", "placeholder", "is_required", "enabled_days", "no_same_day"]
     },
     "time": {
       "label": "Time Picker",
-      "properties": ["label", "variable", "placeholder", "is_required", "is_show_note", "options"]
+      "properties": ["label", "variable", "placeholder", "is_required", "is_show_note", "options", "minimum_notice_hours", "date_variable"]
     },
     "file": {
       "label": "File Upload",
@@ -118,6 +118,22 @@
       "required": false,
       "minimum": 1,
       "description": "Maximum number of uploads allowed for file fields."
+    },
+    "no_same_day": {
+      "type": "boolean",
+      "required": false,
+      "description": "When set, hide and reject the site's today on this date field."
+    },
+    "minimum_notice_hours": {
+      "type": "integer",
+      "required": false,
+      "minimum": 0,
+      "description": "Whole hours added after the current minute before a time option is bookable."
+    },
+    "date_variable": {
+      "type": "string",
+      "required": false,
+      "description": "Variable of the paired date field for minimum-notice pairing on forms with two or more date fields."
     }
   },
   "groups": {

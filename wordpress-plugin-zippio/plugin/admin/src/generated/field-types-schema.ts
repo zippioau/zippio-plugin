@@ -60,7 +60,8 @@ export const fieldTypesSchema = {
         "variable",
         "placeholder",
         "is_required",
-        "enabled_days"
+        "enabled_days",
+        "no_same_day"
       ]
     },
     "time": {
@@ -71,7 +72,9 @@ export const fieldTypesSchema = {
         "placeholder",
         "is_required",
         "is_show_note",
-        "options"
+        "options",
+        "minimum_notice_hours",
+        "date_variable"
       ]
     },
     "file": {

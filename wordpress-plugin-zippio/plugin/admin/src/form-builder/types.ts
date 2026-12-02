@@ -14,7 +14,10 @@ export interface SavedFieldData {
   is_required?: boolean | string | number;
   is_show_note?: boolean | string;
   enabled_days?: number[];
+  no_same_day?: boolean | string | number;
   options?: SavedFieldOption[];
+  minimum_notice_hours?: number;
+  date_variable?: string;
   content?: string;
   max_files?: number;
 }
