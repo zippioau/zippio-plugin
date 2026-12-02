@@ -10,11 +10,11 @@ describe('ProxyErrorAlertNotification', function () {
     expect($notification)->toBeInstanceOf(ShouldQueue::class)
       ->and($notification->tries)->toBe(3)
       ->and($notification->backoff)->toBe([60, 120, 300])
-      ->and($notification->via(new \stdClass))->toBe(['mail']);
+      ->and($notification->via(new stdClass))->toBe(['mail']);
   });
 
   it('renders operational fields in the mail body', function () {
-    $occurredAt = new \DateTimeImmutable('2026-12-02T02:30:00+00:00');
+    $occurredAt = new DateTimeImmutable('2026-12-02T02:30:00+00:00');
     $notification = new ProxyErrorAlertNotification(
       'req-uuid-123',
       'proxy/google/autocomplete',
@@ -23,7 +23,7 @@ describe('ProxyErrorAlertNotification', function () {
       $occurredAt,
     );
 
-    $mail = $notification->toMail(new \stdClass);
+    $mail = $notification->toMail(new stdClass);
     $html = $mail->render();
 
     expect($mail->subject)->toBe('Zippio proxy error alert')
@@ -40,10 +40,10 @@ describe('ProxyErrorAlertNotification', function () {
       'proxy.alerts.test',
       'test',
       'Force test alert.',
-      new \DateTimeImmutable('2026-12-02T02:30:00+00:00'),
+      new DateTimeImmutable('2026-12-02T02:30:00+00:00'),
     );
 
-    $mail = $notification->toMail(new \stdClass);
+    $mail = $notification->toMail(new stdClass);
     $html = $mail->render();
 
     expect($mail->subject)->toBe('Zippio proxy error alert (test)')
@@ -65,10 +65,10 @@ describe('ProxyErrorAlertNotification', function () {
       'proxy/google/place-details',
       'http_5xx',
       $fixture,
-      new \DateTimeImmutable('2026-12-02T02:30:00+00:00'),
+      new DateTimeImmutable('2026-12-02T02:30:00+00:00'),
     );
 
-    $html = $notification->toMail(new \stdClass)->render();
+    $html = $notification->toMail(new stdClass)->render();
 
     expect($html)->not->toContain('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9')
       ->and($html)->not->toContain('AIzaSyDummydummykeydummykeydummy01')
@@ -90,6 +90,6 @@ function sampleProxyErrorAlertNotification(): ProxyErrorAlertNotification
     'proxy/google/autocomplete',
     'unhandled_exception',
     'Unhandled exception (RuntimeException)',
-    new \DateTimeImmutable('2026-12-02T02:30:00+00:00'),
+    new DateTimeImmutable('2026-12-02T02:30:00+00:00'),
   );
 }
