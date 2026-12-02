@@ -1037,6 +1037,17 @@ function wp_create_nonce(string $action): string {
   return 'test-nonce-'.$action;
 }
 
+function wp_nonce_field(string $action, string $name = '_wpnonce', bool $referer = true, bool $display = true): string {
+  $field = '<input type="hidden" id="'.$name.'" name="'.$name.'" value="'.esc_attr(wp_create_nonce($action)).'" />';
+  if ($display) {
+    echo $field;
+
+    return '';
+  }
+
+  return $field;
+}
+
 function wp_nonce_url(string $actionurl, string $action = '-1', string $name = '_wpnonce'): string {
   return add_query_arg($name, wp_create_nonce($action), $actionurl);
 }

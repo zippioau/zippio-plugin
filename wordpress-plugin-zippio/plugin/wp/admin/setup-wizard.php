@@ -45,12 +45,16 @@ $validation_error = get_transient('zippio_form_validation_error_'.get_current_us
 if ($validation_error) {
   delete_transient('zippio_form_validation_error_'.get_current_user_id());
 }
+
+$wizard_platform_failures = Zippio_Setup_Wizard::platform_failures();
+$wizard_platform_blocked = $wizard_platform_failures !== [];
+$wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
 ?>
 <div id="zippio-setup-wizard" class="wrap zippio-setup-wizard">
   <header class="zippio-setup-wizard__header">
     <div class="zippio-setup-wizard__header-top">
       <h1 class="zippio-page-title"><?php esc_html_e('Zippio Setup', 'zippio'); ?></h1>
-      <?php if ($wizard_show_exit) : ?>
+      <?php if ($wizard_show_exit_button) : ?>
         <form
           method="post"
           action="<?php echo esc_url($wizard_admin_post_url); ?>"
@@ -69,6 +73,54 @@ if ($validation_error) {
         </form>
       <?php endif; ?>
     </div>
+    <?php if ($wizard_platform_blocked) : ?>
+      <div class="notice notice-error">
+        <?php foreach ($wizard_platform_failures as $wizard_platform_failure) : ?>
+          <p>
+            <?php
+            if ($wizard_platform_failure['platform'] === 'wordpress') {
+              printf(
+                /* translators: 1: detected WordPress version, 2: required WordPress version. */
+                esc_html__(
+                  'WordPress %1$s is installed. Zippio requires WordPress %2$s or newer.',
+                  'zippio',
+                ),
+                esc_html($wizard_platform_failure['detected']),
+                esc_html($wizard_platform_failure['required']),
+              );
+            } else {
+              printf(
+                /* translators: 1: detected PHP version, 2: required PHP version. */
+                esc_html__(
+                  'PHP %1$s is installed. Zippio requires PHP %2$s or newer.',
+                  'zippio',
+                ),
+                esc_html($wizard_platform_failure['detected']),
+                esc_html($wizard_platform_failure['required']),
+              );
+            }
+            ?>
+          </p>
+        <?php endforeach; ?>
+        <?php
+        $wizard_install_checkout_url = Zippio_Setup_Wizard::install_checkout_url_for_notice();
+        if ($wizard_install_checkout_url !== '') :
+          ?>
+          <p>
+            <a
+              href="<?php echo esc_url($wizard_install_checkout_url); ?>"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <?php echo esc_html__('Stuck? We’ll set it up for you', 'zippio'); ?>
+            </a>
+          </p>
+        <?php endif; ?>
+      </div>
+    </header>
+</div>
+<?php return; ?>
+    <?php endif; ?>
     <p class="zippio-setup-wizard__summary">
       <?php
       printf(

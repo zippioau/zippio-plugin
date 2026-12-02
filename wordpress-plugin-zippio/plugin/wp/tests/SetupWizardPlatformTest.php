@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Zippio\Tests;
 
+use RuntimeException;
+use Zippio_Admin_Access;
 use Zippio_Setup_Wizard;
+use Zippio_Setup_Wizard_Constants;
 
 /**
  * Setup wizard platform gate — constants, metadata, and version checks.
@@ -260,5 +263,164 @@ final class SetupWizardPlatformTest extends TestCase {
 
   public function test_platform_failures_with_no_arguments_uses_host_versions(): void {
     $this->assertSame([], Zippio_Setup_Wizard::platform_failures());
+  }
+
+  private function configure_wizard_render_fixture(int $step): void {
+    if (!defined('ZIPPIO_PLUGIN_DIR')) {
+      define('ZIPPIO_PLUGIN_DIR', dirname(__DIR__).'/');
+    }
+
+    zippio_test_reset_filters();
+    zippio_test_reset_options();
+    zippio_test_reset_transients();
+    zippio_test_reset_fs_stub();
+    zippio_test_set_is_admin(true);
+    $GLOBALS['zippio_test_current_user_can'] = true;
+    $GLOBALS['zippio_test_verify_nonce'] = true;
+    zippio_test_set_option('zippio_license_ever_activated', true);
+    \Zippio_License::invalidate_cache();
+    $stub = new \Zippio_Test_Freemius_Stub();
+    $stub->registered = false;
+    zippio_test_set_fs_stub($stub);
+
+    update_option(
+      Zippio_Setup_Wizard_Constants::OPTION_KEY,
+      [
+        'status' => Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+        'current_step' => $step,
+        'max_step_reached' => $step,
+        'skipped_steps' => [],
+        'form_id' => null,
+        'quote_page_id' => null,
+      ],
+      false,
+    );
+  }
+
+  private function render_setup_wizard_template(?string $wordpress = null, ?string $php = null): string {
+    if ($wordpress !== null) {
+      add_filter(
+        'zippio_setup_wizard_wordpress_version',
+        static fn (): string => $wordpress,
+      );
+    }
+
+    if ($php !== null) {
+      add_filter(
+        'zippio_setup_wizard_php_version',
+        static fn (): string => $php,
+      );
+    }
+
+    ob_start();
+    try {
+      include dirname(__DIR__).'/admin/setup-wizard.php';
+    } finally {
+      $html = (string) ob_get_clean();
+    }
+
+    return $html;
+  }
+
+  public function test_blocked_render_shows_notice_without_step_navigation(): void {
+    $this->configure_wizard_render_fixture(4);
+    $html = $this->render_setup_wizard_template('6.7.1', '8.2.12');
+
+    $this->assertStringContainsString('Zippio Setup', $html);
+    $this->assertStringContainsString(
+      'WordPress 6.7.1 is installed. Zippio requires WordPress 6.7.2 or newer.',
+      $html,
+    );
+    $this->assertStringContainsString('notice notice-error', $html);
+    $this->assertStringContainsString(Zippio_Setup_Wizard_Constants::ADMIN_POST_DISMISS, $html);
+    $this->assertStringNotContainsString('data-zippio-wizard-action="continue"', $html);
+    $this->assertStringNotContainsString('data-zippio-wizard-progress', $html);
+    $this->assertStringNotContainsString('Step 4 of', $html);
+  }
+
+  public function test_blocked_render_shows_exit_on_final_step(): void {
+    $this->configure_wizard_render_fixture(Zippio_Setup_Wizard_Constants::STEP_MAX);
+    $html = $this->render_setup_wizard_template('6.7.1', '8.2.12');
+
+    $this->assertStringContainsString('Exit setup', $html);
+    $this->assertStringContainsString(Zippio_Setup_Wizard_Constants::ADMIN_POST_DISMISS, $html);
+  }
+
+  public function test_supported_render_keeps_wizard_actions_on_first_step(): void {
+    $this->configure_wizard_render_fixture(Zippio_Setup_Wizard_Constants::STEP_MIN);
+    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+
+    $this->assertStringNotContainsString('notice notice-error', $html);
+    $this->assertStringContainsString('data-zippio-wizard-action="continue"', $html);
+    $this->assertStringContainsString('data-zippio-wizard-action="skip"', $html);
+    $this->assertStringContainsString('data-zippio-wizard-progress', $html);
+  }
+
+  public function test_checkout_link_renders_when_filter_url_is_https(): void {
+    $this->configure_wizard_render_fixture(3);
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => 'https://example.com/install',
+    );
+    $html = $this->render_setup_wizard_template('6.7.1', '8.2.12');
+
+    $this->assertStringContainsString('https://example.com/install', $html);
+    $this->assertStringContainsString('target="_blank"', $html);
+    $this->assertStringContainsString('rel="noopener noreferrer"', $html);
+    $this->assertStringContainsString('Stuck? We’ll set it up for you', $html);
+  }
+
+  public function test_checkout_link_omitted_for_invalid_url(): void {
+    $this->configure_wizard_render_fixture(3);
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => 'not a url',
+    );
+    $html = $this->render_setup_wizard_template('6.7.1', '8.2.12');
+
+    $this->assertStringNotContainsString('<a', $html);
+  }
+
+  private function snapshot_wizard_state(): array {
+    return Zippio_Setup_Wizard::get_state();
+  }
+
+  public function test_skip_step_leaves_state_unchanged_when_platform_blocked(): void {
+    $this->configure_wizard_render_fixture(4);
+    zippio_test_set_is_admin(true);
+    $GLOBALS['zippio_test_verify_nonce'] = true;
+    $_REQUEST['_wpnonce'] = wp_create_nonce(Zippio_Setup_Wizard_Constants::ADMIN_POST_SKIP_STEP);
+    add_filter('zippio_setup_wizard_wordpress_version', static fn (): string => '6.7.1');
+
+    $before = $this->snapshot_wizard_state();
+
+    try {
+      Zippio_Setup_Wizard::handle_skip_step();
+      $this->fail('Expected redirect when platform is blocked.');
+    } catch (RuntimeException $exception) {
+      $this->assertStringContainsString('wp_redirect called', $exception->getMessage());
+    }
+
+    $this->assertSame($before, $this->snapshot_wizard_state());
+  }
+
+  public function test_dismiss_still_works_when_platform_blocked(): void {
+    $this->configure_wizard_render_fixture(4);
+    zippio_test_set_is_admin(true);
+    $GLOBALS['zippio_test_verify_nonce'] = true;
+    $_REQUEST['_wpnonce'] = wp_create_nonce(Zippio_Setup_Wizard_Constants::ADMIN_POST_DISMISS);
+    add_filter('zippio_setup_wizard_wordpress_version', static fn (): string => '6.7.1');
+
+    try {
+      Zippio_Setup_Wizard::handle_dismiss();
+      $this->fail('Expected redirect after dismiss.');
+    } catch (RuntimeException $exception) {
+      $this->assertStringContainsString(Zippio_Admin_Access::PAGE_FORMS, $exception->getMessage());
+    }
+
+    $this->assertSame(
+      Zippio_Setup_Wizard_Constants::STATUS_DISMISSED,
+      Zippio_Setup_Wizard::get_state()['status'],
+    );
   }
 }
