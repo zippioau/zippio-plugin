@@ -507,10 +507,7 @@ class Zippio_Form_Validator {
       return ['error' => sprintf('%s is not available for the selected date.', $label)];
     }
 
-    $minimum_notice_hours = 0;
-    if (isset($time_field['minimum_notice_hours']) && is_int($time_field['minimum_notice_hours'])) {
-      $minimum_notice_hours = max(0, $time_field['minimum_notice_hours']);
-    }
+    $minimum_notice_hours = zippio_read_minimum_notice_hours($time_field['minimum_notice_hours'] ?? null);
 
     $paired_date_dmy = $paired_date->format('d/m/Y');
     if (!$this->is_submission_slot_bookable($paired_date_dmy, $sanitized, $minimum_notice_hours, $now)) {

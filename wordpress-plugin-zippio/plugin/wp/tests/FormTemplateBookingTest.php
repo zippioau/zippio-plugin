@@ -54,6 +54,34 @@ final class FormTemplateBookingTest extends TestCase {
     $this->assertStringContainsString('data-date-field="preferred_date"', $html);
   }
 
+  public function test_form_template_reads_string_minimum_notice_hours(): void {
+    $form = (object) ['id' => 9];
+    $appearance = ['preset' => 'default'];
+    $fields = [
+      [
+        'type' => 'date',
+        'label' => 'Preferred Date',
+        'variable' => 'preferred_date',
+        'enabled_days' => [1, 2, 3, 4, 5],
+      ],
+      [
+        'type' => 'time',
+        'label' => 'Preferred Time',
+        'variable' => 'preferred_time',
+        'minimum_notice_hours' => '24',
+        'options' => [
+          ['value' => '09:00', 'note' => '', 'enabled_days' => [1, 2, 3, 4, 5]],
+        ],
+      ],
+    ];
+
+    ob_start();
+    include ZIPPIO_PLUGIN_DIR.'templates/form.php';
+    $html = ob_get_clean() ?: '';
+
+    $this->assertStringContainsString('data-minimum-notice-hours="24"', $html);
+  }
+
   public function test_stale_date_variable_renders_first_remaining_date_field(): void {
     $form = (object) ['id' => 8];
     $appearance = ['preset' => 'default'];

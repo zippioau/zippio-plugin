@@ -72,6 +72,25 @@ export function isSlotBookable(
   return slot >= earliest;
 }
 
+export function dateHasBookableSlotFromOptions(
+  year: number,
+  month: number,
+  day: number,
+  optionTimes: string[],
+  enabledDays: number[],
+  minimumNoticeHours: number,
+  now: BookingClockParts,
+): boolean {
+  const weekday = civilDate(year, month, day).getDay();
+  if (enabledDays.length > 0 && !enabledDays.includes(weekday)) {
+    return false;
+  }
+
+  return optionTimes.some((time) =>
+    isSlotBookable(year, month, day, time, minimumNoticeHours, now),
+  );
+}
+
 export function isDateSelectable(
   year: number,
   month: number,

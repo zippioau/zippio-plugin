@@ -173,6 +173,46 @@ describe('updateFormFields', () => {
       expect(fields[1].date_variable).toBeUndefined();
     });
 
+    it('serializes fractional minimum_notice_hours for server rejection', () => {
+      addField(
+        'time',
+        {
+          variable: 'preferred_time',
+          label: 'Preferred Time',
+          options: [{ value: '09:00', note: '' }],
+        },
+        1,
+      );
+
+      const noticeInput = document.querySelector<HTMLInputElement>('.js-field-minimum-notice-hours')!;
+      noticeInput.value = '1.5';
+
+      updateFormFields(fieldsHiddenInput);
+
+      const fields = JSON.parse(fieldsHiddenInput.value);
+      expect(fields[0].minimum_notice_hours).toBe('1.5');
+    });
+
+    it('serializes negative minimum_notice_hours for server rejection', () => {
+      addField(
+        'time',
+        {
+          variable: 'preferred_time',
+          label: 'Preferred Time',
+          options: [{ value: '09:00', note: '' }],
+        },
+        1,
+      );
+
+      const noticeInput = document.querySelector<HTMLInputElement>('.js-field-minimum-notice-hours')!;
+      noticeInput.value = '-2';
+
+      updateFormFields(fieldsHiddenInput);
+
+      const fields = JSON.parse(fieldsHiddenInput.value);
+      expect(fields[0].minimum_notice_hours).toBe(-2);
+    });
+
     it('persists date_variable when two date fields exist', () => {
       addField('date', { variable: 'first_date', label: 'First Date' }, 1);
       addField('date', { variable: 'second_date', label: 'Second Date' }, 2);

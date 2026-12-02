@@ -766,6 +766,27 @@ class FormValidatorTest extends TestCase {
    * @param array<string, mixed> $time_overrides
    * @return array<int, array<string, mixed>>
    */
+  public function test_validate_submission_honours_string_minimum_notice_hours(): void {
+    $fields = $this->demoBookingFields(
+      [],
+      ['minimum_notice_hours' => '24'],
+    );
+    $clock = $this->frozenClock('15:00:00');
+
+    $result = $this->validator->validate_submission(
+      ['preferred_date' => '03/12/2026', 'preferred_time' => '09:00'],
+      $fields,
+      [],
+      $clock,
+    );
+
+    $this->assertFalse($result['valid']);
+    $this->assertSame(
+      'Preferred Time is not available. Choose a later time.',
+      $result['field_errors']['preferred_time'] ?? null,
+    );
+  }
+
   private function demoBookingFields(array $date_overrides = [], array $time_overrides = []): array {
     $date = array_merge([
       'type' => 'date',

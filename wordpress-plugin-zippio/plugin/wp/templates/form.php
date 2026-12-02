@@ -59,9 +59,7 @@ defined('ABSPATH') || exit;
                   break;
 
                 case 'time':
-                  $minimum_notice_hours = isset($field['minimum_notice_hours']) && is_int($field['minimum_notice_hours'])
-                    ? max(0, $field['minimum_notice_hours'])
-                    : 0;
+                  $minimum_notice_hours = zippio_read_minimum_notice_hours($field['minimum_notice_hours'] ?? null);
                   $paired_date_variable = zippio_time_field_paired_date_variable($fields, $field);
                   $time_booking_attrs =
                     ' data-minimum-notice-hours="'.esc_attr((string) $minimum_notice_hours).'"';

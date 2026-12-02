@@ -2154,6 +2154,40 @@ function zippio_send_ajax_error(string $context, $detail, ?int $http_status = nu
  * @param array<int, array<string, mixed>> $fields
  * @param array<string, mixed> $time_field
  */
+function zippio_read_minimum_notice_hours(mixed $value): int {
+  if ($value === null || $value === false) {
+    return 0;
+  }
+
+  if (is_string($value) && trim($value) === '') {
+    return 0;
+  }
+
+  if (is_int($value)) {
+    return max(0, $value);
+  }
+
+  if (is_float($value)) {
+    if ($value < 0 || (float) (int) $value !== $value) {
+      return 0;
+    }
+
+    return (int) $value;
+  }
+
+  if (is_string($value)) {
+    if (!preg_match('/^-?\d+$/', trim($value))) {
+      return 0;
+    }
+
+    $hours = (int) trim($value);
+
+    return max(0, $hours);
+  }
+
+  return 0;
+}
+
 function zippio_time_field_paired_date_variable(array $fields, array $time_field): ?string {
   $date_variables = [];
 

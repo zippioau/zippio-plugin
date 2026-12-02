@@ -16,7 +16,7 @@ export interface SavedFieldData {
   enabled_days?: number[];
   no_same_day?: boolean | string | number;
   options?: SavedFieldOption[];
-  minimum_notice_hours?: number;
+  minimum_notice_hours?: number | string;
   date_variable?: string;
   content?: string;
   max_files?: number;

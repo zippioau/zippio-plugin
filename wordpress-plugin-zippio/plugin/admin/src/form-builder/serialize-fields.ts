@@ -3,6 +3,19 @@ import { DEFAULT_MAX_FILES, fieldHasProperty } from '../field-types';
 import { refreshAppointmentDateSelects } from './appointment-date-sync';
 import type { SavedFieldData, SavedFieldOption } from './types';
 
+export function parseMinimumNoticeHoursForSerialize(raw: string): number | string {
+  const trimmed = raw.trim();
+  if (trimmed === '') {
+    return 0;
+  }
+
+  if (!/^-?\d+$/.test(trimmed)) {
+    return trimmed;
+  }
+
+  return Number.parseInt(trimmed, 10);
+}
+
 export function updateFormFields(fieldsHiddenInput: HTMLInputElement | null): void {
   refreshAppointmentDateSelects();
 
@@ -73,9 +86,7 @@ export function updateFormFields(fieldsHiddenInput: HTMLInputElement | null): vo
 
       if (fieldHasProperty(fieldData.type, 'minimum_notice_hours')) {
         const raw = fieldEl.querySelector<HTMLInputElement>('.js-field-minimum-notice-hours')?.value ?? '0';
-        const trimmed = raw.trim();
-        const parsed = trimmed === '' ? 0 : parseInt(trimmed, 10);
-        fieldData.minimum_notice_hours = Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
+        fieldData.minimum_notice_hours = parseMinimumNoticeHoursForSerialize(raw);
       }
 
       if (fieldHasProperty(fieldData.type, 'date_variable') && dateFieldCount >= 2) {
