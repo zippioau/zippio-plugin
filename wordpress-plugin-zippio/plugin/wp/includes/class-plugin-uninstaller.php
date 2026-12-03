@@ -28,6 +28,7 @@ class Zippio_Plugin_Uninstaller {
       $wpdb->prefix.'zippio_servicem8_job_staffs',
       $wpdb->prefix.'zippio_servicem8_job_categories',
       $wpdb->prefix.'zippio_submission_jobs',
+      $wpdb->prefix.'zippio_slot_holds',
     ];
 
     foreach ($tables as $table) {

@@ -8,11 +8,12 @@ defined('ABSPATH') || exit;
 class Zippio_DB_Schema {
   public const DB_VERSION_OPTION = 'zippio_db_version';
 
-  public const CURRENT_VERSION = 6;
+  public const CURRENT_VERSION = 7;
 
   public static function install_tables(): void {
     self::install_baseline_tables();
     self::install_submission_jobs_table();
+    self::install_slot_holds_table();
   }
 
   public static function install_baseline_tables(): void {
@@ -73,6 +74,20 @@ class Zippio_DB_Schema {
     }
   }
 
+  public static function install_slot_holds_table(): void {
+    if (!function_exists('dbDelta')) {
+      require_once ABSPATH.'wp-admin/includes/upgrade.php';
+    }
+
+    global $wpdb;
+
+    $charsetCollate = $wpdb->get_charset_collate();
+
+    foreach (self::get_slot_holds_table_definitions($charsetCollate) as $sql) {
+      dbDelta($sql);
+    }
+  }
+
   /**
    * @return list<string>
    */
@@ -83,6 +98,7 @@ class Zippio_DB_Schema {
     return array_merge(
       self::get_baseline_table_definitions($charsetCollate),
       self::get_submission_jobs_table_definitions($charsetCollate),
+      self::get_slot_holds_table_definitions($charsetCollate),
     );
   }
 
@@ -153,6 +169,28 @@ class Zippio_DB_Schema {
       UNIQUE KEY job_id (job_id),
       KEY status_next_run (status, next_run_at)
     ) $charsetCollate;",
+    ];
+  }
+
+  /**
+   * @return list<string>
+   */
+  public static function get_slot_holds_table_definitions(string $charsetCollate): array {
+    global $wpdb;
+
+    $holdsTable = $wpdb->prefix.'zippio_slot_holds';
+
+    return [
+      "CREATE TABLE $holdsTable (
+      id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+      staff_uuid varchar(255) NOT NULL,
+      slot_start datetime NOT NULL,
+      submission_job_id varchar(36) NOT NULL,
+      created_at datetime DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY  (id),
+      UNIQUE KEY staff_uuid_slot_start (staff_uuid, slot_start),
+      KEY submission_job_id (submission_job_id)
+    ) ENGINE=InnoDB $charsetCollate;",
     ];
   }
 }

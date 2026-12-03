@@ -31,12 +31,14 @@ final class PluginActivatorTest extends TestCase {
 
     $calls = zippio_test_get_dbdelta_calls();
 
-    $this->assertCount(4, $calls);
+    $this->assertCount(5, $calls);
     $this->assertStringContainsString('wp_zippio_forms', $calls[0]);
     $this->assertStringContainsString('appearance longtext NULL', $calls[0]);
     $this->assertStringContainsString('wp_zippio_servicem8_job_staffs', $calls[1]);
     $this->assertStringContainsString('wp_zippio_servicem8_job_categories', $calls[2]);
     $this->assertStringContainsString('wp_zippio_submission_jobs', $calls[3]);
+    $this->assertStringContainsString('wp_zippio_slot_holds', $calls[4]);
+    $this->assertStringContainsString('staff_uuid_slot_start', $calls[4]);
   }
 
   public function test_activate_stores_current_db_version(): void {

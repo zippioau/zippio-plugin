@@ -127,8 +127,8 @@ final class Migration005Test extends TestCase {
     $this->assertStringContainsString('AFTER servicem8', $alter_queries[0]);
   }
 
-  public function test_current_schema_version_is_six(): void {
-    $this->assertSame(6, \Zippio_DB_Schema::CURRENT_VERSION);
+  public function test_current_schema_version_is_seven(): void {
+    $this->assertSame(7, \Zippio_DB_Schema::CURRENT_VERSION);
   }
 
   public function test_baseline_table_definitions_include_appearance_after_servicem8(): void {

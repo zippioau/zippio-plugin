@@ -19,7 +19,7 @@ final class Migration004Test extends TestCase {
     $this->assertTrue(function_exists('zippio_migration_004_submission_job_statuses'));
   }
 
-  public function test_current_schema_version_is_six(): void {
-    $this->assertSame(6, \Zippio_DB_Schema::CURRENT_VERSION);
+  public function test_current_schema_version_is_seven(): void {
+    $this->assertSame(7, \Zippio_DB_Schema::CURRENT_VERSION);
   }
 }

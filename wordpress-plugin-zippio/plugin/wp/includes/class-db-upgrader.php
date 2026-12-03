@@ -72,6 +72,10 @@ class Zippio_DB_Upgrader {
         require_once ZIPPIO_PLUGIN_DIR.'migrations/006-technical-slug-rename.php';
         zippio_migration_006_technical_slug_rename();
       },
+      7 => static function (): void {
+        require_once ZIPPIO_PLUGIN_DIR.'migrations/007-slot-holds-table.php';
+        zippio_migration_007_slot_holds_table();
+      },
     ];
   }
 }

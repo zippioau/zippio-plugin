@@ -43,6 +43,7 @@ final class PluginUninstallerTest extends TestCase {
         'wp_zippio_servicem8_job_staffs',
         'wp_zippio_servicem8_job_categories',
         'wp_zippio_submission_jobs',
+        'wp_zippio_slot_holds',
       ],
       $drop_tables,
     );
@@ -93,7 +94,7 @@ final class PluginUninstallerTest extends TestCase {
   public function test_uninstall_succeeds_when_temp_directory_does_not_exist(): void {
     \Zippio_Plugin_Uninstaller::uninstall();
 
-    $this->assertCount(4, zippio_test_get_uninstall_drop_tables());
+    $this->assertCount(5, zippio_test_get_uninstall_drop_tables());
     $this->assertCount(7, zippio_test_get_uninstall_option_delete_patterns());
   }
 
@@ -180,6 +181,7 @@ final class PluginUninstallerTest extends TestCase {
         'wp_zippio_servicem8_job_staffs',
         'wp_zippio_servicem8_job_categories',
         'wp_zippio_submission_jobs',
+        'wp_zippio_slot_holds',
       ],
       zippio_test_get_uninstall_drop_tables(),
     );
