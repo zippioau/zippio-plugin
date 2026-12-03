@@ -1,5 +1,6 @@
 /dist/
 /docs-dev/
+/graphify-out/
 /plugin/wp/assets/
 /plugin/wp/tests/.phpunit.cache/
 /plugin/wp/tests/bin/

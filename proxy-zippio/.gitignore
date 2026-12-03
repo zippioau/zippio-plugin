@@ -1,4 +1,5 @@
 /docs-dev/
+/graphify-out/
 /frontend/.ready
 .env*
 !.env*.example
