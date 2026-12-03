@@ -64,7 +64,7 @@ final class SlotClaimTest extends TestCase {
     $this->client->set_request_handler($this->freeDiaryHandler());
     $this->seed_booking_form();
 
-    $date = $this->todayDmy();
+    $date = $this->tomorrowDmy();
     $this->submit_booking($date, '13:00');
     $this->assert_submit_success();
 
@@ -90,8 +90,10 @@ final class SlotClaimTest extends TestCase {
       if (str_contains($endpoint, 'jobactivity.json')) {
         ++$calls;
 
+        $date = $this->tomorrowDmy();
+
         return $this->jsonResponse([
-          $this->activityRow($this->todayAt('09:00:00'), $this->todayAt('10:00:00'), 'job-1'),
+          $this->activityRow($this->dateAt($date, '09:00:00'), $this->dateAt($date, '10:00:00'), 'job-1'),
         ]);
       }
       if (str_contains($endpoint, 'job.json')) {
@@ -102,7 +104,8 @@ final class SlotClaimTest extends TestCase {
     });
 
     $this->seed_booking_form();
-    $this->submit_booking($this->todayDmy(), '09:00');
+    $date = $this->tomorrowDmy();
+    $this->submit_booking($date, '09:00');
 
     $response = zippio_test_get_last_json_response();
     $this->assertNotNull($response);
@@ -116,7 +119,7 @@ final class SlotClaimTest extends TestCase {
     $this->client->set_request_handler(static fn (): bool => false);
     $this->seed_booking_form();
 
-    $this->submit_booking($this->todayDmy(), '09:00');
+    $this->submit_booking($this->tomorrowDmy(), '09:00');
     $response = zippio_test_get_last_json_response();
     $this->assertNotNull($response);
     $this->assertFalse($response['success']);
@@ -127,29 +130,7 @@ final class SlotClaimTest extends TestCase {
 
   private function seed_booking_form(): void {
     zippio_test_seed_form(1, [
-      'fields' => wp_json_encode([
-        [
-          'type' => 'date',
-          'variable' => 'preferred_date',
-          'label' => 'Preferred Date',
-          'enabled_days' => [1, 2, 3, 4, 5, 6, 0],
-        ],
-        [
-          'type' => 'time',
-          'variable' => 'preferred_time',
-          'label' => 'Preferred Time',
-          'date_variable' => 'preferred_date',
-          'options' => [
-            ['value' => '09:00', 'enabled_days' => [1, 2, 3, 4, 5, 6, 0]],
-            ['value' => '13:00', 'enabled_days' => [1, 2, 3, 4, 5, 6, 0]],
-          ],
-        ],
-        [
-          'type' => 'text',
-          'variable' => 'name',
-          'label' => 'Name',
-        ],
-      ]) ?? '[]',
+      'fields' => wp_json_encode($this->bookingFields()) ?? '[]',
       'email' => wp_json_encode(['enabled' => true, 'subject' => 'Hi', 'message' => 'Hi']) ?? '{}',
       'customer_email' => wp_json_encode(['enabled' => false]) ?? '{}',
       'servicem8' => wp_json_encode([
@@ -183,8 +164,43 @@ final class SlotClaimTest extends TestCase {
     $this->assertTrue($response['success']);
   }
 
-  private function todayDmy(): string {
-    return (new DateTimeImmutable('today', new DateTimeZone('Australia/Sydney')))->format('d/m/Y');
+  private function bookingFields(): array {
+    return [
+      [
+        'type' => 'date',
+        'variable' => 'preferred_date',
+        'label' => 'Preferred Date',
+        'enabled_days' => [1, 2, 3, 4, 5, 6, 0],
+      ],
+      [
+        'type' => 'time',
+        'variable' => 'preferred_time',
+        'label' => 'Preferred Time',
+        'date_variable' => 'preferred_date',
+        'options' => [
+          ['value' => '09:00', 'enabled_days' => [1, 2, 3, 4, 5, 6, 0]],
+          ['value' => '13:00', 'enabled_days' => [1, 2, 3, 4, 5, 6, 0]],
+        ],
+      ],
+      [
+        'type' => 'text',
+        'variable' => 'name',
+        'label' => 'Name',
+      ],
+    ];
+  }
+
+  private function tomorrowDmy(): string {
+    return (new DateTimeImmutable('tomorrow', new DateTimeZone('Australia/Sydney')))->format('d/m/Y');
+  }
+
+  private function dateAt(string $dateDmy, string $time): string {
+    $parsed = DateTimeImmutable::createFromFormat('!d/m/Y', $dateDmy, new DateTimeZone('Australia/Sydney'));
+    if (!$parsed instanceof DateTimeImmutable) {
+      return '';
+    }
+
+    return $parsed->format('Y-m-d').' '.$time;
   }
 
   private function freeDiaryHandler(): callable {
@@ -209,12 +225,6 @@ final class SlotClaimTest extends TestCase {
       'start_date' => $start,
       'end_date' => $end,
     ];
-  }
-
-  private function todayAt(string $time): string {
-    $today = new DateTimeImmutable('today', new DateTimeZone('Australia/Sydney'));
-
-    return $today->format('Y-m-d').' '.$time;
   }
 
   /**
