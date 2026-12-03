@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Zippio\Tests;
 
 require_once dirname(__DIR__).'/includes/class-db-schema.php';
-require_once dirname(__DIR__).'/includes/class-form-appearance.php';
 require_once dirname(__DIR__).'/includes/class-db-upgrader.php';
 
 /**
@@ -34,6 +33,13 @@ final class DBUpgraderTest extends TestCase {
     $calls = zippio_test_get_dbdelta_calls();
 
     $this->assertCount(5, $calls);
+    $this->assertStringContainsString('wp_zippio_forms', $calls[0]);
+    $this->assertStringContainsString('appearance longtext NULL', $calls[0]);
+    $this->assertStringContainsString('wp_zippio_servicem8_job_staffs', $calls[1]);
+    $this->assertStringContainsString('wp_zippio_servicem8_job_categories', $calls[2]);
+    $this->assertStringContainsString('wp_zippio_submission_jobs', $calls[3]);
+    $this->assertStringContainsString('wp_zippio_slot_holds', $calls[4]);
+    $this->assertStringContainsString('staff_uuid_slot_start', $calls[4]);
     $this->assertSame(
       \Zippio_DB_Schema::CURRENT_VERSION,
       (int) get_option(\Zippio_DB_Schema::DB_VERSION_OPTION),
@@ -49,6 +55,15 @@ final class DBUpgraderTest extends TestCase {
     \Zippio_DB_Upgrader::maybe_upgrade();
 
     $this->assertSame([], zippio_test_get_dbdelta_calls());
+  }
+
+  public function test_maybe_upgrade_is_noop_when_stored_version_is_greater_than_current(): void {
+    zippio_test_set_option(\Zippio_DB_Schema::DB_VERSION_OPTION, 7);
+
+    \Zippio_DB_Upgrader::maybe_upgrade();
+
+    $this->assertSame([], zippio_test_get_dbdelta_calls());
+    $this->assertSame(7, (int) get_option(\Zippio_DB_Schema::DB_VERSION_OPTION));
   }
 
   public function test_maybe_upgrade_bumps_version_from_zero_to_current(): void {
@@ -90,58 +105,5 @@ final class DBUpgraderTest extends TestCase {
       (int) get_option(\Zippio_DB_Schema::DB_VERSION_OPTION),
     );
     $this->assertCount(5, zippio_test_get_dbdelta_calls());
-  }
-
-  public function test_maybe_upgrade_runs_migration_four_when_upgrading_from_version_three(): void {
-    zippio_test_set_option(\Zippio_DB_Schema::DB_VERSION_OPTION, 3);
-
-    \Zippio_DB_Upgrader::maybe_upgrade();
-
-    $calls = zippio_test_get_dbdelta_calls();
-
-    $this->assertSame(
-      7,
-      (int) get_option(\Zippio_DB_Schema::DB_VERSION_OPTION),
-    );
-    $this->assertCount(1, $calls);
-    $this->assertStringContainsString('wp_zippio_slot_holds', $calls[0]);
-    $this->assertStringContainsString('staff_uuid_slot_start', $calls[0]);
-  }
-
-  public function test_maybe_upgrade_runs_migration_seven_when_upgrading_from_version_six(): void {
-    zippio_test_set_option(\Zippio_DB_Schema::DB_VERSION_OPTION, 6);
-
-    \Zippio_DB_Upgrader::maybe_upgrade();
-
-    $calls = zippio_test_get_dbdelta_calls();
-
-    $this->assertSame(7, (int) get_option(\Zippio_DB_Schema::DB_VERSION_OPTION));
-    $this->assertCount(1, $calls);
-    $this->assertStringContainsString('wp_zippio_slot_holds', $calls[0]);
-    $this->assertStringContainsString('slot_start datetime NOT NULL', $calls[0]);
-  }
-
-  public function test_maybe_upgrade_runs_migration_five_when_upgrading_from_version_four(): void {
-    zippio_test_set_option(\Zippio_DB_Schema::DB_VERSION_OPTION, 4);
-
-    \Zippio_DB_Upgrader::maybe_upgrade();
-
-    global $wpdb;
-
-    $calls = zippio_test_get_dbdelta_calls();
-
-    $this->assertSame(7, (int) get_option(\Zippio_DB_Schema::DB_VERSION_OPTION));
-    $this->assertCount(1, $calls);
-    $this->assertStringContainsString('wp_zippio_slot_holds', $calls[0]);
-    $this->assertTrue(
-      \Zippio_DB_Schema::table_has_column(
-        $wpdb->prefix.'zippio_forms',
-        'appearance',
-      ),
-    );
-    $this->assertSame(
-      \Zippio_Form_Appearance::get_defaults(),
-      get_option(\Zippio_Form_Appearance::OPTION_DEFAULTS),
-    );
   }
 }

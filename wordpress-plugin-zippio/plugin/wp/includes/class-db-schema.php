@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 class Zippio_DB_Schema {
   public const DB_VERSION_OPTION = 'zippio_db_version';
 
-  public const CURRENT_VERSION = 7;
+  public const CURRENT_VERSION = 1;
 
   public static function install_tables(): void {
     self::install_baseline_tables();
@@ -28,36 +28,6 @@ class Zippio_DB_Schema {
     foreach (self::get_baseline_table_definitions($charsetCollate) as $sql) {
       dbDelta($sql);
     }
-  }
-
-  public static function table_has_index(string $table, string $key_name): bool {
-    global $wpdb;
-
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from trusted prefix.
-    $indexes = $wpdb->get_results(
-      $wpdb->prepare(
-        "SHOW INDEX FROM `{$table}` WHERE Key_name = %s",
-        $key_name
-      ),
-      ARRAY_A
-    );
-
-    return !empty($indexes);
-  }
-
-  public static function table_has_column(string $table, string $column): bool {
-    global $wpdb;
-
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from trusted prefix.
-    $columns = $wpdb->get_results(
-      $wpdb->prepare(
-        "SHOW COLUMNS FROM `{$table}` LIKE %s",
-        $column
-      ),
-      ARRAY_A
-    );
-
-    return !empty($columns);
   }
 
   public static function install_submission_jobs_table(): void {
