@@ -18,6 +18,9 @@ final class ServiceM8_Api_Client_Fake extends \Zippio_ServiceM8_Api_Client {
   /** @var callable|null */
   private $extract_uuid_handler;
 
+  /** @var list<array{method: string, endpoint: string}> */
+  public array $requests = [];
+
   public function __construct(string $access_token = 'test-access-token') {
     parent::__construct($access_token);
   }
@@ -63,11 +66,17 @@ final class ServiceM8_Api_Client_Fake extends \Zippio_ServiceM8_Api_Client {
   }
 
   public function request(string $method, string $endpoint, $body = null, array $options = []) {
+    $this->requests[] = ['method' => $method, 'endpoint' => $endpoint];
+
     if ($this->request_handler !== null) {
       return ($this->request_handler)($method, $endpoint, $body, $options);
     }
 
     return false;
+  }
+
+  public function reset_requests(): void {
+    $this->requests = [];
   }
 
   public function upload_job_attachment(
