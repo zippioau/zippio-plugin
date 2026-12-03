@@ -1811,6 +1811,15 @@ function zippio_log_error(
   ?int $http_status = null,
   ?string $correlation_id = null
 ): void {
+  if (!empty($GLOBALS['zippio_test_capture_log_errors'])) {
+    $GLOBALS['zippio_test_captured_logs'][] = [
+      'context' => $context,
+      'detail' => is_string($detail) ? $detail : zippio_format_log_detail($detail),
+    ];
+
+    return;
+  }
+
   if (!empty($GLOBALS['zippio_test_suppress_log_errors'])) {
     return;
   }

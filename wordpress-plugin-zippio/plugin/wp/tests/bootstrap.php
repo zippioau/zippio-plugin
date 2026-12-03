@@ -52,6 +52,7 @@ require_once $plugin_root.'/includes/integrations/interface-crm-handler.php';
 require_once $plugin_root.'/includes/integrations/interface-crm-metadata-provider.php';
 require_once $plugin_root.'/includes/integrations/interface-delivery-channel.php';
 require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-api-client.php';
+require_once $plugin_root.'/includes/integrations/servicem8/class-slot-overlap.php';
 require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-sync.php';
 require_once $plugin_root.'/includes/integrations/class-crm-factory.php';
 require_once $plugin_root.'/includes/class-servicem8-handler.php';
