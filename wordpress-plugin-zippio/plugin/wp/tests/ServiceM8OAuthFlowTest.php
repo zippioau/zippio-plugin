@@ -649,7 +649,6 @@ function zippio_test_load_oauth_flow(): void {
   require_once dirname(__DIR__).'/includes/class-secrets.php';
   require_once dirname(__DIR__).'/includes/integrations/servicem8/class-servicem8-oauth-tokens.php';
   require_once dirname(__DIR__).'/includes/integrations/servicem8/class-servicem8-oauth-proxy-config.php';
-  require_once dirname(__DIR__).'/includes/integrations/servicem8/class-servicem8-oauth-migration.php';
   require_once dirname(__DIR__).'/includes/integrations/servicem8/class-servicem8-token-refresher.php';
   require_once __DIR__.'/stubs/freemius.php';
   require_once dirname(__DIR__).'/includes/integrations/servicem8/class-servicem8-oauth.php';
