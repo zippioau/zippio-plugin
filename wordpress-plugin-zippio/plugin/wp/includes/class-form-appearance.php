@@ -6,12 +6,6 @@ class Zippio_Form_Appearance {
   public const THEME_MINIMAL = 'minimal';
   public const THEME_CUSTOM = 'custom';
 
-  /** @deprecated Legacy theme slug; normalized to minimal. */
-  public const THEME_MODERN = 'modern';
-
-  /** @deprecated Legacy theme slug; normalized to minimal. */
-  public const THEME_CLASSIC = 'classic';
-
   public const DEFAULT_THEME = self::THEME_MINIMAL;
 
   public const OPTION_DEFAULTS = 'zippio_form_appearance_defaults';
@@ -135,10 +129,6 @@ class Zippio_Form_Appearance {
    */
   public static function sanitize_theme(mixed $value): string {
     $theme = sanitize_key((string) $value);
-
-    if ($theme === self::THEME_MODERN || $theme === self::THEME_CLASSIC) {
-      return self::THEME_MINIMAL;
-    }
 
     return in_array($theme, self::THEMES, true) ? $theme : self::DEFAULT_THEME;
   }

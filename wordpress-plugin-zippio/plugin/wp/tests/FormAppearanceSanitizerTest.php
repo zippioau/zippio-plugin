@@ -151,13 +151,13 @@ final class FormAppearanceSanitizerTest extends TestCase {
 
   public function test_sanitize_theme_accepts_valid_themes(): void {
     $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('minimal'));
-    $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('modern'));
-    $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('classic'));
     $this->assertSame('custom', Zippio_Form_Appearance::sanitize_theme('custom'));
   }
 
   public function test_sanitize_theme_falls_back_for_invalid_value(): void {
     $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme(''));
+    $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('modern'));
+    $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('classic'));
     $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('neon'));
   }
 
@@ -340,20 +340,6 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame('12px', $result['fields']['inputPadding']['right']);
   }
 
-  public function test_get_preset_settings_returns_minimal_tokens_for_all_legacy_themes(): void {
-    $minimal = Zippio_Form_Appearance::get_preset_settings('minimal');
-    $modern = Zippio_Form_Appearance::get_preset_settings('modern');
-    $classic = Zippio_Form_Appearance::get_preset_settings('classic');
-
-    $this->assertSame('minimal', $minimal['theme']);
-    $this->assertSame('minimal', $modern['theme']);
-    $this->assertSame('minimal', $classic['theme']);
-    $this->assertSame('left', $minimal['general']['alignment']);
-    $this->assertSame('none', $minimal['styles']['boxShadow']);
-    $this->assertSame('none', $minimal['buttons']['textTransform']);
-    $this->assertSame('minimal', Zippio_Form_Appearance::get_defaults()['theme']);
-  }
-
   public function test_resolve_effective_settings_normalizes_legacy_themes_to_minimal(): void {
     $minimal = Zippio_Form_Appearance::resolve_effective_settings([
       'theme' => 'minimal',
@@ -365,14 +351,7 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame('minimal', $minimal['theme']);
     $this->assertSame('600px', $minimal['general']['maxWidth']);
     $this->assertSame('left', $minimal['general']['alignment']);
-
-    $classic = Zippio_Form_Appearance::resolve_effective_settings([
-      'theme' => 'classic',
-    ]);
-
-    $this->assertSame('minimal', $classic['theme']);
-    $this->assertSame('left', $classic['general']['alignment']);
-    $this->assertSame('none', $classic['styles']['boxShadow']);
+    $this->assertSame('none', $minimal['styles']['boxShadow']);
   }
 
   public function test_sanitize_settings_sanitizes_general_margin_and_padding_box_spacing(): void {

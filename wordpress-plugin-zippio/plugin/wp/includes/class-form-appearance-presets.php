@@ -113,24 +113,6 @@ class Zippio_Form_Appearance_Presets {
   }
 
   /**
-   * @deprecated Use get_minimal() instead.
-   *
-   * @return array<string, mixed>
-   */
-  public static function get_modern(): array {
-    return self::get_minimal();
-  }
-
-  /**
-   * @deprecated Use get_minimal() instead.
-   *
-   * @return array<string, mixed>
-   */
-  public static function get_classic(): array {
-    return self::get_minimal();
-  }
-
-  /**
    * @param string $theme Preset theme slug.
    * @return array<string, mixed>
    */

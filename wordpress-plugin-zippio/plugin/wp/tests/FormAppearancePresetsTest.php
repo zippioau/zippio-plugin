@@ -66,31 +66,18 @@ final class FormAppearancePresetsTest extends TestCase {
     $this->assertSame('#F44336', $minimal['messages']['error']['backgroundColor']);
   }
 
-  public function test_legacy_get_modern_and_classic_delegate_to_minimal(): void {
-    $minimal = Zippio_Form_Appearance_Presets::get_minimal();
-
-    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_modern());
-    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_classic());
-  }
-
   public function test_get_preset_returns_minimal_for_any_theme_slug(): void {
     $minimal = Zippio_Form_Appearance_Presets::get_minimal();
 
     $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_preset(Zippio_Form_Appearance::THEME_MINIMAL));
-    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_preset(Zippio_Form_Appearance::THEME_MODERN));
-    $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_preset(Zippio_Form_Appearance::THEME_CLASSIC));
     $this->assertSame($minimal, Zippio_Form_Appearance_Presets::get_preset('neon'));
   }
 
   public function test_get_preset_settings_always_uses_minimal_theme_key(): void {
     $minimal = Zippio_Form_Appearance_Presets::get_preset_settings(Zippio_Form_Appearance::THEME_MINIMAL);
-    $modern = Zippio_Form_Appearance_Presets::get_preset_settings(Zippio_Form_Appearance::THEME_MODERN);
-    $classic = Zippio_Form_Appearance_Presets::get_preset_settings(Zippio_Form_Appearance::THEME_CLASSIC);
     $unknown = Zippio_Form_Appearance_Presets::get_preset_settings('custom');
 
     $this->assertSame('minimal', $minimal['theme']);
-    $this->assertSame('minimal', $modern['theme']);
-    $this->assertSame('minimal', $classic['theme']);
     $this->assertSame('minimal', $unknown['theme']);
 
     $this->assertSame(Zippio_Form_Appearance_Presets::get_minimal(), array_diff_key($minimal, ['theme' => true]));
