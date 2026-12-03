@@ -1,4 +1,6 @@
 import './scss/style.scss';
+import { AVAILABILITY_ERROR_MESSAGE, initAvailabilityList, isSubmitBlockedByAvailability } from './availability';
+import { parseBookingNow } from './booking';
 import { initCustomSelects } from './custom-select';
 import { initDatepickers } from './datepicker';
 import { initPlacesAutocomplete } from './places';
@@ -16,12 +18,40 @@ document.addEventListener('DOMContentLoaded', function () {
     const form = container.querySelector('.cc-form');
     if (!form) return;
 
-    initCustomSelects(container);
-    initDatepickers(container);
-    setupValidationClearing(form);
+    const htmlForm = form as HTMLFormElement;
+    const bookingNow = parseBookingNow(htmlForm.dataset.bookingNow);
+
+    void (async () => {
+      let blockingIntervals: Awaited<ReturnType<typeof initAvailabilityList>> = [];
+      if (htmlForm.dataset.diaryList === '1' && bookingNow) {
+        try {
+          blockingIntervals = await initAvailabilityList(htmlForm, config, bookingNow);
+        } catch {
+          const messageEl = document.createElement('div');
+          messageEl.className = 'cc-message cc-message--error';
+          messageEl.textContent = AVAILABILITY_ERROR_MESSAGE;
+          htmlForm.appendChild(messageEl);
+        }
+      }
+
+      if (isSubmitBlockedByAvailability(htmlForm)) {
+        (container as HTMLElement).style.display = '';
+        return;
+      }
+
+      initCustomSelects(container);
+      initDatepickers(container, blockingIntervals);
+      setupValidationClearing(form);
+
+      (container as HTMLElement).style.display = '';
+    })();
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
+
+      if (isSubmitBlockedByAvailability(htmlForm)) {
+        return false;
+      }
 
       clearValidationState(form);
 
@@ -41,8 +71,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
       return false;
     });
-
-    (container as HTMLElement).style.display = '';
   });
 
   if (config.places?.enabled) {

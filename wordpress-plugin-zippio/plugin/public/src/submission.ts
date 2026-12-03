@@ -1,4 +1,5 @@
 import { getAjaxErrorMessage, getAjaxFieldErrors, parseAjaxResponse } from './ajax';
+import { isSubmitBlockedByAvailability } from './availability';
 import type { FormControl } from './dom';
 import { getAddressAutocompleteDisplayValue } from './validation';
 
@@ -124,5 +125,8 @@ export async function submitForm(
   }
 
   btn.innerHTML = 'Send';
-  btn.disabled = false;
+  const formEl = form as HTMLFormElement;
+  if (!isSubmitBlockedByAvailability(formEl)) {
+    btn.disabled = false;
+  }
 }

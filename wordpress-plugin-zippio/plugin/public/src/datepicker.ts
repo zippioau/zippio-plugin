@@ -1,5 +1,10 @@
 import flatpickr from 'flatpickr';
 import {
+  type BlockingInterval,
+  applyBlockingIntervalsToTimeSelect,
+  dateHasVisibleTimeAfterAvailability,
+} from './availability';
+import {
   type BookingClockParts,
   isDateSelectable,
   isSlotBookable,
@@ -38,6 +43,7 @@ function dateHasBookableSlotForField(
   month: number,
   day: number,
   now: BookingClockParts,
+  intervals: BlockingInterval[],
 ): boolean {
   const pairedTimeSelects = Array.from(form.querySelectorAll<HTMLSelectElement>('.js-cc-time')).filter(
     (select) => (select.dataset.dateField || '') === dateFieldVariable,
@@ -45,6 +51,10 @@ function dateHasBookableSlotForField(
 
   if (pairedTimeSelects.length === 0) {
     return true;
+  }
+
+  if (intervals.length > 0) {
+    return dateHasVisibleTimeAfterAvailability(form, dateFieldVariable, year, month, day, now, intervals);
   }
 
   return pairedTimeSelects.some((select) => {
@@ -76,11 +86,17 @@ function filterTimeOptionsForPairedDate(
   datepickerField: HTMLInputElement,
   selectedDate: Date,
   now: BookingClockParts,
+  intervals: BlockingInterval[],
 ): void {
   const form = datepickerField.closest('form');
   if (!form) return;
 
   const dateVariable = datepickerField.name;
+  if (intervals.length > 0) {
+    applyBlockingIntervalsToTimeSelect(form, dateVariable, selectedDate, intervals, now);
+    return;
+  }
+
   const year = selectedDate.getFullYear();
   const month = selectedDate.getMonth() + 1;
   const day = selectedDate.getDate();
@@ -150,7 +166,7 @@ function filterTimeOptionsForPairedDate(
   });
 }
 
-export function initDatepickers(root: ParentNode): void {
+export function initDatepickers(root: ParentNode, intervals: BlockingInterval[] = []): void {
   root.querySelectorAll<HTMLInputElement>('.js-cc-datepicker').forEach((input) => {
     const form = input.closest('form');
     const now = getFormBookingNow(form);
@@ -174,7 +190,7 @@ export function initDatepickers(root: ParentNode): void {
           const month = date.getMonth() + 1;
           const day = date.getDate();
           const hasBookableSlot = form
-            ? dateHasBookableSlotForField(form, dateFieldVariable, year, month, day, now)
+            ? dateHasBookableSlotForField(form, dateFieldVariable, year, month, day, now, intervals)
             : true;
 
           return isDateSelectable(year, month, day, enabledDays, noSameDay, now, hasBookableSlot);
@@ -182,7 +198,7 @@ export function initDatepickers(root: ParentNode): void {
       ],
       onChange: function (selectedDates: Date[]) {
         if (selectedDates.length > 0) {
-          filterTimeOptionsForPairedDate(input, selectedDates[0], now);
+          filterTimeOptionsForPairedDate(input, selectedDates[0], now, intervals);
         }
       },
     };
