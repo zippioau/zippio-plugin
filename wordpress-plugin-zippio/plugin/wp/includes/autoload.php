@@ -63,6 +63,7 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_Setup_Wizard_Constants' => 'class-setup-wizard-constants.php',
       'Zippio_Settings_Sanitizer' => 'class-settings-sanitizer.php',
       'Zippio_Shortcode' => 'class-shortcode.php',
+      'Zippio_Slot_Hold_Repository' => 'repositories/class-slot-hold-repository.php',
       'Zippio_Submission_Dispatcher' => 'class-submission-dispatcher.php',
       'Zippio_Submission_Job_Repository' => 'repositories/class-submission-job-repository.php',
       'Zippio_Submission_Processor' => 'class-submission-processor.php',

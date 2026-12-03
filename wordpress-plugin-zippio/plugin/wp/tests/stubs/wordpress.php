@@ -1382,6 +1382,7 @@ class Zippio_Test_WPDB {
   public string $prefix = 'wp_';
   public string $options = 'wp_options';
   public int $insert_id = 0;
+  public string $last_error = '';
 
   /** @var array<string, true> */
   public array $existing_tables = [];
@@ -1391,6 +1392,9 @@ class Zippio_Test_WPDB {
 
   /** @var array<int, array<string, mixed>> */
   public array $submission_jobs = [];
+
+  /** @var array<int, array<string, mixed>> */
+  public array $slot_holds = [];
 
   /** @var array<string, array{uuid: string, first: string, last: string}> */
   public array $servicem8_staffs = [];
@@ -1443,6 +1447,33 @@ class Zippio_Test_WPDB {
    * @param array<int, string> $format
    */
   public function insert(string $table, array $data, array $format = []): int|false {
+    $this->last_error = '';
+
+    if (str_contains($table, 'zippio_slot_holds')) {
+      if (!empty($GLOBALS['zippio_test_slot_hold_insert_fails'])) {
+        $this->last_error = 'insert failed';
+
+        return false;
+      }
+
+      $staff_uuid = (string) ($data['staff_uuid'] ?? '');
+      $slot_start = (string) ($data['slot_start'] ?? '');
+      foreach ($this->slot_holds as $row) {
+        if (($row['staff_uuid'] ?? '') === $staff_uuid && ($row['slot_start'] ?? '') === $slot_start) {
+          $this->last_error = "Duplicate entry '{$staff_uuid}-{$slot_start}' for key 'staff_uuid_slot_start'";
+
+          return false;
+        }
+      }
+
+      $this->insert_id++;
+      $row = $data;
+      $row['id'] = (string) $this->insert_id;
+      $this->slot_holds[$this->insert_id] = $row;
+
+      return 1;
+    }
+
     if (str_contains($table, 'zippio_submission_jobs')) {
       if (!empty($GLOBALS['zippio_test_submission_job_insert_fails'])) {
         return false;
@@ -1523,6 +1554,18 @@ class Zippio_Test_WPDB {
       foreach ($this->forms as $id => $row) {
         if ($this->row_matches_where($row, $where)) {
           unset($this->forms[$id]);
+
+          return 1;
+        }
+      }
+
+      return false;
+    }
+
+    if (str_contains($table, 'zippio_slot_holds')) {
+      foreach ($this->slot_holds as $id => $row) {
+        if ($this->row_matches_where($row, $where)) {
+          unset($this->slot_holds[$id]);
 
           return 1;
         }
@@ -1692,6 +1735,53 @@ class Zippio_Test_WPDB {
 
         return $output === ARRAY_A ? $rows : $rows;
       }
+    }
+
+    if (str_contains($query, 'zippio_slot_holds')) {
+      $staff_uuid = null;
+      $window_end = null;
+      $window_start = null;
+      if (preg_match("/staff_uuid = '([^']+)'/", $query, $staff_match)) {
+        $staff_uuid = $staff_match[1];
+      }
+      if (preg_match("/slot_start < '([^']+)'/", $query, $end_match)) {
+        $window_end = $end_match[1];
+      }
+      if (preg_match("/DATE_ADD\\(slot_start, INTERVAL 1 HOUR\\) > '([^']+)'/", $query, $start_match)) {
+        $window_start = $start_match[1];
+      }
+
+      $rows = [];
+      foreach ($this->slot_holds as $row) {
+        if ($staff_uuid !== null && ($row['staff_uuid'] ?? '') !== $staff_uuid) {
+          continue;
+        }
+
+        $slot_start = (string) ($row['slot_start'] ?? '');
+        $hold_end = $this->datetime_plus_one_hour($slot_start);
+        if ($window_end !== null && $slot_start >= $window_end) {
+          continue;
+        }
+        if ($window_start !== null && $hold_end <= $window_start) {
+          continue;
+        }
+
+        $rows[] = $output === ARRAY_A ? [
+          'staff_uuid' => $row['staff_uuid'] ?? '',
+          'slot_start' => $slot_start,
+          'submission_job_id' => $row['submission_job_id'] ?? '',
+        ] : $row;
+      }
+
+      usort(
+        $rows,
+        static fn(array $left, array $right): int => strcmp(
+          (string) ($left['slot_start'] ?? ''),
+          (string) ($right['slot_start'] ?? ''),
+        ),
+      );
+
+      return $rows;
     }
 
     if (!str_contains($query, 'zippio_submission_jobs')) {
@@ -1902,6 +1992,51 @@ class Zippio_Test_WPDB {
 
     return true;
   }
+
+  private function datetime_plus_one_hour(string $value): string {
+    $timestamp = strtotime($value);
+    if ($timestamp === false) {
+      return $value;
+    }
+
+    return date('Y-m-d H:i:s', $timestamp + 3600);
+  }
+}
+
+function zippio_test_reset_slot_holds(): void {
+  global $wpdb;
+
+  if ($wpdb instanceof Zippio_Test_WPDB) {
+    $wpdb->slot_holds = [];
+    $wpdb->last_error = '';
+  }
+}
+
+function zippio_test_set_slot_hold_insert_fails(bool $fails): void {
+  if ($fails) {
+    $GLOBALS['zippio_test_slot_hold_insert_fails'] = true;
+
+    return;
+  }
+
+  unset($GLOBALS['zippio_test_slot_hold_insert_fails']);
+}
+
+function zippio_test_reset_slot_hold_insert_fails(): void {
+  unset($GLOBALS['zippio_test_slot_hold_insert_fails']);
+}
+
+/**
+ * @return array<int, array<string, mixed>>
+ */
+function zippio_test_get_slot_holds(): array {
+  global $wpdb;
+
+  if (!$wpdb instanceof Zippio_Test_WPDB) {
+    return [];
+  }
+
+  return array_values($wpdb->slot_holds);
 }
 
 function zippio_test_reset_submission_jobs(): void {
@@ -1943,7 +2078,9 @@ function zippio_test_get_submission_jobs(): array {
 function zippio_test_reset_wpdb(): void {
   $GLOBALS['wpdb'] = new Zippio_Test_WPDB();
   zippio_test_reset_submission_jobs();
+  zippio_test_reset_slot_holds();
   zippio_test_reset_submission_job_insert_fails();
+  zippio_test_reset_slot_hold_insert_fails();
   if ($GLOBALS['wpdb'] instanceof Zippio_Test_WPDB) {
     $GLOBALS['wpdb']->forms = [];
     $GLOBALS['wpdb']->servicem8_staffs = [];

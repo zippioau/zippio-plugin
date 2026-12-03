@@ -56,6 +56,7 @@ require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-sync
 require_once $plugin_root.'/includes/integrations/class-crm-factory.php';
 require_once $plugin_root.'/includes/class-servicem8-handler.php';
 require_once $plugin_root.'/includes/repositories/class-submission-job-repository.php';
+require_once $plugin_root.'/includes/repositories/class-slot-hold-repository.php';
 require_once $plugin_root.'/includes/class-submission-dispatcher.php';
 require_once $plugin_root.'/includes/class-submission-queue.php';
 require_once $plugin_root.'/includes/class-submission-processor.php';
