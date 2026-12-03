@@ -4,8 +4,20 @@ defined('ABSPATH') || exit;
 
 ?>
 <div <?php echo Zippio_Form_Appearance_Renderer::render_container_attributes($appearance, (int) $form->id, 'display:none;'); ?>>
-  <?php $booking_now = wp_date('Y-m-d\TH:i:s', null, wp_timezone()); ?>
-  <form class="cc-form" data-id="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" data-booking-now="<?php echo esc_attr($booking_now); ?>" novalidate>
+  <?php
+    $booking_now = wp_date('Y-m-d\TH:i:s', null, wp_timezone());
+    $diary_list_attrs = '';
+    $servicem8_config = json_decode((string) ($form->servicem8 ?? ''), true);
+    if (is_array($servicem8_config) && !empty($fields) && is_array($fields)) {
+      $diary_vars = zippio_servicem8_diary_list_field_variables($servicem8_config, $fields);
+      if ($diary_vars !== null) {
+        $diary_list_attrs = ' data-diary-list="1"'
+          .' data-diary-date-field="'.esc_attr($diary_vars['date']).'"'
+          .' data-diary-time-field="'.esc_attr($diary_vars['time']).'"';
+      }
+    }
+  ?>
+  <form class="cc-form" data-id="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" data-booking-now="<?php echo esc_attr($booking_now); ?>"<?php echo $diary_list_attrs; ?> novalidate>
     <input type="hidden" name="form_id" value="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" />
     <?php if (!empty($fields)): ?>
       <div class="cc-fields">

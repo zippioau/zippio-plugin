@@ -19,6 +19,41 @@ final class FormTemplateBookingTest extends TestCase {
     zippio_test_set_option('timezone_string', 'Australia/Sydney');
   }
 
+  public function test_diary_marker_renders_when_servicem8_mapping_qualifies(): void {
+    zippio_test_configure_active_license();
+    $form = (object) [
+      'id' => 11,
+      'servicem8' => wp_json_encode([
+        'enabled' => true,
+        'staff_uuid' => 'staff-a',
+        'job_date' => '[preferred_date]',
+        'job_time' => '[preferred_time]',
+      ]),
+    ];
+    $appearance = ['preset' => 'default'];
+    $fields = [
+      [
+        'type' => 'date',
+        'label' => 'Preferred Date',
+        'variable' => 'preferred_date',
+      ],
+      [
+        'type' => 'time',
+        'label' => 'Preferred Time',
+        'variable' => 'preferred_time',
+        'options' => [['value' => '09:00']],
+      ],
+    ];
+
+    ob_start();
+    include ZIPPIO_PLUGIN_DIR.'templates/form.php';
+    $html = ob_get_clean() ?: '';
+
+    $this->assertStringContainsString('data-diary-list="1"', $html);
+    $this->assertStringContainsString('data-diary-date-field="preferred_date"', $html);
+    $this->assertStringContainsString('data-diary-time-field="preferred_time"', $html);
+  }
+
   public function test_form_template_renders_booking_attributes(): void {
     $form = (object) ['id' => 7];
     $appearance = ['preset' => 'default'];

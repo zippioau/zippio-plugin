@@ -477,6 +477,7 @@ class Zippio {
 
     new Zippio_Admin();
     new Zippio_Form_Handler();
+    new Zippio_Slot_List();
     new Zippio_Shortcode();
     new Zippio_ServiceM8_Admin_Ajax();
     new Zippio_Places_Proxy();
