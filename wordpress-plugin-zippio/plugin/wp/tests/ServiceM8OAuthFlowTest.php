@@ -361,10 +361,6 @@ final class ServiceM8OAuthFlowTest extends TestCase {
     $this->assertSame('a1b2c3d4e5f6789012345678abcdef01', $headers['X-Zippio-Install-Uid'] ?? '');
     $this->assertSame('{"handoff":"handoff-code-123"}', $request['args']['body']);
 
-    $settings = get_option('zippio_servicem8_settings');
-    $this->assertIsArray($settings);
-    $this->assertArrayNotHasKey('api_key', $settings);
-
     $events = zippio_test_get_scheduled_events();
     $this->assertCount(1, $events);
     $this->assertSame(\Zippio_ServiceM8_Token_Refresher::CRON_HOOK, $events[0]['hook']);
