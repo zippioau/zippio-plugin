@@ -10,6 +10,13 @@ use Zippio\Tests\Support\ServiceM8_Api_Client_Fake;
  * @covers \Zippio_Slot_List
  */
 final class SlotListTest extends TestCase {
+  public static function setUpBeforeClass(): void {
+    $path = dirname(__DIR__).'/includes/class-slot-list.php';
+    if (is_file($path)) {
+      require_once $path;
+    }
+  }
+
   private ServiceM8_Api_Client_Fake $client;
 
   private \Zippio_Slot_List $handler;
