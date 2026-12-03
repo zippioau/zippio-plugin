@@ -98,9 +98,73 @@ class Zippio_Form_Handler {
       $data['submission_upload_dir'] = $file_result['submission_upload_dir'];
     }
 
+    $form['servicem8'] = json_decode($form['servicem8'], true);
+    if (!is_array($form['servicem8'])) {
+      $form['servicem8'] = [];
+    }
+
+    $claim = new Zippio_Slot_Claim();
+    $claim_result = $claim->evaluate($form, $data, $form_fields_array);
+
+    if ($claim_result['outcome'] === Zippio_Slot_Claim::OUTCOME_READ_FAILED) {
+      zippio_cleanup_submission_uploads($data);
+      wp_send_json_error(
+        ['message' => 'We couldn\'t check availability. Please try again.'],
+        503,
+      );
+    }
+
+    if ($claim_result['outcome'] === Zippio_Slot_Claim::OUTCOME_UNAVAILABLE) {
+      zippio_cleanup_submission_uploads($data);
+      if (!empty($claim_result['single_time_token']) && !empty($claim_result['time_field'])) {
+        $label = (string) ($claim_result['time_label'] ?? 'Time');
+        wp_send_json_error([
+          'message' => 'Please correct the highlighted fields.',
+          'field_errors' => [
+            (string) $claim_result['time_field'] => $label.' is no longer available. Choose another time.',
+          ],
+        ], 400);
+      }
+
+      wp_send_json_error(['message' => 'That time is no longer available. Choose another time.'], 400);
+    }
+
     $channels_enabled = 0;
     $any_persisted = false;
     $queued_job_ids = [];
+
+    $diary_free_slot = $claim_result['outcome'] === Zippio_Slot_Claim::OUTCOME_FREE;
+
+    if ($diary_free_slot) {
+      $channels_enabled++;
+      $queue_result = Zippio_Submission_Queue::claim_servicem8_slot_and_enqueue(
+        $form_id,
+        $data,
+        $form,
+        (string) $claim_result['staff_uuid'],
+        (string) $claim_result['slot_start'],
+      );
+
+      if (!$queue_result['queued']) {
+        zippio_cleanup_submission_uploads($data);
+        if (!empty($claim_result['single_time_token']) && !empty($claim_result['time_field'])) {
+          $label = (string) ($claim_result['time_label'] ?? 'Time');
+          wp_send_json_error([
+            'message' => 'Please correct the highlighted fields.',
+            'field_errors' => [
+              (string) $claim_result['time_field'] => $label.' is no longer available. Choose another time.',
+            ],
+          ], 400);
+        }
+
+        wp_send_json_error(['message' => 'That time is no longer available. Choose another time.'], 400);
+      }
+
+      $any_persisted = true;
+      if (!empty($queue_result['job_id'])) {
+        $queued_job_ids[] = (string) $queue_result['job_id'];
+      }
+    }
 
     // Queue customer email if enabled
     $form['customer_email'] = json_decode($form['customer_email'], true);
@@ -128,18 +192,19 @@ class Zippio_Form_Handler {
       }
     }
 
-    // Queue ServiceM8 sync when enabled and license active.
-    $form['servicem8'] = json_decode($form['servicem8'], true);
-    $crm_handler = Zippio_License::can_use_servicem8()
-      ? Zippio_CRM_Factory::create_for_form($form)
-      : null;
-    if ($crm_handler !== null) {
-      $channels_enabled++;
-      $queue_result = Zippio_Submission_Queue::enqueue_servicem8($form_id, $data, $form);
-      if ($queue_result['queued']) {
-        $any_persisted = true;
-        if (!empty($queue_result['job_id'])) {
-          $queued_job_ids[] = (string) $queue_result['job_id'];
+  // Queue ServiceM8 sync when enabled and license active (today's path when diary check does not apply).
+    if (!$diary_free_slot) {
+      $crm_handler = Zippio_License::can_use_servicem8()
+        ? Zippio_CRM_Factory::create_for_form($form)
+        : null;
+      if ($crm_handler !== null) {
+        $channels_enabled++;
+        $queue_result = Zippio_Submission_Queue::enqueue_servicem8($form_id, $data, $form);
+        if ($queue_result['queued']) {
+          $any_persisted = true;
+          if (!empty($queue_result['job_id'])) {
+            $queued_job_ids[] = (string) $queue_result['job_id'];
+          }
         }
       }
     }

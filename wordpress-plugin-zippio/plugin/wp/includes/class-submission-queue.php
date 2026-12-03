@@ -72,6 +72,100 @@ class Zippio_Submission_Queue {
    *
    * @return array{success: bool, queued: bool, job_id?: string}
    */
+  /**
+   * Insert a slot hold and ServiceM8 queue row in one transaction.
+   *
+   * @param array<string, mixed> $data
+   * @param array<string, mixed> $form
+   *
+   * @return array{success: bool, queued: bool, job_id?: string, error?: string}
+   */
+  public static function claim_servicem8_slot_and_enqueue(
+    int $form_id,
+    array $data,
+    array $form,
+    string $staff_uuid,
+    string $slot_start,
+  ): array {
+    if (!Zippio_License::can_use_servicem8()) {
+      return [
+        'success' => false,
+        'queued' => false,
+        'error' => 'license',
+      ];
+    }
+
+    if (self::servicem8_requires_reconnect()) {
+      return [
+        'success' => false,
+        'queued' => false,
+        'error' => 'reconnect',
+      ];
+    }
+
+    global $wpdb;
+
+    $job_id = wp_generate_uuid4();
+    $wpdb->query('START TRANSACTION');
+
+    $hold_result = zippio_slot_hold_repository()->insert($staff_uuid, $slot_start, $job_id);
+    if ($hold_result === Zippio_Slot_Hold_Repository::INSERT_DUPLICATE) {
+      $wpdb->query('ROLLBACK');
+
+      return [
+        'success' => false,
+        'queued' => false,
+        'error' => 'duplicate',
+      ];
+    }
+
+    if ($hold_result !== Zippio_Slot_Hold_Repository::INSERT_OK) {
+      $wpdb->query('ROLLBACK');
+
+      return [
+        'success' => false,
+        'queued' => false,
+        'error' => 'hold_failed',
+      ];
+    }
+
+    $payload = [
+      'data' => $data,
+      'form' => $form,
+      'created_at' => time(),
+    ];
+
+    $inserted = zippio_submission_job_repository()->create(
+      $job_id,
+      Zippio_Submission_Job_Repository::TYPE_SERVICEM8,
+      $form_id,
+      $payload,
+      self::MAX_ATTEMPTS,
+      self::format_datetime(time()),
+    );
+
+    if ($inserted === false) {
+      $wpdb->query('ROLLBACK');
+
+      return [
+        'success' => false,
+        'queued' => false,
+        'error' => 'queue_failed',
+      ];
+    }
+
+    $wpdb->query('COMMIT');
+
+    self::hold_submission_upload_dir(self::extract_submission_upload_dir($payload));
+    Zippio_Submission_Dispatcher::dispatch($job_id, (int) $payload['created_at']);
+
+    return [
+      'success' => true,
+      'queued' => true,
+      'job_id' => $job_id,
+    ];
+  }
+
   public static function enqueue_servicem8(int $form_id, array $data, array $form): array {
     if (!Zippio_License::can_use_servicem8()) {
       return [
@@ -400,6 +494,7 @@ class Zippio_Submission_Queue {
       'attempts' => $attempts + 1,
       'last_error' => $error_message,
     ]);
+    self::release_slot_hold_for_job($job_id);
     self::release_submission_upload_dir($submission_upload_dir);
   }
 
@@ -425,6 +520,7 @@ class Zippio_Submission_Queue {
         'attempts' => $new_attempts,
         'last_error' => $error_message,
       ]);
+      self::release_slot_hold_for_job($job_id);
       self::release_submission_upload_dir($submission_upload_dir);
 
       return;
@@ -592,7 +688,21 @@ class Zippio_Submission_Queue {
 
   private static function finalize_job(string $job_id, string $submission_upload_dir = ''): void {
     self::release_submission_upload_dir($submission_upload_dir);
+    self::release_slot_hold_for_job($job_id);
     zippio_submission_job_repository()->mark_sent($job_id);
+  }
+
+  private static function release_slot_hold_for_job(string $job_id): void {
+    $row = zippio_submission_job_repository()->find_by_job_id($job_id);
+    if ($row === null) {
+      return;
+    }
+
+    if (($row['type'] ?? '') !== Zippio_Submission_Job_Repository::TYPE_SERVICEM8) {
+      return;
+    }
+
+    zippio_slot_hold_repository()->delete_by_submission_job_id($job_id);
   }
 
   private static function hold_submission_upload_dir(string $submission_upload_dir): void {

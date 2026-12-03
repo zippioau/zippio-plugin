@@ -1411,6 +1411,11 @@ class Zippio_Test_WPDB {
   /** @var list<string> */
   public array $queries = [];
 
+  public bool $in_transaction = false;
+
+  /** @var array{slot_holds: array<int, array<string, mixed>>, submission_jobs: array<int, array<string, mixed>>, insert_id: int}|null */
+  public ?array $transaction_snapshot = null;
+
   public function get_charset_collate(): string {
     return 'DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
   }
@@ -1859,6 +1864,37 @@ class Zippio_Test_WPDB {
 
   public function query(string $query): int|false {
     $this->queries[] = $query;
+
+    if (preg_match('/^\s*START\s+TRANSACTION/i', $query)) {
+      $this->in_transaction = true;
+      $this->transaction_snapshot = [
+        'slot_holds' => $this->slot_holds,
+        'submission_jobs' => $this->submission_jobs,
+        'insert_id' => $this->insert_id,
+      ];
+
+      return 0;
+    }
+
+    if (preg_match('/^\s*ROLLBACK/i', $query)) {
+      if ($this->transaction_snapshot !== null) {
+        $this->slot_holds = $this->transaction_snapshot['slot_holds'];
+        $this->submission_jobs = $this->transaction_snapshot['submission_jobs'];
+        $this->insert_id = $this->transaction_snapshot['insert_id'];
+      }
+
+      $this->in_transaction = false;
+      $this->transaction_snapshot = null;
+
+      return 0;
+    }
+
+    if (preg_match('/^\s*COMMIT/i', $query)) {
+      $this->in_transaction = false;
+      $this->transaction_snapshot = null;
+
+      return 0;
+    }
 
     if (preg_match('/RENAME TABLE `([^`]+)` TO `([^`]+)`/', $query, $matches)) {
       $from = $matches[1];

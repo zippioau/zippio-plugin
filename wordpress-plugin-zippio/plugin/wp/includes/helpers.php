@@ -2225,3 +2225,263 @@ function zippio_time_field_paired_date_variable(array $fields, array $time_field
 
   return $date_variables[0];
 }
+
+function zippio_slot_hold_repository(): Zippio_Slot_Hold_Repository {
+  static $repository = null;
+
+  if ($repository === null) {
+    $repository = new Zippio_Slot_Hold_Repository();
+  }
+
+  return $repository;
+}
+
+function zippio_slot_diary(): Zippio_Slot_Diary {
+  if (isset($GLOBALS['zippio_test_slot_diary_override'])
+    && $GLOBALS['zippio_test_slot_diary_override'] instanceof Zippio_Slot_Diary
+  ) {
+    return $GLOBALS['zippio_test_slot_diary_override'];
+  }
+
+  static $diary = null;
+
+  if ($diary === null) {
+    $client = apply_filters(
+      'zippio_slot_diary_api_client',
+      Zippio_CRM_Factory::create_servicem8_client(),
+    );
+    $diary = new Zippio_Slot_Diary($client);
+  }
+
+  return $diary;
+}
+
+function zippio_test_set_slot_diary(?Zippio_Slot_Diary $diary): void {
+  if ($diary === null) {
+    unset($GLOBALS['zippio_test_slot_diary_override']);
+
+    return;
+  }
+
+  $GLOBALS['zippio_test_slot_diary_override'] = $diary;
+}
+
+/**
+ * @param array<string, mixed> $form
+ */
+function zippio_servicem8_diary_check_applies(array $form): bool {
+  if (!Zippio_License::can_use_servicem8()) {
+    return false;
+  }
+
+  $servicem8 = is_array($form['servicem8'] ?? null) ? $form['servicem8'] : [];
+  if (empty($servicem8['enabled'])) {
+    return false;
+  }
+
+  $staff_uuid = trim((string) ($servicem8['staff_uuid'] ?? ''));
+
+  return $staff_uuid !== '';
+}
+
+/**
+ * @param array<int, array<string, mixed>> $fields
+ */
+function zippio_servicem8_single_field_variable(
+  string $template,
+  array $fields,
+  string $field_type,
+): ?string {
+  $trimmed = trim($template);
+  if (!preg_match('/^\[([^\]]+)\]$/', $trimmed, $matches)) {
+    return null;
+  }
+
+  $variable = $matches[1];
+  foreach ($fields as $field) {
+    if (!is_array($field)) {
+      continue;
+    }
+
+    if (($field['type'] ?? '') !== $field_type) {
+      continue;
+    }
+
+    if (($field['variable'] ?? '') === $variable) {
+      return $variable;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * @param array<string, mixed> $servicem8
+ * @param array<int, array<string, mixed>> $fields
+ *
+ * @return array{date: string, time: string}|null
+ */
+function zippio_servicem8_diary_list_field_variables(array $servicem8, array $fields): ?array {
+  if (!zippio_servicem8_diary_check_applies(['servicem8' => $servicem8])) {
+    return null;
+  }
+
+  $date = zippio_servicem8_single_field_variable(
+    (string) ($servicem8['job_date'] ?? ''),
+    $fields,
+    'date',
+  );
+  $time = zippio_servicem8_single_field_variable(
+    (string) ($servicem8['job_time'] ?? ''),
+    $fields,
+    'time',
+  );
+
+  if ($date === null || $time === null) {
+    return null;
+  }
+
+  return ['date' => $date, 'time' => $time];
+}
+
+/**
+ * @param array<int, array<string, mixed>> $fields
+ */
+function zippio_field_label_for_variable(array $fields, string $variable): string {
+  foreach ($fields as $field) {
+    if (!is_array($field)) {
+      continue;
+    }
+
+    if (($field['variable'] ?? '') === $variable) {
+      $label = (string) ($field['label'] ?? '');
+
+      return $label !== '' ? $label : $variable;
+    }
+  }
+
+  return $variable;
+}
+
+/**
+ * @param array{date: string, time: string, timestamp: int} $parsed
+ */
+function zippio_slot_start_from_submission_parts(string $date, string $time_hm): ?string {
+  $timestamp = zippio_parse_submission_date_timestamp($date);
+  if ($timestamp === null) {
+    return null;
+  }
+
+  $formatted_date = wp_date('Y-m-d', $timestamp);
+  $zone = wp_timezone();
+  $slot = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $formatted_date.' '.$time_hm, $zone);
+  if (!$slot instanceof DateTimeImmutable) {
+    return null;
+  }
+
+  return $slot->setTime(
+    (int) $slot->format('H'),
+    (int) $slot->format('i'),
+    0,
+  )->format('Y-m-d H:i:s');
+}
+
+function zippio_slot_start_from_parsed_datetime(array $parsed): ?string {
+  $zone = wp_timezone();
+  $time = (string) ($parsed['time'] ?? '');
+  $formatted = DateTimeImmutable::createFromFormat(
+    '!Y-m-d H:i:s',
+    $parsed['date'].' '.$time,
+    $zone,
+  );
+
+  if (!$formatted instanceof DateTimeImmutable) {
+    $formatted = DateTimeImmutable::createFromFormat(
+      '!Y-m-d H:i',
+      $parsed['date'].' '.$time,
+      $zone,
+    );
+  }
+
+  if (!$formatted instanceof DateTimeImmutable) {
+    return null;
+  }
+
+  return $formatted->setTime(
+    (int) $formatted->format('H'),
+    (int) $formatted->format('i'),
+    0,
+  )->format('Y-m-d H:i:s');
+}
+
+function zippio_slot_end_from_start(string $slot_start): ?string {
+  $zone = wp_timezone();
+  $start = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $slot_start, $zone);
+  if (!$start instanceof DateTimeImmutable) {
+    return null;
+  }
+
+  return $start->modify('+1 hour')->format('Y-m-d H:i:s');
+}
+
+/**
+ * @return array{window_start: string, window_end: string}
+ */
+function zippio_slot_diary_window_bounds(): array {
+  $zone = wp_timezone();
+  $window_start = new DateTimeImmutable('today', $zone);
+  $window_end = $window_start->modify('+366 days')->setTime(23, 59, 59);
+
+  return [
+    'window_start' => $window_start->format('Y-m-d H:i:s'),
+    'window_end' => $window_end->format('Y-m-d H:i:s'),
+  ];
+}
+
+function zippio_slot_interval_strings_overlap_half_open(
+  string $slot_start,
+  string $slot_end,
+  string $interval_start,
+  string $interval_end,
+): bool {
+  $zone = wp_timezone();
+
+  $start_a = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $slot_start, $zone);
+  $end_a = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $slot_end, $zone);
+  $start_b = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $interval_start, $zone);
+  $end_b = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $interval_end, $zone);
+
+  if (
+    !$start_a instanceof DateTimeImmutable
+    || !$end_a instanceof DateTimeImmutable
+    || !$start_b instanceof DateTimeImmutable
+    || !$end_b instanceof DateTimeImmutable
+  ) {
+    return false;
+  }
+
+  return Zippio_Slot_Overlap::intervals_overlap_half_open($start_a, $end_a, $start_b, $end_b);
+}
+
+/**
+ * @param list<array{start: string, end: string}> $intervals
+ * @param list<array<string, mixed>> $holds
+ *
+ * @return list<array{start: string, end: string}>
+ */
+function zippio_merge_slot_holds_into_intervals(array $intervals, array $holds): array {
+  foreach ($holds as $hold) {
+    $slot_start = (string) ($hold['slot_start'] ?? '');
+    $slot_end = zippio_slot_end_from_start($slot_start);
+    if ($slot_end === null) {
+      continue;
+    }
+
+    $intervals[] = [
+      'start' => $slot_start,
+      'end' => $slot_end,
+    ];
+  }
+
+  return $intervals;
+}
