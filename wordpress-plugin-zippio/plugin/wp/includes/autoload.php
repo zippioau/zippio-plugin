@@ -35,7 +35,6 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_Form_Repository' => 'repositories/class-form-repository.php',
       'Zippio_Form_Service' => 'class-form-service.php',
       'Zippio_Form_Validator' => 'class-form-validator.php',
-      'Zippio_Places_Migration' => 'integrations/places/class-places-migration.php',
       'Zippio_Places_Proxy' => 'integrations/places/class-places-proxy.php',
       'Zippio_Places_Proxy_Config' => 'integrations/places/class-places-proxy-config.php',
       'Zippio_License' => 'class-license.php',

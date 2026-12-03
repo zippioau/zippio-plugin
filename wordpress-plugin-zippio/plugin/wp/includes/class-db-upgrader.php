@@ -17,8 +17,6 @@ class Zippio_DB_Upgrader {
   }
 
   public static function maybe_upgrade(): void {
-    Zippio_Places_Migration::maybe_migrate();
-
     $installedVersion = (int) get_option(Zippio_DB_Schema::DB_VERSION_OPTION, 0);
 
     if ($installedVersion >= 1) {

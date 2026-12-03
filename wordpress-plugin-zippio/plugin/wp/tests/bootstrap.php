@@ -42,7 +42,6 @@ require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-oaut
 require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-oauth-config.php';
 require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-oauth-proxy-config.php';
 require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-oauth-migration.php';
-require_once $plugin_root.'/includes/integrations/places/class-places-migration.php';
 require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-token-refresher.php';
 require_once $plugin_root.'/includes/class-settings-sanitizer.php';
 require_once $plugin_root.'/includes/class-form-appearance-presets.php';
