@@ -71,7 +71,7 @@ final class FormRepositoryTest extends TestCase {
 
   public function test_insert_and_find_by_id_round_trip_includes_appearance(): void {
     $appearance = wp_json_encode([
-      'theme' => 'modern',
+      'theme' => 'minimal',
       'styles' => [
         'textColor' => '#111111',
       ],
@@ -95,7 +95,7 @@ final class FormRepositoryTest extends TestCase {
   public function test_update_changes_appearance_column(): void {
     $id = $this->repository->insert([
       'name' => 'Styled Form',
-      'appearance' => wp_json_encode(['theme' => 'modern']),
+      'appearance' => wp_json_encode(['theme' => 'minimal']),
     ]);
 
     $updated = wp_json_encode(['theme' => 'minimal']);
@@ -108,7 +108,7 @@ final class FormRepositoryTest extends TestCase {
   }
 
   public function test_find_all_includes_appearance_column(): void {
-    $appearance = wp_json_encode(['theme' => 'classic']);
+    $appearance = wp_json_encode(['theme' => 'custom']);
 
     $this->repository->insert([
       'name' => 'Classic Form',

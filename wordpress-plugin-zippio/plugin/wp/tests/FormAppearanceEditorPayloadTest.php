@@ -44,7 +44,7 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
 
   public function test_get_form_appearance_settings_returns_global_defaults_without_form(): void {
     zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, [
-      'theme' => 'classic',
+      'theme' => 'custom',
       'general' => [
         'alignment' => 'left',
       ],
@@ -52,7 +52,7 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
 
     $settings = zippio_get_form_appearance_settings(null);
 
-    $this->assertSame('minimal', $settings['theme']);
+    $this->assertSame('custom', $settings['theme']);
     $this->assertSame('left', $settings['general']['alignment']);
   }
 
@@ -82,7 +82,7 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
 
   public function test_get_form_appearance_settings_falls_back_when_form_appearance_is_invalid_json(): void {
     zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, [
-      'theme' => 'classic',
+      'theme' => 'custom',
     ]);
 
     $form = (object) [
@@ -153,7 +153,7 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
       'customer_email' => '{}',
       'servicem8' => '{}',
       'appearance' => wp_json_encode([
-        'theme' => 'classic',
+        'theme' => 'custom',
         'buttons' => [
           'textTransform' => 'uppercase',
         ],
@@ -163,7 +163,7 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
     $data = zippio_get_form_editor_data($form);
 
     $this->assertSame('Styled Form', $data['name']);
-    $this->assertSame('minimal', $data['appearance']['theme']);
+    $this->assertSame('custom', $data['appearance']['theme']);
     $this->assertSame('uppercase', $data['appearance']['buttons']['textTransform']);
   }
 }

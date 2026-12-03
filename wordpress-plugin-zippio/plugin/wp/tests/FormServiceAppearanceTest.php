@@ -90,7 +90,7 @@ final class FormServiceAppearanceTest extends TestCase {
 
     $this->seed_valid_form_post();
     $_POST['appearance'] = wp_json_encode([
-      'theme' => 'classic',
+      'theme' => 'custom',
       'general' => [
         'maxWidth' => '640px',
         'padding' => '1.5rem',
@@ -105,7 +105,7 @@ final class FormServiceAppearanceTest extends TestCase {
 
     $appearance = json_decode($record['appearance'], true);
     $this->assertIsArray($appearance);
-    $this->assertSame('minimal', $appearance['theme']);
+    $this->assertSame('custom', $appearance['theme']);
     $this->assertSame('640px', $appearance['general']['maxWidth']);
     $this->assertSame('uppercase', $appearance['buttons']['textTransform']);
   }
@@ -114,7 +114,7 @@ final class FormServiceAppearanceTest extends TestCase {
     zippio_test_seed_form(1, [
       'name' => 'Existing Form',
       'appearance' => wp_json_encode([
-        'theme' => 'modern',
+        'theme' => 'custom',
         'general' => [
           'maxWidth' => '600px',
           'padding' => '1rem',
@@ -158,7 +158,7 @@ final class FormServiceAppearanceTest extends TestCase {
     $this->assertIsInt($form_id);
 
     zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, [
-      'theme' => 'classic',
+      'theme' => 'custom',
       'general' => [
         'maxWidth' => '900px',
         'padding' => '3rem',
@@ -177,7 +177,7 @@ final class FormServiceAppearanceTest extends TestCase {
     $new_form_record = $this->invoke_prepare_form_record();
     $new_appearance = json_decode($new_form_record['appearance'], true);
     $this->assertIsArray($new_appearance);
-    $this->assertSame('minimal', $new_appearance['theme']);
+    $this->assertSame('custom', $new_appearance['theme']);
     $this->assertSame('900px', $new_appearance['general']['maxWidth']);
   }
 
@@ -201,7 +201,7 @@ final class FormServiceAppearanceTest extends TestCase {
 
   public function test_parse_form_appearance_from_post_sanitizes_valid_json(): void {
     $_POST['appearance'] = wp_json_encode([
-      'theme' => 'classic',
+      'theme' => 'custom',
       'general' => [
         'maxWidth' => '640px',
         'alignment' => 'left',
@@ -214,7 +214,7 @@ final class FormServiceAppearanceTest extends TestCase {
     $parsed = zippio_parse_form_appearance_from_post();
 
     $this->assertIsArray($parsed);
-    $this->assertSame('minimal', $parsed['theme']);
+    $this->assertSame('custom', $parsed['theme']);
     $this->assertSame('640px', $parsed['general']['maxWidth']);
     $this->assertSame('left', $parsed['general']['alignment']);
     $this->assertSame('#FFFFFF', $parsed['styles']['backgroundColor']);
@@ -236,7 +236,7 @@ final class FormServiceAppearanceTest extends TestCase {
     zippio_test_seed_form(1, [
       'name' => 'Existing Form',
       'appearance' => wp_json_encode([
-        'theme' => 'classic',
+        'theme' => 'custom',
         'general' => [
           'maxWidth' => '600px',
           'padding' => '1rem',
@@ -251,7 +251,7 @@ final class FormServiceAppearanceTest extends TestCase {
 
     $appearance = json_decode($record['appearance'], true);
     $this->assertIsArray($appearance);
-    $this->assertSame('classic', $appearance['theme']);
+    $this->assertSame('custom', $appearance['theme']);
     $this->assertSame('600px', $appearance['general']['maxWidth']);
     $this->assertSame('left', $appearance['general']['alignment']);
   }

@@ -75,7 +75,7 @@ final class FormAppearanceRendererTest extends TestCase {
 
   public function test_get_form_appearance_ignores_global_defaults(): void {
     zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, [
-      'theme' => 'classic',
+      'theme' => 'custom',
       'general' => [
         'maxWidth' => '900px',
       ],
@@ -106,15 +106,6 @@ final class FormAppearanceRendererTest extends TestCase {
     $this->assertStringContainsString('style="display:none"', $attributes);
     $this->assertStringNotContainsString('--cc-container-max-width', $attributes);
     $this->assertStringNotContainsString('--cc-button-hover-bg', $attributes);
-  }
-
-  public function test_render_container_attributes_uses_minimal_class_for_legacy_themes(): void {
-    $settings = Zippio_Form_Appearance::sanitize_settings([
-      'theme' => 'classic',
-    ]);
-    $attributes = Zippio_Form_Appearance_Renderer::render_container_attributes($settings, 43);
-
-    $this->assertStringContainsString('class="cc-container cc-theme-custom"', $attributes);
   }
 
   public function test_generate_css_matches_admin_output_shape(): void {
@@ -224,7 +215,7 @@ final class FormAppearanceRendererTest extends TestCase {
         ],
       ]),
       'appearance' => wp_json_encode([
-        'theme' => 'classic',
+        'theme' => 'minimal',
         'general' => [
           'maxWidth' => '620px',
         ],
