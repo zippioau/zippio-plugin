@@ -192,8 +192,6 @@ class Zippio_ServiceM8_OAuth {
     if (class_exists('Zippio_ServiceM8_Cache_Sync')) {
       Zippio_ServiceM8_Cache_Sync::sync_missing_metadata();
     }
-
-    Zippio_ServiceM8_OAuth_Migration::clear_legacy_api_key();
   }
 
   private function get_connect_return_url(): string {

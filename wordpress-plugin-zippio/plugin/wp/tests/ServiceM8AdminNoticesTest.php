@@ -10,7 +10,6 @@ use Zippio_ServiceM8_OAuth_Tokens;
  * @covers \Zippio_ServiceM8_Admin_Notices::display_servicem8_notices
  * @covers ::zippio_render_servicem8_notice
  * @covers ::zippio_servicem8_needs_reconnect_notice
- * @covers ::zippio_servicem8_needs_legacy_api_key_notice
  */
 final class ServiceM8AdminNoticesTest extends TestCase {
   private \Zippio_ServiceM8_Admin_Notices $notices;
@@ -110,49 +109,5 @@ final class ServiceM8AdminNoticesTest extends TestCase {
     $this->assertStringContainsString('ServiceM8 connection lost.', $output);
     $this->assertStringContainsString('to resume CRM sync.', $output);
     $this->assertStringContainsString('page=zippio-settings', $output);
-  }
-
-  public function test_notice_shows_legacy_api_key_migration_on_zippio_pages(): void {
-    zippio_test_set_option('zippio_servicem8_settings', [
-      'api_key' => \Zippio_Secrets::encrypt('legacy-sm8-key'),
-    ]);
-    $_GET['page'] = 'zippio-forms';
-
-    $output = $this->capture_notice_output();
-
-    $this->assertStringContainsString('ServiceM8 now uses OAuth.', $output);
-    $this->assertStringContainsString('Connect to ServiceM8', $output);
-    $this->assertStringContainsString('tab=crm', $output);
-    $this->assertTrue(zippio_servicem8_needs_legacy_api_key_notice());
-  }
-
-  public function test_legacy_migration_notice_hidden_after_oauth_connect(): void {
-    zippio_test_set_option('zippio_servicem8_settings', [
-      'api_key' => \Zippio_Secrets::encrypt('legacy-sm8-key'),
-    ]);
-    $tokens = new Zippio_ServiceM8_OAuth_Tokens();
-    $tokens->store_tokens([
-      'access_token' => 'access',
-      'refresh_token' => 'refresh',
-      'expires_at' => time() + 3600,
-      'scope' => 'read_staff',
-    ]);
-    $_GET['page'] = 'zippio-forms';
-
-    $this->assertFalse(zippio_servicem8_needs_legacy_api_key_notice());
-    $this->assertSame('', $this->capture_notice_output());
-  }
-
-  public function test_reconnect_notice_takes_priority_over_legacy_migration_notice(): void {
-    zippio_test_set_option('zippio_servicem8_settings', [
-      'api_key' => \Zippio_Secrets::encrypt('legacy-sm8-key'),
-    ]);
-    $this->mark_disconnected();
-    $_GET['page'] = 'zippio-forms';
-
-    $output = $this->capture_notice_output();
-
-    $this->assertStringContainsString('ServiceM8 connection lost.', $output);
-    $this->assertStringNotContainsString('ServiceM8 now uses OAuth.', $output);
   }
 }

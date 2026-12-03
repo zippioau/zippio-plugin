@@ -54,7 +54,6 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_ServiceM8_OAuth' => 'integrations/servicem8/class-servicem8-oauth.php',
       'Zippio_ServiceM8_OAuth_Proxy_Config' => 'integrations/servicem8/class-servicem8-oauth-proxy-config.php',
       'Zippio_ServiceM8_OAuth_Config' => 'integrations/servicem8/class-servicem8-oauth-config.php',
-      'Zippio_ServiceM8_OAuth_Migration' => 'integrations/servicem8/class-servicem8-oauth-migration.php',
       'Zippio_ServiceM8_OAuth_Tokens' => 'integrations/servicem8/class-servicem8-oauth-tokens.php',
       'Zippio_ServiceM8_Token_Refresher' => 'integrations/servicem8/class-servicem8-token-refresher.php',
       'Zippio_ServiceM8_Sync' => 'integrations/servicem8/class-servicem8-sync.php',

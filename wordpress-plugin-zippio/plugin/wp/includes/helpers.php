@@ -157,20 +157,6 @@ function zippio_servicem8_needs_reconnect_notice(): bool {
 }
 
 /**
- * Whether a legacy API key is stored and OAuth reconnect is required.
- */
-function zippio_servicem8_needs_legacy_api_key_notice(): bool {
-  return Zippio_ServiceM8_OAuth_Migration::needs_migration_notice();
-}
-
-/**
- * Settings URL for the ServiceM8 tab (Connect / Disconnect controls).
- */
-function zippio_servicem8_connect_settings_url(): string {
-  return add_query_arg('tab', 'crm', zippio_servicem8_settings_url());
-}
-
-/**
  * Render a ServiceM8 reconnect notice on plugin admin screens.
  */
 function zippio_render_servicem8_notice(): void {
@@ -187,20 +173,7 @@ function zippio_render_servicem8_notice(): void {
     echo esc_html__('to resume CRM sync.', 'zippio');
     echo '</p></div>';
 
-    return;
   }
-
-  if (!zippio_servicem8_needs_legacy_api_key_notice()) {
-    return;
-  }
-
-  $settings_url = zippio_servicem8_connect_settings_url();
-
-  echo '<div class="notice notice-warning is-dismissible"><p>';
-  echo esc_html__('ServiceM8 now uses OAuth.', 'zippio').' ';
-  echo '<a href="'.esc_url($settings_url).'">'.esc_html__('Connect to ServiceM8', 'zippio').'</a> ';
-  echo esc_html__('to reconnect.', 'zippio');
-  echo '</p></div>';
 }
 
 /**

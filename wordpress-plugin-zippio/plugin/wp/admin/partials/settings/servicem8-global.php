@@ -35,16 +35,6 @@ $servicem8_scope_summary = zippio_format_servicem8_scope_summary($servicem8_scop
           ?>
         </p>
       </div>
-    <?php elseif (zippio_servicem8_needs_legacy_api_key_notice()): ?>
-      <div class="notice notice-warning inline">
-        <p>
-          <?php
-          echo esc_html__('ServiceM8 now uses OAuth.', 'zippio').' ';
-          echo '<a href="'.esc_url(zippio_servicem8_connect_settings_url()).'">'.esc_html__('Connect to ServiceM8', 'zippio').'</a> ';
-          echo esc_html__('to reconnect.', 'zippio');
-          ?>
-        </p>
-      </div>
     <?php endif; ?>
 
     <?php if ($servicem8_license_active && !$servicem8_oauth_configured): ?>
