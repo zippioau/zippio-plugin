@@ -21,8 +21,8 @@ final class SecretsTest extends TestCase {
     $this->assertFalse(\Zippio_Secrets::is_encrypted(''));
   }
 
-  public function test_is_encrypted_detects_legacy_and_v2_prefixes(): void {
-    $this->assertTrue(\Zippio_Secrets::is_encrypted('enc:'.base64_encode('legacy-payload')));
+  public function test_is_encrypted_detects_v2_prefix_only(): void {
+    $this->assertFalse(\Zippio_Secrets::is_encrypted('enc:'.base64_encode('legacy-payload')));
     $this->assertTrue(\Zippio_Secrets::is_encrypted('v2:'.base64_encode('gcm-payload')));
   }
 
@@ -32,22 +32,12 @@ final class SecretsTest extends TestCase {
     $this->assertSame($legacy, \Zippio_Secrets::decrypt($legacy));
   }
 
-  public function test_decrypt_legacy_v1_cbc_values(): void {
-    $plaintext = 'legacy-smtp-password';
-    $legacy_encrypted = $this->create_legacy_v1_ciphertext($plaintext);
+  public function test_decrypt_enc_prefix_returns_empty_and_is_not_encrypted(): void {
+    $legacy_encrypted = 'enc:'.base64_encode('iv-and-ciphertext');
 
-    $this->assertTrue(\Zippio_Secrets::is_encrypted($legacy_encrypted));
-    $this->assertSame($plaintext, \Zippio_Secrets::decrypt($legacy_encrypted));
-  }
-
-  public function test_encrypt_migrates_legacy_v1_values_to_v2(): void {
-    $plaintext = 'migrate-me-on-save';
-    $legacy_encrypted = $this->create_legacy_v1_ciphertext($plaintext);
-
-    $migrated = \Zippio_Secrets::encrypt($legacy_encrypted);
-
-    $this->assertStringStartsWith('v2:', $migrated);
-    $this->assertSame($plaintext, \Zippio_Secrets::decrypt($migrated));
+    $this->assertFalse(\Zippio_Secrets::is_encrypted($legacy_encrypted));
+    $this->assertSame('', \Zippio_Secrets::decrypt($legacy_encrypted));
+    $this->assertSame('', \Zippio_Secrets::encrypt($legacy_encrypted));
   }
 
   public function test_decrypt_failure_returns_empty_string(): void {
@@ -76,14 +66,11 @@ final class SecretsTest extends TestCase {
     $this->assertSame($plaintext, \Zippio_Secrets::decrypt($encrypted_twice));
   }
 
-  public function test_encrypt_plaintext_with_enc_prefix_is_not_passthrough(): void {
+  public function test_encrypt_plaintext_with_enc_prefix_returns_empty(): void {
     $plaintext = 'enc:fake-secret';
 
-    $encrypted = \Zippio_Secrets::encrypt($plaintext);
-
-    $this->assertStringStartsWith('v2:', $encrypted);
-    $this->assertNotSame($plaintext, $encrypted);
-    $this->assertSame($plaintext, \Zippio_Secrets::decrypt($encrypted));
+    $this->assertSame('', \Zippio_Secrets::encrypt($plaintext));
+    $this->assertSame('', \Zippio_Secrets::decrypt($plaintext));
   }
 
   public function test_encrypt_plaintext_with_v2_prefix_is_not_passthrough(): void {
@@ -150,18 +137,5 @@ final class SecretsTest extends TestCase {
     $this->assertTrue(\Zippio_Secrets::is_encrypted($saved['smtp_password']));
     $this->assertStringStartsWith('v2:', $saved['smtp_password']);
     $this->assertSame($legacy_plaintext, \Zippio_Secrets::decrypt($saved['smtp_password']));
-  }
-
-  private function create_legacy_v1_ciphertext(string $plaintext): string {
-    $cipher = 'AES-256-CBC';
-    $iv_length = openssl_cipher_iv_length($cipher);
-    $this->assertIsInt($iv_length);
-
-    $iv = random_bytes($iv_length);
-    $key = hash('sha256', wp_salt('auth'), true);
-    $ciphertext = openssl_encrypt($plaintext, $cipher, $key, OPENSSL_RAW_DATA, $iv);
-    $this->assertNotFalse($ciphertext);
-
-    return 'enc:'.base64_encode($iv.$ciphertext);
   }
 }

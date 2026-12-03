@@ -5,7 +5,6 @@ defined('ABSPATH') || exit;
 class Zippio_Secrets {
   private const PREFIX_V1 = 'enc:';
   private const PREFIX_V2 = 'v2:';
-  private const CIPHER_V1 = 'AES-256-CBC';
   private const CIPHER_V2 = 'aes-256-gcm';
   private const GCM_TAG_LENGTH = 16;
 
@@ -14,17 +13,12 @@ class Zippio_Secrets {
       return '';
     }
 
-    if (self::is_valid_v2_envelope($plaintext)) {
-      return $plaintext;
+    if (str_starts_with($plaintext, self::PREFIX_V1)) {
+      return '';
     }
 
-    if (self::is_valid_v1_envelope($plaintext)) {
-      $decrypted = self::decrypt_v1($plaintext);
-      if ($decrypted === '') {
-        return '';
-      }
-
-      return self::encrypt_v2($decrypted);
+    if (self::is_valid_v2_envelope($plaintext)) {
+      return $plaintext;
     }
 
     return self::encrypt_v2($plaintext);
@@ -35,20 +29,19 @@ class Zippio_Secrets {
       return '';
     }
 
-    if (str_starts_with($ciphertext, self::PREFIX_V2)) {
-      return self::decrypt_v2($ciphertext);
+    if (str_starts_with($ciphertext, self::PREFIX_V1)) {
+      return '';
     }
 
-    if (str_starts_with($ciphertext, self::PREFIX_V1)) {
-      return self::decrypt_v1($ciphertext);
+    if (str_starts_with($ciphertext, self::PREFIX_V2)) {
+      return self::decrypt_v2($ciphertext);
     }
 
     return $ciphertext;
   }
 
   public static function is_encrypted(string $value): bool {
-    return str_starts_with($value, self::PREFIX_V2)
-      || str_starts_with($value, self::PREFIX_V1);
+    return str_starts_with($value, self::PREFIX_V2);
   }
 
   private static function is_valid_v2_envelope(string $value): bool {
@@ -70,25 +63,6 @@ class Zippio_Secrets {
     $minimum_length = $iv_length + self::GCM_TAG_LENGTH + 1;
 
     return strlen($payload) >= $minimum_length;
-  }
-
-  private static function is_valid_v1_envelope(string $value): bool {
-    if (!str_starts_with($value, self::PREFIX_V1)) {
-      return false;
-    }
-
-    $encoded = substr($value, strlen(self::PREFIX_V1));
-    $payload = base64_decode($encoded, true);
-    if ($payload === false) {
-      return false;
-    }
-
-    $iv_length = openssl_cipher_iv_length(self::CIPHER_V1);
-    if ($iv_length === false) {
-      return false;
-    }
-
-    return strlen($payload) > $iv_length;
   }
 
   private static function encrypt_v2(string $plaintext): string {
@@ -166,41 +140,6 @@ class Zippio_Secrets {
     return $plaintext;
   }
 
-  private static function decrypt_v1(string $ciphertext): string {
-    $encoded = substr($ciphertext, strlen(self::PREFIX_V1));
-    $payload = base64_decode($encoded, true);
-    if ($payload === false) {
-      self::log_failure('decrypt', 'Invalid legacy payload encoding');
-
-      return '';
-    }
-
-    $iv_length = openssl_cipher_iv_length(self::CIPHER_V1);
-    if ($iv_length === false || strlen($payload) <= $iv_length) {
-      self::log_failure('decrypt', 'Legacy payload is too short');
-
-      return '';
-    }
-
-    $iv = substr($payload, 0, $iv_length);
-    $encrypted = substr($payload, $iv_length);
-    $plaintext = openssl_decrypt(
-      $encrypted,
-      self::CIPHER_V1,
-      self::get_legacy_key(),
-      OPENSSL_RAW_DATA,
-      $iv
-    );
-
-    if ($plaintext === false) {
-      self::log_failure('decrypt', 'Legacy CBC decryption failed');
-
-      return '';
-    }
-
-    return $plaintext;
-  }
-
   private static function get_key(): string {
     $source = defined('ZIPPIO_ENCRYPTION_KEY') ? (string) ZIPPIO_ENCRYPTION_KEY : '';
     if ($source === '') {
@@ -208,10 +147,6 @@ class Zippio_Secrets {
     }
 
     return hash('sha256', $source, true);
-  }
-
-  private static function get_legacy_key(): string {
-    return hash('sha256', wp_salt('auth'), true);
   }
 
   private static function log_failure(string $operation, string $detail): void {
