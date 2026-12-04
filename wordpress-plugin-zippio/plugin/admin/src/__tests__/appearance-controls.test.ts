@@ -430,6 +430,28 @@ describe('look and brand controls', () => {
     expect(parsed?.fields.borderColor).toBe('#E07A2F');
   });
 
+  it('syncs aria-pressed on look buttons after a style is chosen', () => {
+    document.body.innerHTML = createAppearancePanelMarkup();
+
+    initAppearanceTab();
+
+    document.querySelector<HTMLButtonElement>('[data-appearance-look="modern"]')?.click();
+
+    const pressed = [...document.querySelectorAll<HTMLButtonElement>('.js-appearance-look')].map(
+      (button) => ({
+        look: button.getAttribute('data-appearance-look'),
+        pressed: button.getAttribute('aria-pressed'),
+      }),
+    );
+
+    expect(pressed).toEqual([
+      { look: 'minimal', pressed: 'false' },
+      { look: 'modern', pressed: 'true' },
+      { look: 'classic', pressed: 'false' },
+      { look: 'custom', pressed: 'false' },
+    ]);
+  });
+
   it('sets brand color when a theme palette chip is clicked', () => {
     document.body.innerHTML = createAppearancePanelMarkup(
       FORM_APPEARANCE_DEFAULTS,

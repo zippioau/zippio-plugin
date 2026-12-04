@@ -113,12 +113,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-  }
 
-  &__look--active {
-    border-color: #2271b1;
-    background: #f0f6fc;
-    color: #135e96;
+    .button[aria-pressed='true'],
+    .button[aria-pressed='true']:hover,
+    .button[aria-pressed='true']:focus {
+      border-color: #2271b1;
+      background: #f0f6fc;
+      color: #135e96;
+    }
   }
 
   &__brand-controls {
@@ -166,7 +168,7 @@
   }
 
   &__palette-chip {
-    width: 40px;
+    width: 32px;
     height: 32px;
     padding: 0;
     border: 2px solid #c3c4c7;

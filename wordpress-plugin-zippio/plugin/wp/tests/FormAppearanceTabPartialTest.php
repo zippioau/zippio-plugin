@@ -75,6 +75,34 @@ final class FormAppearanceTabPartialTest extends TestCase {
     $this->assertStringNotContainsString('id="zippio-appearance-theme-indicator"', $html);
   }
 
+  public function test_partial_renders_styles_label_and_group_aria_label(): void {
+    $html = $this->render_appearance_tab();
+
+    $this->assertStringContainsString('id="zippio-appearance-look-label">Styles</span>', $html);
+    $this->assertStringContainsString('aria-label="Form styles and brand color"', $html);
+    $this->assertStringNotContainsString('Form look and brand color', $html);
+    $this->assertStringContainsString('data-tab="appearance-styles"', $html);
+    $this->assertMatchesRegularExpression('/data-tab="appearance-styles"[^>]*>\s*Styles\s*</', $html);
+  }
+
+  public function test_partial_marks_active_look_choice_with_aria_pressed(): void {
+    $settings = Zippio_Form_Appearance::get_defaults();
+    $settings['theme'] = Zippio_Form_Appearance::THEME_MODERN;
+
+    $html = $this->render_appearance_tab($settings);
+
+    $this->assertMatchesRegularExpression(
+      '/data-appearance-look="modern"[^>]*aria-pressed="true"/',
+      $html,
+    );
+    foreach (['minimal', 'classic', 'custom'] as $look) {
+      $this->assertMatchesRegularExpression(
+        '/data-appearance-look="'.$look.'"[^>]*aria-pressed="false"/',
+        $html,
+      );
+    }
+  }
+
   public function test_partial_renders_look_choices_and_brand_color_controls(): void {
     $html = $this->render_appearance_tab();
 

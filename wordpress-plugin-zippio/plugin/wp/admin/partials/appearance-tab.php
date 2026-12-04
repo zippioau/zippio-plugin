@@ -61,9 +61,9 @@ $appearance_open_wrapper();
         </div>
         <?php endif; ?>
 
-        <div class="zippio-appearance__look-brand" role="group" aria-label="<?php esc_attr_e('Form look and brand color', 'zippio'); ?>">
+        <div class="zippio-appearance__look-brand" role="group" aria-label="<?php esc_attr_e('Form styles and brand color', 'zippio'); ?>">
           <div class="zippio-appearance__look-brand-row">
-            <span class="zippio-appearance__label" id="zippio-appearance-look-label"><?php esc_html_e('Look', 'zippio'); ?></span>
+            <span class="zippio-appearance__label" id="zippio-appearance-look-label"><?php esc_html_e('Styles', 'zippio'); ?></span>
             <div class="zippio-appearance__look-choices" role="group" aria-labelledby="zippio-appearance-look-label">
               <?php foreach ($appearance_look_choices as $look_slug => $look_label): ?>
                 <?php
