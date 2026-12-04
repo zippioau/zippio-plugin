@@ -1,21 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import {
   APPEARANCE_PRESETS,
+  CLASSIC_PRESET,
   FORM_APPEARANCE_DEFAULTS,
   MINIMAL_PRESET,
+  MODERN_PRESET,
+  applyPresetSettings,
   getPresetSettings,
 } from '../appearance';
 
 describe('APPEARANCE_PRESETS', () => {
   it('exports only the minimal preset', () => {
-    expect(Object.keys(APPEARANCE_PRESETS)).toEqual(['minimal']);
-    expect(APPEARANCE_PRESETS.minimal).toBe(MINIMAL_PRESET);
+    expect(Object.keys(APPEARANCE_PRESETS).sort()).toEqual(['classic', 'minimal', 'modern']);
+    expect(APPEARANCE_PRESETS.minimal.buttons.hover.backgroundColor).toBe('#FFA220');
   });
 });
 
 describe('MINIMAL_PRESET', () => {
   it('matches FORM_APPEARANCE_DEFAULTS without the theme key', () => {
-    const defaultsWithoutTheme = (({ theme: _theme, ...rest }) => rest)(FORM_APPEARANCE_DEFAULTS);
+    const defaultsWithoutTheme = { ...FORM_APPEARANCE_DEFAULTS };
+    delete defaultsWithoutTheme.theme;
+    delete defaultsWithoutTheme.brandColor;
 
     expect(MINIMAL_PRESET).toEqual(defaultsWithoutTheme);
   });
@@ -47,7 +52,7 @@ describe('MINIMAL_PRESET', () => {
 
     expect(MINIMAL_PRESET.buttons.textTransform).toBe('none');
     expect(MINIMAL_PRESET.buttons.normal.borderRadius).toBe('4px');
-    expect(MINIMAL_PRESET.buttons.hover.backgroundColor).toBe('#FFA220');
+    expect(MINIMAL_PRESET.buttons.hover.backgroundColor).toBe('#000000');
     expect(MINIMAL_PRESET.customCss).toBe('');
   });
 });
@@ -56,6 +61,7 @@ describe('getPresetSettings', () => {
   it('returns minimal preset settings', () => {
     expect(getPresetSettings('minimal')).toEqual({
       theme: 'minimal',
+      brandColor: '#000000',
       ...MINIMAL_PRESET,
     });
   });
@@ -64,5 +70,20 @@ describe('getPresetSettings', () => {
     expect(getPresetSettings('minimal').general.alignment).toBe('left');
     expect(getPresetSettings('minimal').styles.boxShadow).toBe('none');
     expect(getPresetSettings('minimal').buttons.textTransform).toBe('none');
+  });
+
+  it('applies a custom brand color to modern tokens', () => {
+    const modern = applyPresetSettings('modern', '#E07A2F');
+
+    expect(modern.theme).toBe('modern');
+    expect(modern.brandColor).toBe('#E07A2F');
+    expect(modern.styles.borderRadius).toBe('16px');
+    expect(modern.buttons.normal.backgroundColor).toBe('#E07A2F');
+    expect(modern.buttons.hover.backgroundColor).toBe('#B86427');
+  });
+
+  it('exposes classic and modern catalog tokens', () => {
+    expect(CLASSIC_PRESET.buttons.textTransform).toBe('uppercase');
+    expect(MODERN_PRESET.styles.fieldGap).toBe('32px');
   });
 });

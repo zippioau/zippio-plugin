@@ -15,7 +15,7 @@ import {
 
 describe('appearance constants', () => {
   it('exports theme and enum lists matching the schema', () => {
-    expect(APPEARANCE_THEMES).toEqual(['minimal', 'custom']);
+    expect(APPEARANCE_THEMES).toEqual(['minimal', 'modern', 'classic', 'custom']);
     expect(APPEARANCE_ALIGNMENTS).toEqual(['left', 'center', 'right']);
     expect(APPEARANCE_BORDER_STYLES).toEqual(['none', 'solid', 'dashed', 'dotted']);
     expect(APPEARANCE_TEXT_TRANSFORMS).toEqual(['none', 'uppercase', 'lowercase', 'capitalize']);
@@ -75,8 +75,9 @@ describe('FORM_APPEARANCE_DEFAULTS', () => {
     });
 
     expect(FORM_APPEARANCE_DEFAULTS.fields.borderStyle).toBe('solid');
-    expect(FORM_APPEARANCE_DEFAULTS.fields.focusRingColor).toBe('rgba(0, 0, 0, 0.1)');
-    expect(FORM_APPEARANCE_DEFAULTS.buttons.hover.backgroundColor).toBe('#FFA220');
+    expect(FORM_APPEARANCE_DEFAULTS.fields.focusRingColor).toBe('rgba(0, 0, 0, 0.35)');
+    expect(FORM_APPEARANCE_DEFAULTS.brandColor).toBe('#000000');
+    expect(FORM_APPEARANCE_DEFAULTS.buttons.hover.backgroundColor).toBe('#000000');
     expect(FORM_APPEARANCE_DEFAULTS.buttons.textTransform).toBe('none');
     expect(FORM_APPEARANCE_DEFAULTS.messages.success.backgroundColor).toBe('#4CAF50');
     expect(FORM_APPEARANCE_DEFAULTS.messages.error.backgroundColor).toBe('#F44336');
@@ -90,11 +91,11 @@ describe('FORM_APPEARANCE_DEFAULTS', () => {
       borderRadius: '4px',
     });
     expect(FORM_APPEARANCE_DEFAULTS.buttons.hover).toMatchObject({
-      backgroundColor: '#FFA220',
+      backgroundColor: '#000000',
       borderRadius: '4px',
     });
     expect(FORM_APPEARANCE_DEFAULTS.buttons.active).toMatchObject({
-      backgroundColor: '#FFA220',
+      backgroundColor: '#000000',
       borderRadius: '4px',
     });
     expect(FORM_APPEARANCE_DEFAULTS.messages.success).toMatchObject({

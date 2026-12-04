@@ -61,7 +61,7 @@ describe('settingsToCssVars', () => {
     expect(vars['--cc-container-padding']).toBe('32px 32px 32px 32px');
     expect(vars['--cc-container-background']).toBe('#FFFFFF');
     expect(vars['--cc-button-bg']).toBe('#000000');
-    expect(vars['--cc-button-hover-bg']).toBe('#FFA220');
+    expect(vars['--cc-button-hover-bg']).toBe('#000000');
     expect(vars['--cc-message-success-bg']).toBe('#4CAF50');
     expect(vars['--cc-fields-border-top']).toContain('1px');
     expect(vars['--cc-button-border-top']).toContain('1px');
@@ -116,7 +116,7 @@ describe('generateCss', () => {
     expect(css).toContain('/* Theme: minimal (cc-theme-minimal) */');
     expect(css).toContain(`${PREVIEW_FORM_SELECTOR} {`);
     expect(css).toContain('  --cc-container-max-width: 800px;');
-    expect(css).toContain('  --cc-button-hover-bg: #FFA220;');
+    expect(css).toContain('  --cc-button-hover-bg: #000000;');
     expect(css).toContain('  --cc-message-error-border: #F44336;');
   });
 

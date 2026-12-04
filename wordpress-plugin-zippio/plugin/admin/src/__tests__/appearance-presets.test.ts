@@ -62,6 +62,8 @@ describe('appearance preset helpers', () => {
   it('exports theme labels for preset and custom themes', () => {
     expect(APPEARANCE_THEME_LABELS).toEqual({
       minimal: 'Minimal',
+      modern: 'Modern',
+      classic: 'Classic',
       custom: 'Custom',
     });
     expect(getAppearanceThemeLabel('custom')).toBe('Custom');

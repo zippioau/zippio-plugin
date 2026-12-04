@@ -50,13 +50,26 @@ export { FORM_APPEARANCE_DEFAULTS } from './defaults';
 export {
   APPEARANCE_PRESETS,
   APPEARANCE_THEME_LABELS,
+  CLASSIC_PRESET,
   MINIMAL_PRESET,
+  MODERN_PRESET,
+  applyBrandToAppearanceTokens,
   applyPresetSettings,
   getAppearanceThemeLabel,
   getPresetSettings,
   isPresetAppearanceTheme,
   resetAppearanceToDefault,
 } from './presets';
+
+export {
+  applyBrandToPreset,
+  brandFocusRing,
+  darkenBrandHex,
+  normalizeBrandHex,
+  readableText,
+} from './brand';
+
+export { DEFAULT_BRAND_COLOR } from './types';
 
 export { bindAppearanceColorPickers, syncAppearanceColorPickers, toColorPickerValue } from './color-controls';
 

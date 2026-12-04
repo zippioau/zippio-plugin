@@ -1,10 +1,12 @@
-export const APPEARANCE_THEMES = ['minimal', 'custom'] as const;
+export const APPEARANCE_THEMES = ['minimal', 'modern', 'classic', 'custom'] as const;
 
-export type PresetAppearanceTheme = 'minimal';
+export type PresetAppearanceTheme = 'minimal' | 'modern' | 'classic';
 
 export type AppearanceTheme = PresetAppearanceTheme | 'custom';
 
 export const DEFAULT_APPEARANCE_THEME: PresetAppearanceTheme = 'minimal';
+
+export const DEFAULT_BRAND_COLOR = '#000000';
 
 export const APPEARANCE_ALIGNMENTS = ['left', 'center', 'right'] as const;
 export type AppearanceAlignment = (typeof APPEARANCE_ALIGNMENTS)[number];
@@ -108,10 +110,12 @@ export interface AppearanceSettingsBase {
 
 export type PresetAppearanceSettings = AppearanceSettingsBase & {
   theme: PresetAppearanceTheme;
+  brandColor?: string;
 };
 
 export type CustomAppearanceSettings = AppearanceSettingsBase & {
   theme: 'custom';
+  brandColor?: string;
 };
 
 export type FormAppearanceSettings = PresetAppearanceSettings | CustomAppearanceSettings;
