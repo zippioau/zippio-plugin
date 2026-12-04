@@ -231,10 +231,10 @@ describe('buildFieldHtml', () => {
         availableFieldTypes,
       );
 
-      expect(html).toContain('js-field-minimum-notice-hours');
+      expect(html).toContain('class="js-field-minimum-notice-hours"');
       expect(html).toContain('Minimum notice (hours)');
       expect(html).toContain('value="4"');
-      expect(html).toContain('js-field-date-variable');
+      expect(html).toContain('class="js-field-date-variable"');
     });
   });
 

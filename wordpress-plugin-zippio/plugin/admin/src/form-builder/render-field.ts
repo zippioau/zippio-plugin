@@ -121,12 +121,12 @@ export function buildFieldHtml(
       '<div class="zippio-form-field__row">' +
       '<div class="zippio-form-field__group">' +
       '<div class="zippio-form-field__group-label">Minimum notice (hours):</div>' +
-      `<input type="number" class="js-field-minimum-notice-hours zippio-form-field__input" min="0" step="1" value="${noticeHours}" />` +
+      `<input type="number" class="js-field-minimum-notice-hours" min="0" step="1" value="${noticeHours}" />` +
       '</div>' +
       '</div>' +
       '<div class="js-field-date-variable-wrap zippio-form-field__group" hidden>' +
       '<div class="zippio-form-field__group-label">Appointment date:</div>' +
-      `<select class="js-field-date-variable zippio-form-field__input" data-initial-date-variable="${savedDateVariable}"></select>` +
+      `<select class="js-field-date-variable" data-initial-date-variable="${savedDateVariable}"></select>` +
       '</div>';
 
     o +=

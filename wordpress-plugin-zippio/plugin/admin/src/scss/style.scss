@@ -422,7 +422,9 @@
   margin-bottom: 4px;
 }
 
-.zippio-form-field__input {
+.zippio-form-field__input,
+.zippio-form-field__group .js-field-minimum-notice-hours,
+.zippio-form-field__group .js-field-date-variable {
   width: 100%;
 }
 
