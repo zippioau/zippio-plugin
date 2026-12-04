@@ -22,8 +22,12 @@ final class FormAppearanceTabPartialTest extends TestCase {
 
   /**
    * @param array<string, mixed> $appearance_settings
+   * @param list<array{color: string, name: string, slug: string}>|null $appearance_theme_palette
    */
-  private function render_appearance_tab(array $appearance_settings = []): string {
+  private function render_appearance_tab(
+    array $appearance_settings = [],
+    ?array $appearance_theme_palette = null,
+  ): string {
     if ($appearance_settings === []) {
       $appearance_settings = Zippio_Form_Appearance::get_defaults();
     }
@@ -85,6 +89,28 @@ final class FormAppearanceTabPartialTest extends TestCase {
     foreach (\Zippio_Form_Appearance_Brand::brand_swatches() as $swatch) {
       $this->assertStringContainsString('data-brand-hex="'.$swatch.'"', $html);
     }
+  }
+
+  public function test_partial_shows_palette_empty_state_when_theme_palette_is_empty(): void {
+    $html = $this->render_appearance_tab([], []);
+
+    $this->assertStringContainsString('zippio-appearance__palette-empty', $html);
+    $this->assertStringContainsString(
+      'This theme has no color palette. The current color is unchanged.',
+      $html,
+    );
+    $this->assertStringNotContainsString('js-appearance-palette-chip', $html);
+  }
+
+  public function test_partial_renders_palette_chips_for_theme_colors(): void {
+    $html = $this->render_appearance_tab([], [
+      ['color' => '#12355B', 'name' => 'Navy', 'slug' => 'navy'],
+      ['color' => '#E07A2F', 'name' => 'Orange', 'slug' => 'orange'],
+    ]);
+
+    $this->assertSame(2, substr_count($html, 'js-appearance-palette-chip'));
+    $this->assertStringContainsString('data-brand-hex="#12355B"', $html);
+    $this->assertStringContainsString('Match my website', $html);
   }
 
   public function test_swatch_with_matching_brand_color_is_pressed(): void {

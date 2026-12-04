@@ -149,17 +149,19 @@ export function bindLookBrandControls(
     }
   };
 
-  const handleSwatchClick = (event: Event): void => {
+  const handleBrandChipClick = (event: Event): void => {
     const target = event.target;
     if (!(target instanceof HTMLElement)) {
       return;
     }
-    const swatch = target.closest<HTMLButtonElement>('.js-appearance-brand-swatch');
-    if (!swatch || !root.contains(swatch)) {
+    const chip = target.closest<HTMLButtonElement>(
+      '.js-appearance-brand-swatch, .js-appearance-palette-chip',
+    );
+    if (!chip || !root.contains(chip)) {
       return;
     }
 
-    const hex = swatch.getAttribute('data-brand-hex');
+    const hex = chip.getAttribute('data-brand-hex');
     if (!hex) {
       return;
     }
@@ -171,13 +173,13 @@ export function bindLookBrandControls(
   };
 
   root.addEventListener('click', handleLookClick);
-  root.addEventListener('click', handleSwatchClick);
+  root.addEventListener('click', handleBrandChipClick);
   root.addEventListener('input', handleBrandPickerInput);
   root.addEventListener('change', handleBrandHexInput);
 
   return () => {
     root.removeEventListener('click', handleLookClick);
-    root.removeEventListener('click', handleSwatchClick);
+    root.removeEventListener('click', handleBrandChipClick);
     root.removeEventListener('input', handleBrandPickerInput);
     root.removeEventListener('change', handleBrandHexInput);
   };

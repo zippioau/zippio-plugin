@@ -22,7 +22,12 @@ import {
 import { marginForAlignment } from '../appearance/box-spacing';
 import { renderBoxSpacingInputs } from './appearance-test-helpers';
 
-function renderLookBrandControls(settings: FormAppearanceSettings): string {
+type ThemePaletteEntry = { color: string; name: string; slug: string };
+
+function renderLookBrandControls(
+  settings: FormAppearanceSettings,
+  themePalette: ThemePaletteEntry[] = [],
+): string {
   const brandHex = settings.brandColor ?? '';
   const looks = ['minimal', 'modern', 'classic', 'custom'] as const;
   const lookButtons = looks
@@ -36,17 +41,31 @@ function renderLookBrandControls(settings: FormAppearanceSettings): string {
       `<button type="button" class="js-appearance-brand-swatch" data-brand-hex="${hex}" aria-pressed="${brandHex.toUpperCase() === hex ? 'true' : 'false'}"></button>`,
   ).join('');
 
+  const paletteMarkup =
+    themePalette.length === 0
+      ? '<p class="zippio-appearance__palette-empty">This theme has no color palette. The current color is unchanged.</p>'
+      : `<div class="zippio-appearance__palette-chips">${themePalette
+          .map(
+            (entry) =>
+              `<button type="button" class="js-appearance-palette-chip" data-brand-hex="${entry.color}"></button>`,
+          )
+          .join('')}</div>`;
+
   return `
     <div class="zippio-appearance__look-brand">
       <div class="zippio-appearance__look-choices">${lookButtons}</div>
       <input type="color" class="js-appearance-brand-picker" value="#000000" />
       <input type="text" class="js-appearance-brand-hex" value="${brandHex}" />
       <div class="zippio-appearance__brand-swatches">${swatches}</div>
+      <div class="zippio-appearance__match-website">${paletteMarkup}</div>
     </div>
   `;
 }
 
-function createAppearancePanelMarkup(settings: FormAppearanceSettings = FORM_APPEARANCE_DEFAULTS): string {
+function createAppearancePanelMarkup(
+  settings: FormAppearanceSettings = FORM_APPEARANCE_DEFAULTS,
+  themePalette: ThemePaletteEntry[] = [],
+): string {
   const serialized = JSON.stringify(settings);
 
   return `
@@ -56,7 +75,7 @@ function createAppearancePanelMarkup(settings: FormAppearanceSettings = FORM_APP
           <button type="button" class="js-appearance-reset">Reset</button>
         </div>
 
-        ${renderLookBrandControls(settings)}
+        ${renderLookBrandControls(settings, themePalette)}
 
         <div class="zippio-tabs zippio-appearance__sub-tabs">
           <div class="zippio-tabs__nav">
@@ -409,5 +428,23 @@ describe('look and brand controls', () => {
     expect(parsed?.buttons.normal.backgroundColor).toBe('#E07A2F');
     expect(parsed?.buttons.hover.backgroundColor).toBe('#B86427');
     expect(parsed?.fields.borderColor).toBe('#E07A2F');
+  });
+
+  it('sets brand color when a theme palette chip is clicked', () => {
+    document.body.innerHTML = createAppearancePanelMarkup(
+      FORM_APPEARANCE_DEFAULTS,
+      [{ color: '#0F6E6E', name: 'Teal', slug: 'teal' }],
+    );
+
+    initAppearanceTab();
+
+    document.querySelector<HTMLButtonElement>('[data-brand-hex="#0F6E6E"]')?.click();
+
+    const parsed = parseAppearanceInput(
+      document.querySelector<HTMLInputElement>('#zippio-appearance-input')!,
+    );
+
+    expect(parsed?.brandColor).toBe('#0F6E6E');
+    expect(parsed?.buttons.normal.backgroundColor).toBe('#0F6E6E');
   });
 });

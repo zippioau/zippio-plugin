@@ -26,6 +26,9 @@ $appearance_look_choices = [
   Zippio_Form_Appearance::THEME_CUSTOM => __('Custom', 'zippio'),
 ];
 $appearance_brand_swatches = Zippio_Form_Appearance_Brand::brand_swatches();
+if (!isset($appearance_theme_palette) || !is_array($appearance_theme_palette)) {
+  $appearance_theme_palette = zippio_get_theme_color_palette();
+}
 $appearance_normalized_brand = $appearance_brand_color !== ''
   ? Zippio_Form_Appearance_Brand::normalize_brand_hex($appearance_brand_color)
   : null;
@@ -113,6 +116,41 @@ $appearance_open_wrapper();
                     aria-label="<?php echo esc_attr(sprintf(/* translators: %s: hex color */ __('Brand color %s', 'zippio'), $swatch_hex)); ?>"
                   ></button>
                 <?php endforeach; ?>
+              </div>
+
+              <div class="zippio-appearance__match-website">
+                <span class="zippio-appearance__label"><?php esc_html_e('Match my website', 'zippio'); ?></span>
+                <?php if ($appearance_theme_palette === []): ?>
+                  <p class="description zippio-appearance__palette-empty">
+                    <?php esc_html_e('This theme has no color palette. The current color is unchanged.', 'zippio'); ?>
+                  </p>
+                <?php else: ?>
+                  <div class="zippio-appearance__palette-chips" role="group" aria-label="<?php esc_attr_e('Theme palette colors', 'zippio'); ?>">
+                    <?php foreach ($appearance_theme_palette as $palette_entry): ?>
+                      <?php
+                      $chip_color = is_array($palette_entry) && isset($palette_entry['color']) && is_string($palette_entry['color'])
+                        ? $palette_entry['color']
+                        : '';
+                      $chip_name = is_array($palette_entry) && isset($palette_entry['name']) && is_string($palette_entry['name'])
+                        ? $palette_entry['name']
+                        : '';
+                      $chip_label = $chip_name !== '' ? $chip_name : $chip_color;
+                      if ($chip_color === '') {
+                        continue;
+                      }
+                      ?>
+                      <button
+                        type="button"
+                        class="zippio-appearance__palette-chip js-appearance-palette-chip"
+                        data-brand-hex="<?php echo esc_attr($chip_color); ?>"
+                        style="<?php echo esc_attr('background-color: ' . $chip_color); ?>"
+                        aria-label="<?php echo esc_attr(sprintf(/* translators: %s: palette color label */ __('Theme color %s', 'zippio'), $chip_label)); ?>"
+                      >
+                        <span class="screen-reader-text"><?php echo esc_html($chip_label); ?></span>
+                      </button>
+                    <?php endforeach; ?>
+                  </div>
+                <?php endif; ?>
               </div>
             </div>
           </div>
