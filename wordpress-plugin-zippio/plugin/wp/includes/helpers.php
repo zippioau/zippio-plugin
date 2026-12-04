@@ -634,6 +634,28 @@ function zippio_get_form_appearance_settings(?object $form = null): array {
 }
 
 /**
+ * @param array<string, mixed>|null $palette_raw Optional fixture for tests.
+ *
+ * @return list<array{color: string, name: string, slug: string}>
+ */
+function zippio_get_theme_color_palette(?array $palette_raw = null): array {
+  if ($palette_raw === null) {
+    $palette_raw = apply_filters('zippio_theme_color_palette_raw', null);
+  }
+
+  if ($palette_raw === null && function_exists('wp_get_global_settings')) {
+    $settings = wp_get_global_settings(['color', 'palette']);
+    $palette_raw = is_array($settings) ? $settings : [];
+  }
+
+  if (!is_array($palette_raw)) {
+    $palette_raw = [];
+  }
+
+  return Zippio_Form_Appearance_Palette::read_palette($palette_raw);
+}
+
+/**
  * @return array<string, mixed>
  */
 function zippio_get_form_appearance_editor_payload(?object $form = null): array {
@@ -644,6 +666,7 @@ function zippio_get_form_appearance_editor_payload(?object $form = null): array 
     'globalDefaults' => $global_defaults,
     'appearance' => $form === null ? $global_defaults : zippio_get_form_appearance_settings($form),
     'context' => $form === null ? 'settings' : 'form',
+    'themePalette' => zippio_get_theme_color_palette(),
   ];
 }
 

@@ -30,6 +30,7 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_Field_Types_Schema' => 'generated/class-field-types-schema.php',
       'Zippio_Form_Appearance' => 'class-form-appearance.php',
       'Zippio_Form_Appearance_Brand' => 'class-form-appearance-brand.php',
+      'Zippio_Form_Appearance_Palette' => 'class-form-appearance-palette.php',
       'Zippio_Form_Appearance_Presets' => 'class-form-appearance-presets.php',
       'Zippio_Form_Appearance_Renderer' => 'class-form-appearance-renderer.php',
       'Zippio_Form_Handler' => 'class-form-handler.php',

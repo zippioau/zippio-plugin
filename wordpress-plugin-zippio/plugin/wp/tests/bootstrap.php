@@ -45,6 +45,7 @@ require_once $plugin_root.'/includes/integrations/servicem8/class-servicem8-toke
 require_once $plugin_root.'/includes/class-settings-sanitizer.php';
 require_once $plugin_root.'/includes/class-form-appearance-presets.php';
 require_once $plugin_root.'/includes/class-form-appearance-brand.php';
+require_once $plugin_root.'/includes/class-form-appearance-palette.php';
 require_once $plugin_root.'/includes/class-form-appearance.php';
 require_once $plugin_root.'/includes/class-rate-limiter.php';
 require_once $plugin_root.'/includes/integrations/interface-crm-handler.php';

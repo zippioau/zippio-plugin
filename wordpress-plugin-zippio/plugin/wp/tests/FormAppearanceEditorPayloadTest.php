@@ -130,6 +130,24 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
     $this->assertSame('640px', $payload['appearance']['general']['maxWidth']);
 
     $this->assertArrayNotHasKey('presets', $payload);
+    $this->assertArrayHasKey('themePalette', $payload);
+    $this->assertIsArray($payload['themePalette']);
+  }
+
+  public function test_zippio_get_theme_color_palette_reads_fixture_and_omits_default_origin(): void {
+    $fixture = [
+      'theme' => [
+        ['color' => '#12355B', 'name' => 'Navy', 'slug' => 'navy'],
+      ],
+      'default' => [
+        ['color' => '#FFFFFF', 'name' => 'White', 'slug' => 'white'],
+      ],
+    ];
+
+    $this->assertSame(
+      [['color' => '#12355B', 'name' => 'Navy', 'slug' => 'navy']],
+      zippio_get_theme_color_palette($fixture),
+    );
   }
 
   public function test_get_form_editor_data_includes_appearance_for_new_form(): void {
