@@ -368,6 +368,104 @@ final class SetupWizardPlatformTest extends TestCase {
     $this->assertStringContainsString('target="_blank"', $html);
     $this->assertStringContainsString('rel="noopener noreferrer"', $html);
     $this->assertStringContainsString('Stuck? We’ll set it up for you', $html);
+    $this->assertStringNotContainsString('zippio-setup-wizard__install-offer', $html);
+    $this->assertStringNotContainsString('Step 3 of', $html);
+    $this->assertSame(1, substr_count($html, 'Stuck? We’ll set it up for you'));
+  }
+
+  public function test_supported_step_shows_install_offer_in_header_before_step_summary(): void {
+    $this->configure_wizard_render_fixture(Zippio_Setup_Wizard_Constants::STEP_MIN);
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => 'https://example.com/install',
+    );
+    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+
+    $this->assertStringContainsString('zippio-setup-wizard__install-offer', $html);
+    $this->assertStringContainsString('https://example.com/install', $html);
+    $this->assertStringContainsString('Step 1 of', $html);
+    $this->assertStringContainsString('data-zippio-wizard-action="continue"', $html);
+    $this->assertSame(1, substr_count($html, 'Stuck? We’ll set it up for you'));
+    $this->assertMatchesRegularExpression(
+      '/zippio-setup-wizard__install-offer[\s\S]*zippio-setup-wizard__summary/',
+      $html,
+    );
+  }
+
+  public function test_supported_step_shows_install_offer_for_http_url(): void {
+    $this->configure_wizard_render_fixture(Zippio_Setup_Wizard_Constants::STEP_MIN);
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => 'http://example.com/install',
+    );
+    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+
+    $this->assertStringContainsString('http://example.com/install', $html);
+    $this->assertStringContainsString('Stuck? We’ll set it up for you', $html);
+  }
+
+  public function test_supported_step_omits_install_offer_when_checkout_url_is_invalid(): void {
+    $this->configure_wizard_render_fixture(Zippio_Setup_Wizard_Constants::STEP_MIN);
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => 'javascript:alert(1)',
+    );
+    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+
+    $this->assertStringNotContainsString('zippio-setup-wizard__install-offer', $html);
+    $this->assertStringNotContainsString('Stuck? We’ll set it up for you', $html);
+    $this->assertStringContainsString('Step 1 of', $html);
+    $this->assertStringContainsString('data-zippio-wizard-action="continue"', $html);
+  }
+
+  /**
+   * @return array<string, string>
+   */
+  public static function invalidInstallCheckoutUrlProvider(): array {
+    return [
+      'empty' => [''],
+      'whitespace' => ["  \n  "],
+      'javascript' => ['javascript:alert(1)'],
+      'ftp' => ['ftp://example.com/install'],
+      'scheme-relative' => ['//example.com/install'],
+      'not a url' => ['not a url'],
+    ];
+  }
+
+  /**
+   * @dataProvider invalidInstallCheckoutUrlProvider
+   */
+  public function test_install_checkout_offer_link_returns_empty_for_invalid_url(string $url): void {
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => $url,
+    );
+
+    $this->assertSame('', zippio_install_checkout_offer_link());
+  }
+
+  public function test_install_checkout_offer_link_returns_anchor_for_https_url(): void {
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => 'https://example.com/install',
+    );
+    $link = zippio_install_checkout_offer_link();
+
+    $this->assertStringContainsString('href="https://example.com/install"', $link);
+    $this->assertStringContainsString('target="_blank"', $link);
+    $this->assertStringContainsString('rel="noopener noreferrer"', $link);
+    $this->assertStringContainsString('Stuck? We’ll set it up for you', $link);
+  }
+
+  public function test_install_checkout_offer_link_returns_anchor_for_http_url(): void {
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => 'http://example.com/install',
+    );
+    $link = zippio_install_checkout_offer_link();
+
+    $this->assertStringContainsString('href="http://example.com/install"', $link);
+    $this->assertStringContainsString('Stuck? We’ll set it up for you', $link);
   }
 
   public function test_checkout_link_omitted_for_invalid_url(): void {

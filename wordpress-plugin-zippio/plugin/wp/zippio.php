@@ -118,7 +118,7 @@ if (!defined('ZIPPIO_INSTALL_CHECKOUT_URL')) {
     'ZIPPIO_INSTALL_CHECKOUT_URL',
     ($zippio_install_checkout_url !== false && $zippio_install_checkout_url_trimmed !== '')
       ? $zippio_install_checkout_url_trimmed
-      : '',
+      : $zippio_proxy_defaults['install_checkout_url'],
   );
 }
 

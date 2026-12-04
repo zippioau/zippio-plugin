@@ -103,23 +103,21 @@ $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
           </p>
         <?php endforeach; ?>
         <?php
-        $wizard_install_checkout_url = Zippio_Setup_Wizard::install_checkout_url_for_notice();
-        if ($wizard_install_checkout_url !== '') :
+        $wizard_install_offer_link = zippio_install_checkout_offer_link();
+        if ($wizard_install_offer_link !== '') :
           ?>
-          <p>
-            <a
-              href="<?php echo esc_url($wizard_install_checkout_url); ?>"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <?php echo esc_html__('Stuck? We’ll set it up for you', 'zippio'); ?>
-            </a>
-          </p>
+          <p><?php echo $wizard_install_offer_link; ?></p>
         <?php endif; ?>
       </div>
     </header>
 </div>
 <?php return; ?>
+    <?php endif; ?>
+    <?php
+    $wizard_install_offer_link = zippio_install_checkout_offer_link();
+    if ($wizard_install_offer_link !== '') :
+      ?>
+      <p class="zippio-setup-wizard__install-offer"><?php echo $wizard_install_offer_link; ?></p>
     <?php endif; ?>
     <p class="zippio-setup-wizard__summary">
       <?php

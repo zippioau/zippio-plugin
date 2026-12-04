@@ -203,6 +203,7 @@ final class PluginBootstrapEnvTest extends TestCase {
 
     $this->assertSame('', $defaults['servicem8_oauth_proxy_base_url']);
     $this->assertSame('', $defaults['places_proxy_url']);
+    $this->assertSame('', $defaults['install_checkout_url']);
   }
 
   /**
@@ -222,5 +223,100 @@ final class PluginBootstrapEnvTest extends TestCase {
       ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL,
     );
     $this->assertSame($defaults['places_proxy_url'], ZIPPIO_PLACES_PROXY_URL);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_install_checkout_url_constant_is_defined_on_bootstrap(): void {
+    zippio_test_load_main_plugin_file();
+
+    $this->assertTrue(defined('ZIPPIO_INSTALL_CHECKOUT_URL'));
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_install_checkout_url_defaults_to_empty_when_environment_is_unset(): void {
+    zippio_test_load_main_plugin_file([
+      'ZIPPIO_INSTALL_CHECKOUT_URL' => false,
+    ]);
+
+    $defaults = zippio_proxy_product_defaults();
+
+    $this->assertSame($defaults['install_checkout_url'], ZIPPIO_INSTALL_CHECKOUT_URL);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_install_checkout_url_reads_trimmed_environment_value(): void {
+    zippio_test_load_main_plugin_file([
+      'ZIPPIO_INSTALL_CHECKOUT_URL' => "  https://example.com/install  \n",
+    ]);
+
+    $this->assertSame('https://example.com/install', ZIPPIO_INSTALL_CHECKOUT_URL);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_empty_environment_value_for_install_checkout_url_uses_shipped_default(): void {
+    zippio_test_load_main_plugin_file([
+      'ZIPPIO_INSTALL_CHECKOUT_URL' => '',
+    ]);
+
+    $defaults = zippio_proxy_product_defaults();
+
+    $this->assertSame($defaults['install_checkout_url'], ZIPPIO_INSTALL_CHECKOUT_URL);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_whitespace_environment_value_for_install_checkout_url_uses_shipped_default(): void {
+    zippio_test_load_main_plugin_file([
+      'ZIPPIO_INSTALL_CHECKOUT_URL' => "  \t\n  ",
+    ]);
+
+    $defaults = zippio_proxy_product_defaults();
+
+    $this->assertSame($defaults['install_checkout_url'], ZIPPIO_INSTALL_CHECKOUT_URL);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_predefined_install_checkout_url_constant_is_not_overwritten(): void {
+    zippio_test_load_main_plugin_file(
+      [
+        'ZIPPIO_INSTALL_CHECKOUT_URL' => 'https://from-env.example.com/install',
+      ],
+      [
+        'ZIPPIO_INSTALL_CHECKOUT_URL' => 'https://predefined.example.com/install',
+      ],
+    );
+
+    $this->assertSame('https://predefined.example.com/install', ZIPPIO_INSTALL_CHECKOUT_URL);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_install_checkout_url_uses_shipped_product_default_when_environment_is_unset(): void {
+    require_once __DIR__.'/support/proxy-product-shipped-default-stub.php';
+
+    zippio_test_load_main_plugin_file([
+      'ZIPPIO_INSTALL_CHECKOUT_URL' => false,
+    ]);
+
+    $this->assertSame('https://shipped-default.test/install', ZIPPIO_INSTALL_CHECKOUT_URL);
   }
 }

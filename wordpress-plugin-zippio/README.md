@@ -147,7 +147,7 @@ Copy `.env.example` to `.env` and set passwords, API keys, and other settings. S
 | `WORDPRESS_ADMIN_PASSWORD` | WP admin password for install |
 | `MAILER_PASSWORD` | SMTP password |
 | `ZIPPIO_ENCRYPTION_KEY` | Encrypts stored secrets (32+ chars) |
-| `ZIPPIO_INSTALL_CHECKOUT_URL` | Optional setup-wizard link when WordPress or PHP is below the minimum; leave unset to hide the link |
+| `ZIPPIO_INSTALL_CHECKOUT_URL` | Optional paid-install checkout URL. Hidden when unset or not `http`/`https`. Shown on normal setup-wizard steps, the version-block error, ServiceM8 connect failures, and connection-lost warnings. A release ZIP may bake in this value (including an empty string). |
 | `ZIPPIO_FS_SECRET_KEY` | Freemius sandbox secret key |
 | `ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL` | ServiceM8 OAuth proxy base URL (server-side only; OAuth app credentials live on the proxy) |
 | `ZIPPIO_PLACES_PROXY_URL` | Address autocomplete proxy base URL (server-side only) |

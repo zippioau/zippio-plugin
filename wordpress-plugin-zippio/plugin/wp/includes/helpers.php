@@ -157,6 +157,20 @@ function zippio_servicem8_needs_reconnect_notice(): bool {
 }
 
 /**
+ * Anchor for the paid install offer, or empty when no usable checkout URL is configured.
+ */
+function zippio_install_checkout_offer_link(): string {
+  $url = Zippio_Setup_Wizard::install_checkout_url_for_notice();
+  if ($url === '') {
+    return '';
+  }
+
+  return '<a href="'.esc_url($url).'" target="_blank" rel="noopener noreferrer">'
+    .esc_html__('Stuck? We’ll set it up for you', 'zippio')
+    .'</a>';
+}
+
+/**
  * Render a ServiceM8 reconnect notice on plugin admin screens.
  */
 function zippio_render_servicem8_notice(): void {
@@ -171,6 +185,10 @@ function zippio_render_servicem8_notice(): void {
     echo esc_html__('ServiceM8 connection lost.', 'zippio').' ';
     echo '<a href="'.esc_url($settings_url).'">'.esc_html__('Reconnect', 'zippio').'</a> ';
     echo esc_html__('to resume CRM sync.', 'zippio');
+    $install_offer_link = zippio_install_checkout_offer_link();
+    if ($install_offer_link !== '') {
+      echo ' '.$install_offer_link;
+    }
     echo '</p></div>';
 
   }
@@ -485,6 +503,13 @@ function zippio_render_servicem8_oauth_notice(): void {
     echo ' <a href="'.esc_url(zippio_get_servicem8_oauth_connect_url($wizard_step)).'">';
     echo esc_html__('Connect to ServiceM8', 'zippio');
     echo '</a>';
+  }
+
+  if ($notice === Zippio_ServiceM8_OAuth::NOTICE_ERROR) {
+    $install_offer_link = zippio_install_checkout_offer_link();
+    if ($install_offer_link !== '') {
+      echo ' '.$install_offer_link;
+    }
   }
 
   echo '</p></div>';

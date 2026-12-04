@@ -32,6 +32,10 @@ $servicem8_scope_summary = zippio_format_servicem8_scope_summary($servicem8_scop
           echo esc_html__('ServiceM8 connection lost.', 'zippio').' ';
           echo '<a href="'.esc_url(zippio_servicem8_settings_url()).'">'.esc_html__('Reconnect', 'zippio').'</a> ';
           echo esc_html__('to resume CRM sync.', 'zippio');
+          $servicem8_install_offer_link = zippio_install_checkout_offer_link();
+          if ($servicem8_install_offer_link !== '') {
+            echo ' '.$servicem8_install_offer_link;
+          }
           ?>
         </p>
       </div>
@@ -78,7 +82,15 @@ $servicem8_scope_summary = zippio_format_servicem8_scope_summary($servicem8_scop
             <?php endif; ?>
           <?php elseif ($servicem8_connection_status === 'error'): ?>
             <div class="notice notice-warning inline">
-              <p><?php echo esc_html__('ServiceM8 connection lost. Reconnect to resume CRM sync.', 'zippio'); ?></p>
+              <p>
+                <?php
+                echo esc_html__('ServiceM8 connection lost. Reconnect to resume CRM sync.', 'zippio');
+                $servicem8_install_offer_link = zippio_install_checkout_offer_link();
+                if ($servicem8_install_offer_link !== '') {
+                  echo ' '.$servicem8_install_offer_link;
+                }
+                ?>
+              </p>
             </div>
             <?php if ($servicem8_license_active && $servicem8_oauth_configured): ?>
               <a

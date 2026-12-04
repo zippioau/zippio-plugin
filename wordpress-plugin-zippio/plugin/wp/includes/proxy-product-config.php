@@ -13,12 +13,13 @@ if (!function_exists('zippio_proxy_product_defaults')) {
    * Production ZIP: `make plugin-wp-zip` overwrites this file in the release copy
    * with values from .env.production (or .env) — the repo copy is never edited by the build.
    *
-   * @return array{servicem8_oauth_proxy_base_url: string, places_proxy_url: string}
+   * @return array{servicem8_oauth_proxy_base_url: string, places_proxy_url: string, install_checkout_url: string}
    */
   function zippio_proxy_product_defaults(): array {
     return [
       'servicem8_oauth_proxy_base_url' => '',
       'places_proxy_url' => '',
+      'install_checkout_url' => '',
     ];
   }
 }
