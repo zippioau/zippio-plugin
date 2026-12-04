@@ -26,10 +26,6 @@ final class ServiceM8AdminNoticesTest extends TestCase {
     require_once dirname(__DIR__).'/includes/class-servicem8-admin-notices.php';
     require_once dirname(__DIR__).'/includes/integrations/servicem8/class-servicem8-oauth.php';
 
-    if (!defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL')) {
-      define('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL', 'https://oauth-proxy.test.local');
-    }
-
     zippio_test_reset_options();
     zippio_test_reset_fs_stub();
     zippio_test_configure_active_license();
