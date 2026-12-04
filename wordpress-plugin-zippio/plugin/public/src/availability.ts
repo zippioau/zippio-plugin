@@ -202,7 +202,7 @@ export function dateHasVisibleTimeAfterAvailability(
 export async function initAvailabilityList(
   form: HTMLFormElement,
   config: ZippioSettings,
-  now: BookingClockParts,
+  _now: BookingClockParts,
 ): Promise<BlockingInterval[]> {
   if (form.dataset.diaryList !== '1') {
     return [];

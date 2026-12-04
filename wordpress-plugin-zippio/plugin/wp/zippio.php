@@ -18,9 +18,15 @@ declare(strict_types=1);
 
 defined('ABSPATH') || exit;
 
-define('ZIPPIO_VERSION', '1.0.5');
-define('ZIPPIO_MIN_WORDPRESS_VERSION', '6.7.2');
-define('ZIPPIO_MIN_PHP_VERSION', '8.2');
+if (!defined('ZIPPIO_VERSION')) {
+  define('ZIPPIO_VERSION', '1.0.5');
+}
+if (!defined('ZIPPIO_MIN_WORDPRESS_VERSION')) {
+  define('ZIPPIO_MIN_WORDPRESS_VERSION', '6.7.2');
+}
+if (!defined('ZIPPIO_MIN_PHP_VERSION')) {
+  define('ZIPPIO_MIN_PHP_VERSION', '8.2');
+}
 define('ZIPPIO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ZIPPIO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('ZIPPIO_PLUGIN_FILE', __FILE__);
