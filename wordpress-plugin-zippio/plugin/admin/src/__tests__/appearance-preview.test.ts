@@ -114,6 +114,28 @@ describe('settingsToCssVars', () => {
     expect(vars['--cc-fields-focus-ring']).toBe('rgba(224, 122, 47, 0.35)');
   });
 
+  it('splits container radius from input and message radius', () => {
+    const settings = {
+      ...getPresetSettings('modern', '#E07A2F'),
+      styles: {
+        ...getPresetSettings('modern', '#E07A2F').styles,
+        borderRadius: '4px',
+      },
+      buttons: {
+        ...getPresetSettings('modern', '#E07A2F').buttons,
+        normal: {
+          ...getPresetSettings('modern', '#E07A2F').buttons.normal,
+          borderRadius: '16px',
+        },
+      },
+    };
+    const vars = settingsToCssVars(settings);
+
+    expect(vars['--cc-container-border-radius']).toBe('4px');
+    expect(vars['--cc-input-border-radius']).toBe('16px');
+    expect(vars['--cc-message-border-radius']).toBe('16px');
+  });
+
   it('maps right alignment to trailing-edge margins', () => {
     const vars = settingsToCssVars({
       ...FORM_APPEARANCE_DEFAULTS,

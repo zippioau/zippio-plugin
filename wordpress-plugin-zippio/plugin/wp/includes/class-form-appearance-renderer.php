@@ -81,6 +81,8 @@ class Zippio_Form_Appearance_Renderer {
         '--cc-container-font-family' => $container_font_family,
         '--cc-container-font-size' => (string) ($styles['fontSize'] ?? '16px'),
         '--cc-container-border-radius' => (string) ($styles['borderRadius'] ?? '0px'),
+        '--cc-input-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
+        '--cc-message-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
         '--cc-fields-gap' => (string) ($styles['fieldGap'] ?? '20px'),
         '--cc-container-box-shadow' => (string) ($styles['boxShadow'] ?? 'none'),
         '--cc-fields-border-style' => (string) ($fields['borderStyle'] ?? 'solid'),
@@ -421,7 +423,6 @@ class Zippio_Form_Appearance_Renderer {
       '--cc-fields-border-right' => $side((bool) ($fields['borderRight'] ?? true)),
       '--cc-fields-border-bottom' => $side((bool) ($fields['borderBottom'] ?? true)),
       '--cc-fields-border-left' => $side((bool) ($fields['borderLeft'] ?? true)),
-      '--cc-input-border-radius' => 'var(--cc-container-border-radius)',
     ];
   }
 

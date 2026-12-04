@@ -152,6 +152,30 @@ final class FormAppearanceRendererTest extends TestCase {
     $this->assertSame('rgba(224, 122, 47, 0.35)', $vars['--cc-fields-focus-ring']);
   }
 
+  public function test_settings_to_css_vars_splits_container_and_input_message_radius(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'modern',
+      'brandColor' => '#E07A2F',
+      'styles' => [
+        'borderRadius' => '4px',
+      ],
+      'buttons' => [
+        'normal' => [
+          'backgroundColor' => '#E07A2F',
+          'textColor' => '#000000',
+          'borderColor' => '#E07A2F',
+          'borderRadius' => '16px',
+        ],
+      ],
+    ]);
+
+    $vars = Zippio_Form_Appearance_Renderer::settings_to_css_vars($settings);
+
+    $this->assertSame('4px', $vars['--cc-container-border-radius']);
+    $this->assertSame('16px', $vars['--cc-input-border-radius']);
+    $this->assertSame('16px', $vars['--cc-message-border-radius']);
+  }
+
   public function test_settings_to_css_vars_preserves_legacy_hover_without_brand_color(): void {
     $settings = Zippio_Form_Appearance::sanitize_settings([
       'theme' => 'minimal',

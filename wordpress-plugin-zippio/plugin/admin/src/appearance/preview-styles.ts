@@ -51,7 +51,6 @@ function getFieldBorderVars(fields: AppearanceFields): Record<string, string> {
     '--cc-fields-border-right': side(fields.borderRight),
     '--cc-fields-border-bottom': side(fields.borderBottom),
     '--cc-fields-border-left': side(fields.borderLeft),
-    '--cc-input-border-radius': 'var(--cc-container-border-radius)',
   };
 }
 
@@ -93,6 +92,8 @@ export function settingsToCssVars(
     '--cc-container-color': styles.textColor,
     '--cc-container-font-size': styles.fontSize,
     '--cc-container-border-radius': styles.borderRadius,
+    '--cc-input-border-radius': buttons.normal.borderRadius,
+    '--cc-message-border-radius': buttons.normal.borderRadius,
     '--cc-fields-gap': styles.fieldGap,
     '--cc-container-box-shadow': styles.boxShadow,
     '--cc-fields-border-style': fields.borderStyle,
