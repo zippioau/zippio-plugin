@@ -6,6 +6,8 @@ namespace Zippio\Tests;
 
 use Zippio_Form_Appearance;
 use Zippio_Form_Service;
+use Zippio_Setup_Wizard;
+use Zippio_Setup_Wizard_Constants;
 
 /**
  * @covers \Zippio_Form_Service::prepare_form_record_from_post
@@ -254,6 +256,46 @@ final class FormServiceAppearanceTest extends TestCase {
     $this->assertSame('custom', $appearance['theme']);
     $this->assertSame('600px', $appearance['general']['maxWidth']);
     $this->assertSame('left', $appearance['general']['alignment']);
+  }
+
+  public function test_wizard_form_appearance_save_copies_sanitized_defaults_on_step_10(): void {
+    require_once dirname(__DIR__).'/includes/class-setup-wizard-constants.php';
+    require_once dirname(__DIR__).'/includes/class-setup-wizard.php';
+
+    Zippio_Setup_Wizard::set_current_step(10);
+    $_POST[Zippio_Setup_Wizard_Constants::WIZARD_CONTEXT_FIELD] = Zippio_Setup_Wizard_Constants::WIZARD_CONTEXT_VALUE;
+
+    zippio_maybe_sync_wizard_form_appearance_defaults((string) wp_json_encode([
+      'theme' => 'modern',
+      'brandColor' => '#E07A2F',
+      'general' => [
+        'maxWidth' => '700px',
+        'alignment' => 'left',
+      ],
+    ]));
+
+    $defaults = zippio_get_global_form_appearance_defaults();
+    $this->assertSame('modern', $defaults['theme']);
+    $this->assertSame('#E07A2F', $defaults['brandColor']);
+    $this->assertSame('700px', $defaults['general']['maxWidth']);
+  }
+
+  public function test_wizard_form_appearance_save_ignores_other_steps(): void {
+    require_once dirname(__DIR__).'/includes/class-setup-wizard-constants.php';
+    require_once dirname(__DIR__).'/includes/class-setup-wizard.php';
+
+    zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, Zippio_Form_Appearance::get_defaults());
+    Zippio_Setup_Wizard::set_current_step(9);
+    $_POST[Zippio_Setup_Wizard_Constants::WIZARD_CONTEXT_FIELD] = Zippio_Setup_Wizard_Constants::WIZARD_CONTEXT_VALUE;
+
+    zippio_maybe_sync_wizard_form_appearance_defaults((string) wp_json_encode([
+      'theme' => 'custom',
+      'general' => ['maxWidth' => '999px', 'alignment' => 'left'],
+    ]));
+
+    $defaults = zippio_get_global_form_appearance_defaults();
+    $this->assertSame('minimal', $defaults['theme']);
+    $this->assertNotSame('999px', $defaults['general']['maxWidth']);
   }
 
   public function test_update_preserves_empty_appearance_when_missing_from_post(): void {

@@ -26,6 +26,7 @@ class Zippio_Admin_Form_Controller {
 
     if ($result !== false) {
       $saved_form_id = is_int($result) ? $result : (int) $result;
+      zippio_maybe_sync_wizard_form_appearance_defaults($record['appearance']);
       $this->redirect_after_form_save(
         success: true,
         form_id: $saved_form_id,
@@ -70,6 +71,7 @@ class Zippio_Admin_Form_Controller {
     $result = $this->form_service->persist_form($formId, $record);
 
     if ($result !== false) {
+      zippio_maybe_sync_wizard_form_appearance_defaults($record['appearance']);
       $this->redirect_after_form_save(
         success: true,
         form_id: $formId,

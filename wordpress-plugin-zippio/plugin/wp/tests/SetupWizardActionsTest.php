@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Zippio\Tests;
 
 use Zippio_Admin_Access;
+use Zippio_Form_Appearance;
 use Zippio_ServiceM8_OAuth;
 use Zippio_Setup_Wizard;
 use Zippio_Setup_Wizard_Constants;
@@ -74,6 +75,23 @@ final class SetupWizardActionsTest extends TestCase {
     $this->assertStringContainsString($prefix, $message);
 
     return substr($message, strlen($prefix));
+  }
+
+  public function test_handle_skip_step_on_form_appearance_does_not_change_global_defaults(): void {
+    $this->configure_core_admin_access();
+    zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, Zippio_Form_Appearance::get_defaults());
+    Zippio_Setup_Wizard::set_current_step(10);
+    $_REQUEST['_wpnonce'] = wp_create_nonce(Zippio_Setup_Wizard_Constants::ADMIN_POST_SKIP_STEP);
+
+    try {
+      Zippio_Setup_Wizard::handle_skip_step();
+    } catch (RuntimeException) {
+      // Expected redirect.
+    }
+
+    $defaults = zippio_get_global_form_appearance_defaults();
+    $this->assertSame('minimal', $defaults['theme']);
+    $this->assertSame('#000000', $defaults['brandColor'] ?? '#000000');
   }
 
   public function test_handle_skip_step_marks_step_skipped_and_advances(): void {

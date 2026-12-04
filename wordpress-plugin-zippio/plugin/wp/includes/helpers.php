@@ -682,6 +682,28 @@ function zippio_get_theme_font_family(?array $typography_raw = null, ?array $fon
 /**
  * @return array<string, mixed>
  */
+function zippio_maybe_sync_wizard_form_appearance_defaults(string $appearance_json): void {
+  if (!class_exists('Zippio_Setup_Wizard') || !Zippio_Setup_Wizard::is_post_wizard_context()) {
+    return;
+  }
+
+  $step = Zippio_Setup_Wizard::get_current_step();
+  if (Zippio_Setup_Wizard_Constants::slug_for_step($step) !== Zippio_Setup_Wizard_Constants::STEP_SLUG_FORM_APPEARANCE) {
+    return;
+  }
+
+  $decoded = json_decode($appearance_json, true);
+  if (!is_array($decoded)) {
+    return;
+  }
+
+  update_option(
+    Zippio_Form_Appearance::OPTION_DEFAULTS,
+    Zippio_Form_Appearance::sanitize_settings($decoded),
+    false,
+  );
+}
+
 function zippio_get_form_appearance_editor_payload(?object $form = null): array {
   $global_defaults = zippio_get_global_form_appearance_defaults();
 
