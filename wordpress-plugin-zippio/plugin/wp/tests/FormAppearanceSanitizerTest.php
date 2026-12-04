@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Zippio\Tests;
 
 use Zippio_Form_Appearance;
+use Zippio_Form_Appearance_Brand;
 
 /**
  * @covers \Zippio_Form_Appearance
@@ -17,7 +18,8 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame('800px', $defaults['general']['maxWidth']);
     $this->assertSame('32px', $defaults['general']['padding']['top']);
     $this->assertSame('auto', $defaults['general']['margin']['right']);
-    $this->assertSame('#FFA220', $defaults['buttons']['hover']['backgroundColor']);
+    $this->assertSame('#000000', $defaults['buttons']['hover']['backgroundColor']);
+    $this->assertSame('#000000', $defaults['brandColor']);
     $this->assertSame('#E2E2E2', $defaults['styles']['frameBorderColor']);
     $this->assertSame('1px', $defaults['styles']['frameBorderWidth']);
   }
@@ -151,13 +153,13 @@ final class FormAppearanceSanitizerTest extends TestCase {
 
   public function test_sanitize_theme_accepts_valid_themes(): void {
     $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('minimal'));
+    $this->assertSame('modern', Zippio_Form_Appearance::sanitize_theme('modern'));
+    $this->assertSame('classic', Zippio_Form_Appearance::sanitize_theme('classic'));
     $this->assertSame('custom', Zippio_Form_Appearance::sanitize_theme('custom'));
   }
 
   public function test_sanitize_theme_falls_back_for_invalid_value(): void {
     $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme(''));
-    $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('modern'));
-    $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('classic'));
     $this->assertSame('minimal', Zippio_Form_Appearance::sanitize_theme('neon'));
   }
 
@@ -394,6 +396,76 @@ final class FormAppearanceSanitizerTest extends TestCase {
 
     $this->assertSame('auto', $empty['general']['margin']['left']);
     $this->assertSame('0', $empty['general']['margin']['right']);
+  }
+
+  public function test_sanitize_settings_without_brand_color_key_preserves_legacy_hover(): void {
+    $legacy = [
+      'theme' => 'minimal',
+      'buttons' => [
+        'hover' => [
+          'backgroundColor' => '#FFA220',
+          'textColor' => '#FFFFFF',
+          'borderColor' => '#FFA220',
+          'borderRadius' => '4px',
+        ],
+        'active' => [
+          'backgroundColor' => '#FFA220',
+          'textColor' => '#FFFFFF',
+          'borderColor' => '#FFA220',
+          'borderRadius' => '4px',
+        ],
+      ],
+    ];
+
+    $result = Zippio_Form_Appearance::sanitize_settings($legacy);
+
+    $this->assertArrayNotHasKey('brandColor', $result);
+    $this->assertSame('#FFA220', $result['buttons']['hover']['backgroundColor']);
+  }
+
+  public function test_sanitize_settings_stores_normalized_brand_color_and_rewrites_preset_roles(): void {
+    $result = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'modern',
+      'brandColor' => '#abc',
+    ]);
+
+    $this->assertSame('modern', $result['theme']);
+    $this->assertSame('#AABBCC', $result['brandColor']);
+    $this->assertSame('#AABBCC', $result['buttons']['normal']['backgroundColor']);
+    $hover = Zippio_Form_Appearance_Brand::darken_brand_hex('#AABBCC');
+    $this->assertSame($hover, $result['buttons']['hover']['backgroundColor']);
+  }
+
+  public function test_sanitize_settings_keeps_stored_brand_color_when_submitted_value_is_invalid(): void {
+    $stored = [
+      'theme' => 'minimal',
+      'brandColor' => '#E07A2F',
+    ];
+
+    $result = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'minimal',
+      'brandColor' => 'not-a-color',
+    ], $stored);
+
+    $this->assertSame('#E07A2F', $result['brandColor']);
+  }
+
+  public function test_sanitize_settings_custom_keeps_hand_edited_button_with_brand_color(): void {
+    $result = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'custom',
+      'brandColor' => '#E07A2F',
+      'buttons' => [
+        'normal' => [
+          'backgroundColor' => '#123456',
+          'textColor' => '#FFFFFF',
+          'borderColor' => '#123456',
+          'borderRadius' => '4px',
+        ],
+      ],
+    ]);
+
+    $this->assertSame('#E07A2F', $result['brandColor']);
+    $this->assertSame('#123456', $result['buttons']['normal']['backgroundColor']);
   }
 
   public function test_sanitize_settings_returns_complete_schema_shape(): void {

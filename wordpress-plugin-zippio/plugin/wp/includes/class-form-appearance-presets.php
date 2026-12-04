@@ -3,10 +3,12 @@
 defined('ABSPATH') || exit;
 
 class Zippio_Form_Appearance_Presets {
+  private const DEFAULT_BRAND = '#000000';
+
   /**
    * @return array<string, mixed>
    */
-  public static function get_minimal(): array {
+  private static function base_tokens(): array {
     return [
       'general' => [
         'maxWidth' => '800px',
@@ -113,18 +115,106 @@ class Zippio_Form_Appearance_Presets {
   }
 
   /**
-   * @param string $theme Preset theme slug.
+   * @param array<string, mixed> $tokens
+   *
    * @return array<string, mixed>
    */
-  public static function get_preset(string $theme): array {
-    return self::get_minimal();
+  private static function with_default_brand(array $tokens): array {
+    return Zippio_Form_Appearance_Brand::apply_brand_to_preset($tokens, self::DEFAULT_BRAND);
+  }
+
+  /**
+   * @param array<string, mixed> $tokens
+   * @param array<string, mixed> $overrides
+   *
+   * @return array<string, mixed>
+   */
+  private static function merge_tokens(array $tokens, array $overrides): array {
+    return array_replace_recursive($tokens, $overrides);
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  public static function get_minimal(): array {
+    return self::with_default_brand(self::base_tokens());
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  public static function get_modern(): array {
+    $tokens = self::merge_tokens(self::base_tokens(), [
+      'styles' => [
+        'borderRadius' => '16px',
+        'fieldGap' => '32px',
+        'boxShadow' => '0 8px 24px rgba(0, 0, 0, 0.08)',
+      ],
+      'buttons' => [
+        'normal' => ['borderRadius' => '16px'],
+        'hover' => ['borderRadius' => '16px'],
+        'active' => ['borderRadius' => '16px'],
+      ],
+    ]);
+
+    return self::with_default_brand($tokens);
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  public static function get_classic(): array {
+    $tokens = self::merge_tokens(self::base_tokens(), [
+      'styles' => [
+        'borderRadius' => '0',
+        'fieldGap' => '20px',
+        'boxShadow' => 'none',
+        'frameBorderTop' => true,
+        'frameBorderRight' => true,
+        'frameBorderBottom' => true,
+        'frameBorderLeft' => true,
+        'frameBorderColor' => '#E2E2E2',
+        'frameBorderWidth' => '2px',
+      ],
+      'buttons' => [
+        'normal' => ['borderRadius' => '0'],
+        'hover' => ['borderRadius' => '0'],
+        'active' => ['borderRadius' => '0'],
+        'textTransform' => 'uppercase',
+      ],
+    ]);
+
+    return self::with_default_brand($tokens);
   }
 
   /**
    * @param string $theme Preset theme slug.
+   *
+   * @return array<string, mixed>
+   */
+  public static function get_preset(string $theme): array {
+    return match (sanitize_key($theme)) {
+      Zippio_Form_Appearance::THEME_MODERN => self::get_modern(),
+      Zippio_Form_Appearance::THEME_CLASSIC => self::get_classic(),
+      default => self::get_minimal(),
+    };
+  }
+
+  /**
+   * @param string $theme Preset theme slug.
+   *
    * @return array<string, mixed>
    */
   public static function get_preset_settings(string $theme): array {
-    return array_merge(['theme' => Zippio_Form_Appearance::THEME_MINIMAL], self::get_minimal());
+    $theme_key = match (sanitize_key($theme)) {
+      Zippio_Form_Appearance::THEME_MODERN => Zippio_Form_Appearance::THEME_MODERN,
+      Zippio_Form_Appearance::THEME_CLASSIC => Zippio_Form_Appearance::THEME_CLASSIC,
+      default => Zippio_Form_Appearance::THEME_MINIMAL,
+    };
+
+    return array_merge(
+      ['theme' => $theme_key, 'brandColor' => self::DEFAULT_BRAND],
+      self::get_preset($theme_key),
+    );
   }
 }

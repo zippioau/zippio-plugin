@@ -4,6 +4,8 @@ defined('ABSPATH') || exit;
 
 class Zippio_Form_Appearance {
   public const THEME_MINIMAL = 'minimal';
+  public const THEME_MODERN = 'modern';
+  public const THEME_CLASSIC = 'classic';
   public const THEME_CUSTOM = 'custom';
 
   public const DEFAULT_THEME = self::THEME_MINIMAL;
@@ -25,7 +27,18 @@ class Zippio_Form_Appearance {
    */
   public const THEMES = [
     self::THEME_MINIMAL,
+    self::THEME_MODERN,
+    self::THEME_CLASSIC,
     self::THEME_CUSTOM,
+  ];
+
+  /**
+   * @var list<string>
+   */
+  public const PRESET_THEMES = [
+    self::THEME_MINIMAL,
+    self::THEME_MODERN,
+    self::THEME_CLASSIC,
   ];
 
   /**
@@ -47,10 +60,7 @@ class Zippio_Form_Appearance {
    * @return array<string, mixed>
    */
   public static function get_defaults(): array {
-    return array_merge(
-      ['theme' => self::DEFAULT_THEME],
-      Zippio_Form_Appearance_Presets::get_minimal()
-    );
+    return Zippio_Form_Appearance_Presets::get_preset_settings(self::DEFAULT_THEME);
   }
 
   /**
@@ -89,14 +99,20 @@ class Zippio_Form_Appearance {
     return self::sanitize_settings($merged);
   }
 
-  public static function sanitize_settings(mixed $input): array {
+  public static function sanitize_settings(mixed $input, ?array $stored = null): array {
     $defaults = self::get_defaults();
 
-    if (!is_array($input)) {
+    if (!is_array($input) || $input === []) {
       return $defaults;
     }
 
-    return [
+    $has_brand_key = array_key_exists('brandColor', $input);
+    $stored_brand = null;
+    if (is_array($stored) && array_key_exists('brandColor', $stored)) {
+      $stored_brand = self::sanitize_brand_color($stored['brandColor'], null);
+    }
+
+    $result = [
       'theme' => self::sanitize_theme($input['theme'] ?? $defaults['theme']),
       'general' => self::sanitize_general($input['general'] ?? [], $defaults['general']),
       'styles' => self::sanitize_styles($input['styles'] ?? [], $defaults['styles']),
@@ -105,6 +121,25 @@ class Zippio_Form_Appearance {
       'messages' => self::sanitize_messages($input['messages'] ?? [], $defaults['messages']),
       'customCss' => self::sanitize_custom_css((string) ($input['customCss'] ?? '')),
     ];
+
+    if ($has_brand_key) {
+      $sanitized_brand = self::sanitize_brand_color($input['brandColor'], $stored_brand);
+      if ($sanitized_brand !== null) {
+        $result['brandColor'] = $sanitized_brand;
+      } elseif ($stored_brand !== null) {
+        $result['brandColor'] = $stored_brand;
+      }
+    }
+
+    if (
+      $has_brand_key
+      && isset($result['brandColor'])
+      && in_array($result['theme'], self::PRESET_THEMES, true)
+    ) {
+      $result = self::apply_brand_driven_roles($result, $result['brandColor']);
+    }
+
+    return $result;
   }
 
   /**
@@ -579,7 +614,57 @@ class Zippio_Form_Appearance {
       return $value;
     }
 
+    if (preg_match('/^0\s+\d+px\s+\d+px\s+rgba?\([^)]+\)$/i', $value) === 1) {
+      return $value;
+    }
+
     return $fallback;
+  }
+
+  /**
+   * @param mixed $value Raw brand color.
+   */
+  public static function sanitize_brand_color(mixed $value, ?string $fallback = null): ?string {
+    $normalized = Zippio_Form_Appearance_Brand::normalize_brand_hex((string) $value);
+    if ($normalized !== null) {
+      return $normalized;
+    }
+
+    if ($fallback !== null) {
+      return Zippio_Form_Appearance_Brand::normalize_brand_hex($fallback);
+    }
+
+    return null;
+  }
+
+  /**
+   * @param array<string, mixed> $settings
+   *
+   * @return array<string, mixed>
+   */
+  private static function apply_brand_driven_roles(array $settings, string $brand_color): array {
+    $preset_body = [
+      'general' => $settings['general'],
+      'styles' => $settings['styles'],
+      'fields' => $settings['fields'],
+      'buttons' => $settings['buttons'],
+      'messages' => $settings['messages'],
+      'customCss' => $settings['customCss'],
+    ];
+
+    $branded = Zippio_Form_Appearance_Brand::apply_brand_to_preset($preset_body, $brand_color);
+
+    $settings['fields']['borderColor'] = $branded['fields']['borderColor'];
+    $settings['fields']['focusColor'] = $branded['fields']['focusColor'];
+    $settings['fields']['focusRingColor'] = $branded['fields']['focusRingColor'];
+
+    foreach (['normal', 'hover', 'active'] as $state) {
+      foreach (['backgroundColor', 'borderColor', 'textColor'] as $key) {
+        $settings['buttons'][$state][$key] = $branded['buttons'][$state][$key];
+      }
+    }
+
+    return $settings;
   }
 
 }
