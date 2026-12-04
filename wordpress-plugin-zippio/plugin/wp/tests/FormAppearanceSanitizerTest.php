@@ -436,6 +436,20 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame($hover, $result['buttons']['hover']['backgroundColor']);
   }
 
+  public function test_sanitize_preset_keeps_resting_field_border_while_branding_buttons_and_focus(): void {
+    $result = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'modern',
+      'brandColor' => '#E07A2F',
+      'fields' => [
+        'borderColor' => '#E2E2E2',
+      ],
+    ]);
+
+    $this->assertSame('#E2E2E2', $result['fields']['borderColor']);
+    $this->assertSame('#E07A2F', $result['buttons']['normal']['backgroundColor']);
+    $this->assertSame('#E07A2F', $result['fields']['focusColor']);
+  }
+
   public function test_sanitize_global_defaults_keeps_stored_brand_on_invalid_json_post(): void {
     zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, [
       'theme' => 'minimal',

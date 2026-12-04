@@ -654,7 +654,6 @@ class Zippio_Form_Appearance {
 
     $branded = Zippio_Form_Appearance_Brand::apply_brand_to_preset($preset_body, $brand_color);
 
-    $settings['fields']['borderColor'] = $branded['fields']['borderColor'];
     $settings['fields']['focusColor'] = $branded['fields']['focusColor'];
     $settings['fields']['focusRingColor'] = $branded['fields']['focusRingColor'];
 

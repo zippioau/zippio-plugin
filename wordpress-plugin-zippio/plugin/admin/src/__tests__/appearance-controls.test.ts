@@ -427,7 +427,7 @@ describe('look and brand controls', () => {
     expect(parsed?.brandColor).toBe('#E07A2F');
     expect(parsed?.buttons.normal.backgroundColor).toBe('#E07A2F');
     expect(parsed?.buttons.hover.backgroundColor).toBe('#B86427');
-    expect(parsed?.fields.borderColor).toBe('#E07A2F');
+    expect(parsed?.fields.borderColor).toBe('#E2E2E2');
   });
 
   it('syncs aria-pressed on look buttons after a style is chosen', () => {

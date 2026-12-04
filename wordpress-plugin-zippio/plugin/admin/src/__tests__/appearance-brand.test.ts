@@ -67,7 +67,8 @@ describe('applyBrandToPreset', () => {
       textColor: '#000000',
     });
 
-    expect(after.fields.borderColor).toBe('#E07A2F');
+    expect(after.fields.borderColor).toBe(before.fields.borderColor);
+    expect(after.fields.placeholderColor).toBe(before.fields.placeholderColor);
     expect(after.fields.focusColor).toBe('#E07A2F');
     expect(after.fields.focusRingColor).toBe('rgba(224, 122, 47, 0.35)');
   });

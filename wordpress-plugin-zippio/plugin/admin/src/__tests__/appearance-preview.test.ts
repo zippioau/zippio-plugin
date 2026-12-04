@@ -109,7 +109,7 @@ describe('settingsToCssVars', () => {
 
     expect(vars['--cc-button-bg']).toBe('#E07A2F');
     expect(vars['--cc-button-hover-bg']).toBe('#B86427');
-    expect(vars['--cc-fields-border-color']).toBe('#E07A2F');
+    expect(vars['--cc-fields-border-color']).toBe('#E2E2E2');
     expect(vars['--cc-fields-focus-color']).toBe('#E07A2F');
     expect(vars['--cc-fields-focus-ring']).toBe('rgba(224, 122, 47, 0.35)');
   });

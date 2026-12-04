@@ -115,7 +115,6 @@ export function applyBrandToPreset(
   const hover = darkenBrandHex(brand);
   const next = structuredClone(preset);
 
-  next.fields.borderColor = brand;
   next.fields.focusColor = brand;
   next.fields.focusRingColor = brandFocusRing(brand);
 
