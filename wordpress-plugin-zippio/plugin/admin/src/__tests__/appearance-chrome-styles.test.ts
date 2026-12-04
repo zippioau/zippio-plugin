@@ -21,7 +21,7 @@ describe('appearance chrome styles', () => {
   });
 
   it('highlights the pressed style button via aria-pressed, including hover and focus', () => {
-    const lookChoicesRule = appearanceScss.match(/&__look-choices\s*\{([\s\S]*?)\n  \}/);
+    const lookChoicesRule = appearanceScss.match(/&__look-choices\s*\{([\s\S]*?)\n {2}\}/);
     const block = lookChoicesRule?.[1] ?? '';
     expect(block).toContain(".button[aria-pressed='true']");
     expect(block).toContain(".button[aria-pressed='true']:hover");
