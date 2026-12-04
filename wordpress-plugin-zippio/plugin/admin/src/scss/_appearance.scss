@@ -117,9 +117,9 @@
     .button[aria-pressed='true'],
     .button[aria-pressed='true']:hover,
     .button[aria-pressed='true']:focus {
-      border-color: #2271b1;
-      background: #f0f6fc;
-      color: #135e96;
+      border-color: var(--wp-admin-theme-color-darker-20);
+      background: var(--wp-admin-theme-color-darker-20);
+      color: #fff;
     }
   }
 
