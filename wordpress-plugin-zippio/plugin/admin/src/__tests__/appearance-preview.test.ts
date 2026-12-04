@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initAppearanceTab } from '../appearance';
 import { applyAppearanceGeneratedCss, applyAppearanceStyles } from '../appearance/apply-styles';
+import { applyBrandToPreset } from '../appearance/brand';
 import { FORM_APPEARANCE_DEFAULTS } from '../appearance/defaults';
 import { getPresetSettings } from '../appearance/presets';
 import { createPreviewMarkup } from '../appearance/preview-markup';
@@ -100,6 +101,17 @@ describe('settingsToCssVars', () => {
     expect(vars['--cc-container-background']).toBe('#F0F0F0');
     expect(vars['--cc-container-margin']).toBe('0 auto 0 auto');
     expect(vars['--cc-container-border-top']).toBe('1px solid #E2E2E2');
+  });
+
+  it('maps brand color onto preset-driven button and field CSS variables', () => {
+    const settings = applyBrandToPreset(getPresetSettings('modern'), '#E07A2F');
+    const vars = settingsToCssVars(settings);
+
+    expect(vars['--cc-button-bg']).toBe('#E07A2F');
+    expect(vars['--cc-button-hover-bg']).toBe('#B86427');
+    expect(vars['--cc-fields-border-color']).toBe('#E07A2F');
+    expect(vars['--cc-fields-focus-color']).toBe('#E07A2F');
+    expect(vars['--cc-fields-focus-ring']).toBe('rgba(224, 122, 47, 0.35)');
   });
 
   it('maps right alignment to trailing-edge margins', () => {

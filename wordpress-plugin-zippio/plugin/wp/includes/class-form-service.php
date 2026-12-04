@@ -57,7 +57,7 @@ class Zippio_Form_Service {
   }
 
   private function prepare_appearance_from_post(int $form_id): string {
-    $parsed = zippio_parse_form_appearance_from_post();
+    $parsed = zippio_parse_form_appearance_from_post($form_id);
     if ($parsed !== null) {
       return wp_json_encode($parsed) ?: '';
     }

@@ -74,19 +74,19 @@ class Zippio_Form_Appearance {
    * @return array<string, mixed>
    */
   public static function sanitize_global_defaults(mixed $input): array {
+    $existing = get_option(self::OPTION_DEFAULTS, self::get_defaults());
+    if (!is_array($existing)) {
+      $existing = self::get_defaults();
+    }
+
     if (isset($_POST[self::SETTINGS_JSON_FIELD])) {
       $raw = wp_unslash((string) $_POST[self::SETTINGS_JSON_FIELD]);
       if ($raw !== '') {
         $decoded = json_decode($raw, true);
         if (is_array($decoded)) {
-          return self::sanitize_settings($decoded);
+          return self::sanitize_settings($decoded, $existing);
         }
       }
-    }
-
-    $existing = get_option(self::OPTION_DEFAULTS, self::get_defaults());
-    if (!is_array($existing)) {
-      $existing = self::get_defaults();
     }
 
     if (!is_array($input)) {
@@ -96,7 +96,7 @@ class Zippio_Form_Appearance {
     $input = map_deep($input, 'wp_unslash');
     $merged = array_replace_recursive($existing, $input);
 
-    return self::sanitize_settings($merged);
+    return self::sanitize_settings($merged, $existing);
   }
 
   public static function sanitize_settings(mixed $input, ?array $stored = null): array {

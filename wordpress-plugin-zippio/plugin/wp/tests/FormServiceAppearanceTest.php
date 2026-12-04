@@ -201,6 +201,48 @@ final class FormServiceAppearanceTest extends TestCase {
     $this->assertNull(zippio_parse_form_appearance_from_post());
   }
 
+  public function test_update_keeps_stored_brand_color_when_post_submits_invalid_brand(): void {
+    zippio_test_seed_form(1, [
+      'name' => 'Existing Form',
+      'appearance' => wp_json_encode([
+        'theme' => 'minimal',
+        'brandColor' => '#E07A2F',
+      ]),
+    ]);
+
+    $this->seed_valid_form_post();
+    $_POST['appearance'] = wp_json_encode([
+      'theme' => 'minimal',
+      'brandColor' => 'not-a-color',
+    ]);
+
+    $record = $this->invoke_prepare_form_record('zippio-edit', 1);
+
+    $appearance = json_decode($record['appearance'], true);
+    $this->assertIsArray($appearance);
+    $this->assertSame('#E07A2F', $appearance['brandColor']);
+  }
+
+  public function test_parse_form_appearance_from_post_keeps_stored_brand_on_form_update(): void {
+    zippio_test_seed_form(3, [
+      'name' => 'Branded Form',
+      'appearance' => wp_json_encode([
+        'theme' => 'modern',
+        'brandColor' => '#12355B',
+      ]),
+    ]);
+
+    $_POST['appearance'] = wp_json_encode([
+      'theme' => 'modern',
+      'brandColor' => 'bad',
+    ]);
+
+    $parsed = zippio_parse_form_appearance_from_post(3);
+
+    $this->assertIsArray($parsed);
+    $this->assertSame('#12355B', $parsed['brandColor']);
+  }
+
   public function test_parse_form_appearance_from_post_sanitizes_valid_json(): void {
     $_POST['appearance'] = wp_json_encode([
       'theme' => 'custom',

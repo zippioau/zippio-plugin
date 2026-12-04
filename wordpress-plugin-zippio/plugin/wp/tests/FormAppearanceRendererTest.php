@@ -137,6 +137,46 @@ final class FormAppearanceRendererTest extends TestCase {
     $this->assertSame('24px 32px 24px 32px', $vars['--cc-container-margin']);
   }
 
+  public function test_settings_to_css_vars_reflects_brand_color_on_preset(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'minimal',
+      'brandColor' => '#E07A2F',
+    ]);
+
+    $vars = Zippio_Form_Appearance_Renderer::settings_to_css_vars($settings);
+
+    $this->assertSame('#E07A2F', $vars['--cc-button-bg']);
+    $this->assertSame('#B86427', $vars['--cc-button-hover-bg']);
+    $this->assertSame('#E07A2F', $vars['--cc-fields-border-color']);
+    $this->assertSame('#E07A2F', $vars['--cc-fields-focus-color']);
+    $this->assertSame('rgba(224, 122, 47, 0.35)', $vars['--cc-fields-focus-ring']);
+  }
+
+  public function test_settings_to_css_vars_preserves_legacy_hover_without_brand_color(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'minimal',
+      'buttons' => [
+        'hover' => [
+          'backgroundColor' => '#FFA220',
+          'textColor' => '#FFFFFF',
+          'borderColor' => '#FFA220',
+          'borderRadius' => '4px',
+        ],
+        'active' => [
+          'backgroundColor' => '#FFA220',
+          'textColor' => '#FFFFFF',
+          'borderColor' => '#FFA220',
+          'borderRadius' => '4px',
+        ],
+      ],
+    ]);
+
+    $vars = Zippio_Form_Appearance_Renderer::settings_to_css_vars($settings);
+
+    $this->assertSame('#FFA220', $vars['--cc-button-hover-bg']);
+    $this->assertSame('inherit', $vars['--cc-container-font-family']);
+  }
+
   public function test_settings_to_css_vars_uses_inherit_for_preset_themes(): void {
     $settings = Zippio_Form_Appearance::sanitize_settings([
       'theme' => 'minimal',

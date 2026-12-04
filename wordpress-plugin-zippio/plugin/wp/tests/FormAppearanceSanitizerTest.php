@@ -436,6 +436,23 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame($hover, $result['buttons']['hover']['backgroundColor']);
   }
 
+  public function test_sanitize_global_defaults_keeps_stored_brand_on_invalid_json_post(): void {
+    zippio_test_set_option(Zippio_Form_Appearance::OPTION_DEFAULTS, [
+      'theme' => 'minimal',
+      'brandColor' => '#E07A2F',
+    ]);
+
+    $_POST[Zippio_Form_Appearance::SETTINGS_JSON_FIELD] = wp_json_encode([
+      'theme' => 'minimal',
+      'brandColor' => 'not-a-color',
+    ]);
+
+    $result = Zippio_Form_Appearance::sanitize_global_defaults(null);
+
+    $this->assertSame('#E07A2F', $result['brandColor']);
+    unset($_POST[Zippio_Form_Appearance::SETTINGS_JSON_FIELD]);
+  }
+
   public function test_sanitize_settings_keeps_stored_brand_color_when_submitted_value_is_invalid(): void {
     $stored = [
       'theme' => 'minimal',

@@ -582,9 +582,10 @@ if (!function_exists('zippio_render_form_shortcode')) {
 /**
  * Parse and sanitize appearance JSON from a form save POST payload.
  *
+ * @param int $form_id Existing form id when updating; used to retain stored brandColor on invalid submit.
  * @return array<string, mixed>|null Sanitized settings, or null when absent/invalid.
  */
-function zippio_parse_form_appearance_from_post(): ?array {
+function zippio_parse_form_appearance_from_post(int $form_id = 0): ?array {
   if (!isset($_POST['appearance'])) {
     return null;
   }
@@ -599,7 +600,18 @@ function zippio_parse_form_appearance_from_post(): ?array {
     return null;
   }
 
-  return Zippio_Form_Appearance::sanitize_settings($decoded);
+  $stored = null;
+  if ($form_id > 0) {
+    $form = zippio_form_repository()->find_by_id($form_id);
+    if ($form !== null && isset($form['appearance']) && $form['appearance'] !== '') {
+      $stored_decoded = json_decode((string) $form['appearance'], true);
+      if (is_array($stored_decoded)) {
+        $stored = $stored_decoded;
+      }
+    }
+  }
+
+  return Zippio_Form_Appearance::sanitize_settings($decoded, $stored);
 }
 
 /**
