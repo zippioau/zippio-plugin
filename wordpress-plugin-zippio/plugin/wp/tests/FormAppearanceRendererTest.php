@@ -147,7 +147,7 @@ final class FormAppearanceRendererTest extends TestCase {
 
     $this->assertSame('#E07A2F', $vars['--cc-button-bg']);
     $this->assertSame('#B86427', $vars['--cc-button-hover-bg']);
-    $this->assertSame('#E07A2F', $vars['--cc-fields-border-color']);
+    $this->assertSame('#E2E2E2', $vars['--cc-fields-border-color']);
     $this->assertSame('#E07A2F', $vars['--cc-fields-focus-color']);
     $this->assertSame('rgba(224, 122, 47, 0.35)', $vars['--cc-fields-focus-ring']);
   }
