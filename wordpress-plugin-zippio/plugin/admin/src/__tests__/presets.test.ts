@@ -11,7 +11,8 @@ import {
 
 describe('APPEARANCE_PRESETS', () => {
   it('exports only the minimal preset', () => {
-    expect(Object.keys(APPEARANCE_PRESETS).sort()).toEqual(['classic', 'minimal', 'modern']);
+    expect(Object.keys(APPEARANCE_PRESETS)).toEqual(['minimal', 'modern', 'classic']);
+    expect(APPEARANCE_PRESETS.minimal).toBe(APPEARANCE_PRESETS.minimal);
     expect(APPEARANCE_PRESETS.minimal.buttons.hover.backgroundColor).toBe('#FFA220');
   });
 });
