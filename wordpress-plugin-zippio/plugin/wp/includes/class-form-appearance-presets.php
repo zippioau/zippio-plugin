@@ -146,7 +146,6 @@ class Zippio_Form_Appearance_Presets {
   public static function get_modern(): array {
     $tokens = self::merge_tokens(self::base_tokens(), [
       'styles' => [
-        'borderRadius' => '16px',
         'fieldGap' => '32px',
         'boxShadow' => '0 8px 24px rgba(0, 0, 0, 0.08)',
       ],
@@ -165,16 +164,17 @@ class Zippio_Form_Appearance_Presets {
    */
   public static function get_classic(): array {
     $tokens = self::merge_tokens(self::base_tokens(), [
-      'styles' => [
-        'borderRadius' => '0',
-        'fieldGap' => '20px',
-        'boxShadow' => 'none',
-        'frameBorderTop' => true,
-        'frameBorderRight' => true,
-        'frameBorderBottom' => true,
-        'frameBorderLeft' => true,
-        'frameBorderColor' => '#E2E2E2',
-        'frameBorderWidth' => '2px',
+      'fields' => [
+        'borderTop' => false,
+        'borderRight' => false,
+        'borderBottom' => true,
+        'borderLeft' => false,
+        'inputPadding' => [
+          'top' => '6px',
+          'right' => '0',
+          'bottom' => '6px',
+          'left' => '0',
+        ],
       ],
       'buttons' => [
         'normal' => ['borderRadius' => '0'],

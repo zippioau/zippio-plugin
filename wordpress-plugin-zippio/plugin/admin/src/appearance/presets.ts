@@ -119,7 +119,6 @@ function mergeTokens(base: AppearanceSettingsBase, overrides: Partial<Appearance
 const MINIMAL_BASE = baseTokens();
 const MODERN_BASE = mergeTokens(baseTokens(), {
   styles: {
-    borderRadius: '16px',
     fieldGap: '32px',
     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',
   },
@@ -130,15 +129,12 @@ const MODERN_BASE = mergeTokens(baseTokens(), {
   },
 });
 const CLASSIC_BASE = mergeTokens(baseTokens(), {
-  styles: {
-    borderRadius: '0',
-    fieldGap: '20px',
-    boxShadow: 'none',
-    frameBorderTop: true,
-    frameBorderRight: true,
-    frameBorderBottom: true,
-    frameBorderLeft: true,
-    frameBorderWidth: '2px',
+  fields: {
+    borderTop: false,
+    borderRight: false,
+    borderBottom: true,
+    borderLeft: false,
+    inputPadding: { top: '6px', right: '0', bottom: '6px', left: '0' },
   },
   buttons: {
     normal: { borderRadius: '0' },

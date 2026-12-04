@@ -81,20 +81,26 @@ final class FormAppearancePresetsTest extends TestCase {
     $modern = Zippio_Form_Appearance_Presets::get_modern();
     $classic = Zippio_Form_Appearance_Presets::get_classic();
 
-    $this->assertSame('16px', $modern['styles']['borderRadius']);
+    $this->assertSame('4px', $modern['styles']['borderRadius']);
+    $this->assertSame('16px', $modern['buttons']['normal']['borderRadius']);
     $this->assertSame('32px', $modern['styles']['fieldGap']);
     $this->assertSame('0 8px 24px rgba(0, 0, 0, 0.08)', $modern['styles']['boxShadow']);
     $this->assertSame('none', $modern['buttons']['textTransform']);
 
-    $this->assertSame('0', $classic['styles']['borderRadius']);
+    $this->assertSame('4px', $classic['styles']['borderRadius']);
     $this->assertSame('20px', $classic['styles']['fieldGap']);
     $this->assertSame('none', $classic['styles']['boxShadow']);
-    $this->assertTrue($classic['styles']['frameBorderTop']);
-    $this->assertTrue($classic['styles']['frameBorderRight']);
-    $this->assertTrue($classic['styles']['frameBorderBottom']);
-    $this->assertTrue($classic['styles']['frameBorderLeft']);
-    $this->assertSame('2px', $classic['styles']['frameBorderWidth']);
+    $this->assertFalse($classic['styles']['frameBorderTop']);
+    $this->assertFalse($classic['styles']['frameBorderRight']);
+    $this->assertFalse($classic['styles']['frameBorderBottom']);
+    $this->assertFalse($classic['styles']['frameBorderLeft']);
+    $this->assertSame('1px', $classic['styles']['frameBorderWidth']);
     $this->assertSame('uppercase', $classic['buttons']['textTransform']);
+    $this->assertFalse($classic['fields']['borderTop']);
+    $this->assertFalse($classic['fields']['borderRight']);
+    $this->assertTrue($classic['fields']['borderBottom']);
+    $this->assertFalse($classic['fields']['borderLeft']);
+    $this->assertSame('1px', $classic['fields']['borderWidth']);
   }
 
   public function test_get_preset_settings_includes_theme_and_brand_color(): void {
