@@ -28,6 +28,13 @@
   margin: 0;
 }
 
+.zippio-setup-wizard__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
 .zippio-setup-wizard__install-offer {
   margin: 0;
 }
@@ -305,6 +312,7 @@ $wizard-embedded-settings-step-slugs: (
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
 }
 
 .zippio-setup-wizard__actions-start,

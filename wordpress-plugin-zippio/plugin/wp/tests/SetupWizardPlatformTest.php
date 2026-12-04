@@ -373,7 +373,7 @@ final class SetupWizardPlatformTest extends TestCase {
     $this->assertSame(1, substr_count($html, 'Stuck? We’ll set it up for you'));
   }
 
-  public function test_supported_step_shows_install_offer_in_header_before_step_summary(): void {
+  public function test_supported_step_shows_install_offer_in_footer_below_actions(): void {
     $this->configure_wizard_render_fixture(Zippio_Setup_Wizard_Constants::STEP_MIN);
     add_filter(
       'zippio_setup_wizard_install_checkout_url',
@@ -381,13 +381,16 @@ final class SetupWizardPlatformTest extends TestCase {
     );
     $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
 
+    $this->assertStringContainsString('zippio-setup-wizard__footer', $html);
     $this->assertStringContainsString('zippio-setup-wizard__install-offer', $html);
     $this->assertStringContainsString('https://example.com/install', $html);
+    $this->assertStringContainsString('target="_blank"', $html);
+    $this->assertStringContainsString('rel="noopener noreferrer"', $html);
     $this->assertStringContainsString('Step 1 of', $html);
     $this->assertStringContainsString('data-zippio-wizard-action="continue"', $html);
     $this->assertSame(1, substr_count($html, 'Stuck? We’ll set it up for you'));
     $this->assertMatchesRegularExpression(
-      '/zippio-setup-wizard__install-offer[\s\S]*zippio-setup-wizard__summary/',
+      '/zippio-setup-wizard__footer[\s\S]*zippio-setup-wizard__actions[\s\S]*zippio-setup-wizard__install-offer/',
       $html,
     );
   }

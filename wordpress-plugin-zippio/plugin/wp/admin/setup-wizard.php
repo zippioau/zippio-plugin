@@ -113,12 +113,6 @@ $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
 </div>
 <?php return; ?>
     <?php endif; ?>
-    <?php
-    $wizard_install_offer_link = zippio_install_checkout_offer_link();
-    if ($wizard_install_offer_link !== '') :
-      ?>
-      <p class="zippio-setup-wizard__install-offer"><?php echo $wizard_install_offer_link; ?></p>
-    <?php endif; ?>
     <p class="zippio-setup-wizard__summary">
       <?php
       printf(
@@ -604,7 +598,9 @@ $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
     </div>
   </section>
 
-  <footer class="zippio-setup-wizard__actions">
+  <?php $wizard_footer_install_offer_link = zippio_install_checkout_offer_link(); ?>
+  <footer class="zippio-setup-wizard__footer">
+    <div class="zippio-setup-wizard__actions">
     <div class="zippio-setup-wizard__actions-start">
       <?php if ($wizard_show_skip) : ?>
         <form
@@ -676,5 +672,9 @@ $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
         <?php endif; ?>
       <?php endif; ?>
     </div>
+    </div>
+    <?php if ($wizard_footer_install_offer_link !== '') : ?>
+      <p class="zippio-setup-wizard__install-offer"><?php echo $wizard_footer_install_offer_link; ?></p>
+    <?php endif; ?>
   </footer>
 </div>

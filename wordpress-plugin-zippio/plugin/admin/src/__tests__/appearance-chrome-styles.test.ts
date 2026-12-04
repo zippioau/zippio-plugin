@@ -26,8 +26,8 @@ describe('appearance chrome styles', () => {
     expect(block).toContain(".button[aria-pressed='true']");
     expect(block).toContain(".button[aria-pressed='true']:hover");
     expect(block).toContain(".button[aria-pressed='true']:focus");
-    expect(block).toContain('border-color: #2271b1');
-    expect(block).toContain('background: #f0f6fc');
-    expect(block).toContain('color: #135e96');
+    expect(block).toContain('border-color: var(--wp-admin-theme-color-darker-20)');
+    expect(block).toContain('background: var(--wp-admin-theme-color-darker-20)');
+    expect(block).toContain('color: #fff');
   });
 });

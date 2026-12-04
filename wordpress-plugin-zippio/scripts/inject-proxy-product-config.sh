@@ -36,6 +36,19 @@ escape_php_single_quoted() {
   printf '%s' "$1" | sed "s/'/\\\\'/g"
 }
 
+reject_unsafe_php_string_value() {
+  var_name=$1
+  value=$2
+
+  if [ -z "$value" ]; then
+    return 0
+  fi
+
+  if printf '%s' "$value" | LC_ALL=C grep -q '[[:cntrl:]]'; then
+    fail "$var_name must not contain control or newline characters."
+  fi
+}
+
 servicem8_base_url=$(get_env_var ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL || true)
 places_proxy_url=$(get_env_var ZIPPIO_PLACES_PROXY_URL || true)
 install_checkout_url=$(get_env_var ZIPPIO_INSTALL_CHECKOUT_URL || true)
@@ -68,6 +81,8 @@ servicem8_base_url=$(printf '%s' "$servicem8_base_url" | sed -E 's#/*$##')
 places_proxy_url=$(printf '%s' "$places_proxy_url" | sed -E 's#/*$##')
 
 install_checkout_url_trimmed=$(printf '%s' "$install_checkout_url" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
+
+reject_unsafe_php_string_value ZIPPIO_INSTALL_CHECKOUT_URL "$install_checkout_url_trimmed"
 
 servicem8_base_url_escaped=$(escape_php_single_quoted "$servicem8_base_url")
 places_proxy_url_escaped=$(escape_php_single_quoted "$places_proxy_url")
