@@ -118,12 +118,19 @@ describe('preset preview styles', () => {
 });
 
 describe('applyControlChange', () => {
-  it('updates values without auto-switching theme', () => {
+  it('switches to Custom when a preset token actually changes', () => {
     const base = getPresetSettings('minimal');
     const updated = applyControlChange(base, 'fields.borderColor', '#111111');
 
-    expect(updated.theme).toBe('minimal');
+    expect(updated.theme).toBe('custom');
     expect(updated.fields.borderColor).toBe('#111111');
+  });
+
+  it('leaves the preset when the submitted value matches the stored document', () => {
+    const base = getPresetSettings('modern', '#E07A2F');
+    const unchanged = applyControlChange(base, 'styles.borderRadius', base.styles.borderRadius);
+
+    expect(unchanged.theme).toBe('modern');
   });
 });
 

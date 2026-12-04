@@ -136,6 +136,19 @@ export interface AppearanceControlBindings {
   getSettings: () => FormAppearanceSettings;
   setSettings: (settings: FormAppearanceSettings) => void;
   syncToInput: () => void;
+  onSettingsChange?: (previous: FormAppearanceSettings, next: FormAppearanceSettings) => void;
+}
+
+function controlValuesEqual(left: unknown, right: ControlValue): boolean {
+  if (left === right) {
+    return true;
+  }
+
+  return typeof left === typeof right && String(left) === String(right);
+}
+
+function isPresetTheme(theme: FormAppearanceSettings['theme']): boolean {
+  return theme === 'minimal' || theme === 'modern' || theme === 'classic';
 }
 
 export function applyControlChange(
@@ -143,6 +156,11 @@ export function applyControlChange(
   path: string,
   value: ControlValue,
 ): FormAppearanceSettings {
+  const previousValue = getValueAtPath(settings as unknown as MutableRecord, path);
+  if (controlValuesEqual(previousValue, value)) {
+    return settings;
+  }
+
   const updated = cloneAppearanceSettings(settings);
   setValueAtPath(updated as unknown as MutableRecord, path, value);
 
@@ -151,6 +169,10 @@ export function applyControlChange(
     if (alignment === 'left' || alignment === 'center' || alignment === 'right') {
       updated.general.margin = marginForAlignment(alignment);
     }
+  }
+
+  if (isPresetTheme(updated.theme)) {
+    updated.theme = 'custom';
   }
 
   return updated;
@@ -171,13 +193,15 @@ export function bindAppearanceControls(
       return;
     }
 
+    const previousSettings = bindings.getSettings();
     const nextSettings = applyControlChange(
-      bindings.getSettings(),
+      previousSettings,
       path,
       readControlValue(target),
     );
 
     bindings.setSettings(nextSettings);
+    bindings.onSettingsChange?.(previousSettings, nextSettings);
 
     if (path === 'general.alignment') {
       const margin = nextSettings.general.margin;

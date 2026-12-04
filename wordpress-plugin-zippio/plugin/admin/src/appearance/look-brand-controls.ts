@@ -14,6 +14,30 @@ export function resolveEffectiveBrandColor(settings: FormAppearanceSettings): st
   return normalizeBrandHex(settings.brandColor ?? '') ?? DEFAULT_BRAND_COLOR;
 }
 
+function preserveContainerChrome(settings: FormAppearanceSettings): Pick<
+  FormAppearanceSettings['styles'],
+  | 'backgroundColor'
+  | 'borderRadius'
+  | 'frameBorderColor'
+  | 'frameBorderWidth'
+  | 'frameBorderTop'
+  | 'frameBorderRight'
+  | 'frameBorderBottom'
+  | 'frameBorderLeft'
+> {
+  const { styles } = settings;
+  return {
+    backgroundColor: styles.backgroundColor,
+    borderRadius: styles.borderRadius,
+    frameBorderColor: styles.frameBorderColor,
+    frameBorderWidth: styles.frameBorderWidth,
+    frameBorderTop: styles.frameBorderTop,
+    frameBorderRight: styles.frameBorderRight,
+    frameBorderBottom: styles.frameBorderBottom,
+    frameBorderLeft: styles.frameBorderLeft,
+  };
+}
+
 export function selectAppearanceLook(
   settings: FormAppearanceSettings,
   theme: AppearanceTheme,
@@ -25,11 +49,20 @@ export function selectAppearanceLook(
     };
   }
 
+  const containerChrome = preserveContainerChrome(settings);
   const brandColor = settings.brandColor
     ? resolveEffectiveBrandColor(settings)
     : DEFAULT_BRAND_COLOR;
 
-  return applyPresetSettings(theme as PresetAppearanceTheme, brandColor);
+  const preset = applyPresetSettings(theme as PresetAppearanceTheme, brandColor);
+
+  return {
+    ...preset,
+    styles: {
+      ...preset.styles,
+      ...containerChrome,
+    },
+  };
 }
 
 export function setAppearanceBrandColor(

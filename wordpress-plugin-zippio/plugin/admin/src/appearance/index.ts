@@ -230,6 +230,12 @@ export function initAppearanceTab(root: ParentNode = document): void {
       serializeAppearanceInput(hiddenInput, settings);
     },
     refreshChrome: refreshLookBrandChrome,
+    onSettingsChange: (
+      _previous: FormAppearanceSettings,
+      next: FormAppearanceSettings,
+    ): void => {
+      syncLookBrandControls(panel, next);
+    },
   };
 
   writeAppearanceControls(panel, settings);

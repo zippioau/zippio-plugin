@@ -252,10 +252,10 @@ describe('appearance control serialization', () => {
 });
 
 describe('applyControlChange', () => {
-  it('updates token values without changing theme metadata', () => {
+  it('selects Custom when a preset token value changes', () => {
     const updated = applyControlChange(FORM_APPEARANCE_DEFAULTS, 'styles.textColor', '#ABCDEF');
 
-    expect(updated.theme).toBe('minimal');
+    expect(updated.theme).toBe('custom');
     expect(updated.styles.textColor).toBe('#ABCDEF');
   });
 });
@@ -376,7 +376,8 @@ describe('look and brand controls', () => {
     const modern = selectAppearanceLook(start, 'modern');
 
     expect(modern.theme).toBe('modern');
-    expect(modern.styles.borderRadius).toBe('16px');
+    expect(modern.styles.borderRadius).toBe('4px');
+    expect(modern.buttons.normal.borderRadius).toBe('16px');
     expect(modern.brandColor).toBe('#E07A2F');
     expect(modern.buttons.normal.backgroundColor).toBe('#E07A2F');
     expect(modern.buttons.hover.backgroundColor).toBe('#B86427');
@@ -388,7 +389,7 @@ describe('look and brand controls', () => {
     const custom = selectAppearanceLook(modern, 'custom');
 
     expect(custom.theme).toBe('custom');
-    expect(custom.styles.borderRadius).toBe('16px');
+    expect(custom.styles.borderRadius).toBe('4px');
     expect(custom.buttons.normal.backgroundColor).toBe('#E07A2F');
   });
 
@@ -428,6 +429,57 @@ describe('look and brand controls', () => {
     expect(parsed?.buttons.normal.backgroundColor).toBe('#E07A2F');
     expect(parsed?.buttons.hover.backgroundColor).toBe('#B86427');
     expect(parsed?.fields.borderColor).toBe('#E2E2E2');
+  });
+
+  it('keeps container chrome when switching between presets', () => {
+    const customized: FormAppearanceSettings = {
+      ...getPresetSettings('minimal', '#E07A2F'),
+      styles: {
+        ...getPresetSettings('minimal', '#E07A2F').styles,
+        backgroundColor: '#F7F7F7',
+        borderRadius: '12px',
+        frameBorderTop: true,
+        frameBorderRight: true,
+        frameBorderBottom: true,
+        frameBorderLeft: true,
+        frameBorderColor: '#CCCCCC',
+        frameBorderWidth: '2px',
+      },
+    };
+
+    const modern = selectAppearanceLook(customized, 'modern');
+    expect(modern.styles.backgroundColor).toBe('#F7F7F7');
+    expect(modern.styles.borderRadius).toBe('12px');
+    expect(modern.styles.fieldGap).toBe('32px');
+    expect(modern.styles.boxShadow).toBe('0 8px 24px rgba(0, 0, 0, 0.08)');
+    expect(modern.buttons.normal.borderRadius).toBe('16px');
+
+    const classic = selectAppearanceLook(customized, 'classic');
+    expect(classic.styles.borderRadius).toBe('12px');
+    expect(classic.fields.borderBottom).toBe(true);
+    expect(classic.fields.borderTop).toBe(false);
+    expect(classic.fields.inputPadding.left).toBe('0');
+  });
+
+  it('selects Custom when a sub-tab token changes on a preset', () => {
+    document.body.innerHTML = createAppearancePanelMarkup(getPresetSettings('modern', '#E07A2F'));
+
+    initAppearanceTab();
+
+    const css = document.querySelector<HTMLTextAreaElement>('[data-appearance-field="customCss"]')!;
+    css.value = '.cc-container { outline: 1px solid red; }';
+    css.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const parsed = parseAppearanceInput(
+      document.querySelector<HTMLInputElement>('#zippio-appearance-input')!,
+    );
+
+    expect(parsed?.theme).toBe('custom');
+    expect(
+      document.querySelector<HTMLButtonElement>('[data-appearance-look="custom"]')?.getAttribute(
+        'aria-pressed',
+      ),
+    ).toBe('true');
   });
 
   it('syncs aria-pressed on look buttons after a style is chosen', () => {
