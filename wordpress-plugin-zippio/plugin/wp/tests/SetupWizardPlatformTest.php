@@ -421,6 +421,20 @@ final class SetupWizardPlatformTest extends TestCase {
     $this->assertStringContainsString('data-zippio-wizard-action="continue"', $html);
   }
 
+  public function test_supported_step_omits_install_offer_when_checkout_url_is_empty(): void {
+    $this->configure_wizard_render_fixture(Zippio_Setup_Wizard_Constants::STEP_MIN);
+    add_filter(
+      'zippio_setup_wizard_install_checkout_url',
+      static fn (): string => '',
+    );
+    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+
+    $this->assertStringNotContainsString('zippio-setup-wizard__install-offer', $html);
+    $this->assertStringNotContainsString('Stuck? We’ll set it up for you', $html);
+    $this->assertStringContainsString('Step 1 of', $html);
+    $this->assertStringContainsString('data-zippio-wizard-action="continue"', $html);
+  }
+
   /**
    * @return array<string, string>
    */
@@ -479,7 +493,13 @@ final class SetupWizardPlatformTest extends TestCase {
     );
     $html = $this->render_setup_wizard_template('6.7.1', '8.2.12');
 
+    $this->assertStringContainsString(
+      'WordPress 6.7.1 is installed. Zippio requires WordPress 6.7.2 or newer.',
+      $html,
+    );
+    $this->assertStringContainsString('notice notice-error', $html);
     $this->assertStringNotContainsString('<a', $html);
+    $this->assertStringNotContainsString('Stuck? We’ll set it up for you', $html);
   }
 
   private function snapshot_wizard_state(): array {

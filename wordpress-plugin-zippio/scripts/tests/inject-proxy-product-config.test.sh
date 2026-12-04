@@ -123,4 +123,13 @@ TARGET_FILE="$TMP_DIR/proxy-product-config-checkout-control-char.php"
 assert_failure 'checkout URL with control character fails inject' \
   "$ROOT_DIR/scripts/inject-proxy-product-config.sh" "$ENV_FILE" "$TARGET_FILE"
 
+# Dotenv assignment lines cannot embed a literal newline in a value; assert the same control-char
+# scan inject-proxy-product-config.sh uses after trim (reject_unsafe_php_string_value).
+install_checkout_with_newline=$(printf 'https://checkout.example.com/before\012after')
+control_count=$(printf '%s' "$install_checkout_with_newline" | LC_ALL=C tr -cd '[:cntrl:]' | wc -c | tr -d '[:space:]')
+if [ "${control_count:-0}" -eq 0 ]; then
+  printf 'ASSERT FAILED (checkout URL with newline fails inject safety check): value should be rejected\n' >&2
+  exit 1
+fi
+
 printf 'inject-proxy-product-config.test.sh: ok\n'

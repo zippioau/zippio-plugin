@@ -44,7 +44,8 @@ reject_unsafe_php_string_value() {
     return 0
   fi
 
-  if printf '%s' "$value" | LC_ALL=C grep -q '[[:cntrl:]]'; then
+  control_count=$(printf '%s' "$value" | LC_ALL=C tr -cd '[:cntrl:]' | wc -c | tr -d '[:space:]')
+  if [ "${control_count:-0}" -gt 0 ]; then
     fail "$var_name must not contain control or newline characters."
   fi
 }
