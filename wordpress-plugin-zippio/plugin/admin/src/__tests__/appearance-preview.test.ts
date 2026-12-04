@@ -70,6 +70,13 @@ describe('settingsToCssVars', () => {
     expect(vars['--cc-container-border-right']).toBe('0');
     expect(vars['--cc-container-border-bottom']).toBe('0');
     expect(vars['--cc-container-border-left']).toBe('0');
+    expect(vars['--cc-container-font-family']).toBeUndefined();
+  });
+
+  it('uses resolved theme font for preset previews when provided', () => {
+    const vars = settingsToCssVars(FORM_APPEARANCE_DEFAULTS, 'Inter, sans-serif');
+
+    expect(vars['--cc-container-font-family']).toBe('Inter, sans-serif');
   });
 
   it('reflects control changes in CSS variables', () => {

@@ -31,6 +31,7 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_Form_Appearance' => 'class-form-appearance.php',
       'Zippio_Form_Appearance_Brand' => 'class-form-appearance-brand.php',
       'Zippio_Form_Appearance_Palette' => 'class-form-appearance-palette.php',
+      'Zippio_Form_Appearance_Theme_Font' => 'class-form-appearance-theme-font.php',
       'Zippio_Form_Appearance_Presets' => 'class-form-appearance-presets.php',
       'Zippio_Form_Appearance_Renderer' => 'class-form-appearance-renderer.php',
       'Zippio_Form_Handler' => 'class-form-handler.php',

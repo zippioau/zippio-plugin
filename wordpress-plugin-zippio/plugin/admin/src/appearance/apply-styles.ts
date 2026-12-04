@@ -10,8 +10,12 @@ export function applyAppearanceStyles(container: HTMLElement, settings: FormAppe
   container.removeAttribute('style');
 }
 
-export function applyAppearanceGeneratedCss(host: ParentNode, settings: FormAppearanceSettings): void {
-  const css = generateCss(settings);
+export function applyAppearanceGeneratedCss(
+  host: ParentNode,
+  settings: FormAppearanceSettings,
+  themeFontFamily = '',
+): void {
+  const css = generateCss(settings, undefined, themeFontFamily);
   const existing = host.querySelector<HTMLStyleElement>(`#${APPEARANCE_GENERATED_CSS_STYLE_ID}`);
 
   if (css.trim() === '') {

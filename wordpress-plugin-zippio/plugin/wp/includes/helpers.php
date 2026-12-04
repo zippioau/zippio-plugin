@@ -656,6 +656,30 @@ function zippio_get_theme_color_palette(?array $palette_raw = null): array {
 }
 
 /**
+ * @param array<string, mixed>|null $typography_raw
+ * @param array<string, mixed>|null $font_presets_raw
+ */
+function zippio_get_theme_font_family(?array $typography_raw = null, ?array $font_presets_raw = null): string {
+  if ($typography_raw === null) {
+    $typography_raw = apply_filters('zippio_theme_typography_raw', null);
+  }
+
+  if ($typography_raw === null && function_exists('wp_get_global_settings')) {
+    $typography_raw = wp_get_global_settings(['typography']);
+  }
+
+  if ($font_presets_raw === null) {
+    $font_presets_raw = apply_filters('zippio_theme_font_presets_raw', null);
+  }
+
+  if ($font_presets_raw === null && function_exists('wp_get_global_settings')) {
+    $font_presets_raw = wp_get_global_settings(['typography', 'fontFamilies']);
+  }
+
+  return Zippio_Form_Appearance_Theme_Font::resolve_font_family($typography_raw, $font_presets_raw);
+}
+
+/**
  * @return array<string, mixed>
  */
 function zippio_get_form_appearance_editor_payload(?object $form = null): array {
@@ -667,6 +691,7 @@ function zippio_get_form_appearance_editor_payload(?object $form = null): array 
     'appearance' => $form === null ? $global_defaults : zippio_get_form_appearance_settings($form),
     'context' => $form === null ? 'settings' : 'form',
     'themePalette' => zippio_get_theme_color_palette(),
+    'themeFontFamily' => zippio_get_theme_font_family(),
   ];
 }
 

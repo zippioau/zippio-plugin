@@ -132,6 +132,8 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
     $this->assertArrayNotHasKey('presets', $payload);
     $this->assertArrayHasKey('themePalette', $payload);
     $this->assertIsArray($payload['themePalette']);
+    $this->assertArrayHasKey('themeFontFamily', $payload);
+    $this->assertIsString($payload['themeFontFamily']);
   }
 
   public function test_zippio_get_theme_color_palette_reads_fixture_and_omits_default_origin(): void {

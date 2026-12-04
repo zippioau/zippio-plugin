@@ -177,14 +177,19 @@ function initAppearancePreview(
     return () => {};
   }
 
+  const themeFontFamily =
+    typeof zippioAppearance !== 'undefined' && typeof zippioAppearance.themeFontFamily === 'string'
+      ? zippioAppearance.themeFontFamily
+      : '';
+
   const refreshPreview = (): void => {
     const currentSettings = getSettings();
     applyAppearanceStyles(previewContainer, currentSettings);
-    applyAppearanceGeneratedCss(previewRoot, currentSettings);
+    applyAppearanceGeneratedCss(previewRoot, currentSettings, themeFontFamily);
     applyAppearanceCustomCss(previewRoot, currentSettings.customCss);
 
     if (generatedCssField) {
-      generatedCssField.value = generateCss(currentSettings);
+      generatedCssField.value = generateCss(currentSettings, undefined, themeFontFamily);
     }
   };
 
@@ -267,6 +272,8 @@ declare global {
         defaults: FormAppearanceSettings;
         globalDefaults: FormAppearanceSettings;
         appearance: FormAppearanceSettings;
+        themePalette?: Array<{ color: string; name: string; slug: string }>;
+        themeFontFamily?: string;
         context?: 'settings' | 'form';
       }
     | undefined;

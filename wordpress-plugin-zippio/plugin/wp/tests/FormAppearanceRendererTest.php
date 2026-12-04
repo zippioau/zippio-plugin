@@ -137,6 +137,32 @@ final class FormAppearanceRendererTest extends TestCase {
     $this->assertSame('24px 32px 24px 32px', $vars['--cc-container-margin']);
   }
 
+  public function test_settings_to_css_vars_uses_inherit_for_preset_themes(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'minimal',
+      'styles' => [
+        'fontFamily' => '-apple-system,BlinkMacSystemFont,sans-serif',
+      ],
+    ]);
+
+    $vars = Zippio_Form_Appearance_Renderer::settings_to_css_vars($settings);
+
+    $this->assertSame('inherit', $vars['--cc-container-font-family']);
+  }
+
+  public function test_settings_to_css_vars_keeps_custom_theme_font_family(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'custom',
+      'styles' => [
+        'fontFamily' => 'Comic Sans MS, cursive',
+      ],
+    ]);
+
+    $vars = Zippio_Form_Appearance_Renderer::settings_to_css_vars($settings);
+
+    $this->assertSame('Comic Sans MS, cursive', $vars['--cc-container-font-family']);
+  }
+
   public function test_scope_custom_css_prefixes_selectors_with_form_container(): void {
     $scoped = Zippio_Form_Appearance_Renderer::scope_custom_css(
       '.cc-submit { background-color: #123456; }',

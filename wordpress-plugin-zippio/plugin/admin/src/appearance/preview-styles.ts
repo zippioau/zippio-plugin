@@ -1,4 +1,5 @@
 import { boxSpacingToCss, marginToCssVars } from './box-spacing';
+import { previewContainerFontFamily } from './theme-font';
 import type {
   AppearanceButtons,
   AppearanceFields,
@@ -74,10 +75,14 @@ function getButtonBorderVars(buttons: AppearanceButtons): Record<string, string>
   };
 }
 
-export function settingsToCssVars(settings: FormAppearanceSettings): Record<string, string> {
+export function settingsToCssVars(
+  settings: FormAppearanceSettings,
+  themeFontFamily = '',
+): Record<string, string> {
   const { general, styles, fields, buttons, messages } = settings;
+  const containerFontFamily = previewContainerFontFamily(settings, themeFontFamily);
 
-  return {
+  const vars: Record<string, string> = {
     ...marginToCssVars(general.margin, general.alignment),
     ...getFrameBorderVars(styles),
     ...getFieldBorderVars(fields),
@@ -86,7 +91,6 @@ export function settingsToCssVars(settings: FormAppearanceSettings): Record<stri
     '--cc-container-padding': boxSpacingToCss(general.padding),
     '--cc-container-background': styles.backgroundColor,
     '--cc-container-color': styles.textColor,
-    '--cc-container-font-family': styles.fontFamily,
     '--cc-container-font-size': styles.fontSize,
     '--cc-container-border-radius': styles.borderRadius,
     '--cc-fields-gap': styles.fieldGap,
@@ -124,14 +128,21 @@ export function settingsToCssVars(settings: FormAppearanceSettings): Record<stri
     '--cc-message-error-color': messages.error.textColor,
     '--cc-message-error-border': messages.error.borderColor,
   };
+
+  if (containerFontFamily !== undefined) {
+    vars['--cc-container-font-family'] = containerFontFamily;
+  }
+
+  return vars;
 }
 
 export function generateCss(
   settings: FormAppearanceSettings,
   selector: string = PREVIEW_FORM_SELECTOR,
+  themeFontFamily = '',
 ): string {
   const themeClass = getThemeClassName(settings.theme);
-  const vars = settingsToCssVars(settings);
+  const vars = settingsToCssVars(settings, themeFontFamily);
   const declarations = Object.entries(vars)
     .map(([name, value]) => `  ${name}: ${value};`)
     .join('\n');

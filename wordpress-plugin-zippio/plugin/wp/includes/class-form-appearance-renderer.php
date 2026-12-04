@@ -66,6 +66,7 @@ class Zippio_Form_Appearance_Renderer {
     $fields = is_array($settings['fields'] ?? null) ? $settings['fields'] : [];
     $buttons = is_array($settings['buttons'] ?? null) ? $settings['buttons'] : [];
     $messages = is_array($settings['messages'] ?? null) ? $settings['messages'] : [];
+    $container_font_family = self::container_font_family_for_theme($theme, $styles);
 
     return array_merge(
       self::get_frame_border_vars($styles),
@@ -77,7 +78,7 @@ class Zippio_Form_Appearance_Renderer {
         '--cc-container-margin' => self::resolve_general_margin($general),
         '--cc-container-background' => (string) ($styles['backgroundColor'] ?? '#FFFFFF'),
         '--cc-container-color' => (string) ($styles['textColor'] ?? '#333333'),
-        '--cc-container-font-family' => (string) ($styles['fontFamily'] ?? 'inherit'),
+        '--cc-container-font-family' => $container_font_family,
         '--cc-container-font-size' => (string) ($styles['fontSize'] ?? '16px'),
         '--cc-container-border-radius' => (string) ($styles['borderRadius'] ?? '0px'),
         '--cc-fields-gap' => (string) ($styles['fieldGap'] ?? '20px'),
@@ -116,6 +117,17 @@ class Zippio_Form_Appearance_Renderer {
         '--cc-message-error-border' => (string) ($messages['error']['borderColor'] ?? '#F44336'),
       ]
     );
+  }
+
+  /**
+   * @param array<string, mixed> $styles
+   */
+  private static function container_font_family_for_theme(string $theme, array $styles): string {
+    if (Zippio_Form_Appearance::sanitize_theme($theme) === Zippio_Form_Appearance::THEME_CUSTOM) {
+      return (string) ($styles['fontFamily'] ?? 'inherit');
+    }
+
+    return 'inherit';
   }
 
   /**
