@@ -13,6 +13,22 @@ $appearance_input_name = isset($appearance_input_name) && is_string($appearance_
   : 'appearance';
 $appearance_show_reset = isset($appearance_show_reset) ? (bool) $appearance_show_reset : true;
 $appearance_wrap_form_editor_tab = !isset($appearance_wrap_form_editor_tab) || (bool) $appearance_wrap_form_editor_tab;
+$appearance_current_theme = isset($appearance_settings['theme']) && is_string($appearance_settings['theme'])
+  ? $appearance_settings['theme']
+  : Zippio_Form_Appearance::THEME_MINIMAL;
+$appearance_brand_color = isset($appearance_settings['brandColor']) && is_string($appearance_settings['brandColor'])
+  ? $appearance_settings['brandColor']
+  : '';
+$appearance_look_choices = [
+  Zippio_Form_Appearance::THEME_MINIMAL => __('Minimal', 'zippio'),
+  Zippio_Form_Appearance::THEME_MODERN => __('Modern', 'zippio'),
+  Zippio_Form_Appearance::THEME_CLASSIC => __('Classic', 'zippio'),
+  Zippio_Form_Appearance::THEME_CUSTOM => __('Custom', 'zippio'),
+];
+$appearance_brand_swatches = Zippio_Form_Appearance_Brand::brand_swatches();
+$appearance_normalized_brand = $appearance_brand_color !== ''
+  ? Zippio_Form_Appearance_Brand::normalize_brand_hex($appearance_brand_color)
+  : null;
 
 $appearance_open_wrapper = static function () use ($appearance_wrap_form_editor_tab): void {
   if ($appearance_wrap_form_editor_tab) {
@@ -41,6 +57,66 @@ $appearance_open_wrapper();
           </div>
         </div>
         <?php endif; ?>
+
+        <div class="zippio-appearance__look-brand" role="group" aria-label="<?php esc_attr_e('Form look and brand color', 'zippio'); ?>">
+          <div class="zippio-appearance__look-brand-row">
+            <span class="zippio-appearance__label" id="zippio-appearance-look-label"><?php esc_html_e('Look', 'zippio'); ?></span>
+            <div class="zippio-appearance__look-choices" role="group" aria-labelledby="zippio-appearance-look-label">
+              <?php foreach ($appearance_look_choices as $look_slug => $look_label): ?>
+                <?php
+                $look_active = $appearance_current_theme === $look_slug;
+                ?>
+                <button
+                  type="button"
+                  class="button js-appearance-look<?php echo $look_active ? ' zippio-appearance__look--active' : ''; ?>"
+                  data-appearance-look="<?php echo esc_attr($look_slug); ?>"
+                  aria-pressed="<?php echo $look_active ? 'true' : 'false'; ?>"
+                >
+                  <?php echo esc_html($look_label); ?>
+                </button>
+              <?php endforeach; ?>
+            </div>
+          </div>
+
+          <div class="zippio-appearance__look-brand-row">
+            <label class="zippio-appearance__label" for="appearance-brand-hex"><?php esc_html_e('Brand color', 'zippio'); ?></label>
+            <div class="zippio-appearance__brand-controls">
+              <div class="zippio-appearance__color-field">
+                <input
+                  type="color"
+                  class="js-appearance-brand-picker"
+                  value="<?php echo esc_attr(zippio_appearance_hex_for_picker($appearance_brand_color !== '' ? $appearance_brand_color : '#000000')); ?>"
+                  aria-label="<?php esc_attr_e('Pick brand color', 'zippio'); ?>"
+                />
+                <input
+                  type="text"
+                  id="appearance-brand-hex"
+                  class="regular-text js-appearance-brand-hex"
+                  value="<?php echo esc_attr($appearance_brand_color); ?>"
+                  placeholder="#000000"
+                  spellcheck="false"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="zippio-appearance__brand-swatches" role="group" aria-label="<?php esc_attr_e('Brand color swatches', 'zippio'); ?>">
+                <?php foreach ($appearance_brand_swatches as $swatch_hex): ?>
+                  <?php
+                  $swatch_pressed = $appearance_normalized_brand !== null
+                    && Zippio_Form_Appearance_Brand::normalize_brand_hex($swatch_hex) === $appearance_normalized_brand;
+                  ?>
+                  <button
+                    type="button"
+                    class="zippio-appearance__brand-swatch js-appearance-brand-swatch"
+                    data-brand-hex="<?php echo esc_attr($swatch_hex); ?>"
+                    style="<?php echo esc_attr('background-color: ' . $swatch_hex); ?>"
+                    aria-pressed="<?php echo $swatch_pressed ? 'true' : 'false'; ?>"
+                    aria-label="<?php echo esc_attr(sprintf(/* translators: %s: hex color */ __('Brand color %s', 'zippio'), $swatch_hex)); ?>"
+                  ></button>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div class="zippio-tabs zippio-appearance__sub-tabs">
           <div class="zippio-tabs__nav">

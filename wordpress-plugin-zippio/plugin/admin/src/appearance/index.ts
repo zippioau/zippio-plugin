@@ -9,6 +9,7 @@ import {
   writeAppearanceControls,
 } from './controls';
 import { bindAppearanceColorPickers, syncAppearanceColorPickers } from './color-controls';
+import { bindLookBrandControls, syncLookBrandControls } from './look-brand-controls';
 import { FORM_APPEARANCE_DEFAULTS } from './defaults';
 import { resetAppearanceToDefault } from './presets';
 import { createPreviewMarkup } from './preview-markup';
@@ -70,6 +71,15 @@ export {
 } from './brand';
 
 export { DEFAULT_BRAND_COLOR } from './types';
+export { BRAND_SWATCHES } from './brand-swatches';
+export {
+  bindLookBrandControls,
+  isBrandSwatchSelected,
+  resolveEffectiveBrandColor,
+  selectAppearanceLook,
+  setAppearanceBrandColor,
+  syncLookBrandControls,
+} from './look-brand-controls';
 
 export { bindAppearanceColorPickers, syncAppearanceColorPickers, toColorPickerValue } from './color-controls';
 
@@ -199,6 +209,12 @@ export function initAppearanceTab(root: ParentNode = document): void {
 
   const schedulePreviewRefresh = initAppearancePreview(panel, () => settings);
 
+  const refreshLookBrandChrome = (): void => {
+    writeAppearanceControls(panel, settings);
+    syncAppearanceColorPickers(panel);
+    syncLookBrandControls(panel, settings);
+  };
+
   const bindings = {
     getSettings: (): FormAppearanceSettings => settings,
     setSettings: (next: FormAppearanceSettings): void => {
@@ -208,14 +224,17 @@ export function initAppearanceTab(root: ParentNode = document): void {
     syncToInput: (): void => {
       serializeAppearanceInput(hiddenInput, settings);
     },
+    refreshChrome: refreshLookBrandChrome,
   };
 
   writeAppearanceControls(panel, settings);
   syncAppearanceColorPickers(panel);
+  syncLookBrandControls(panel, settings);
   bindings.syncToInput();
 
   initTabs('.zippio-appearance__sub-tabs', panel);
   bindAppearanceControls(panel, bindings);
+  bindLookBrandControls(panel, bindings);
   bindAppearanceColorPickers(panel);
 
   resetButton?.addEventListener('click', () => {
@@ -226,6 +245,7 @@ export function initAppearanceTab(root: ParentNode = document): void {
     const next = resetAppearanceToDefault(baseline);
     writeAppearanceControls(panel, next);
     syncAppearanceColorPickers(panel);
+    syncLookBrandControls(panel, next);
     bindings.setSettings(next);
     bindings.syncToInput();
   });

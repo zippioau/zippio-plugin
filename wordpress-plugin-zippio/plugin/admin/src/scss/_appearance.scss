@@ -93,6 +93,61 @@
     }
   }
 
+  &__look-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #d1d5db;
+    background-color: #fff;
+  }
+
+  &__look-brand-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  &__look-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__look--active {
+    border-color: #2271b1;
+    background: #f0f6fc;
+    color: #135e96;
+  }
+
+  &__brand-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 360px;
+  }
+
+  &__brand-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__brand-swatch {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 2px solid #c3c4c7;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: #2271b1;
+      box-shadow: 0 0 0 1px #2271b1;
+    }
+  }
+
   &__preview {
     display: flex;
     flex-direction: column;

@@ -71,6 +71,34 @@ final class FormAppearanceTabPartialTest extends TestCase {
     $this->assertStringNotContainsString('id="zippio-appearance-theme-indicator"', $html);
   }
 
+  public function test_partial_renders_look_choices_and_brand_color_controls(): void {
+    $html = $this->render_appearance_tab();
+
+    foreach (['minimal', 'modern', 'classic', 'custom'] as $look) {
+      $this->assertStringContainsString('data-appearance-look="'.$look.'"', $html);
+    }
+
+    $this->assertStringContainsString('js-appearance-brand-picker', $html);
+    $this->assertStringContainsString('js-appearance-brand-hex', $html);
+    $this->assertSame(8, substr_count($html, 'js-appearance-brand-swatch'));
+
+    foreach (\Zippio_Form_Appearance_Brand::brand_swatches() as $swatch) {
+      $this->assertStringContainsString('data-brand-hex="'.$swatch.'"', $html);
+    }
+  }
+
+  public function test_swatch_with_matching_brand_color_is_pressed(): void {
+    $settings = Zippio_Form_Appearance::get_defaults();
+    $settings['brandColor'] = '#E07A2F';
+
+    $html = $this->render_appearance_tab($settings);
+
+    $this->assertMatchesRegularExpression(
+      '/data-brand-hex="#E07A2F"[^>]*aria-pressed="true"/',
+      $html,
+    );
+  }
+
   public function test_partial_serializes_appearance_settings_into_hidden_input(): void {
     $settings = Zippio_Form_Appearance::get_defaults();
     $settings['theme'] = Zippio_Form_Appearance::THEME_MINIMAL;

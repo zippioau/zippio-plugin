@@ -4,6 +4,22 @@ defined('ABSPATH') || exit;
 
 class Zippio_Form_Appearance_Brand {
   /**
+   * @return list<string> Uppercase #RRGGBB swatches for the Appearance tab.
+   */
+  public static function brand_swatches(): array {
+    return [
+      '#12355B',
+      '#1F4D3A',
+      '#E07A2F',
+      '#C0392B',
+      '#3A3A3A',
+      '#3A8FBF',
+      '#0F6E6E',
+      '#C5922C',
+    ];
+  }
+
+  /**
    * @return string|null Uppercase #RRGGBB when valid; null when rejected.
    */
   public static function normalize_brand_hex(string $value): ?string {

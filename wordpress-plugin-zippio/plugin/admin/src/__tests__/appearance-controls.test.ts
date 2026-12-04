@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FORM_APPEARANCE_DEFAULTS, initAppearanceTab } from '../appearance';
+import {
+  BRAND_SWATCHES,
+  FORM_APPEARANCE_DEFAULTS,
+  initAppearanceTab,
+  selectAppearanceLook,
+  setAppearanceBrandColor,
+} from '../appearance';
 import type { FormAppearanceSettings } from '../appearance';
+import { getPresetSettings } from '../appearance/presets';
 import {
   applyControlChange,
   bindAppearanceControls,
@@ -15,6 +22,30 @@ import {
 import { marginForAlignment } from '../appearance/box-spacing';
 import { renderBoxSpacingInputs } from './appearance-test-helpers';
 
+function renderLookBrandControls(settings: FormAppearanceSettings): string {
+  const brandHex = settings.brandColor ?? '';
+  const looks = ['minimal', 'modern', 'classic', 'custom'] as const;
+  const lookButtons = looks
+    .map(
+      (look) =>
+        `<button type="button" class="js-appearance-look" data-appearance-look="${look}" aria-pressed="${settings.theme === look ? 'true' : 'false'}">${look}</button>`,
+    )
+    .join('');
+  const swatches = BRAND_SWATCHES.map(
+    (hex) =>
+      `<button type="button" class="js-appearance-brand-swatch" data-brand-hex="${hex}" aria-pressed="${brandHex.toUpperCase() === hex ? 'true' : 'false'}"></button>`,
+  ).join('');
+
+  return `
+    <div class="zippio-appearance__look-brand">
+      <div class="zippio-appearance__look-choices">${lookButtons}</div>
+      <input type="color" class="js-appearance-brand-picker" value="#000000" />
+      <input type="text" class="js-appearance-brand-hex" value="${brandHex}" />
+      <div class="zippio-appearance__brand-swatches">${swatches}</div>
+    </div>
+  `;
+}
+
 function createAppearancePanelMarkup(settings: FormAppearanceSettings = FORM_APPEARANCE_DEFAULTS): string {
   const serialized = JSON.stringify(settings);
 
@@ -24,6 +55,8 @@ function createAppearancePanelMarkup(settings: FormAppearanceSettings = FORM_APP
         <div class="zippio-appearance__toolbar">
           <button type="button" class="js-appearance-reset">Reset</button>
         </div>
+
+        ${renderLookBrandControls(settings)}
 
         <div class="zippio-tabs zippio-appearance__sub-tabs">
           <div class="zippio-tabs__nav">
@@ -310,5 +343,71 @@ describe('initAppearanceTab', () => {
 
     expect(parsed.general.maxWidth).toBe('640px');
     expect(maxWidthInput.value).toBe('640px');
+  });
+});
+
+describe('look and brand controls', () => {
+  it('lists eight fixed brand swatches', () => {
+    expect(BRAND_SWATCHES).toHaveLength(8);
+    expect(BRAND_SWATCHES).toContain('#E07A2F');
+  });
+
+  it('selecting Modern applies preset structure and the current brand color', () => {
+    const start = getPresetSettings('minimal', '#E07A2F');
+    const modern = selectAppearanceLook(start, 'modern');
+
+    expect(modern.theme).toBe('modern');
+    expect(modern.styles.borderRadius).toBe('16px');
+    expect(modern.brandColor).toBe('#E07A2F');
+    expect(modern.buttons.normal.backgroundColor).toBe('#E07A2F');
+    expect(modern.buttons.hover.backgroundColor).toBe('#B86427');
+    expect(modern.fields.focusColor).toBe('#E07A2F');
+  });
+
+  it('selecting Custom keeps hand-edited tokens', () => {
+    const modern = getPresetSettings('modern', '#E07A2F');
+    const custom = selectAppearanceLook(modern, 'custom');
+
+    expect(custom.theme).toBe('custom');
+    expect(custom.styles.borderRadius).toBe('16px');
+    expect(custom.buttons.normal.backgroundColor).toBe('#E07A2F');
+  });
+
+  it('updates only brandColor when the look is Custom', () => {
+    const custom: FormAppearanceSettings = {
+      ...getPresetSettings('minimal'),
+      theme: 'custom',
+      buttons: {
+        ...getPresetSettings('minimal').buttons,
+        normal: {
+          ...getPresetSettings('minimal').buttons.normal,
+          backgroundColor: '#ABCDEF',
+        },
+      },
+    };
+
+    const next = setAppearanceBrandColor(custom, '#0F6E6E');
+
+    expect(next?.brandColor).toBe('#0F6E6E');
+    expect(next?.buttons.normal.backgroundColor).toBe('#ABCDEF');
+  });
+
+  it('writes Modern plus orange swatch into the hidden appearance input', () => {
+    document.body.innerHTML = createAppearancePanelMarkup();
+
+    initAppearanceTab();
+
+    document.querySelector<HTMLButtonElement>('[data-appearance-look="modern"]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-brand-hex="#E07A2F"]')?.click();
+
+    const parsed = parseAppearanceInput(
+      document.querySelector<HTMLInputElement>('#zippio-appearance-input')!,
+    );
+
+    expect(parsed?.theme).toBe('modern');
+    expect(parsed?.brandColor).toBe('#E07A2F');
+    expect(parsed?.buttons.normal.backgroundColor).toBe('#E07A2F');
+    expect(parsed?.buttons.hover.backgroundColor).toBe('#B86427');
+    expect(parsed?.fields.borderColor).toBe('#E07A2F');
   });
 });
