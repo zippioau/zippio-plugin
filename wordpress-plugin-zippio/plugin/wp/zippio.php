@@ -79,6 +79,16 @@ if (!defined('ZIPPIO_FS_SLUG')) {
   );
 }
 
+if (!defined('ZIPPIO_FS_WP_ORG_GATEKEEPER')) {
+  $zippio_fs_wp_org_gatekeeper = getenv('ZIPPIO_FS_WP_ORG_GATEKEEPER');
+  define(
+    'ZIPPIO_FS_WP_ORG_GATEKEEPER',
+    ($zippio_fs_wp_org_gatekeeper !== false && $zippio_fs_wp_org_gatekeeper !== '')
+      ? $zippio_fs_wp_org_gatekeeper
+      : $zippio_fs_defaults['wp_org_gatekeeper'],
+  );
+}
+
 if (!defined('ZIPPIO_FS_SECRET_KEY')) {
   $zippio_fs_secret_key = getenv('ZIPPIO_FS_SECRET_KEY');
   define(
@@ -222,6 +232,7 @@ if (!function_exists('zippio_fs')) {
           'public_key' => ZIPPIO_FS_PUBLIC_KEY,
           'is_premium' => true,
           'is_premium_only' => true,
+          'has_addons' => false,
           'has_paid_plans' => true,
           'has_premium_version' => true,
           'is_org_compliant' => false,
@@ -240,6 +251,10 @@ if (!function_exists('zippio_fs')) {
           ],
           'trial' => zippio_freemius_product_defaults()['trial'],
         ];
+
+        if (ZIPPIO_FS_WP_ORG_GATEKEEPER !== '') {
+          $fs_config['wp_org_gatekeeper'] = ZIPPIO_FS_WP_ORG_GATEKEEPER;
+        }
 
         if (defined('WP_FS__DEV_MODE') && WP_FS__DEV_MODE && ZIPPIO_FS_SECRET_KEY !== '') {
           $fs_config['secret_key'] = ZIPPIO_FS_SECRET_KEY;

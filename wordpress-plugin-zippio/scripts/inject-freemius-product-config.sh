@@ -25,9 +25,16 @@ get_env_var() {
   fi
 
   value=$(printf '%s' "$line" \
-    | sed -E "s/^[[:space:]]*${var_name}[[:space:]]*=[[:space:]]*//" \
-    | sed -E 's/[[:space:]]+#.*$//' \
-    | sed -E 's/^["'"'"']//; s/["'"'"']$//')
+    | sed -E "s/^[[:space:]]*${var_name}[[:space:]]*=[[:space:]]*//")
+
+  case "$value" in
+    \"*\"|\'*\')
+      value=$(printf '%s' "$value" | sed -E 's/^["'"'"']//; s/["'"'"']$//')
+      ;;
+    *)
+      value=$(printf '%s' "$value" | sed -E 's/[[:space:]]+#.*$//')
+      ;;
+  esac
 
   printf '%s' "$value"
 }
@@ -35,6 +42,7 @@ get_env_var() {
 fs_id=$(get_env_var ZIPPIO_FS_ID || true)
 fs_public_key=$(get_env_var ZIPPIO_FS_PUBLIC_KEY || true)
 fs_slug=$(get_env_var ZIPPIO_FS_SLUG || true)
+fs_wp_org_gatekeeper=$(get_env_var ZIPPIO_FS_WP_ORG_GATEKEEPER || true)
 
 if [ -z "$fs_id" ] || [ "$fs_id" = "0" ]; then
   fail "ZIPPIO_FS_ID must be set to a non-zero value in $ENV_FILE before building a release ZIP."
@@ -62,6 +70,14 @@ if [ -z "$fs_slug" ]; then
   fs_slug=zippio
 fi
 
+escape_php_single_quoted_string() {
+  printf '%s' "$1" | sed "s/\\\\/\\\\\\\\/g; s/'/\\\\'/g"
+}
+
+fs_slug_escaped=$(escape_php_single_quoted_string "$fs_slug")
+fs_public_key_escaped=$(escape_php_single_quoted_string "$fs_public_key")
+fs_wp_org_gatekeeper_escaped=$(escape_php_single_quoted_string "$fs_wp_org_gatekeeper")
+
 mkdir -p "$(dirname "$TARGET_FILE")"
 
 cat >"$TARGET_FILE" <<EOF
@@ -79,13 +95,14 @@ if (!function_exists('zippio_freemius_product_defaults')) {
    * The public key is not secret — it is embedded in distributed plugin builds.
    * Override via wp-config.php constants if needed.
    *
-   * @return array{id: int, public_key: string, slug: string, trial: array{days: int, is_require_payment: bool}}
+   * @return array{id: int, public_key: string, slug: string, wp_org_gatekeeper: string, trial: array{days: int, is_require_payment: bool}}
    */
   function zippio_freemius_product_defaults(): array {
     return [
       'id' => ${fs_id},
-      'public_key' => '${fs_public_key}',
-      'slug' => '${fs_slug}',
+      'public_key' => '${fs_public_key_escaped}',
+      'slug' => '${fs_slug_escaped}',
+      'wp_org_gatekeeper' => '${fs_wp_org_gatekeeper_escaped}',
       'trial' => [
         'days' => 7,
         'is_require_payment' => true,

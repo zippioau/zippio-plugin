@@ -220,7 +220,9 @@ final class FreemiusBootstrapTest extends TestCase {
     $this->assertTrue($config['is_premium_only']);
     $this->assertTrue($config['has_paid_plans']);
     $this->assertTrue($config['has_premium_version']);
+    $this->assertFalse($config['has_addons']);
     $this->assertFalse($config['is_org_compliant']);
+    $this->assertArrayNotHasKey('wp_org_gatekeeper', $config);
     $this->assertSame('zippio', $config['menu']['slug']);
     $this->assertSame('admin.php?page=zippio', $config['menu']['first-path']);
     $this->assertTrue($config['menu']['account']);
@@ -232,6 +234,26 @@ final class FreemiusBootstrapTest extends TestCase {
     $this->assertSame(7, $config['trial']['days']);
     $this->assertTrue($config['trial']['is_require_payment']);
     $this->assertArrayNotHasKey('secret_key', $config);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_fs_dynamic_init_includes_wp_org_gatekeeper_from_product_defaults(): void {
+    zippio_test_load_main_plugin_file(
+      [
+        'ZIPPIO_FS_ID' => '54321',
+        'ZIPPIO_FS_PUBLIC_KEY' => 'pk_test_key',
+      ],
+      [
+        'ZIPPIO_FS_WP_ORG_GATEKEEPER' => 'gate#keeper$test',
+      ],
+    );
+
+    $config = zippio_test_get_fs_config();
+
+    $this->assertSame('gate#keeper$test', $config['wp_org_gatekeeper']);
   }
 
   /**
