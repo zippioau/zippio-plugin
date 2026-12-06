@@ -1,8 +1,8 @@
-# Repository documentation
+# Documentation
 
-Product and application documentation for this monorepo.
+Product map for this monorepo. Guides and changelogs live in each application's `docs/` tree.
 
 | Application | `docs/` |
 |-------------|---------|
-| Proxy API | [`proxy-zippio/docs/`](../proxy-zippio/docs/) |
-| WordPress plugin | [`wordpress-plugin-zippio/docs/`](../wordpress-plugin-zippio/docs/) |
+| Zippio Proxy | [`proxy-zippio/docs/`](../proxy-zippio/docs/) |
+| Zippio WordPress plugin | [`wordpress-plugin-zippio/docs/`](../wordpress-plugin-zippio/docs/) |

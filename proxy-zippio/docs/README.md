@@ -1,6 +1,6 @@
-# Proxy API
+# Zippio Proxy
 
-Application documentation for the Proxy API.
+Application documentation for the Zippio Proxy admin app and API.
 
 ## Contents
 

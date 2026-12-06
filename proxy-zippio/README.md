@@ -31,7 +31,9 @@ Open the app:
 | API | http://api.localhost:8200 |
 | phpMyAdmin | http://127.0.0.1:8201 |
 
-After seeding, a local superadmin is available (see `api/database/seeders/AdminUserSeeder.php`) — change credentials outside local dev.
+The SPA calls same-origin `/api`. Frontend nginx proxies that prefix to Laravel, so `.env.example` sets `APP_URL=http://localhost:8200`. That host is what ServiceM8 must redirect to locally (`{APP_URL}/api/external/servicem8/oauth/callback`). `http://api.localhost:8200` is a direct Traefik route to the API and is not the default `APP_URL`.
+
+After seeding, a local superadmin is available (see `api/database/seeders/AdminUserSeeder.php`) — change credentials outside local dev. `make init` runs `DatabaseSeeder` and then `DemoSeeder`.
 
 ## Development commands
 

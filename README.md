@@ -6,11 +6,13 @@ Monorepo for the Zippio product platform.
 
 | Directory | Description |
 |-----------|-------------|
-| [`proxy-zippio/`](proxy-zippio/) | Laravel API gateway and Vue admin SPA |
-| [`wordpress-plugin-zippio/`](wordpress-plugin-zippio/) | WordPress plugin |
+| [`proxy-zippio/`](proxy-zippio/) | Laravel API gateway and Vue admin SPA for Google API configuration, Google Cloud billing monitoring, a secure Google Places proxy, and a ServiceM8 OAuth hub |
+| [`wordpress-plugin-zippio/`](wordpress-plugin-zippio/) | WordPress plugin for building custom forms that deliver submissions to email and CRM systems |
 
-Each app has its own Docker/Makefile workflow. Start from the app README.
+Each application has its own Docker and Make workflow. Run it from that application's directory, starting from its README.
 
-| Docs | Purpose |
+## Documentation
+
+| Path | Purpose |
 |------|---------|
-| [`docs/`](docs/) | Application documentation |
+| [`docs/`](docs/) | Product map linking to each application's documentation |

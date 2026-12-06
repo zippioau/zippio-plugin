@@ -1,6 +1,6 @@
-# WordPress plugin
+# Zippio WordPress plugin
 
-Application documentation for the WordPress plugin.
+Application documentation for the Zippio WordPress plugin.
 
 ## Contents
 

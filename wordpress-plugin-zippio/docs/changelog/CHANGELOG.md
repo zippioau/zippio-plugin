@@ -1,0 +1,37 @@
+# Changelog
+
+Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.6).
+
+## 1.0.6
+
+- ServiceM8 appointment booking: public calendar, minimum-notice and closed-slot rules, slot holds with overlap checks against diary blocking intervals, and automatic hold release when jobs complete.
+- Form appearance: expanded preset themes, brand color and “Match my website” palette chips, Styles tab refinements, and copying setup-wizard appearance into global defaults.
+- Optional paid professional-install checkout link on the setup wizard, ServiceM8 connection errors, and admin notices (baked into the Freemius release ZIP when configured).
+- ServiceM8 integration is OAuth 2 only; legacy API key storage and related migrations removed.
+- Setup wizard reports platform version failures when WordPress, PHP, or other minimums are not met.
+- Freemius WordPress.org compliance gatekeeper included in release builds.
+
+## 1.0.5
+
+- Freemius trial aligned with product dashboard: 7 days with payment method required at signup (`is_require_payment`).
+- Vendored Freemius WordPress SDK 2.13.5 (no integration changes).
+
+## 1.0.4
+
+- Bake production ServiceM8 OAuth and Google Places proxy URLs into the Freemius release ZIP so customer sites work without wp-config secrets.
+- Authenticate outbound proxy requests with Freemius install credentials instead of shared HMAC or API keys in the distributed package.
+- Send Google Places (New) session tokens on autocomplete and place-details requests so billing groups as one session.
+- Setup wizard can create a published "Get a Quote" page containing your form shortcode.
+- Author contact URI and expanded plugin readme for release metadata.
+
+## 1.0.3
+
+- Zippio product rebrand (plugin slugs, text domain, shortcode).
+- Eleven-step activation setup wizard; form appearance customization with presets and live preview.
+- ServiceM8 OAuth 2 connect flow via hosted proxy; async form submission with delivery job queue and retries.
+- Server-side address autocomplete proxy (no browser-exposed API keys).
+- Freemius licensing, copy-shortcode controls, and form editor UX improvements.
+
+## Upgrade notice (1.0.4)
+
+Recommended for all sites: proxy integrations work from the Freemius ZIP alone with an active license. Deploy Zippio Proxy 1.0.4 before or with this plugin release.

@@ -1,4 +1,4 @@
-# Zippio Wordpress Plugin
+# Zippio WordPress Plugin
 
 A WordPress plugin for building custom forms that deliver submissions to email and CRM systems. Includes a form editor, a modern frontend form renderer, and integrations with ServiceM8, SMTP email, address autocomplete, and reCAPTCHA.
 
@@ -27,7 +27,7 @@ A WordPress plugin for building custom forms that deliver submissions to email a
 ## Project structure
 
 ```
-zippio/
+wordpress-plugin-zippio/
 ├── plugin/
 │   ├── wp/          # WordPress plugin (PHP hooks, repositories, integrations)
 │   ├── admin/       # Admin form builder (Vite + TypeScript)
@@ -51,14 +51,11 @@ zippio/
 
 ### Setup
 
+From this application directory:
+
 ```bash
-# 1. Clone and configure environment
-git clone <repo-url> zippio && cd zippio
 cp .env.example .env
-
-# 2. Edit .env with real values (passwords, API keys, encryption key)
-
-# 3. Bootstrap everything: Docker, WordPress, dependencies
+# Edit .env with real values (passwords, API keys, encryption key)
 make init
 ```
 
@@ -80,17 +77,17 @@ The WordPress admin password defaults to `WORDPRESS_ADMIN_PASSWORD` in `.env`. I
 make up              # Start Docker services
 make down            # Stop services
 make restart         # Restart stack
-make update-deps     # Update Node/Composer deps and restart
+make update-deps     # Update frontend npm deps and restart (no Composer packages)
 make plugin-wp-zip   # Build release ZIP (dist/zippio-<version>.zip)
 ```
 
 ## Development
 
-All commands (Node, PHP, WP-CLI) run inside Docker containers — not on the host.
+Frontend npm scripts and WP-CLI run inside Docker. PHPUnit (`make plugin-wp-test`), schema codegen (`make plugin-schema-codegen`), and PHPCS (`make phpcs`) run on the host. `make lint` runs ESLint inside Docker.
 
 ### Frontend assets
 
-In development (`WORDPRESS_ENV=development`), the plugin loads scripts from the Vite dev servers on ports 8002 (admin) and 8003 (public) when `ZIPPIO_DEV_ASSETS=true` (the docker-compose default). After `make plugin-assets-build`, compiled assets take precedence unless the dev override is enabled. For production builds:
+`ZIPPIO_DEV_ASSETS=true` (the docker-compose default) loads scripts from the Vite dev servers on ports 8002 (admin) and 8003 (public) even after a production asset build. With that flag off, `make plugin-assets-build` selects the compiled `manifest.json`; if no manifest exists, `WORDPRESS_ENV=development` uses Vite. For production builds:
 
 ```bash
 make plugin-assets-build   # Build admin + public assets into plugin/wp/assets/
