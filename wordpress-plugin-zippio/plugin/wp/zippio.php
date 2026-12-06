@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Zippio
  * Description:       A plugin to create forms that send data to email and CRM systems
- * Version:           1.0.5
+ * Version:           1.0.6
  * Requires at least: 6.7.2
  * Tested up to:      7.1
  * Requires PHP:      8.2
@@ -19,7 +19,7 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 if (!defined('ZIPPIO_VERSION')) {
-  define('ZIPPIO_VERSION', '1.0.5');
+  define('ZIPPIO_VERSION', '1.0.6');
 }
 if (!defined('ZIPPIO_MIN_WORDPRESS_VERSION')) {
   define('ZIPPIO_MIN_WORDPRESS_VERSION', '6.7.2');
