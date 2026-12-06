@@ -3,11 +3,14 @@
 use App\Http\Middleware\AlertExternalProxyFailures;
 use App\Models\ProxyAlertSetting;
 use App\Notifications\ProxyErrorAlertNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\HttpFoundation\Response;
+
+uses(RefreshDatabase::class);
 
 describe('AlertExternalProxyFailures middleware', function () {
   beforeEach(function () {
