@@ -526,8 +526,4 @@ class Zippio {
   }
 }
 
-if (defined('WP_CLI') && WP_CLI) {
-  require_once ZIPPIO_PLUGIN_DIR.'includes/cli.php';
-}
-
 new Zippio();

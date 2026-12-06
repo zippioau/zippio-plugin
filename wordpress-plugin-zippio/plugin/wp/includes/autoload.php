@@ -47,7 +47,6 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_Proxy_Install_Auth' => 'class-proxy-install-auth.php',
       'Zippio_Rate_Limiter' => 'class-rate-limiter.php',
       'Zippio_Secrets' => 'class-secrets.php',
-      'Zippio_Seeder' => 'class-seeder.php',
       'Zippio_ServiceM8_Admin_Ajax' => 'class-servicem8-admin-ajax.php',
       'Zippio_ServiceM8_Admin_Notices' => 'class-servicem8-admin-notices.php',
       'Zippio_ServiceM8_Api_Client' => 'integrations/servicem8/class-servicem8-api-client.php',

@@ -58,7 +58,7 @@ cp .env.example .env
 
 # 2. Edit .env with real values (passwords, API keys, encryption key)
 
-# 3. Bootstrap everything: Docker, WordPress, dependencies, demo data
+# 3. Bootstrap everything: Docker, WordPress, dependencies
 make init
 ```
 
@@ -72,7 +72,7 @@ After `make init`, the site is available at:
 | Admin Vite dev server | http://localhost:8002 |
 | Public Vite dev server | http://localhost:8003 |
 
-The WordPress admin password defaults to `WORDPRESS_ADMIN_PASSWORD` in `.env`. If unset, a random password is printed during first install. A demo form and plugin settings are seeded automatically when `WORDPRESS_ENV=development`.
+The WordPress admin password defaults to `WORDPRESS_ADMIN_PASSWORD` in `.env`. If unset, a random password is printed during first install.
 
 ### Day-to-day commands
 
@@ -80,7 +80,6 @@ The WordPress admin password defaults to `WORDPRESS_ADMIN_PASSWORD` in `.env`. I
 make up              # Start Docker services
 make down            # Stop services
 make restart         # Restart stack
-make seed            # Re-run development seeder (demo form + settings)
 make update-deps     # Update Node/Composer deps and restart
 make plugin-wp-zip   # Build release ZIP (dist/zippio-<version>.zip)
 ```
@@ -118,7 +117,6 @@ make plugin-schema-codegen
 ### WP-CLI
 
 ```bash
-docker compose run --rm wordpress-cli wp zippio seed
 docker compose run --rm wordpress-cli wp plugin list
 ```
 
@@ -152,7 +150,6 @@ Copy `.env.example` to `.env` and set passwords, API keys, and other settings. S
 | `ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL` | ServiceM8 OAuth proxy base URL (server-side only; OAuth app credentials live on the proxy) |
 | `ZIPPIO_PLACES_PROXY_URL` | Address autocomplete proxy base URL (server-side only) |
 | `GOOGLE_RECAPTCHA_SECRET_KEY` | reCAPTCHA secret key |
-| `PLACES_COUNTRY` (optional) | Default country for address autocomplete demo settings when seeding |
 
 Non-secret settings (database host/name, mailer host, Freemius public product ID/key, debug flags) are also in `.env`.
 

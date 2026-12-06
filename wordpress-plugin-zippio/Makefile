@@ -1,7 +1,7 @@
 export COMPOSE_PROJECT_NAME ?= zippio
 COMPOSE := docker-compose
 
-.PHONY: init init-ci up down restart update-deps seed \
+.PHONY: init init-ci up down restart update-deps \
 	docker-up docker-down docker-down-clear docker-remove docker-pull docker-build \
 	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-gate-test plugin-wp-zip plugin-wp-verify-release-assets \
 	plugin-schema-codegen \
@@ -12,16 +12,13 @@ COMPOSE := docker-compose
 	lint phpcs eslint eslint-docker plugin-wp-check-metadata ci ci-gate \
 	wordpress-clear wordpress-init wordpress-install wordpress-fix-permissions
 
-seed:
-	docker compose run --rm wordpress-cli wp zippio seed
-
 init: init-ci
 init-ci: docker-down-clear \
 	wordpress-clear \
 	docker-pull docker-build \
 	plugin-wp-init plugin-admin-init plugin-public-init \
 	docker-up \
-	wordpress-init seed \
+	wordpress-init \
 	wordpress-fix-permissions
 up: docker-up
 down: docker-down

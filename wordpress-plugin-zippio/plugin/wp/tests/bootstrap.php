@@ -74,7 +74,6 @@ require_once $plugin_root.'/includes/class-email-handler.php';
 require_once $plugin_root.'/includes/class-customer-email-handler.php';
 require_once $plugin_root.'/includes/class-form-handler.php';
 require_once $plugin_root.'/includes/class-asset-loader.php';
-require_once $plugin_root.'/includes/class-seeder.php';
 require_once $plugin_root.'/includes/class-setup-wizard.php';
 
 require_once __DIR__.'/TestCase.php';
