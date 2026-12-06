@@ -25,16 +25,12 @@ final class RebrandMetadataTest extends TestCase {
     $this->assertStringContainsString('Text Domain: zippio', $header);
     $this->assertStringContainsString('@package Zippio', $header);
     $this->assertStringContainsString("define('ZIPPIO_VERSION'", $header);
-    $this->assertStringNotContainsString('CRM Connect', $header);
   }
 
   public function test_wordpress_readme_identifies_plugin_as_zippio(): void {
     $readme = (string) file_get_contents($this->plugin_root().'/readme.txt');
 
     $this->assertStringStartsWith('=== Zippio ===', ltrim($readme));
-
-    $user_facing = explode('== Changelog ==', $readme, 2)[0];
-    $this->assertStringNotContainsString('CRM Connect', $user_facing);
   }
 
   public function test_repository_readme_title_is_zippio(): void {

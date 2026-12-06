@@ -37,7 +37,7 @@ Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-s
 * Author contact URI and expanded plugin readme for release metadata.
 
 = 1.0.3 =
-* Zippio product rebrand (plugin slugs, text domain, shortcode, and database migration from legacy CRM Connect identifiers).
+* Zippio product rebrand (plugin slugs, text domain, shortcode).
 * Eleven-step activation setup wizard; form appearance customization with presets and live preview.
 * ServiceM8 OAuth 2 connect flow via hosted proxy; async form submission with delivery job queue and retries.
 * Server-side address autocomplete proxy (no browser-exposed API keys).
