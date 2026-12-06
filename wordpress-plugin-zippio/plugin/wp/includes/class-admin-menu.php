@@ -34,6 +34,7 @@ class Zippio_Admin_Menu {
       Zippio_Admin_Access::PAGE_NEW_FORM => 'render_new_form_page',
       Zippio_Admin_Access::PAGE_EDIT_FORM => 'render_edit_form_page',
       Zippio_Admin_Access::PAGE_SETTINGS => 'render_settings_page',
+      Zippio_Admin_Access::PAGE_DELIVERY_FAILURES => 'render_delivery_failures_page',
       Zippio_Admin_Access::PAGE_SETUP_WIZARD => 'render_setup_wizard_page',
     ];
 
@@ -97,6 +98,15 @@ class Zippio_Admin_Menu {
       'manage_options',
       Zippio_Admin_Access::PAGE_SETTINGS,
       [$this, 'render_settings_page'],
+    );
+
+    add_submenu_page(
+      Zippio_Admin_Access::PAGE_FORMS,
+      __('Failed deliveries', 'zippio'),
+      __('Failed deliveries', 'zippio'),
+      'manage_options',
+      Zippio_Admin_Access::PAGE_DELIVERY_FAILURES,
+      [$this, 'render_delivery_failures_page'],
     );
 
     add_submenu_page(
@@ -170,6 +180,10 @@ class Zippio_Admin_Menu {
     $form = (object) $form_row;
 
     include ZIPPIO_PLUGIN_DIR.'admin/form-editor.php';
+  }
+
+  public function render_delivery_failures_page(): void {
+    (new Zippio_Submission_Delivery_Admin())->render_page();
   }
 
   public function render_settings_page(): void {

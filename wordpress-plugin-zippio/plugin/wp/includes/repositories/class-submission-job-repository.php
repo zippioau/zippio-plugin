@@ -126,6 +126,29 @@ class Zippio_Submission_Job_Repository {
   }
 
   /**
+   * @return array<int, array<string, mixed>>
+   */
+  public function find_by_status(string $status, int $limit = 50, int $offset = 0): array {
+    global $wpdb;
+
+    $limit = max(1, min($limit, 200));
+    $offset = max(0, $offset);
+
+    $table = $this->get_table();
+    $rows = $wpdb->get_results(
+      $wpdb->prepare(
+        "SELECT * FROM $table WHERE status = %s ORDER BY updated_at DESC, id DESC LIMIT %d OFFSET %d",
+        $status,
+        $limit,
+        $offset
+      ),
+      ARRAY_A
+    );
+
+    return is_array($rows) ? $rows : [];
+  }
+
+  /**
    * @param array<string, mixed> $fields
    */
   public function update_by_job_id(string $job_id, array $fields): bool {

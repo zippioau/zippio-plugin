@@ -70,11 +70,12 @@ final class AdminMenuRegisterSubmenusTest extends TestCase {
     $menu->register_submenus();
 
     $submenu_slugs = array_column($GLOBALS['submenu'][$parent_slug] ?? [], 2);
-    $this->assertCount(5, $submenu_slugs);
+    $this->assertCount(6, $submenu_slugs);
     $this->assertContains(\Zippio_Admin_Access::PAGE_FORMS, $submenu_slugs);
     $this->assertContains(\Zippio_Admin_Access::PAGE_NEW_FORM, $submenu_slugs);
     $this->assertContains(\Zippio_Admin_Access::PAGE_EDIT_FORM, $submenu_slugs);
     $this->assertContains(\Zippio_Admin_Access::PAGE_SETTINGS, $submenu_slugs);
+    $this->assertContains(\Zippio_Admin_Access::PAGE_DELIVERY_FAILURES, $submenu_slugs);
     $this->assertContains(\Zippio_Admin_Access::PAGE_SETUP_WIZARD, $submenu_slugs);
 
     $edit_hook = get_plugin_page_hookname(

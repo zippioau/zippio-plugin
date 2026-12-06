@@ -11,6 +11,7 @@ $settings_license_only = $settings_license_only ?? false;
   <?php if (!$settings_license_only): ?>
     <?php zippio_render_license_notice(); ?>
     <?php zippio_render_servicem8_notice(); ?>
+    <?php zippio_render_submission_delivery_notice(); ?>
   <?php endif; ?>
 
   <?php if ($settings_license_only): ?>

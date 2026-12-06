@@ -26,6 +26,7 @@ if (isset($_GET['delete_error']) && $_GET['delete_error'] === '1') {
   <?php zippio_render_license_notice(); ?>
   <?php zippio_render_setup_wizard_resume_notice(); ?>
   <?php zippio_render_servicem8_notice(); ?>
+  <?php zippio_render_submission_delivery_notice(); ?>
 
   <table class="wp-list-table widefat fixed striped">
     <thead>

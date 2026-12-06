@@ -46,6 +46,7 @@ $servicem8_fields_disabled = $servicem8_premium_available ? '' : 'disabled';
 
   <?php zippio_render_license_notice(); ?>
   <?php zippio_render_servicem8_notice(); ?>
+  <?php zippio_render_submission_delivery_notice(); ?>
 
   <?php if ($showEmailWarning): ?>
     <div class="notice notice-warning" style="margin-bottom: 20px;">

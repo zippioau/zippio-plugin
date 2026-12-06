@@ -59,6 +59,19 @@ final class SubmissionJobRepositoryTest extends TestCase {
     $this->assertSame(2, $this->repository->count_by_status(Zippio_Submission_Job_Repository::STATUS_PENDING));
   }
 
+  public function test_find_by_status_returns_only_matching_rows(): void {
+    $this->repository->create('dead-1', Zippio_Submission_Job_Repository::TYPE_EMAIL_ADMIN, 1, [], 3, '2026-08-23 10:00:00');
+    $this->repository->create('pending-1', Zippio_Submission_Job_Repository::TYPE_EMAIL_ADMIN, 1, [], 3, '2026-08-23 10:00:00');
+    $this->repository->update_by_job_id('dead-1', [
+      'status' => Zippio_Submission_Job_Repository::STATUS_DEAD_LETTER,
+    ]);
+
+    $dead = $this->repository->find_by_status(Zippio_Submission_Job_Repository::STATUS_DEAD_LETTER);
+
+    $this->assertCount(1, $dead);
+    $this->assertSame('dead-1', $dead[0]['job_id']);
+  }
+
   public function test_update_by_job_id_changes_allowed_fields(): void {
     $this->repository->create('job-update', Zippio_Submission_Job_Repository::TYPE_SERVICEM8, 1, [], 3, '2026-08-23 10:00:00');
 

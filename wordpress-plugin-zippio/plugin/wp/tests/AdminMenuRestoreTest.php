@@ -72,7 +72,7 @@ final class AdminMenuRestoreTest extends TestCase {
     $menu->register_submenus();
 
     $parent_slug = \Zippio_Admin_Access::PAGE_FORMS;
-    $this->assertCount(5, $GLOBALS['submenu'][$parent_slug] ?? []);
+    $this->assertCount(6, $GLOBALS['submenu'][$parent_slug] ?? []);
 
     // Freemius override_menu_item() clears all submenu entries.
     $GLOBALS['submenu'][$parent_slug] = [];
@@ -84,6 +84,7 @@ final class AdminMenuRestoreTest extends TestCase {
     $this->assertContains(\Zippio_Admin_Access::PAGE_NEW_FORM, $submenu_slugs);
     $this->assertContains(\Zippio_Admin_Access::PAGE_EDIT_FORM, $submenu_slugs);
     $this->assertContains(\Zippio_Admin_Access::PAGE_SETTINGS, $submenu_slugs);
+    $this->assertContains(\Zippio_Admin_Access::PAGE_DELIVERY_FAILURES, $submenu_slugs);
     $this->assertContains(\Zippio_Admin_Access::PAGE_SETUP_WIZARD, $submenu_slugs);
   }
 

@@ -139,6 +139,77 @@ function zippio_admin_pages_with_inline_servicem8_notice(): array {
 }
 
 /**
+ * Zippio admin pages that render failed-delivery notices inside page content.
+ *
+ * @return list<string>
+ */
+function zippio_admin_pages_with_inline_submission_delivery_notice(): array {
+  $pages = zippio_admin_pages_with_inline_license_notice();
+  $pages[] = Zippio_Admin_Access::PAGE_DELIVERY_FAILURES;
+
+  return $pages;
+}
+
+/**
+ * Admin URL for the failed submission delivery screen.
+ */
+function zippio_submission_delivery_failures_url(): string {
+  return admin_url('admin.php?page='.Zippio_Admin_Access::PAGE_DELIVERY_FAILURES);
+}
+
+/**
+ * Count of submission jobs that exhausted retries.
+ */
+function zippio_submission_dead_letter_count(): int {
+  return Zippio_Submission_Queue::get_dead_letter_count();
+}
+
+/**
+ * User-facing label for a queued submission job type.
+ */
+function zippio_submission_job_type_label(string $type): string {
+  return match ($type) {
+    Zippio_Submission_Job_Repository::TYPE_EMAIL_ADMIN => __('Admin notification email', 'zippio'),
+    Zippio_Submission_Job_Repository::TYPE_EMAIL_CUSTOMER => __('Customer email', 'zippio'),
+    Zippio_Submission_Job_Repository::TYPE_SERVICEM8 => __('ServiceM8 sync', 'zippio'),
+    default => __('Delivery', 'zippio'),
+  };
+}
+
+/**
+ * Render a warning when queued emails or CRM syncs failed after all retries.
+ */
+function zippio_render_submission_delivery_notice(): void {
+  if (!current_user_can('manage_options')) {
+    return;
+  }
+
+  $failed_count = zippio_submission_dead_letter_count();
+  if ($failed_count <= 0) {
+    return;
+  }
+
+  $failures_url = zippio_submission_delivery_failures_url();
+
+  echo '<div class="notice notice-error"><p>';
+  echo esc_html(
+    sprintf(
+      /* translators: %d: number of failed delivery jobs */
+      _n(
+        '%d form submission could not be delivered after multiple attempts.',
+        '%d form submissions could not be delivered after multiple attempts.',
+        $failed_count,
+        'zippio',
+      ),
+      $failed_count,
+    ),
+  );
+  echo ' ';
+  echo '<a href="'.esc_url($failures_url).'">'.esc_html__('Review failed deliveries', 'zippio').'</a>';
+  echo '</p></div>';
+}
+
+/**
  * Settings URL for the ServiceM8 (CRM) tab.
  */
 function zippio_servicem8_settings_url(): string {

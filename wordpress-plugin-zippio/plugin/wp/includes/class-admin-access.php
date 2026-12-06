@@ -11,6 +11,8 @@ class Zippio_Admin_Access {
   public const PAGE_EDIT_FORM = 'zippio-edit';
   public const PAGE_SETTINGS = 'zippio-settings';
 
+  public const PAGE_DELIVERY_FAILURES = 'zippio-delivery-failures';
+
   /** Hidden admin page; must match Zippio_Setup_Wizard_Constants::ADMIN_PAGE_SLUG. */
   public const PAGE_SETUP_WIZARD = Zippio_Setup_Wizard_Constants::ADMIN_PAGE_SLUG;
 

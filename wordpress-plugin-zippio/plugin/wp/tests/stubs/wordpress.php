@@ -432,6 +432,10 @@ function __($text, $domain = 'default'): string {
   return $text;
 }
 
+function _n(string $single, string $plural, int $number, string $domain = 'default'): string {
+  return $number === 1 ? $single : $plural;
+}
+
 function esc_attr(string $text): string {
   return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
 }
@@ -1876,10 +1880,34 @@ class Zippio_Test_WPDB {
       $rows[] = $output === ARRAY_A ? $row : $row;
     }
 
-    usort(
-      $rows,
-      static fn(array $left, array $right): int => strcmp((string) ($left['next_run_at'] ?? ''), (string) ($right['next_run_at'] ?? '')),
-    );
+    $sort_updated_desc = str_contains($query, 'ORDER BY updated_at DESC');
+    if ($sort_updated_desc) {
+      usort(
+        $rows,
+        static function (array $left, array $right): int {
+          $updated_cmp = strcmp((string) ($right['updated_at'] ?? ''), (string) ($left['updated_at'] ?? ''));
+          if ($updated_cmp !== 0) {
+            return $updated_cmp;
+          }
+
+          return ((int) ($right['id'] ?? 0)) <=> ((int) ($left['id'] ?? 0));
+        },
+      );
+    } else {
+      usort(
+        $rows,
+        static fn(array $left, array $right): int => strcmp((string) ($left['next_run_at'] ?? ''), (string) ($right['next_run_at'] ?? '')),
+      );
+    }
+
+    $offset = 0;
+    if (preg_match('/OFFSET (\d+)/', $query, $offset_match)) {
+      $offset = (int) $offset_match[1];
+    }
+
+    if ($offset > 0) {
+      $rows = array_slice($rows, $offset);
+    }
 
     if (count($rows) > $limit) {
       $rows = array_slice($rows, 0, $limit);

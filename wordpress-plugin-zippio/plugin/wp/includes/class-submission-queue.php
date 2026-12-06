@@ -273,6 +273,69 @@ class Zippio_Submission_Queue {
   }
 
   /**
+   * Move a dead-letter job back to pending and process it immediately.
+   */
+  public static function requeue_dead_letter(string $job_id): bool {
+    if ($job_id === '') {
+      return false;
+    }
+
+    $repository = zippio_submission_job_repository();
+    $row = $repository->find_by_job_id($job_id);
+    if ($row === null) {
+      return false;
+    }
+
+    $status = isset($row['status']) ? (string) $row['status'] : '';
+    if ($status !== Zippio_Submission_Job_Repository::STATUS_DEAD_LETTER) {
+      return false;
+    }
+
+    $now = self::format_datetime(time());
+    if (
+      !$repository->update_by_job_id($job_id, [
+        'status' => Zippio_Submission_Job_Repository::STATUS_PENDING,
+        'attempts' => 0,
+        'next_run_at' => $now,
+        'last_error' => '',
+      ])
+    ) {
+      return false;
+    }
+
+    $fresh = $repository->find_by_job_id($job_id);
+    if ($fresh === null) {
+      return false;
+    }
+
+    self::process_job_row($fresh);
+
+    return true;
+  }
+
+  /**
+   * Requeue every dead-letter job (newest first).
+   */
+  public static function requeue_all_dead_letters(int $limit = 50): int {
+    $repository = zippio_submission_job_repository();
+    $rows = $repository->find_by_status(
+      Zippio_Submission_Job_Repository::STATUS_DEAD_LETTER,
+      max(1, min($limit, 200)),
+      0,
+    );
+
+    $requeued = 0;
+    foreach ($rows as $row) {
+      $job_id = isset($row['job_id']) ? (string) $row['job_id'] : '';
+      if ($job_id !== '' && self::requeue_dead_letter($job_id)) {
+        $requeued++;
+      }
+    }
+
+    return $requeued;
+  }
+
+  /**
    * @param array<string, mixed> $row
    */
   public static function process_job_row(array $row): void {
