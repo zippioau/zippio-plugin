@@ -13,6 +13,7 @@ class Zippio_Field_Types_Schema {
   public const VALID_FIELD_TYPES = [
       'text',
       'email',
+      'phone',
       'textarea',
       'select',
       'address',
@@ -25,6 +26,7 @@ class Zippio_Field_Types_Schema {
   public const VARIABLE_REQUIRED_TYPES = [
       'text',
       'email',
+      'phone',
       'textarea',
       'select',
       'address',
@@ -36,6 +38,7 @@ class Zippio_Field_Types_Schema {
   public const PLACEHOLDER_TYPES = [
       'text',
       'email',
+      'phone',
       'textarea',
       'select',
       'address',
@@ -60,6 +63,13 @@ class Zippio_Field_Types_Schema {
         'variable',
         'placeholder',
         'is_required',
+      ],
+      'phone' => [
+        'label',
+        'variable',
+        'placeholder',
+        'is_required',
+        'phone_country',
       ],
       'textarea' => [
         'label',
@@ -117,6 +127,7 @@ class Zippio_Field_Types_Schema {
     return [
       'text' => 'Text Field',
       'email' => 'Email Field',
+      'phone' => 'Phone Field',
       'textarea' => 'Textarea',
       'select' => 'Select Dropdown',
       'address' => 'Address Field with Autocomplete',

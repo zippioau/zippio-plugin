@@ -238,6 +238,21 @@ describe('buildFieldHtml', () => {
     });
   });
 
+  describe('phone fields', () => {
+    it('renders country select for phone fields', () => {
+      const html = buildFieldHtml(
+        'phone',
+        { variable: 'phone', label: 'Phone', phone_country: 'ru' },
+        1,
+        availableFieldTypes,
+      );
+
+      expect(html).toContain('class="js-field-phone-country');
+      expect(html).toContain('value="ru" selected');
+      expect(html).toContain('Russian Federation');
+    });
+  });
+
   describe('text fields', () => {
     it('does not use the --full group modifier', () => {
       const html = buildFieldHtml(

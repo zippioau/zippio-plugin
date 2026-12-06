@@ -27,6 +27,7 @@ class Zippio_Form_Validator {
       case 'textarea':
       case 'address':
       case 'email':
+      case 'phone':
         $constraints['max_length'] = self::MAX_TEXT_LENGTH;
         break;
       case 'time':
@@ -187,6 +188,17 @@ class Zippio_Form_Validator {
         $sanitized_field['max_files'] = $max_files;
       }
 
+      if (Zippio_Field_Types_Schema::field_has_property($type, 'phone_country')) {
+        $country = isset($field['phone_country']) && is_string($field['phone_country'])
+          ? sanitize_key($field['phone_country'])
+          : '';
+        if ($country === '' || !Zippio_Phone_Countries_Schema::is_valid_country($country)) {
+          $country = Zippio_Phone_Countries_Schema::DEFAULT_COUNTRY;
+        }
+
+        $sanitized_field['phone_country'] = $country;
+      }
+
       $sanitized_fields[] = $sanitized_field;
     }
 
@@ -264,6 +276,10 @@ class Zippio_Form_Validator {
 
         case 'email':
           $result = $this->validate_submission_email($raw_value, $is_required, $label);
+          break;
+
+        case 'phone':
+          $result = $this->validate_submission_text($raw_value, $is_required, $label);
           break;
 
         case 'textarea':

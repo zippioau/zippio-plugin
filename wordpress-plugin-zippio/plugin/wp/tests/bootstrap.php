@@ -33,6 +33,7 @@ require_once $plugin_root.'/includes/helpers.php';
 require_once $plugin_root.'/includes/class-setup-wizard-constants.php';
 require_once $plugin_root.'/includes/class-admin-access.php';
 require_once $plugin_root.'/includes/generated/class-field-types-schema.php';
+require_once $plugin_root.'/includes/generated/class-phone-countries-schema.php';
 require_once $plugin_root.'/includes/class-license.php';
 require_once $plugin_root.'/includes/class-proxy-install-auth.php';
 require_once $plugin_root.'/includes/class-form-validator.php';

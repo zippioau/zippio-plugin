@@ -109,6 +109,42 @@ class FormValidatorTest extends TestCase {
     $this->assertSame('Field 1 requires an options array.', $result['error']);
   }
 
+  public function test_validate_and_sanitize_accepts_phone_field_with_country(): void {
+    $fields = wp_json_encode([
+      [
+        'type' => 'phone',
+        'label' => 'Phone',
+        'variable' => 'phone',
+        'is_required' => true,
+        'phone_country' => 'ru',
+      ],
+    ]);
+
+    $result = $this->validator->validate_and_sanitize($fields);
+
+    $this->assertTrue($result['valid']);
+    $decoded = json_decode($result['fields'], true);
+    $this->assertSame('phone', $decoded[0]['type']);
+    $this->assertSame('ru', $decoded[0]['phone_country']);
+  }
+
+  public function test_validate_and_sanitize_defaults_invalid_phone_country(): void {
+    $fields = wp_json_encode([
+      [
+        'type' => 'phone',
+        'label' => 'Phone',
+        'variable' => 'phone',
+        'phone_country' => 'invalid',
+      ],
+    ]);
+
+    $result = $this->validator->validate_and_sanitize($fields);
+
+    $this->assertTrue($result['valid']);
+    $decoded = json_decode($result['fields'], true);
+    $this->assertSame('au', $decoded[0]['phone_country']);
+  }
+
   public function test_validate_and_sanitize_accepts_file_field_with_variable(): void {
     $fields = wp_json_encode([
       [

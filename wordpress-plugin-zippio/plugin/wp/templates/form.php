@@ -41,6 +41,16 @@ defined('ABSPATH') || exit;
                   echo '</div>';
                   break;
 
+                case 'phone':
+                  $phone_country = Zippio_Phone_Countries_Schema::normalize_country(
+                    isset($field['phone_country']) && is_string($field['phone_country']) ? $field['phone_country'] : null
+                  );
+                  echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="zippio-field__input">';
+                    echo '<input class="zippio-input js-zippio-phone" type="tel" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'" data-phone-country="'.esc_attr($phone_country).'"'.$validation_attrs.' />';
+                  echo '</div>';
+                  break;
+
                 case 'address':
                   echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
                   echo '<div class="zippio-field__input">';

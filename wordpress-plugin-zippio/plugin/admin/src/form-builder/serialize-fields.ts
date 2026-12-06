@@ -96,6 +96,13 @@ export function updateFormFields(fieldsHiddenInput: HTMLInputElement | null): vo
         }
       }
 
+      if (fieldHasProperty(fieldData.type, 'phone_country')) {
+        const phoneCountry = fieldEl.querySelector<HTMLSelectElement>('.js-field-phone-country')?.value ?? '';
+        if (phoneCountry !== '') {
+          fieldData.phone_country = phoneCountry;
+        }
+      }
+
       fieldEl.querySelectorAll<HTMLElement>('.js-option-item').forEach((optionEl) => {
         const optionValue = (optionEl.querySelector<HTMLInputElement>('.js-option-value')?.value || '').trim();
         const noteValue = (optionEl.querySelector<HTMLInputElement>('.js-note-value')?.value || '').trim();

@@ -83,6 +83,7 @@ plugin-wp-freemius-update:
 
 plugin-schema-codegen:
 	node plugin/schema/generate-field-types.mjs
+	node plugin/schema/generate-phone-countries.mjs
 
 # PHPUnit exercises production asset loading; compiled manifests live under plugin/wp/assets/ (gitignored).
 plugin-wp-test-ensure-assets:

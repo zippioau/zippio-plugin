@@ -10,6 +10,10 @@
       "label": "Email Field",
       "properties": ["label", "variable", "placeholder", "is_required"]
     },
+    "phone": {
+      "label": "Phone Field",
+      "properties": ["label", "variable", "placeholder", "is_required", "phone_country"]
+    },
     "textarea": {
       "label": "Textarea",
       "properties": ["label", "variable", "placeholder", "is_required"]
@@ -134,12 +138,18 @@
       "type": "string",
       "required": false,
       "description": "Variable of the paired date field for minimum-notice pairing on forms with two or more date fields."
+    },
+    "phone_country": {
+      "type": "string",
+      "required": false,
+      "description": "ISO-style country key that selects the Inputmask phone format for phone fields."
     }
   },
   "groups": {
     "validFieldTypes": [
       "text",
       "email",
+      "phone",
       "textarea",
       "select",
       "address",
@@ -151,6 +161,7 @@
     "variableRequiredTypes": [
       "text",
       "email",
+      "phone",
       "textarea",
       "select",
       "address",
@@ -161,6 +172,7 @@
     "placeholderTypes": [
       "text",
       "email",
+      "phone",
       "textarea",
       "select",
       "address",
@@ -169,6 +181,7 @@
     ]
   },
   "defaults": {
-    "max_files": 10
+    "max_files": 10,
+    "phone_country": "au"
   }
 }

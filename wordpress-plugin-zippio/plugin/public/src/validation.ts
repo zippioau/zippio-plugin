@@ -1,4 +1,5 @@
 import type { FormControl } from './dom';
+import { isPhoneInputComplete } from './phone-complete';
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -114,6 +115,30 @@ export function validateAddressFieldSelection(field: Element): boolean {
   field.classList.remove('zippio-field--error');
   field.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
   return true;
+}
+
+function validatePhoneFields(form: Element): boolean {
+  let valid = true;
+
+  form.querySelectorAll<HTMLInputElement>('.js-zippio-phone').forEach((input) => {
+    const field = input.closest('.zippio-field');
+    if (!field || !field.classList.contains('zippio-field--required')) {
+      return;
+    }
+
+    const value = input.value.trim();
+    if (value === '' || !isPhoneInputComplete(input)) {
+      valid = false;
+      field.classList.add('zippio-field--error');
+      field.querySelectorAll('.zippio-field__error').forEach((el) => el.remove());
+      field.insertAdjacentHTML(
+        'beforeend',
+        '<div class="zippio-field__error">Please enter a valid phone number.</div>',
+      );
+    }
+  });
+
+  return valid;
 }
 
 function validateAddressFields(form: Element): boolean {
@@ -259,6 +284,10 @@ export function validateForm(form: Element): boolean {
   });
 
   if (!validateAddressFields(form)) {
+    valid = false;
+  }
+
+  if (!validatePhoneFields(form)) {
     valid = false;
   }
 

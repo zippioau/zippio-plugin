@@ -24,6 +24,16 @@ export const fieldTypesSchema = {
         "is_required"
       ]
     },
+    "phone": {
+      "label": "Phone Field",
+      "properties": [
+        "label",
+        "variable",
+        "placeholder",
+        "is_required",
+        "phone_country"
+      ]
+    },
     "textarea": {
       "label": "Textarea",
       "properties": [
@@ -97,6 +107,7 @@ export const fieldTypesSchema = {
     "validFieldTypes": [
       "text",
       "email",
+      "phone",
       "textarea",
       "select",
       "address",
@@ -108,6 +119,7 @@ export const fieldTypesSchema = {
     "variableRequiredTypes": [
       "text",
       "email",
+      "phone",
       "textarea",
       "select",
       "address",
@@ -118,6 +130,7 @@ export const fieldTypesSchema = {
     "placeholderTypes": [
       "text",
       "email",
+      "phone",
       "textarea",
       "select",
       "address",
@@ -126,6 +139,7 @@ export const fieldTypesSchema = {
     ]
   },
   "defaults": {
-    "max_files": 10
+    "max_files": 10,
+    "phone_country": "au"
   }
 } as const;

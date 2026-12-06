@@ -1,5 +1,6 @@
 import { escapeHtml } from '../dom';
 import { DEFAULT_MAX_FILES, fieldHasProperty } from '../field-types';
+import { DEFAULT_PHONE_COUNTRY, PHONE_COUNTRY_CODES, PHONE_COUNTRY_LABELS } from '../generated/phone-countries-schema';
 import type { SavedFieldData } from './types';
 
 export function buildFieldHtml(
@@ -69,6 +70,21 @@ export function buildFieldHtml(
         '<div class="zippio-form-field__group-label">Max Files:</div>' +
         `<input type="number" class="js-field-max-files zippio-form-field__input" min="1" value="${savedData.max_files ?? DEFAULT_MAX_FILES}" />` +
         '</div>';
+    }
+    if (fieldHasProperty(type, 'phone_country')) {
+      const selectedCountry =
+        typeof savedData.phone_country === 'string' && savedData.phone_country !== ''
+          ? savedData.phone_country
+          : DEFAULT_PHONE_COUNTRY;
+      o +=
+        '<div class="zippio-form-field__group">' +
+        '<div class="zippio-form-field__group-label">Country:</div>' +
+        '<select class="js-field-phone-country zippio-form-field__input">';
+      PHONE_COUNTRY_CODES.forEach((countryCode) => {
+        const isSelected = countryCode === selectedCountry ? ' selected' : '';
+        o += `<option value="${escapeHtml(countryCode)}"${isSelected}>${escapeHtml(PHONE_COUNTRY_LABELS[countryCode])}</option>`;
+      });
+      o += '</select></div>';
     }
     o += '</div>';
   }

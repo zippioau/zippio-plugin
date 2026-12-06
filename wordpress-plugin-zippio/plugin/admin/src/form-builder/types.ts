@@ -20,6 +20,7 @@ export interface SavedFieldData {
   date_variable?: string;
   content?: string;
   max_files?: number;
+  phone_country?: string;
 }
 
 declare global {

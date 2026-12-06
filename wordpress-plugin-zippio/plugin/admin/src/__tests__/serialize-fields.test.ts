@@ -69,6 +69,20 @@ describe('updateFormFields', () => {
     });
   });
 
+  describe('phone fields', () => {
+    it('serializes phone_country from the country select', () => {
+      addField('phone', { variable: 'mobile', label: 'Mobile', phone_country: 'gb' }, 1);
+
+      const countrySelect = document.querySelector<HTMLSelectElement>('.js-field-phone-country')!;
+      countrySelect.value = 'us';
+
+      updateFormFields(fieldsHiddenInput);
+
+      const fields = JSON.parse(fieldsHiddenInput.value);
+      expect(fields[0].phone_country).toBe('us');
+    });
+  });
+
   describe('file fields', () => {
     it('serializes max_files from file field input', () => {
       document.body.insertAdjacentHTML(

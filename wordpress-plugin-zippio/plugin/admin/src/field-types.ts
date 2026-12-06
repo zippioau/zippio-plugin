@@ -51,6 +51,7 @@ export interface InputFormField extends BaseFormField {
   minimum_notice_hours?: number;
   date_variable?: string;
   max_files?: number;
+  phone_country?: string;
 }
 
 export type FormField = EditorFormField | InputFormField;

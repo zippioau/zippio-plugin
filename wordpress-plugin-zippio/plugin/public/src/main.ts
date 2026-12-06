@@ -3,6 +3,7 @@ import { AVAILABILITY_ERROR_MESSAGE, initAvailabilityList, isSubmitBlockedByAvai
 import { parseBookingNow } from './booking';
 import { initCustomSelects } from './custom-select';
 import { initDatepickers } from './datepicker';
+import { initPhoneInputs } from './phone-mask';
 import { initPlacesAutocomplete } from './places';
 import { submitForm } from './submission';
 import { clearValidationState, setupValidationClearing, validateForm } from './validation';
@@ -41,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       initCustomSelects(container);
       initDatepickers(container, blockingIntervals);
+      initPhoneInputs(container);
       setupValidationClearing(form);
 
       (container as HTMLElement).style.display = '';

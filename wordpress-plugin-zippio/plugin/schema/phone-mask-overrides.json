@@ -1,0 +1,13 @@
+{
+  "$comment": "Per-country Inputmask patterns (ISO codes). All other countries use defaultMask in generate-phone-countries.mjs.",
+  "AU": { "mask": "+61 9 9999 9999" },
+  "NZ": { "mask": "+64 21 999 9999" },
+  "US": { "mask": "+1 (999) 999-9999" },
+  "CA": { "mask": "+1 (999) 999-9999" },
+  "GB": { "mask": "+44 9999 999999" },
+  "RU": { "mask": "+7 (999) 999-99-99", "pasteNormalize": "ru" },
+  "DE": { "mask": "+49 999 99999999" },
+  "FR": { "mask": "+33 9 99 99 99 99" },
+  "IN": { "mask": "+91 99999 99999" },
+  "SG": { "mask": "+65 9999 9999" }
+}

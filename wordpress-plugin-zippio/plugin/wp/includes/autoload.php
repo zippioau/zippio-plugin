@@ -28,6 +28,7 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_Delivery_Channel' => 'integrations/interface-delivery-channel.php',
       'Zippio_Email_Handler' => 'class-email-handler.php',
       'Zippio_Field_Types_Schema' => 'generated/class-field-types-schema.php',
+      'Zippio_Phone_Countries_Schema' => 'generated/class-phone-countries-schema.php',
       'Zippio_Form_Appearance' => 'class-form-appearance.php',
       'Zippio_Form_Appearance_Brand' => 'class-form-appearance-brand.php',
       'Zippio_Form_Appearance_Palette' => 'class-form-appearance-palette.php',
