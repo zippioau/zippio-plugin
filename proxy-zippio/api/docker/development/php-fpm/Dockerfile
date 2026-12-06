@@ -1,10 +1,10 @@
-FROM php:8.5-fpm-alpine
+FROM php:8.6-fpm-alpine
 
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
 
 RUN apk add mariadb-dev \
   && chmod +x /usr/local/bin/install-php-extensions \
-  && install-php-extensions gd pdo pdo_mysql zip intl
+  && install-php-extensions gd mbstring pdo pdo_mysql zip intl
 
 RUN mv $PHP_INI_DIR/php.ini-development $PHP_INI_DIR/php.ini
 

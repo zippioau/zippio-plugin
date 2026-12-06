@@ -1,10 +1,10 @@
-FROM php:8.5-cli-alpine
+FROM php:8.6-cli-alpine
 
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
 
 RUN apk add mariadb-dev bash coreutils \
   && chmod +x /usr/local/bin/install-php-extensions \
-  && install-php-extensions gd pdo pdo_mysql zip intl
+  && install-php-extensions gd mbstring pdo pdo_mysql zip intl
 
 RUN apk add --no-cache unzip
 
