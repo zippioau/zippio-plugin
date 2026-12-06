@@ -220,6 +220,15 @@
   }
 }
 
+.zippio-setup-wizard__step-notices {
+  min-width: 0;
+  max-width: 100%;
+
+  .notice {
+    margin: 0;
+  }
+}
+
 .zippio-setup-wizard__body {
   display: flex;
   flex-direction: column;

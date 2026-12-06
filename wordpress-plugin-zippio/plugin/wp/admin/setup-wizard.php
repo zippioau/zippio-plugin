@@ -49,6 +49,16 @@ if ($validation_error) {
 $wizard_platform_failures = Zippio_Setup_Wizard::platform_failures();
 $wizard_platform_blocked = $wizard_platform_failures !== [];
 $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
+$wizard_show_step_notice = $validation_error
+  || (isset($_GET['error']) && in_array($_GET['error'], ['1', 'validation'], true))
+  || (isset($_GET['settings-updated']) && $_GET['settings-updated'] === 'true')
+  || (isset($_GET['saved']) && $_GET['saved'] === '1')
+  || (
+    $wizard_step_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_COMPLETION
+    && isset($_GET['created'])
+    && $_GET['created'] === '1'
+    && $wizard_quote_page_links !== null
+  );
 ?>
 <div id="zippio-setup-wizard" class="wrap zippio-setup-wizard">
   <header class="zippio-setup-wizard__header">
@@ -73,6 +83,34 @@ $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
         </form>
       <?php endif; ?>
     </div>
+    <?php if ($wizard_show_step_notice) : ?>
+      <div class="zippio-setup-wizard__step-notices">
+        <?php if ($validation_error) : ?>
+          <div class="notice notice-error inline"><p><?php echo esc_html($validation_error); ?></p></div>
+        <?php elseif (isset($_GET['error']) && $_GET['error'] === '1') : ?>
+          <div class="notice notice-error inline"><p><?php esc_html_e('Error saving form. Please try again.', 'zippio'); ?></p></div>
+        <?php elseif (isset($_GET['error']) && $_GET['error'] === 'validation') : ?>
+          <div class="notice notice-error inline"><p><?php esc_html_e('Form validation failed. Please review your field settings and try again.', 'zippio'); ?></p></div>
+        <?php elseif (isset($_GET['settings-updated']) && $_GET['settings-updated'] === 'true') : ?>
+          <div class="notice notice-success inline"><p><?php esc_html_e('Settings saved.', 'zippio'); ?></p></div>
+        <?php elseif (isset($_GET['saved']) && $_GET['saved'] === '1') : ?>
+          <div class="notice notice-success inline"><p><?php esc_html_e('Form saved.', 'zippio'); ?></p></div>
+        <?php else : ?>
+          <div class="notice notice-success inline">
+            <p>
+              <?php esc_html_e('Your quote page is ready.', 'zippio'); ?>
+              <a href="<?php echo esc_url($wizard_quote_page_links['edit']); ?>">
+                <?php esc_html_e('Edit page', 'zippio'); ?>
+              </a>
+              |
+              <a href="<?php echo esc_url($wizard_quote_page_links['view']); ?>" target="_blank" rel="noopener noreferrer">
+                <?php esc_html_e('View page', 'zippio'); ?>
+              </a>
+            </p>
+          </div>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
     <?php if ($wizard_platform_blocked) : ?>
       <div class="notice notice-error">
         <?php foreach ($wizard_platform_failures as $wizard_platform_failure) : ?>
@@ -223,36 +261,6 @@ $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
       data-zippio-wizard-step-content
       data-zippio-wizard-step-slug="<?php echo esc_attr($wizard_step_slug); ?>"
     >
-      <?php if ($validation_error) : ?>
-        <div class="notice notice-error"><p><?php echo esc_html($validation_error); ?></p></div>
-      <?php elseif (isset($_GET['error']) && $_GET['error'] === '1') : ?>
-        <div class="notice notice-error"><p><?php esc_html_e('Error saving form. Please try again.', 'zippio'); ?></p></div>
-      <?php elseif (isset($_GET['error']) && $_GET['error'] === 'validation') : ?>
-        <div class="notice notice-error"><p><?php esc_html_e('Form validation failed. Please review your field settings and try again.', 'zippio'); ?></p></div>
-      <?php elseif (isset($_GET['settings-updated']) && $_GET['settings-updated'] === 'true') : ?>
-        <div class="notice notice-success"><p><?php esc_html_e('Settings saved.', 'zippio'); ?></p></div>
-      <?php elseif (isset($_GET['saved']) && $_GET['saved'] === '1') : ?>
-        <div class="notice notice-success"><p><?php esc_html_e('Form saved.', 'zippio'); ?></p></div>
-      <?php elseif (
-        $wizard_step_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_COMPLETION
-        && isset($_GET['created'])
-        && $_GET['created'] === '1'
-        && $wizard_quote_page_links !== null
-      ) : ?>
-        <div class="notice notice-success">
-          <p>
-            <?php esc_html_e('Your quote page is ready.', 'zippio'); ?>
-            <a href="<?php echo esc_url($wizard_quote_page_links['edit']); ?>">
-              <?php esc_html_e('Edit page', 'zippio'); ?>
-            </a>
-            |
-            <a href="<?php echo esc_url($wizard_quote_page_links['view']); ?>" target="_blank" rel="noopener noreferrer">
-              <?php esc_html_e('View page', 'zippio'); ?>
-            </a>
-          </p>
-        </div>
-      <?php endif; ?>
-
       <?php if ($wizard_step_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_WELCOME) : ?>
         <div class="zippio-setup-wizard__welcome">
           <p class="zippio-setup-wizard__welcome-lead">
