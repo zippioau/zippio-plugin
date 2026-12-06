@@ -116,6 +116,30 @@ function zippio_sanitize_servicem8_integration(array $data): array {
 }
 
 /**
+ * SVG markup for the Zippio admin menu icon (opaque strokes on a transparent canvas for CSS masking).
+ */
+function zippio_admin_menu_icon_svg(): string {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true">'
+    .'<path d="M38 38 L60 60 L38 82 M62 38 L84 60 L62 82" fill="none" stroke="#000" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'
+    .'</svg>';
+}
+
+/**
+ * Data URI for use as a CSS mask on the admin menu icon (tinted via currentColor like dashicons).
+ */
+function zippio_admin_menu_icon_mask_data_uri(): string {
+  static $url = null;
+
+  if (is_string($url)) {
+    return $url;
+  }
+
+  $url = 'data:image/svg+xml;base64,'.base64_encode(zippio_admin_menu_icon_svg());
+
+  return $url;
+}
+
+/**
  * Zippio admin pages that render the license notice inside the page content.
  *
  * @return list<string>

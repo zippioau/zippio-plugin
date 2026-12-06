@@ -47,6 +47,10 @@ final class RebrandMetadataTest extends TestCase {
       $source,
     );
     $this->assertStringContainsString('Zippio_Admin_Access::PAGE_FORMS', $source);
+    $this->assertStringContainsString("'none'", $source);
+    $this->assertStringContainsString('print_admin_menu_icon_styles', $source);
+    $this->assertStringContainsString('zippio_admin_menu_icon_mask_data_uri()', $source);
+    $this->assertStringNotContainsString('dashicons-share', $source);
   }
 
   public function test_setup_wizard_and_forms_list_use_zippio_user_facing_titles(): void {

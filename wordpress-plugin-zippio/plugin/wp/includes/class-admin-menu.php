@@ -10,6 +10,7 @@ class Zippio_Admin_Menu {
     self::$instance = $this;
 
     add_action('admin_menu', [$this, 'register_menus']);
+    add_action('admin_head', [$this, 'print_admin_menu_icon_styles']);
     add_action('admin_head', [$this, 'hide_edit_form_submenu_item']);
     add_action('admin_head', [$this, 'hide_setup_wizard_submenu_item']);
   }
@@ -56,7 +57,7 @@ class Zippio_Admin_Menu {
       'manage_options',
       Zippio_Admin_Access::PAGE_FORMS,
       [$this, 'render_forms_page'],
-      'dashicons-share',
+      'none',
       30,
     );
 
@@ -117,6 +118,38 @@ class Zippio_Admin_Menu {
       Zippio_Admin_Access::PAGE_SETUP_WIZARD,
       [$this, 'render_setup_wizard_page'],
     );
+  }
+
+  /**
+   * Paint the top-level menu icon via CSS mask so it follows admin menu link colors (like dashicons).
+   */
+  public function print_admin_menu_icon_styles(): void {
+    if (!current_user_can('manage_options')) {
+      return;
+    }
+
+    $menu_id = '#adminmenu #toplevel_page_'.Zippio_Admin_Access::PAGE_FORMS;
+    $mask = esc_attr(zippio_admin_menu_icon_mask_data_uri());
+
+    echo '<style id="zippio-admin-menu-icon">';
+    echo $menu_id.' .wp-menu-image{background:none!important;}';
+    echo $menu_id.' .wp-menu-image br{display:none;}';
+    echo $menu_id.' .wp-menu-image::before{';
+    echo 'content:"";display:block;width:20px;height:20px;margin:0 auto;';
+    echo 'font-size:0;line-height:0;';
+    echo 'background:none;';
+    echo 'background-color:currentColor;';
+    echo '-webkit-mask:url("'.$mask.'") center/contain no-repeat;';
+    echo 'mask:url("'.$mask.'") center/contain no-repeat;';
+    echo 'color:#fff;';
+    echo '}';
+    echo $menu_id.'.wp-has-current-submenu .wp-menu-image::before,';
+    echo $menu_id.'.current .wp-menu-image::before,';
+    echo $menu_id.' a:hover .wp-menu-image::before,';
+    echo $menu_id.' a:focus .wp-menu-image::before{';
+    echo 'color:#fff;';
+    echo '}';
+    echo '</style>';
   }
 
   /**

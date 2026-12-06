@@ -662,4 +662,23 @@ class HelpersTest extends TestCase {
 
     $this->assertStringContainsString('hash_equals', $source);
   }
+
+  public function test_zippio_admin_menu_icon_svg_has_no_brand_background(): void {
+    $svg = zippio_admin_menu_icon_svg();
+
+    $this->assertStringNotContainsString('<rect', $svg);
+    $this->assertStringNotContainsString('#A3E635', $svg);
+    $this->assertStringContainsString('stroke="#000"', $svg);
+    $this->assertStringContainsString('viewBox="0 0 120 120"', $svg);
+  }
+
+  public function test_zippio_admin_menu_icon_mask_data_uri_is_base64_svg(): void {
+    $url = zippio_admin_menu_icon_mask_data_uri();
+
+    $this->assertStringStartsWith('data:image/svg+xml;base64,', $url);
+    $this->assertSame(
+      zippio_admin_menu_icon_svg(),
+      base64_decode(substr($url, strlen('data:image/svg+xml;base64,')))
+    );
+  }
 }
