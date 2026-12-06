@@ -82,3 +82,7 @@ require_once __DIR__.'/support/CrmHandlerSpy.php';
 require_once __DIR__.'/support/ServiceM8ApiClientFake.php';
 
 zippio_test_snapshot_compiled_asset_manifests($plugin_root);
+
+register_shutdown_function(static function () use ($plugin_root): void {
+  zippio_test_restore_compiled_asset_manifests($plugin_root);
+});

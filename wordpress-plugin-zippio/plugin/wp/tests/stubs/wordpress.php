@@ -1179,6 +1179,22 @@ function zippio_test_snapshot_compiled_asset_manifests(string $plugin_dir): void
   }
 }
 
+function zippio_test_write_plugin_asset_file(string $path, string $content): void {
+  file_put_contents($path, $content);
+  @chmod($path, 0644);
+}
+
+function zippio_test_fix_compiled_asset_manifest_permissions(string $plugin_dir): void {
+  $plugin_dir = rtrim($plugin_dir, '/');
+
+  foreach (['admin', 'public'] as $context) {
+    $manifest_path = $plugin_dir.'/assets/'.$context.'/manifest.json';
+    if (is_file($manifest_path)) {
+      @chmod($manifest_path, 0644);
+    }
+  }
+}
+
 function zippio_test_restore_compiled_asset_manifests(?string $plugin_dir = null): void {
   $snapshots = $GLOBALS['zippio_test_compiled_asset_manifest_snapshots'] ?? [];
   if ($snapshots === []) {
@@ -1205,8 +1221,10 @@ function zippio_test_restore_compiled_asset_manifests(?string $plugin_dir = null
       continue;
     }
 
-    file_put_contents($dir.'manifest.json', $content);
+    zippio_test_write_plugin_asset_file($dir.'manifest.json', $content);
   }
+
+  zippio_test_fix_compiled_asset_manifest_permissions($plugin_dir);
 }
 
 function zippio_test_seed_asset_manifest(string $context, bool $with_css = false): void {
@@ -1238,12 +1256,12 @@ function zippio_test_seed_asset_manifest(string $context, bool $with_css = false
       return;
     }
 
-    file_put_contents($css_path, '/* test styles */');
+    zippio_test_write_plugin_asset_file($css_path, '/* test styles */');
     $css_files[] = $css_relative_path;
   }
 
-  file_put_contents($js_path, '/* test bundle */');
-  file_put_contents($manifest_path, wp_json_encode([
+  zippio_test_write_plugin_asset_file($js_path, '/* test bundle */');
+  zippio_test_write_plugin_asset_file($manifest_path, (string) wp_json_encode([
     'src/main.ts' => [
       'file' => $js_relative_path,
       'css' => $css_files,
@@ -1252,7 +1270,9 @@ function zippio_test_seed_asset_manifest(string $context, bool $with_css = false
 }
 
 function zippio_test_reset_asset_manifests(): void {
-  foreach ($GLOBALS['zippio_test_asset_manifest_paths'] ?? [] as $manifest_path) {
+  $snapshots = $GLOBALS['zippio_test_compiled_asset_manifest_snapshots'] ?? [];
+
+  foreach ($GLOBALS['zippio_test_asset_manifest_paths'] ?? [] as $context => $manifest_path) {
     if (!is_string($manifest_path)) {
       continue;
     }
@@ -1268,8 +1288,11 @@ function zippio_test_reset_asset_manifests(): void {
       unlink($css_path);
     }
 
-    if (is_file($manifest_path)) {
-      unlink($manifest_path);
+    $snapshot = is_string($context) ? ($snapshots[$context] ?? null) : null;
+    if (!is_string($snapshot) || $snapshot === '') {
+      if (is_file($manifest_path)) {
+        unlink($manifest_path);
+      }
     }
   }
 

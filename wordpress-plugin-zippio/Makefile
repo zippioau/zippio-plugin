@@ -3,7 +3,7 @@ COMPOSE := docker-compose
 
 .PHONY: init init-ci up down restart update-deps \
 	docker-up docker-down docker-down-clear docker-remove docker-pull docker-build \
-	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-test-ensure-assets plugin-wp-gate-test plugin-wp-zip plugin-wp-verify-release-assets \
+	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-test-ensure-assets plugin-wp-test-post plugin-wp-gate-test plugin-wp-zip plugin-wp-verify-release-assets \
 	plugin-schema-codegen \
 	plugin-admin-init plugin-admin-npm-install plugin-admin-npm-upgrade \
 	plugin-admin-npm-build plugin-admin-npm-build-only plugin-admin-npm-test \
@@ -96,6 +96,12 @@ plugin-wp-test: plugin-schema-codegen plugin-wp-test-ensure-assets
 		curl -LsSf $(PLUGIN_WP_PHPUNIT_URL) -o $(PLUGIN_WP_PHPUNIT_PHAR); \
 	fi
 	$(PLUGIN_WP_PHPUNIT) -c plugin/wp/tests/phpunit.xml.dist
+	@$(MAKE) --no-print-directory plugin-wp-test-post
+
+# PHPUnit stubs rewrite bind-mounted plugin/wp/assets manifests; restore Docker readability.
+plugin-wp-test-post:
+	@chmod a+r plugin/wp/assets/admin/manifest.json plugin/wp/assets/public/manifest.json 2>/dev/null || true
+	@./scripts/fix-bind-mount-permissions.sh
 
 PLUGIN_WP_GATE_PHPUNIT_FILTER ?= SetupWizardPlatform|SetupWizardActions|SetupWizardTest|AdminFormController
 

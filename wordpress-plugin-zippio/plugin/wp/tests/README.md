@@ -15,7 +15,7 @@ From the repository root:
 make plugin-wp-test
 ```
 
-This downloads `tests/bin/phpunit.phar` on first run (if missing), ensures compiled admin/public assets exist (runs `make plugin-assets-build` via Docker when manifests are missing), and executes the suite.
+This downloads `tests/bin/phpunit.phar` on first run (if missing), ensures compiled admin/public assets exist (runs `make plugin-assets-build` via Docker when manifests are missing), and executes the suite. When Docker is running, `plugin-wp-test-post` resets bind-mount permissions so `www-data` can read `plugin/wp/assets/*/manifest.json` after tests (same fix as `make wordpress-fix-permissions`).
 
 ## Run tests manually
 
