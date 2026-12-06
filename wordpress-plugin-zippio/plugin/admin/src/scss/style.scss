@@ -15,8 +15,8 @@
   margin-bottom: 16px !important;
 }
 
-// Form layout
-.zippio-form {
+// Form layout (admin editor pages only — public preview uses `div.zippio-form` inside `.zippio-container`)
+form.zippio-form {
   display: flex;
   flex-direction: column;
   gap: 32px;
