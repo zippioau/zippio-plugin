@@ -52,7 +52,7 @@ describe('MINIMAL_PRESET', () => {
     });
 
     expect(MINIMAL_PRESET.buttons.textTransform).toBe('none');
-    expect(MINIMAL_PRESET.buttons.normal.borderRadius).toBe('4px');
+    expect(MINIMAL_PRESET.buttons.borderRadius).toBe('4px');
     expect(MINIMAL_PRESET.buttons.hover.backgroundColor).toBe('#000000');
     expect(MINIMAL_PRESET.customCss).toBe('');
   });
@@ -79,7 +79,7 @@ describe('getPresetSettings', () => {
     expect(modern.theme).toBe('modern');
     expect(modern.brandColor).toBe('#E07A2F');
     expect(modern.styles.borderRadius).toBe('4px');
-    expect(modern.buttons.normal.borderRadius).toBe('16px');
+    expect(modern.buttons.borderRadius).toBe('16px');
     expect(modern.buttons.normal.backgroundColor).toBe('#E07A2F');
     expect(modern.buttons.hover.backgroundColor).toBe('#B86427');
   });
@@ -101,11 +101,11 @@ describe('getPresetSettings', () => {
       expect(preset.fields.placeholderColor).toBe('#B2B2B2');
     }
 
-    expect(modern.buttons.normal.borderRadius).toBe('16px');
+    expect(modern.buttons.borderRadius).toBe('16px');
     expect(modern.styles.fieldGap).toBe('32px');
     expect(modern.styles.boxShadow).toBe('0 8px 24px rgba(0, 0, 0, 0.08)');
 
-    expect(classic.buttons.normal.borderRadius).toBe('0');
+    expect(classic.buttons.borderRadius).toBe('0');
     expect(classic.fields.borderTop).toBe(false);
     expect(classic.fields.borderRight).toBe(false);
     expect(classic.fields.borderBottom).toBe(true);

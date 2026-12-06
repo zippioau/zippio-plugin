@@ -299,15 +299,16 @@ final class FormAppearanceSanitizerTest extends TestCase {
           'backgroundColor' => '#111111',
           'textColor' => '#EEEEEE',
           'borderColor' => '#111111',
-          'borderRadius' => '8px',
         ],
+        'borderRadius' => '8px',
         'textTransform' => 'capitalize',
       ],
     ]);
 
     $this->assertSame('#111111', $result['buttons']['normal']['backgroundColor']);
     $this->assertSame('#EEEEEE', $result['buttons']['normal']['textColor']);
-    $this->assertSame('8px', $result['buttons']['normal']['borderRadius']);
+    $this->assertSame('8px', $result['buttons']['borderRadius']);
+    $this->assertArrayNotHasKey('borderRadius', $result['buttons']['normal']);
     $this->assertSame('capitalize', $result['buttons']['textTransform']);
   }
 
@@ -406,13 +407,11 @@ final class FormAppearanceSanitizerTest extends TestCase {
           'backgroundColor' => '#FFA220',
           'textColor' => '#FFFFFF',
           'borderColor' => '#FFA220',
-          'borderRadius' => '4px',
         ],
         'active' => [
           'backgroundColor' => '#FFA220',
           'textColor' => '#FFFFFF',
           'borderColor' => '#FFA220',
-          'borderRadius' => '4px',
         ],
       ],
     ];
@@ -490,8 +489,8 @@ final class FormAppearanceSanitizerTest extends TestCase {
           'backgroundColor' => '#123456',
           'textColor' => '#FFFFFF',
           'borderColor' => '#123456',
-          'borderRadius' => '4px',
         ],
+        'borderRadius' => '4px',
       ],
     ]);
 

@@ -69,20 +69,18 @@ class Zippio_Form_Appearance_Presets {
           'backgroundColor' => '#000000',
           'textColor' => '#FFFFFF',
           'borderColor' => '#000000',
-          'borderRadius' => '4px',
         ],
         'hover' => [
           'backgroundColor' => '#FFA220',
           'textColor' => '#FFFFFF',
           'borderColor' => '#FFA220',
-          'borderRadius' => '4px',
         ],
         'active' => [
           'backgroundColor' => '#FFA220',
           'textColor' => '#FFFFFF',
           'borderColor' => '#FFA220',
-          'borderRadius' => '4px',
         ],
+        'borderRadius' => '4px',
         'borderWidth' => '1px',
         'borderTop' => true,
         'borderRight' => true,
@@ -150,9 +148,7 @@ class Zippio_Form_Appearance_Presets {
         'boxShadow' => '0 8px 24px rgba(0, 0, 0, 0.08)',
       ],
       'buttons' => [
-        'normal' => ['borderRadius' => '16px'],
-        'hover' => ['borderRadius' => '16px'],
-        'active' => ['borderRadius' => '16px'],
+        'borderRadius' => '16px',
       ],
     ]);
 
@@ -177,9 +173,7 @@ class Zippio_Form_Appearance_Presets {
         ],
       ],
       'buttons' => [
-        'normal' => ['borderRadius' => '0'],
-        'hover' => ['borderRadius' => '0'],
-        'active' => ['borderRadius' => '0'],
+        'borderRadius' => '0',
         'textTransform' => 'uppercase',
       ],
     ]);

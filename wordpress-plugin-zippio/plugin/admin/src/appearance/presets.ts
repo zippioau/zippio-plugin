@@ -55,20 +55,18 @@ function baseTokens(): AppearanceSettingsBase {
         backgroundColor: '#000000',
         textColor: '#FFFFFF',
         borderColor: '#000000',
-        borderRadius: '4px',
       },
       hover: {
         backgroundColor: '#FFA220',
         textColor: '#FFFFFF',
         borderColor: '#FFA220',
-        borderRadius: '4px',
       },
       active: {
         backgroundColor: '#FFA220',
         textColor: '#FFFFFF',
         borderColor: '#FFA220',
-        borderRadius: '4px',
       },
+      borderRadius: '4px',
       borderWidth: '1px',
       borderTop: true,
       borderRight: true,
@@ -123,9 +121,7 @@ const MODERN_BASE = mergeTokens(baseTokens(), {
     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',
   },
   buttons: {
-    normal: { borderRadius: '16px' },
-    hover: { borderRadius: '16px' },
-    active: { borderRadius: '16px' },
+    borderRadius: '16px',
   },
 });
 const CLASSIC_BASE = mergeTokens(baseTokens(), {
@@ -137,9 +133,7 @@ const CLASSIC_BASE = mergeTokens(baseTokens(), {
     inputPadding: { top: '6px', right: '0', bottom: '6px', left: '0' },
   },
   buttons: {
-    normal: { borderRadius: '0' },
-    hover: { borderRadius: '0' },
-    active: { borderRadius: '0' },
+    borderRadius: '0',
     textTransform: 'uppercase',
   },
 });

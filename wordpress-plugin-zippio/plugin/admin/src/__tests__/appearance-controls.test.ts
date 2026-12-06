@@ -377,7 +377,7 @@ describe('look and brand controls', () => {
 
     expect(modern.theme).toBe('modern');
     expect(modern.styles.borderRadius).toBe('4px');
-    expect(modern.buttons.normal.borderRadius).toBe('16px');
+    expect(modern.buttons.borderRadius).toBe('16px');
     expect(modern.brandColor).toBe('#E07A2F');
     expect(modern.buttons.normal.backgroundColor).toBe('#E07A2F');
     expect(modern.buttons.hover.backgroundColor).toBe('#B86427');
@@ -452,7 +452,7 @@ describe('look and brand controls', () => {
     expect(modern.styles.borderRadius).toBe('12px');
     expect(modern.styles.fieldGap).toBe('32px');
     expect(modern.styles.boxShadow).toBe('0 8px 24px rgba(0, 0, 0, 0.08)');
-    expect(modern.buttons.normal.borderRadius).toBe('16px');
+    expect(modern.buttons.borderRadius).toBe('16px');
 
     const classic = selectAppearanceLook(customized, 'classic');
     expect(classic.styles.borderRadius).toBe('12px');

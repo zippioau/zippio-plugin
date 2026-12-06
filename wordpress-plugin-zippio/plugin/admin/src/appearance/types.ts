@@ -70,13 +70,13 @@ export interface AppearanceButtonState {
   backgroundColor: string;
   textColor: string;
   borderColor: string;
-  borderRadius: string;
 }
 
 export interface AppearanceButtons {
   normal: AppearanceButtonState;
   hover: AppearanceButtonState;
   active: AppearanceButtonState;
+  borderRadius: string;
   borderWidth: string;
   borderTop: boolean;
   borderRight: boolean;

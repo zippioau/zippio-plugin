@@ -51,7 +51,7 @@ final class FormAppearanceBrandTest extends TestCase {
     $this->assertSame('#E07A2F', $after['buttons']['normal']['backgroundColor']);
     $this->assertSame('#E07A2F', $after['buttons']['normal']['borderColor']);
     $this->assertSame('#000000', $after['buttons']['normal']['textColor']);
-    $this->assertSame($before['buttons']['normal']['borderRadius'], $after['buttons']['normal']['borderRadius']);
+    $this->assertSame($before['buttons']['borderRadius'], $after['buttons']['borderRadius']);
 
     $this->assertSame('#B86427', $after['buttons']['hover']['backgroundColor']);
     $this->assertSame('#B86427', $after['buttons']['hover']['borderColor']);

@@ -160,11 +160,11 @@ final class FormAppearanceRendererTest extends TestCase {
         'borderRadius' => '4px',
       ],
       'buttons' => [
+        'borderRadius' => '16px',
         'normal' => [
           'backgroundColor' => '#E07A2F',
           'textColor' => '#000000',
           'borderColor' => '#E07A2F',
-          'borderRadius' => '16px',
         ],
       ],
     ]);
@@ -184,13 +184,11 @@ final class FormAppearanceRendererTest extends TestCase {
           'backgroundColor' => '#FFA220',
           'textColor' => '#FFFFFF',
           'borderColor' => '#FFA220',
-          'borderRadius' => '4px',
         ],
         'active' => [
           'backgroundColor' => '#FFA220',
           'textColor' => '#FFFFFF',
           'borderColor' => '#FFA220',
-          'borderRadius' => '4px',
         ],
       ],
     ]);

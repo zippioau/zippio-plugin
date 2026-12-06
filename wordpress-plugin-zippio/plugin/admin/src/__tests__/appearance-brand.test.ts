@@ -50,11 +50,11 @@ describe('applyBrandToPreset', () => {
     expect(after.styles.frameBorderColor).toBe(before.styles.frameBorderColor);
     expect(after.messages).toEqual(before.messages);
 
+    expect(after.buttons.borderRadius).toBe(before.buttons.borderRadius);
     expect(after.buttons.normal).toMatchObject({
       backgroundColor: '#E07A2F',
       borderColor: '#E07A2F',
       textColor: '#000000',
-      borderRadius: before.buttons.normal.borderRadius,
     });
     expect(after.buttons.hover).toMatchObject({
       backgroundColor: '#B86427',

@@ -61,7 +61,7 @@ final class FormAppearancePresetsTest extends TestCase {
     $this->assertSame('rgba(0, 0, 0, 0.35)', $minimal['fields']['focusRingColor']);
     $this->assertSame('#000000', $minimal['buttons']['hover']['backgroundColor']);
     $this->assertSame('none', $minimal['buttons']['textTransform']);
-    $this->assertSame('4px', $minimal['buttons']['normal']['borderRadius']);
+    $this->assertSame('4px', $minimal['buttons']['borderRadius']);
     $this->assertSame('#4CAF50', $minimal['messages']['success']['backgroundColor']);
     $this->assertSame('#F44336', $minimal['messages']['error']['backgroundColor']);
   }
@@ -82,7 +82,7 @@ final class FormAppearancePresetsTest extends TestCase {
     $classic = Zippio_Form_Appearance_Presets::get_classic();
 
     $this->assertSame('4px', $modern['styles']['borderRadius']);
-    $this->assertSame('16px', $modern['buttons']['normal']['borderRadius']);
+    $this->assertSame('16px', $modern['buttons']['borderRadius']);
     $this->assertSame('32px', $modern['styles']['fieldGap']);
     $this->assertSame('0 8px 24px rgba(0, 0, 0, 0.08)', $modern['styles']['boxShadow']);
     $this->assertSame('none', $modern['buttons']['textTransform']);

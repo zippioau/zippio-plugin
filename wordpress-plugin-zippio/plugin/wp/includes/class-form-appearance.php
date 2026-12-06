@@ -414,10 +414,18 @@ class Zippio_Form_Appearance {
    * @return array<string, mixed>
    */
   private static function sanitize_buttons(array $input, array $defaults): array {
+    $border_radius_default = (string) ($defaults['borderRadius'] ?? '4px');
+
     return [
       'normal' => self::sanitize_button_state($input['normal'] ?? [], $defaults['normal']),
       'hover' => self::sanitize_button_state($input['hover'] ?? [], $defaults['hover']),
       'active' => self::sanitize_button_state($input['active'] ?? [], $defaults['active']),
+      'borderRadius' => self::sanitize_size(
+        $input['borderRadius'] ?? $border_radius_default,
+        $border_radius_default,
+        0,
+        64
+      ),
       'borderWidth' => self::sanitize_border_width(
         $input['borderWidth'] ?? $defaults['borderWidth'],
         (string) $defaults['borderWidth']
@@ -459,7 +467,6 @@ class Zippio_Form_Appearance {
       'backgroundColor' => self::sanitize_color($input['backgroundColor'] ?? $defaults['backgroundColor'], (string) $defaults['backgroundColor']),
       'textColor' => self::sanitize_color($input['textColor'] ?? $defaults['textColor'], (string) $defaults['textColor']),
       'borderColor' => self::sanitize_color($input['borderColor'] ?? $defaults['borderColor'], (string) $defaults['borderColor']),
-      'borderRadius' => self::sanitize_size($input['borderRadius'] ?? $defaults['borderRadius'], (string) $defaults['borderRadius'], 0, 64),
     ];
   }
 

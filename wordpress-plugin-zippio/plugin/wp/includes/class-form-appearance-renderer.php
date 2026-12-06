@@ -67,6 +67,7 @@ class Zippio_Form_Appearance_Renderer {
     $buttons = is_array($settings['buttons'] ?? null) ? $settings['buttons'] : [];
     $messages = is_array($settings['messages'] ?? null) ? $settings['messages'] : [];
     $container_font_family = self::container_font_family_for_theme($theme, $styles);
+    $buttons_border_radius = (string) ($buttons['borderRadius'] ?? '0px');
 
     return array_merge(
       self::get_frame_border_vars($styles),
@@ -81,8 +82,8 @@ class Zippio_Form_Appearance_Renderer {
         '--zippio-container-font-family' => $container_font_family,
         '--zippio-container-font-size' => (string) ($styles['fontSize'] ?? '16px'),
         '--zippio-container-border-radius' => (string) ($styles['borderRadius'] ?? '0px'),
-        '--zippio-input-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
-        '--zippio-message-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
+        '--zippio-input-border-radius' => $buttons_border_radius,
+        '--zippio-message-border-radius' => $buttons_border_radius,
         '--zippio-fields-gap' => (string) ($styles['fieldGap'] ?? '20px'),
         '--zippio-container-box-shadow' => (string) ($styles['boxShadow'] ?? 'none'),
         '--zippio-fields-border-style' => (string) ($fields['borderStyle'] ?? 'solid'),
@@ -100,7 +101,7 @@ class Zippio_Form_Appearance_Renderer {
         '--zippio-button-bg' => (string) ($buttons['normal']['backgroundColor'] ?? '#000000'),
         '--zippio-button-color' => (string) ($buttons['normal']['textColor'] ?? '#FFFFFF'),
         '--zippio-button-border-color' => (string) ($buttons['normal']['borderColor'] ?? '#000000'),
-        '--zippio-button-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
+        '--zippio-button-border-radius' => $buttons_border_radius,
         '--zippio-button-hover-bg' => (string) ($buttons['hover']['backgroundColor'] ?? '#FFA220'),
         '--zippio-button-hover-color' => (string) ($buttons['hover']['textColor'] ?? '#000000'),
         '--zippio-button-hover-border-color' => (string) ($buttons['hover']['borderColor'] ?? '#FFA220'),

@@ -123,10 +123,7 @@ describe('settingsToCssVars', () => {
       },
       buttons: {
         ...getPresetSettings('modern', '#E07A2F').buttons,
-        normal: {
-          ...getPresetSettings('modern', '#E07A2F').buttons.normal,
-          borderRadius: '16px',
-        },
+        borderRadius: '16px',
       },
     };
     const vars = settingsToCssVars(settings);

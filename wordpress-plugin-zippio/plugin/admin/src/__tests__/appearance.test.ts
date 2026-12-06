@@ -67,6 +67,7 @@ describe('FORM_APPEARANCE_DEFAULTS', () => {
       borderLeft: true,
     });
     expect(FORM_APPEARANCE_DEFAULTS.buttons).toMatchObject({
+      borderRadius: '4px',
       borderWidth: '1px',
       borderTop: true,
       borderRight: true,
@@ -88,15 +89,12 @@ describe('FORM_APPEARANCE_DEFAULTS', () => {
       backgroundColor: '#000000',
       textColor: '#FFFFFF',
       borderColor: '#000000',
-      borderRadius: '4px',
     });
     expect(FORM_APPEARANCE_DEFAULTS.buttons.hover).toMatchObject({
       backgroundColor: '#000000',
-      borderRadius: '4px',
     });
     expect(FORM_APPEARANCE_DEFAULTS.buttons.active).toMatchObject({
       backgroundColor: '#000000',
-      borderRadius: '4px',
     });
     expect(FORM_APPEARANCE_DEFAULTS.messages.success).toMatchObject({
       backgroundColor: '#4CAF50',
