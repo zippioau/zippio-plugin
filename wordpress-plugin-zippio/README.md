@@ -96,7 +96,7 @@ make plugin-assets-build   # Build admin + public assets into plugin/wp/assets/
 ### PHP tests and linting
 
 ```bash
-make plugin-wp-test        # PHPUnit (downloads phar if needed)
+make plugin-wp-test        # PHPUnit (builds plugin assets if missing; downloads phar if needed)
 make plugin-admin-npm-test
 make plugin-public-npm-test
 make lint                  # PHPCS + ESLint + release metadata check

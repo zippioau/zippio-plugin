@@ -80,3 +80,5 @@ require_once __DIR__.'/TestCase.php';
 require_once __DIR__.'/support/proxy-install-auth-test-helpers.php';
 require_once __DIR__.'/support/CrmHandlerSpy.php';
 require_once __DIR__.'/support/ServiceM8ApiClientFake.php';
+
+zippio_test_snapshot_compiled_asset_manifests($plugin_root);

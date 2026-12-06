@@ -3,7 +3,7 @@ COMPOSE := docker-compose
 
 .PHONY: init init-ci up down restart update-deps \
 	docker-up docker-down docker-down-clear docker-remove docker-pull docker-build \
-	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-gate-test plugin-wp-zip plugin-wp-verify-release-assets \
+	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-test-ensure-assets plugin-wp-gate-test plugin-wp-zip plugin-wp-verify-release-assets \
 	plugin-schema-codegen \
 	plugin-admin-init plugin-admin-npm-install plugin-admin-npm-upgrade \
 	plugin-admin-npm-build plugin-admin-npm-build-only plugin-admin-npm-test \
@@ -84,7 +84,12 @@ plugin-wp-freemius-update:
 plugin-schema-codegen:
 	node plugin/schema/generate-field-types.mjs
 
-plugin-wp-test: plugin-schema-codegen
+# PHPUnit exercises production asset loading; compiled manifests live under plugin/wp/assets/ (gitignored).
+plugin-wp-test-ensure-assets:
+	@chmod +x scripts/verify-plugin-release-assets.sh
+	@./scripts/verify-plugin-release-assets.sh >/dev/null 2>&1 || $(MAKE) plugin-assets-build
+
+plugin-wp-test: plugin-schema-codegen plugin-wp-test-ensure-assets
 	@mkdir -p plugin/wp/tests/bin
 	@if ! command -v phpunit >/dev/null 2>&1 && [ ! -f $(PLUGIN_WP_PHPUNIT_PHAR) ]; then \
 		echo "Downloading PHPUnit phar..."; \

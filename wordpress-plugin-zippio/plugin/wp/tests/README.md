@@ -15,7 +15,7 @@ From the repository root:
 make plugin-wp-test
 ```
 
-This downloads `tests/bin/phpunit.phar` on first run (if missing) and executes the suite.
+This downloads `tests/bin/phpunit.phar` on first run (if missing), ensures compiled admin/public assets exist (runs `make plugin-assets-build` via Docker when manifests are missing), and executes the suite.
 
 ## Run tests manually
 

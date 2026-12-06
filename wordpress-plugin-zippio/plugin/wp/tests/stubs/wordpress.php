@@ -1159,6 +1159,52 @@ function zippio_test_reset_enqueued_assets(): void {
  */
 $GLOBALS['zippio_test_asset_manifest_paths'] = [];
 
+/**
+ * Snapshots of compiled manifest.json captured before tests mutate assets/.
+ *
+ * @var array<string, string>
+ */
+$GLOBALS['zippio_test_compiled_asset_manifest_snapshots'] = [];
+
+function zippio_test_snapshot_compiled_asset_manifests(string $plugin_dir): void {
+  foreach (['admin', 'public'] as $context) {
+    $manifest_path = rtrim($plugin_dir, '/').'/assets/'.$context.'/manifest.json';
+    if (is_readable($manifest_path)) {
+      $GLOBALS['zippio_test_compiled_asset_manifest_snapshots'][$context] = (string) file_get_contents($manifest_path);
+    }
+  }
+}
+
+function zippio_test_restore_compiled_asset_manifests(?string $plugin_dir = null): void {
+  $snapshots = $GLOBALS['zippio_test_compiled_asset_manifest_snapshots'] ?? [];
+  if ($snapshots === []) {
+    return;
+  }
+
+  if ($plugin_dir === null) {
+    if (!defined('ZIPPIO_PLUGIN_DIR')) {
+      return;
+    }
+
+    $plugin_dir = ZIPPIO_PLUGIN_DIR;
+  }
+
+  $plugin_dir = rtrim($plugin_dir, '/');
+
+  foreach ($snapshots as $context => $content) {
+    if (!is_string($context) || !is_string($content) || $content === '') {
+      continue;
+    }
+
+    $dir = $plugin_dir.'/assets/'.$context.'/';
+    if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+      continue;
+    }
+
+    file_put_contents($dir.'manifest.json', $content);
+  }
+}
+
 function zippio_test_seed_asset_manifest(string $context, bool $with_css = false): void {
   if (!defined('ZIPPIO_PLUGIN_DIR')) {
     return;
@@ -1224,6 +1270,7 @@ function zippio_test_reset_asset_manifests(): void {
   }
 
   $GLOBALS['zippio_test_asset_manifest_paths'] = [];
+  zippio_test_restore_compiled_asset_manifests();
 }
 
 /**
