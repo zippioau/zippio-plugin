@@ -50,5 +50,4 @@ Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-s
 
 == Upgrade Notice ==
 
-= 1.0.4 =
-Recommended for all sites: proxy integrations work from the Freemius ZIP alone with an active license. Deploy Zippio Proxy 1.0.4 before or with this plugin release.
+= 1.0.7 =

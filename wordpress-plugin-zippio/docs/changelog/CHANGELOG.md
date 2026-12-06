@@ -38,6 +38,3 @@ Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.7).
 - Server-side address autocomplete proxy (no browser-exposed API keys).
 - Freemius licensing, copy-shortcode controls, and form editor UX improvements.
 
-## Upgrade notice (1.0.4)
-
-Recommended for all sites: proxy integrations work from the Freemius ZIP alone with an active license. Deploy Zippio Proxy 1.0.4 before or with this plugin release.
