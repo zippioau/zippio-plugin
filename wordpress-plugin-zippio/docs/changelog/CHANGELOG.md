@@ -1,6 +1,12 @@
 # Changelog
 
-Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.6).
+Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.7).
+
+## 1.0.7
+
+- Phone field with country selector (aligned with address autocomplete), public Inputmask formatting, and server-side validation.
+- Failed deliveries: admin notices, a failures screen, and requeue actions when email or ServiceM8 jobs exhaust retries.
+- Custom Zippio logo in the WordPress admin menu.
 
 ## 1.0.6
 
