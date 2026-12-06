@@ -172,7 +172,7 @@ function initAppearancePreview(
     }
   });
 
-  const previewContainer = qs<HTMLElement>('.cc-container', previewRoot);
+  const previewContainer = qs<HTMLElement>('.zippio-container', previewRoot);
   if (!previewContainer) {
     return () => {};
   }

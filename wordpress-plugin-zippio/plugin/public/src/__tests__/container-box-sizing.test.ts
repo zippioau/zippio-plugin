@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 const stylePath = path.join(process.cwd(), 'src/scss/style.scss');
 const styleScss = readFileSync(stylePath, 'utf-8');
 
-describe('cc-container box-sizing reset', () => {
+describe('zippio-container box-sizing reset', () => {
   it('scopes border-box to the container, its pseudo-elements, and all descendants', () => {
     expect(styleScss).toMatch(
-      /\.cc-container\s*\{[\s\S]*?&,\s*[\s\S]*?&::before,\s*[\s\S]*?&::after,\s*[\s\S]*?\*,\s*[\s\S]*?\*::before,\s*[\s\S]*?\*::after\s*\{[\s\S]*?box-sizing:\s*border-box;/,
+      /\.zippio-container\s*\{[\s\S]*?&,\s*[\s\S]*?&::before,\s*[\s\S]*?&::after,\s*[\s\S]*?\*,\s*[\s\S]*?\*::before,\s*[\s\S]*?\*::after\s*\{[\s\S]*?box-sizing:\s*border-box;/,
     );
   });
 

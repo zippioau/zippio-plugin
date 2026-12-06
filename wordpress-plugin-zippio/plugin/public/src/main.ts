@@ -14,8 +14,8 @@ document.addEventListener('DOMContentLoaded', function () {
     return;
   }
 
-  document.querySelectorAll('.cc-container').forEach(container => {
-    const form = container.querySelector('.cc-form');
+  document.querySelectorAll('.zippio-container').forEach(container => {
+    const form = container.querySelector('.zippio-form');
     if (!form) return;
 
     const htmlForm = form as HTMLFormElement;
@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
           blockingIntervals = await initAvailabilityList(htmlForm, config, bookingNow);
         } catch {
           const messageEl = document.createElement('div');
-          messageEl.className = 'cc-message cc-message--error';
+          messageEl.className = 'zippio-message zippio-message--error';
           messageEl.textContent = AVAILABILITY_ERROR_MESSAGE;
           htmlForm.appendChild(messageEl);
         }
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
       clearValidationState(form);
 
       if (!validateForm(form)) {
-        const fieldEl = form.querySelector('.cc-field--error');
+        const fieldEl = form.querySelector('.zippio-field--error');
         if (fieldEl) {
           fieldEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return false;
       }
 
-      const btn = form.querySelector<HTMLButtonElement>('.cc-submit');
+      const btn = form.querySelector<HTMLButtonElement>('.zippio-submit');
       if (!btn) return false;
 
       await submitForm(form, btn, config);

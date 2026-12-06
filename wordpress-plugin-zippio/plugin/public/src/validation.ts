@@ -27,17 +27,17 @@ export function getAddressAutocompleteDisplayValue(autocomplete: Element): strin
 
 /** Primary editable control for a field (never the hidden address-parts input). */
 export function getFieldControl(field: Element): (FormControl & HTMLElement) | null {
-  const autocomplete = field.querySelector('.js-cc-address-autocomplete');
+  const autocomplete = field.querySelector('.js-zippio-address-autocomplete');
   if (autocomplete) {
     return autocomplete as FormControl & HTMLElement;
   }
 
-  const addressInput = field.querySelector<HTMLInputElement>('.js-cc-address');
+  const addressInput = field.querySelector<HTMLInputElement>('.js-zippio-address');
   if (addressInput) {
     return addressInput;
   }
 
-  const control = field.querySelector('textarea, select, input:not(.js-cc-address-parts)');
+  const control = field.querySelector('textarea, select, input:not(.js-zippio-address-parts)');
   if (
     control instanceof HTMLInputElement ||
     control instanceof HTMLTextAreaElement ||
@@ -50,7 +50,7 @@ export function getFieldControl(field: Element): (FormControl & HTMLElement) | n
 }
 
 function getControlTrimmedValue(control: FormControl & HTMLElement): string {
-  if (control.classList.contains('js-cc-address-autocomplete')) {
+  if (control.classList.contains('js-zippio-address-autocomplete')) {
     return getAddressAutocompleteDisplayValue(control);
   }
 
@@ -85,17 +85,17 @@ export function hasValidAddressPlaceSelection(partsJson: string): boolean {
 }
 
 function showFieldError(field: Element, message: string): void {
-  field.classList.add('cc-field--error');
-  field.querySelectorAll('.cc-field__error').forEach(el => el.remove());
+  field.classList.add('zippio-field--error');
+  field.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
   const errorEl = document.createElement('div');
-  errorEl.className = 'cc-field__error';
+  errorEl.className = 'zippio-field__error';
   errorEl.textContent = message;
   field.appendChild(errorEl);
 }
 
 /** Validates that a filled address came from Google Places, not free typing only. */
 export function validateAddressFieldSelection(field: Element): boolean {
-  const autocomplete = field.querySelector('.js-cc-address-autocomplete');
+  const autocomplete = field.querySelector('.js-zippio-address-autocomplete');
   if (!autocomplete) {
     return true;
   }
@@ -105,14 +105,14 @@ export function validateAddressFieldSelection(field: Element): boolean {
     return true;
   }
 
-  const hidden = field.querySelector<HTMLInputElement>('.js-cc-address-parts');
+  const hidden = field.querySelector<HTMLInputElement>('.js-zippio-address-parts');
   if (!hasValidAddressPlaceSelection(hidden?.value ?? '')) {
     showFieldError(field, ADDRESS_SELECTION_ERROR);
     return false;
   }
 
-  field.classList.remove('cc-field--error');
-  field.querySelectorAll('.cc-field__error').forEach(el => el.remove());
+  field.classList.remove('zippio-field--error');
+  field.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
   return true;
 }
 
@@ -122,8 +122,8 @@ function validateAddressFields(form: Element): boolean {
   }
 
   let valid = true;
-  form.querySelectorAll('.cc-field').forEach(field => {
-    if (!field.querySelector('.js-cc-address-autocomplete')) {
+  form.querySelectorAll('.zippio-field').forEach(field => {
+    if (!field.querySelector('.js-zippio-address-autocomplete')) {
       return;
     }
     if (!validateAddressFieldSelection(field)) {
@@ -166,19 +166,19 @@ function validateFieldConstraints(input: FormControl & HTMLElement, field: Eleme
   }
 
   if (constraints.maxLength !== undefined && value.length > constraints.maxLength) {
-    field.classList.add('cc-field--error');
-    field.querySelectorAll('.cc-field__error').forEach(el => el.remove());
+    field.classList.add('zippio-field--error');
+    field.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
     field.insertAdjacentHTML(
       'beforeend',
-      `<div class="cc-field__error">Maximum length is ${constraints.maxLength} characters.</div>`
+      `<div class="zippio-field__error">Maximum length is ${constraints.maxLength} characters.</div>`
     );
     return false;
   }
 
   if (constraints.pattern !== undefined && !constraints.pattern.test(value)) {
-    field.classList.add('cc-field--error');
-    field.querySelectorAll('.cc-field__error').forEach(el => el.remove());
-    field.insertAdjacentHTML('beforeend', '<div class="cc-field__error">Please enter a valid value.</div>');
+    field.classList.add('zippio-field--error');
+    field.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
+    field.insertAdjacentHTML('beforeend', '<div class="zippio-field__error">Please enter a valid value.</div>');
     return false;
   }
 
@@ -186,11 +186,11 @@ function validateFieldConstraints(input: FormControl & HTMLElement, field: Eleme
     (constraints.validationType === 'email' || input instanceof HTMLInputElement && input.type === 'email')
     && !isValidEmail(value)
   ) {
-    field.classList.add('cc-field--error');
-    field.querySelectorAll('.cc-field__error').forEach(el => el.remove());
+    field.classList.add('zippio-field--error');
+    field.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
     field.insertAdjacentHTML(
       'beforeend',
-      '<div class="cc-field__error">Please enter a valid email address.</div>'
+      '<div class="zippio-field__error">Please enter a valid email address.</div>'
     );
     return false;
   }
@@ -199,20 +199,20 @@ function validateFieldConstraints(input: FormControl & HTMLElement, field: Eleme
 }
 
 export function clearValidationState(form: Element): void {
-  form.querySelectorAll('.cc-message').forEach(el => el.remove());
-  form.querySelectorAll('.cc-field--error').forEach(el => el.classList.remove('cc-field--error'));
-  form.querySelectorAll('.cc-field__error').forEach(el => el.remove());
+  form.querySelectorAll('.zippio-message').forEach(el => el.remove());
+  form.querySelectorAll('.zippio-field--error').forEach(el => el.classList.remove('zippio-field--error'));
+  form.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
 }
 
 export function setupValidationClearing(form: Element): void {
-  form.querySelectorAll('.cc-field--required').forEach(field => {
+  form.querySelectorAll('.zippio-field--required').forEach(field => {
     const input = getFieldControl(field);
     if (input) {
       input.addEventListener('input', () => {
-        field.classList.remove('cc-field--error');
+        field.classList.remove('zippio-field--error');
       });
       input.addEventListener('change', () => {
-        field.classList.remove('cc-field--error');
+        field.classList.remove('zippio-field--error');
       });
     }
   });
@@ -221,17 +221,17 @@ export function setupValidationClearing(form: Element): void {
 export function validateForm(form: Element): boolean {
   let valid = true;
 
-  form.querySelectorAll('.cc-field--required').forEach(field => {
+  form.querySelectorAll('.zippio-field--required').forEach(field => {
     const input = getFieldControl(field);
     if (input) {
       if (input instanceof HTMLInputElement && (input.type === 'checkbox' || input.type === 'radio')) {
         if (!input.checked) {
           valid = false;
-          field.classList.add('cc-field--error');
+          field.classList.add('zippio-field--error');
         }
       } else if (getControlTrimmedValue(input) === '') {
         valid = false;
-        field.classList.add('cc-field--error');
+        field.classList.add('zippio-field--error');
       } else if (!validateFieldConstraints(input, field)) {
         valid = false;
       }
@@ -239,20 +239,20 @@ export function validateForm(form: Element): boolean {
   });
 
   form.querySelectorAll<HTMLInputElement>('input[type="email"], input[data-validation-type="email"]').forEach(input => {
-    const field = input.closest('.cc-field');
+    const field = input.closest('.zippio-field');
     if (!field) return;
     if (input.value.trim() !== '' && !validateFieldConstraints(input, field)) {
       valid = false;
     }
   });
 
-  form.querySelectorAll<HTMLInputElement>('.cc-input-file[data-max-files]').forEach(input => {
+  form.querySelectorAll<HTMLInputElement>('.zippio-input-file[data-max-files]').forEach(input => {
     const maxFiles = parseInt(input.dataset.maxFiles ?? '', 10) || 10;
-    const field = input.closest('.cc-field');
+    const field = input.closest('.zippio-field');
     if (!field || !input.files) return;
     if (input.files.length > maxFiles) {
-      field.classList.add('cc-field--error');
-      field.insertAdjacentHTML('beforeend', `<div class="cc-field__error">You can upload up to ${maxFiles} files only.</div>`);
+      field.classList.add('zippio-field--error');
+      field.insertAdjacentHTML('beforeend', `<div class="zippio-field__error">You can upload up to ${maxFiles} files only.</div>`);
       input.value = '';
       valid = false;
     }

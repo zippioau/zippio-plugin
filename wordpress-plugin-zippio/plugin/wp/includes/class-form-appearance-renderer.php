@@ -37,9 +37,9 @@ class Zippio_Form_Appearance_Renderer {
   public static function get_theme_class_name(string $theme): string {
     switch (Zippio_Form_Appearance::sanitize_theme($theme)) {
       case Zippio_Form_Appearance::THEME_CUSTOM:
-        return 'cc-theme-custom';
+        return 'zippio-theme-custom';
       default:
-        return 'cc-theme-minimal';
+        return 'zippio-theme-minimal';
     }
   }
 
@@ -47,11 +47,11 @@ class Zippio_Form_Appearance_Renderer {
    * Public forms always use custom theme class so per-form CSS variables are not overridden by preset SCSS.
    */
   public static function get_public_theme_class_name(): string {
-    return 'cc-theme-custom';
+    return 'zippio-theme-custom';
   }
 
   public static function get_container_selector(int $form_id): string {
-    return '.cc-container[data-form-id="'.(int) $form_id.'"]';
+    return '.zippio-container[data-form-id="'.(int) $form_id.'"]';
   }
 
   /**
@@ -73,50 +73,50 @@ class Zippio_Form_Appearance_Renderer {
       self::get_field_border_vars($fields),
       self::get_button_border_vars($buttons),
       [
-        '--cc-container-max-width' => (string) ($general['maxWidth'] ?? '800px'),
-        '--cc-container-padding' => self::box_spacing_css_var($general['padding'] ?? null, ['top' => '50px', 'right' => '50px', 'bottom' => '50px', 'left' => '50px']),
-        '--cc-container-margin' => self::resolve_general_margin($general),
-        '--cc-container-background' => (string) ($styles['backgroundColor'] ?? '#FFFFFF'),
-        '--cc-container-color' => (string) ($styles['textColor'] ?? '#333333'),
-        '--cc-container-font-family' => $container_font_family,
-        '--cc-container-font-size' => (string) ($styles['fontSize'] ?? '16px'),
-        '--cc-container-border-radius' => (string) ($styles['borderRadius'] ?? '0px'),
-        '--cc-input-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
-        '--cc-message-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
-        '--cc-fields-gap' => (string) ($styles['fieldGap'] ?? '20px'),
-        '--cc-container-box-shadow' => (string) ($styles['boxShadow'] ?? 'none'),
-        '--cc-fields-border-style' => (string) ($fields['borderStyle'] ?? 'solid'),
-        '--cc-fields-border-color' => (string) ($fields['borderColor'] ?? '#E2E2E2'),
-        '--cc-fields-border-width' => (string) ($fields['borderWidth'] ?? '1px'),
-        '--cc-fields-background' => (string) ($fields['backgroundColor'] ?? '#FFFFFF'),
-        '--cc-fields-placeholder-color' => (string) ($fields['placeholderColor'] ?? '#B2B2B2'),
-        '--cc-fields-focus-color' => (string) ($fields['focusColor'] ?? '#333333'),
-        '--cc-fields-focus-ring' => (string) ($fields['focusRingColor'] ?? 'rgba(0, 0, 0, 0.1)'),
-        '--cc-fields-error-color' => (string) ($fields['errorColor'] ?? '#dc3545'),
-        '--cc-fields-label-font-weight' => (string) ($fields['labelFontWeight'] ?? '600'),
-        '--cc-input-font-size' => (string) ($fields['inputFontSize'] ?? '18px'),
-        '--cc-input-min-height' => (string) ($fields['inputMinHeight'] ?? '47px'),
-        '--cc-input-padding' => self::box_spacing_css_var($fields['inputPadding'] ?? null, ['top' => '6px', 'right' => '16px', 'bottom' => '6px', 'left' => '16px']),
-        '--cc-button-bg' => (string) ($buttons['normal']['backgroundColor'] ?? '#000000'),
-        '--cc-button-color' => (string) ($buttons['normal']['textColor'] ?? '#FFFFFF'),
-        '--cc-button-border-color' => (string) ($buttons['normal']['borderColor'] ?? '#000000'),
-        '--cc-button-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
-        '--cc-button-hover-bg' => (string) ($buttons['hover']['backgroundColor'] ?? '#FFA220'),
-        '--cc-button-hover-color' => (string) ($buttons['hover']['textColor'] ?? '#000000'),
-        '--cc-button-hover-border-color' => (string) ($buttons['hover']['borderColor'] ?? '#FFA220'),
-        '--cc-button-active-bg' => (string) ($buttons['active']['backgroundColor'] ?? '#E89100'),
-        '--cc-button-active-color' => (string) ($buttons['active']['textColor'] ?? '#000000'),
-        '--cc-button-active-border-color' => (string) ($buttons['active']['borderColor'] ?? '#E89100'),
-        '--cc-button-text-transform' => (string) ($buttons['textTransform'] ?? 'none'),
-        '--cc-button-font-weight' => (string) ($buttons['fontWeight'] ?? '600'),
-        '--cc-button-min-height' => (string) ($buttons['minHeight'] ?? '47px'),
-        '--cc-button-padding' => self::box_spacing_css_var($buttons['padding'] ?? null, ['top' => '0', 'right' => '32px', 'bottom' => '0', 'left' => '32px']),
-        '--cc-message-success-bg' => (string) ($messages['success']['backgroundColor'] ?? '#4CAF50'),
-        '--cc-message-success-color' => (string) ($messages['success']['textColor'] ?? '#FFFFFF'),
-        '--cc-message-success-border' => (string) ($messages['success']['borderColor'] ?? '#4CAF50'),
-        '--cc-message-error-bg' => (string) ($messages['error']['backgroundColor'] ?? '#F44336'),
-        '--cc-message-error-color' => (string) ($messages['error']['textColor'] ?? '#FFFFFF'),
-        '--cc-message-error-border' => (string) ($messages['error']['borderColor'] ?? '#F44336'),
+        '--zippio-container-max-width' => (string) ($general['maxWidth'] ?? '800px'),
+        '--zippio-container-padding' => self::box_spacing_css_var($general['padding'] ?? null, ['top' => '50px', 'right' => '50px', 'bottom' => '50px', 'left' => '50px']),
+        '--zippio-container-margin' => self::resolve_general_margin($general),
+        '--zippio-container-background' => (string) ($styles['backgroundColor'] ?? '#FFFFFF'),
+        '--zippio-container-color' => (string) ($styles['textColor'] ?? '#333333'),
+        '--zippio-container-font-family' => $container_font_family,
+        '--zippio-container-font-size' => (string) ($styles['fontSize'] ?? '16px'),
+        '--zippio-container-border-radius' => (string) ($styles['borderRadius'] ?? '0px'),
+        '--zippio-input-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
+        '--zippio-message-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
+        '--zippio-fields-gap' => (string) ($styles['fieldGap'] ?? '20px'),
+        '--zippio-container-box-shadow' => (string) ($styles['boxShadow'] ?? 'none'),
+        '--zippio-fields-border-style' => (string) ($fields['borderStyle'] ?? 'solid'),
+        '--zippio-fields-border-color' => (string) ($fields['borderColor'] ?? '#E2E2E2'),
+        '--zippio-fields-border-width' => (string) ($fields['borderWidth'] ?? '1px'),
+        '--zippio-fields-background' => (string) ($fields['backgroundColor'] ?? '#FFFFFF'),
+        '--zippio-fields-placeholder-color' => (string) ($fields['placeholderColor'] ?? '#B2B2B2'),
+        '--zippio-fields-focus-color' => (string) ($fields['focusColor'] ?? '#333333'),
+        '--zippio-fields-focus-ring' => (string) ($fields['focusRingColor'] ?? 'rgba(0, 0, 0, 0.1)'),
+        '--zippio-fields-error-color' => (string) ($fields['errorColor'] ?? '#dc3545'),
+        '--zippio-fields-label-font-weight' => (string) ($fields['labelFontWeight'] ?? '600'),
+        '--zippio-input-font-size' => (string) ($fields['inputFontSize'] ?? '18px'),
+        '--zippio-input-min-height' => (string) ($fields['inputMinHeight'] ?? '47px'),
+        '--zippio-input-padding' => self::box_spacing_css_var($fields['inputPadding'] ?? null, ['top' => '6px', 'right' => '16px', 'bottom' => '6px', 'left' => '16px']),
+        '--zippio-button-bg' => (string) ($buttons['normal']['backgroundColor'] ?? '#000000'),
+        '--zippio-button-color' => (string) ($buttons['normal']['textColor'] ?? '#FFFFFF'),
+        '--zippio-button-border-color' => (string) ($buttons['normal']['borderColor'] ?? '#000000'),
+        '--zippio-button-border-radius' => (string) ($buttons['normal']['borderRadius'] ?? '0px'),
+        '--zippio-button-hover-bg' => (string) ($buttons['hover']['backgroundColor'] ?? '#FFA220'),
+        '--zippio-button-hover-color' => (string) ($buttons['hover']['textColor'] ?? '#000000'),
+        '--zippio-button-hover-border-color' => (string) ($buttons['hover']['borderColor'] ?? '#FFA220'),
+        '--zippio-button-active-bg' => (string) ($buttons['active']['backgroundColor'] ?? '#E89100'),
+        '--zippio-button-active-color' => (string) ($buttons['active']['textColor'] ?? '#000000'),
+        '--zippio-button-active-border-color' => (string) ($buttons['active']['borderColor'] ?? '#E89100'),
+        '--zippio-button-text-transform' => (string) ($buttons['textTransform'] ?? 'none'),
+        '--zippio-button-font-weight' => (string) ($buttons['fontWeight'] ?? '600'),
+        '--zippio-button-min-height' => (string) ($buttons['minHeight'] ?? '47px'),
+        '--zippio-button-padding' => self::box_spacing_css_var($buttons['padding'] ?? null, ['top' => '0', 'right' => '32px', 'bottom' => '0', 'left' => '32px']),
+        '--zippio-message-success-bg' => (string) ($messages['success']['backgroundColor'] ?? '#4CAF50'),
+        '--zippio-message-success-color' => (string) ($messages['success']['textColor'] ?? '#FFFFFF'),
+        '--zippio-message-success-border' => (string) ($messages['success']['borderColor'] ?? '#4CAF50'),
+        '--zippio-message-error-bg' => (string) ($messages['error']['backgroundColor'] ?? '#F44336'),
+        '--zippio-message-error-color' => (string) ($messages['error']['textColor'] ?? '#FFFFFF'),
+        '--zippio-message-error-border' => (string) ($messages['error']['borderColor'] ?? '#F44336'),
       ]
     );
   }
@@ -162,7 +162,7 @@ class Zippio_Form_Appearance_Renderer {
     $theme_class = self::get_public_theme_class_name();
 
     $attributes = [
-      'class' => 'cc-container '.$theme_class,
+      'class' => 'zippio-container '.$theme_class,
       'data-form-id' => (string) (int) $form_id,
     ];
 
@@ -313,8 +313,8 @@ class Zippio_Form_Appearance_Renderer {
       return $scope;
     }
 
-    if (preg_match('/^\.cc-container(?=[:.#\[>+~\s,]|$)/', $part) === 1) {
-      return (string) preg_replace('/^\.cc-container/', $scope, $part, 1);
+    if (preg_match('/^\.zippio-container(?=[:.#\[>+~\s,]|$)/', $part) === 1) {
+      return (string) preg_replace('/^\.zippio-container/', $scope, $part, 1);
     }
 
     return $scope.' '.$part;
@@ -399,10 +399,10 @@ class Zippio_Form_Appearance_Renderer {
     };
 
     return [
-      '--cc-container-border-top' => $side((bool) ($styles['frameBorderTop'] ?? false)),
-      '--cc-container-border-right' => $side((bool) ($styles['frameBorderRight'] ?? false)),
-      '--cc-container-border-bottom' => $side((bool) ($styles['frameBorderBottom'] ?? false)),
-      '--cc-container-border-left' => $side((bool) ($styles['frameBorderLeft'] ?? false)),
+      '--zippio-container-border-top' => $side((bool) ($styles['frameBorderTop'] ?? false)),
+      '--zippio-container-border-right' => $side((bool) ($styles['frameBorderRight'] ?? false)),
+      '--zippio-container-border-bottom' => $side((bool) ($styles['frameBorderBottom'] ?? false)),
+      '--zippio-container-border-left' => $side((bool) ($styles['frameBorderLeft'] ?? false)),
     ];
   }
 
@@ -419,10 +419,10 @@ class Zippio_Form_Appearance_Renderer {
     };
 
     return [
-      '--cc-fields-border-top' => $side((bool) ($fields['borderTop'] ?? true)),
-      '--cc-fields-border-right' => $side((bool) ($fields['borderRight'] ?? true)),
-      '--cc-fields-border-bottom' => $side((bool) ($fields['borderBottom'] ?? true)),
-      '--cc-fields-border-left' => $side((bool) ($fields['borderLeft'] ?? true)),
+      '--zippio-fields-border-top' => $side((bool) ($fields['borderTop'] ?? true)),
+      '--zippio-fields-border-right' => $side((bool) ($fields['borderRight'] ?? true)),
+      '--zippio-fields-border-bottom' => $side((bool) ($fields['borderBottom'] ?? true)),
+      '--zippio-fields-border-left' => $side((bool) ($fields['borderLeft'] ?? true)),
     ];
   }
 
@@ -440,18 +440,18 @@ class Zippio_Form_Appearance_Renderer {
     };
 
     return [
-      '--cc-button-border-top' => $side((bool) ($buttons['borderTop'] ?? true), (string) ($normal['borderColor'] ?? '#000000')),
-      '--cc-button-border-right' => $side((bool) ($buttons['borderRight'] ?? true), (string) ($normal['borderColor'] ?? '#000000')),
-      '--cc-button-border-bottom' => $side((bool) ($buttons['borderBottom'] ?? true), (string) ($normal['borderColor'] ?? '#000000')),
-      '--cc-button-border-left' => $side((bool) ($buttons['borderLeft'] ?? true), (string) ($normal['borderColor'] ?? '#000000')),
-      '--cc-button-hover-border-top' => $side((bool) ($buttons['borderTop'] ?? true), (string) ($hover['borderColor'] ?? '#FFA220')),
-      '--cc-button-hover-border-right' => $side((bool) ($buttons['borderRight'] ?? true), (string) ($hover['borderColor'] ?? '#FFA220')),
-      '--cc-button-hover-border-bottom' => $side((bool) ($buttons['borderBottom'] ?? true), (string) ($hover['borderColor'] ?? '#FFA220')),
-      '--cc-button-hover-border-left' => $side((bool) ($buttons['borderLeft'] ?? true), (string) ($hover['borderColor'] ?? '#FFA220')),
-      '--cc-button-active-border-top' => $side((bool) ($buttons['borderTop'] ?? true), (string) ($active['borderColor'] ?? '#FFA220')),
-      '--cc-button-active-border-right' => $side((bool) ($buttons['borderRight'] ?? true), (string) ($active['borderColor'] ?? '#FFA220')),
-      '--cc-button-active-border-bottom' => $side((bool) ($buttons['borderBottom'] ?? true), (string) ($active['borderColor'] ?? '#FFA220')),
-      '--cc-button-active-border-left' => $side((bool) ($buttons['borderLeft'] ?? true), (string) ($active['borderColor'] ?? '#FFA220')),
+      '--zippio-button-border-top' => $side((bool) ($buttons['borderTop'] ?? true), (string) ($normal['borderColor'] ?? '#000000')),
+      '--zippio-button-border-right' => $side((bool) ($buttons['borderRight'] ?? true), (string) ($normal['borderColor'] ?? '#000000')),
+      '--zippio-button-border-bottom' => $side((bool) ($buttons['borderBottom'] ?? true), (string) ($normal['borderColor'] ?? '#000000')),
+      '--zippio-button-border-left' => $side((bool) ($buttons['borderLeft'] ?? true), (string) ($normal['borderColor'] ?? '#000000')),
+      '--zippio-button-hover-border-top' => $side((bool) ($buttons['borderTop'] ?? true), (string) ($hover['borderColor'] ?? '#FFA220')),
+      '--zippio-button-hover-border-right' => $side((bool) ($buttons['borderRight'] ?? true), (string) ($hover['borderColor'] ?? '#FFA220')),
+      '--zippio-button-hover-border-bottom' => $side((bool) ($buttons['borderBottom'] ?? true), (string) ($hover['borderColor'] ?? '#FFA220')),
+      '--zippio-button-hover-border-left' => $side((bool) ($buttons['borderLeft'] ?? true), (string) ($hover['borderColor'] ?? '#FFA220')),
+      '--zippio-button-active-border-top' => $side((bool) ($buttons['borderTop'] ?? true), (string) ($active['borderColor'] ?? '#FFA220')),
+      '--zippio-button-active-border-right' => $side((bool) ($buttons['borderRight'] ?? true), (string) ($active['borderColor'] ?? '#FFA220')),
+      '--zippio-button-active-border-bottom' => $side((bool) ($buttons['borderBottom'] ?? true), (string) ($active['borderColor'] ?? '#FFA220')),
+      '--zippio-button-active-border-left' => $side((bool) ($buttons['borderLeft'] ?? true), (string) ($active['borderColor'] ?? '#FFA220')),
     ];
   }
 

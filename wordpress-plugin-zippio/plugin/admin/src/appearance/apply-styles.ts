@@ -5,7 +5,7 @@ export const APPEARANCE_GENERATED_CSS_STYLE_ID = 'zippio-appearance-generated-cs
 
 export function applyAppearanceStyles(container: HTMLElement, settings: FormAppearanceSettings): void {
   const themeClass = getThemeClassName(settings.theme);
-  container.className = `cc-container ${themeClass}`;
+  container.className = `zippio-container ${themeClass}`;
   container.dataset.formId = 'preview';
   container.removeAttribute('style');
 }

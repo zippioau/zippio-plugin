@@ -8,15 +8,15 @@ import type {
   FormAppearanceSettings,
 } from './types';
 
-export const PREVIEW_FORM_SELECTOR = '.cc-container[data-form-id="preview"]';
+export const PREVIEW_FORM_SELECTOR = '.zippio-container[data-form-id="preview"]';
 
 export function getThemeClassName(theme: AppearanceTheme): string {
   switch (theme) {
     case 'custom':
-      return 'cc-theme-custom';
+      return 'zippio-theme-custom';
     case 'minimal':
     default:
-      return 'cc-theme-minimal';
+      return 'zippio-theme-minimal';
   }
 }
 
@@ -35,10 +35,10 @@ function getFrameBorderVars(styles: AppearanceStyles): Record<string, string> {
   const side = (enabled: boolean): string => (enabled ? `${width} solid ${color}` : '0');
 
   return {
-    '--cc-container-border-top': side(styles.frameBorderTop),
-    '--cc-container-border-right': side(styles.frameBorderRight),
-    '--cc-container-border-bottom': side(styles.frameBorderBottom),
-    '--cc-container-border-left': side(styles.frameBorderLeft),
+    '--zippio-container-border-top': side(styles.frameBorderTop),
+    '--zippio-container-border-right': side(styles.frameBorderRight),
+    '--zippio-container-border-bottom': side(styles.frameBorderBottom),
+    '--zippio-container-border-left': side(styles.frameBorderLeft),
   };
 }
 
@@ -47,10 +47,10 @@ function getFieldBorderVars(fields: AppearanceFields): Record<string, string> {
     getSideBorderValue(enabled, fields.borderWidth, fields.borderStyle, fields.borderColor);
 
   return {
-    '--cc-fields-border-top': side(fields.borderTop),
-    '--cc-fields-border-right': side(fields.borderRight),
-    '--cc-fields-border-bottom': side(fields.borderBottom),
-    '--cc-fields-border-left': side(fields.borderLeft),
+    '--zippio-fields-border-top': side(fields.borderTop),
+    '--zippio-fields-border-right': side(fields.borderRight),
+    '--zippio-fields-border-bottom': side(fields.borderBottom),
+    '--zippio-fields-border-left': side(fields.borderLeft),
   };
 }
 
@@ -59,18 +59,18 @@ function getButtonBorderVars(buttons: AppearanceButtons): Record<string, string>
     getSideBorderValue(enabled, buttons.borderWidth, 'solid', color);
 
   return {
-    '--cc-button-border-top': side(buttons.borderTop, buttons.normal.borderColor),
-    '--cc-button-border-right': side(buttons.borderRight, buttons.normal.borderColor),
-    '--cc-button-border-bottom': side(buttons.borderBottom, buttons.normal.borderColor),
-    '--cc-button-border-left': side(buttons.borderLeft, buttons.normal.borderColor),
-    '--cc-button-hover-border-top': side(buttons.borderTop, buttons.hover.borderColor),
-    '--cc-button-hover-border-right': side(buttons.borderRight, buttons.hover.borderColor),
-    '--cc-button-hover-border-bottom': side(buttons.borderBottom, buttons.hover.borderColor),
-    '--cc-button-hover-border-left': side(buttons.borderLeft, buttons.hover.borderColor),
-    '--cc-button-active-border-top': side(buttons.borderTop, buttons.active.borderColor),
-    '--cc-button-active-border-right': side(buttons.borderRight, buttons.active.borderColor),
-    '--cc-button-active-border-bottom': side(buttons.borderBottom, buttons.active.borderColor),
-    '--cc-button-active-border-left': side(buttons.borderLeft, buttons.active.borderColor),
+    '--zippio-button-border-top': side(buttons.borderTop, buttons.normal.borderColor),
+    '--zippio-button-border-right': side(buttons.borderRight, buttons.normal.borderColor),
+    '--zippio-button-border-bottom': side(buttons.borderBottom, buttons.normal.borderColor),
+    '--zippio-button-border-left': side(buttons.borderLeft, buttons.normal.borderColor),
+    '--zippio-button-hover-border-top': side(buttons.borderTop, buttons.hover.borderColor),
+    '--zippio-button-hover-border-right': side(buttons.borderRight, buttons.hover.borderColor),
+    '--zippio-button-hover-border-bottom': side(buttons.borderBottom, buttons.hover.borderColor),
+    '--zippio-button-hover-border-left': side(buttons.borderLeft, buttons.hover.borderColor),
+    '--zippio-button-active-border-top': side(buttons.borderTop, buttons.active.borderColor),
+    '--zippio-button-active-border-right': side(buttons.borderRight, buttons.active.borderColor),
+    '--zippio-button-active-border-bottom': side(buttons.borderBottom, buttons.active.borderColor),
+    '--zippio-button-active-border-left': side(buttons.borderLeft, buttons.active.borderColor),
   };
 }
 
@@ -86,52 +86,52 @@ export function settingsToCssVars(
     ...getFrameBorderVars(styles),
     ...getFieldBorderVars(fields),
     ...getButtonBorderVars(buttons),
-    '--cc-container-max-width': general.maxWidth,
-    '--cc-container-padding': boxSpacingToCss(general.padding),
-    '--cc-container-background': styles.backgroundColor,
-    '--cc-container-color': styles.textColor,
-    '--cc-container-font-size': styles.fontSize,
-    '--cc-container-border-radius': styles.borderRadius,
-    '--cc-input-border-radius': buttons.normal.borderRadius,
-    '--cc-message-border-radius': buttons.normal.borderRadius,
-    '--cc-fields-gap': styles.fieldGap,
-    '--cc-container-box-shadow': styles.boxShadow,
-    '--cc-fields-border-style': fields.borderStyle,
-    '--cc-fields-border-color': fields.borderColor,
-    '--cc-fields-border-width': fields.borderWidth,
-    '--cc-fields-background': fields.backgroundColor,
-    '--cc-fields-placeholder-color': fields.placeholderColor,
-    '--cc-fields-focus-color': fields.focusColor,
-    '--cc-fields-focus-ring': fields.focusRingColor,
-    '--cc-fields-error-color': fields.errorColor,
-    '--cc-fields-label-font-weight': fields.labelFontWeight,
-    '--cc-input-font-size': fields.inputFontSize,
-    '--cc-input-min-height': fields.inputMinHeight,
-    '--cc-input-padding': boxSpacingToCss(fields.inputPadding),
-    '--cc-button-bg': buttons.normal.backgroundColor,
-    '--cc-button-color': buttons.normal.textColor,
-    '--cc-button-border-color': buttons.normal.borderColor,
-    '--cc-button-border-radius': buttons.normal.borderRadius,
-    '--cc-button-hover-bg': buttons.hover.backgroundColor,
-    '--cc-button-hover-color': buttons.hover.textColor,
-    '--cc-button-hover-border-color': buttons.hover.borderColor,
-    '--cc-button-active-bg': buttons.active.backgroundColor,
-    '--cc-button-active-color': buttons.active.textColor,
-    '--cc-button-active-border-color': buttons.active.borderColor,
-    '--cc-button-text-transform': buttons.textTransform,
-    '--cc-button-font-weight': buttons.fontWeight,
-    '--cc-button-min-height': buttons.minHeight,
-    '--cc-button-padding': boxSpacingToCss(buttons.padding),
-    '--cc-message-success-bg': messages.success.backgroundColor,
-    '--cc-message-success-color': messages.success.textColor,
-    '--cc-message-success-border': messages.success.borderColor,
-    '--cc-message-error-bg': messages.error.backgroundColor,
-    '--cc-message-error-color': messages.error.textColor,
-    '--cc-message-error-border': messages.error.borderColor,
+    '--zippio-container-max-width': general.maxWidth,
+    '--zippio-container-padding': boxSpacingToCss(general.padding),
+    '--zippio-container-background': styles.backgroundColor,
+    '--zippio-container-color': styles.textColor,
+    '--zippio-container-font-size': styles.fontSize,
+    '--zippio-container-border-radius': styles.borderRadius,
+    '--zippio-input-border-radius': buttons.normal.borderRadius,
+    '--zippio-message-border-radius': buttons.normal.borderRadius,
+    '--zippio-fields-gap': styles.fieldGap,
+    '--zippio-container-box-shadow': styles.boxShadow,
+    '--zippio-fields-border-style': fields.borderStyle,
+    '--zippio-fields-border-color': fields.borderColor,
+    '--zippio-fields-border-width': fields.borderWidth,
+    '--zippio-fields-background': fields.backgroundColor,
+    '--zippio-fields-placeholder-color': fields.placeholderColor,
+    '--zippio-fields-focus-color': fields.focusColor,
+    '--zippio-fields-focus-ring': fields.focusRingColor,
+    '--zippio-fields-error-color': fields.errorColor,
+    '--zippio-fields-label-font-weight': fields.labelFontWeight,
+    '--zippio-input-font-size': fields.inputFontSize,
+    '--zippio-input-min-height': fields.inputMinHeight,
+    '--zippio-input-padding': boxSpacingToCss(fields.inputPadding),
+    '--zippio-button-bg': buttons.normal.backgroundColor,
+    '--zippio-button-color': buttons.normal.textColor,
+    '--zippio-button-border-color': buttons.normal.borderColor,
+    '--zippio-button-border-radius': buttons.normal.borderRadius,
+    '--zippio-button-hover-bg': buttons.hover.backgroundColor,
+    '--zippio-button-hover-color': buttons.hover.textColor,
+    '--zippio-button-hover-border-color': buttons.hover.borderColor,
+    '--zippio-button-active-bg': buttons.active.backgroundColor,
+    '--zippio-button-active-color': buttons.active.textColor,
+    '--zippio-button-active-border-color': buttons.active.borderColor,
+    '--zippio-button-text-transform': buttons.textTransform,
+    '--zippio-button-font-weight': buttons.fontWeight,
+    '--zippio-button-min-height': buttons.minHeight,
+    '--zippio-button-padding': boxSpacingToCss(buttons.padding),
+    '--zippio-message-success-bg': messages.success.backgroundColor,
+    '--zippio-message-success-color': messages.success.textColor,
+    '--zippio-message-success-border': messages.success.borderColor,
+    '--zippio-message-error-bg': messages.error.backgroundColor,
+    '--zippio-message-error-color': messages.error.textColor,
+    '--zippio-message-error-border': messages.error.borderColor,
   };
 
   if (containerFontFamily !== undefined) {
-    vars['--cc-container-font-family'] = containerFontFamily;
+    vars['--zippio-container-font-family'] = containerFontFamily;
   }
 
   return vars;

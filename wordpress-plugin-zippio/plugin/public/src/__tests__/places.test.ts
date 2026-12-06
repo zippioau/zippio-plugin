@@ -30,15 +30,15 @@ function createAddressField(): {
   hidden: HTMLInputElement;
 } {
   const field = document.createElement('div');
-  field.className = 'cc-field';
+  field.className = 'zippio-field';
 
   const input = document.createElement('input');
   input.type = 'text';
-  input.className = 'js-cc-address';
+  input.className = 'js-zippio-address';
 
   const hidden = document.createElement('input');
   hidden.type = 'hidden';
-  hidden.className = 'js-cc-address-parts';
+  hidden.className = 'js-zippio-address-parts';
   hidden.value = '{}';
 
   field.append(input, hidden);
@@ -97,7 +97,7 @@ describe('initPlacesAutocomplete', () => {
 
     initPlacesAutocomplete(config);
 
-    expect(input.classList.contains('cc-address-autocomplete')).toBe(false);
+    expect(input.classList.contains('zippio-address-autocomplete')).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -239,7 +239,7 @@ describe('initPlacesAutocomplete', () => {
     dispatchInput(input, 'sydney');
     await vi.advanceTimersByTimeAsync(300);
 
-    const dropdownItem = field.querySelector('.cc-address-autocomplete-dropdown .cc-select-dropdown__item');
+    const dropdownItem = field.querySelector('.zippio-address-autocomplete-dropdown .zippio-select-dropdown__item');
     dropdownItem?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     await vi.runAllTimersAsync();
 
@@ -349,7 +349,7 @@ describe('initPlacesAutocomplete', () => {
     dispatchInput(input, 'sydney');
     await vi.advanceTimersByTimeAsync(300);
 
-    const dropdownItem = field.querySelector('.cc-address-autocomplete-dropdown .cc-select-dropdown__item');
+    const dropdownItem = field.querySelector('.zippio-address-autocomplete-dropdown .zippio-select-dropdown__item');
     expect(dropdownItem).not.toBeNull();
 
     dropdownItem?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
@@ -365,7 +365,7 @@ describe('initPlacesAutocomplete', () => {
       lat: -33.8688,
       lng: 151.2093,
     });
-    expect(field.classList.contains('cc-field--error')).toBe(false);
+    expect(field.classList.contains('zippio-field--error')).toBe(false);
     expect(input.value).toBe('10 George St, Sydney NSW');
   });
 
@@ -399,28 +399,28 @@ describe('initPlacesAutocomplete', () => {
     dispatchInput(input, 'unknown');
     await vi.advanceTimersByTimeAsync(300);
 
-    const dropdownItem = field.querySelector('.cc-address-autocomplete-dropdown .cc-select-dropdown__item');
+    const dropdownItem = field.querySelector('.zippio-address-autocomplete-dropdown .zippio-select-dropdown__item');
     dropdownItem?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     await vi.runAllTimersAsync();
 
-    expect(field.classList.contains('cc-field--error')).toBe(true);
+    expect(field.classList.contains('zippio-field--error')).toBe(true);
     expect(hidden.value).toBe('{}');
   });
 
   it('clears field errors and resets address parts on input', () => {
     const { field, input, hidden } = createAddressField();
     hidden.value = '{"place_id":"ChIJkeep","formatted_address":"1 Main St"}';
-    field.classList.add('cc-field--error');
+    field.classList.add('zippio-field--error');
     const errorEl = document.createElement('div');
-    errorEl.className = 'cc-field__error';
+    errorEl.className = 'zippio-field__error';
     errorEl.textContent = ADDRESS_SELECTION_ERROR;
     field.appendChild(errorEl);
 
     initPlacesAutocomplete(config);
     dispatchInput(input, 'User is typing');
 
-    expect(field.classList.contains('cc-field--error')).toBe(false);
-    expect(field.querySelector('.cc-field__error')).toBeNull();
+    expect(field.classList.contains('zippio-field--error')).toBe(false);
+    expect(field.querySelector('.zippio-field__error')).toBeNull();
     expect(hidden.value).toBe('{}');
   });
 
@@ -433,8 +433,8 @@ describe('initPlacesAutocomplete', () => {
     input.dispatchEvent(new Event('blur'));
     await vi.advanceTimersByTimeAsync(200);
 
-    expect(field.classList.contains('cc-field--error')).toBe(true);
-    expect(field.querySelector('.cc-field__error')?.textContent).toBe(ADDRESS_SELECTION_ERROR);
+    expect(field.classList.contains('zippio-field--error')).toBe(true);
+    expect(field.querySelector('.zippio-field__error')?.textContent).toBe(ADDRESS_SELECTION_ERROR);
   });
 
   it('does not show a blur error when the address field is empty', async () => {
@@ -446,8 +446,8 @@ describe('initPlacesAutocomplete', () => {
     input.dispatchEvent(new Event('blur'));
     await vi.advanceTimersByTimeAsync(200);
 
-    expect(field.classList.contains('cc-field--error')).toBe(false);
-    expect(field.querySelector('.cc-field__error')).toBeNull();
+    expect(field.classList.contains('zippio-field--error')).toBe(false);
+    expect(field.querySelector('.zippio-field__error')).toBeNull();
   });
 
   it('does not show a blur error when hidden parts include a place_id', async () => {
@@ -460,7 +460,7 @@ describe('initPlacesAutocomplete', () => {
     input.dispatchEvent(new Event('blur'));
     await vi.advanceTimersByTimeAsync(200);
 
-    expect(field.classList.contains('cc-field--error')).toBe(false);
-    expect(field.querySelector('.cc-field__error')).toBeNull();
+    expect(field.classList.contains('zippio-field--error')).toBe(false);
+    expect(field.querySelector('.zippio-field__error')).toBeNull();
   });
 });

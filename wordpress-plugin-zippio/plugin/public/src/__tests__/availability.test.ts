@@ -19,24 +19,24 @@ const config = {
 
 function buildDiaryForm(): HTMLFormElement {
   document.body.innerHTML = `
-    <form class="cc-form" data-diary-list="1" data-booking-now="2026-06-15T08:00:00">
+    <form class="zippio-form" data-diary-list="1" data-booking-now="2026-06-15T08:00:00">
       <input type="hidden" name="form_id" value="5" />
-      <input class="js-cc-datepicker" name="preferred_date" />
-      <div class="cc-select">
-        <div class="cc-select-dropdown">
-          <div class="cc-select-dropdown__item cc-select-dropdown__item--selected" data-index="1"></div>
-          <div class="cc-select-dropdown__item" data-index="2"></div>
-          <div class="cc-select-dropdown__item" data-index="3"></div>
+      <input class="js-zippio-datepicker" name="preferred_date" />
+      <div class="zippio-select">
+        <div class="zippio-select-dropdown">
+          <div class="zippio-select-dropdown__item zippio-select-dropdown__item--selected" data-index="1"></div>
+          <div class="zippio-select-dropdown__item" data-index="2"></div>
+          <div class="zippio-select-dropdown__item" data-index="3"></div>
         </div>
-        <hgroup class="cc-select-selected">09:00</hgroup>
-        <select class="js-cc-select js-cc-time" name="preferred_time" data-date-field="preferred_date" data-minimum-notice-hours="0" data-placeholder="Select time...">
+        <hgroup class="zippio-select-selected">09:00</hgroup>
+        <select class="js-zippio-select js-zippio-time" name="preferred_time" data-date-field="preferred_date" data-minimum-notice-hours="0" data-placeholder="Select time...">
           <option selected disabled></option>
           <option value="09:00" data-enabled-days="[1,2,3,4,5,6,0]">09:00</option>
           <option value="10:00" data-enabled-days="[1,2,3,4,5,6,0]">10:00</option>
           <option value="13:00" data-enabled-days="[1,2,3,4,5,6,0]">13:00</option>
         </select>
       </div>
-      <button class="cc-submit" type="submit">Send</button>
+      <button class="zippio-submit" type="submit">Send</button>
     </form>
   `;
 
@@ -62,7 +62,7 @@ describe('availability list UI', () => {
       { start: '2026-06-15 09:00:00', end: '2026-06-15 12:00:00' },
     ], now);
 
-    const dropdownItems = Array.from(form.querySelectorAll<HTMLElement>('.cc-select-dropdown__item'));
+    const dropdownItems = Array.from(form.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item'));
     const visibleValues = dropdownItems
       .filter((item) => item.style.display !== 'none')
       .map((item) => {
@@ -93,7 +93,7 @@ describe('availability list UI', () => {
     ], now);
 
     expect(select.selectedIndex).toBe(0);
-    expect(form.querySelector('.cc-select-dropdown__item--selected')).toBeNull();
+    expect(form.querySelector('.zippio-select-dropdown__item--selected')).toBeNull();
   });
 
   it('disables submit when list request fails and keeps it disabled after submit helper', async () => {
@@ -113,7 +113,7 @@ describe('availability list UI', () => {
     await expect(initAvailabilityList(form, config, now)).rejects.toThrow(AVAILABILITY_ERROR_MESSAGE);
     expect(isSubmitBlockedByAvailability(form)).toBe(true);
 
-    const btn = form.querySelector('.cc-submit') as HTMLButtonElement;
+    const btn = form.querySelector('.zippio-submit') as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
 
     await submitForm(form, btn, config);

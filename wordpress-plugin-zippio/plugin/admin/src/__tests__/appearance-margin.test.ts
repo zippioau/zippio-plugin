@@ -24,11 +24,11 @@ describe('box spacing / margin helpers', () => {
     expect(
       marginToCssVars({ top: '24px', right: '32px', bottom: '24px', left: '32px' }, 'left'),
     ).toEqual({
-      '--cc-container-margin': '24px 32px 24px 32px',
+      '--zippio-container-margin': '24px 32px 24px 32px',
     });
 
     expect(marginToCssVars(EMPTY_BOX_SPACING, 'center')).toEqual({
-      '--cc-container-margin': '0 auto 0 auto',
+      '--zippio-container-margin': '0 auto 0 auto',
     });
   });
 
@@ -37,6 +37,6 @@ describe('box spacing / margin helpers', () => {
 
     expect(next.general.alignment).toBe('right');
     expect(next.general.margin).toEqual(marginForAlignment('right'));
-    expect(settingsToCssVars(next)['--cc-container-margin']).toBe('0 0 0 auto');
+    expect(settingsToCssVars(next)['--zippio-container-margin']).toBe('0 0 0 auto');
   });
 });

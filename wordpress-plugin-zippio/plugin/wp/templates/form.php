@@ -17,42 +17,42 @@ defined('ABSPATH') || exit;
       }
     }
   ?>
-  <form class="cc-form" data-id="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" data-booking-now="<?php echo esc_attr($booking_now); ?>"<?php echo $diary_list_attrs; ?> novalidate>
+  <form class="zippio-form" data-id="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" data-booking-now="<?php echo esc_attr($booking_now); ?>"<?php echo $diary_list_attrs; ?> novalidate>
     <input type="hidden" name="form_id" value="<?php echo !empty($form->id) ? esc_attr($form->id) : ''; ?>" />
     <?php if (!empty($fields)): ?>
-      <div class="cc-fields">
+      <div class="zippio-fields">
         <?php foreach ($fields as $field): ?>
           <?php if (!empty($field['type'])): ?>
             <?php $validation_attrs = zippio_field_validation_attributes($field); ?>
-            <div class="cc-field<?php if (!empty($field['is_required'])) echo ' cc-field--required'; ?>" data-variable="<?php echo !empty($field['variable']) ? esc_attr($field['variable']) : ''; ?>">
+            <div class="zippio-field<?php if (!empty($field['is_required'])) echo ' zippio-field--required'; ?>" data-variable="<?php echo !empty($field['variable']) ? esc_attr($field['variable']) : ''; ?>">
               <?php
               switch ($field['type']) {
                 case 'text':
-                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
-                  echo '<div class="cc-field__input">';
-                    echo '<input class="cc-input" type="text" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
+                  echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="zippio-field__input">';
+                    echo '<input class="zippio-input" type="text" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
                   echo '</div>';
                   break;
 
                 case 'email':
-                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
-                  echo '<div class="cc-field__input">';
-                    echo '<input class="cc-input" type="email" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
+                  echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="zippio-field__input">';
+                    echo '<input class="zippio-input" type="email" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
                   echo '</div>';
                   break;
 
                 case 'address':
-                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
-                  echo '<div class="cc-field__input">';
-                    echo '<input class="cc-input js-cc-address" type="text" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
-                    echo '<input class="js-cc-address-parts" type="hidden" name="'.esc_attr($field['variable']).'_parts" />';
+                  echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="zippio-field__input">';
+                    echo '<input class="zippio-input js-zippio-address" type="text" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'"'.$validation_attrs.' />';
+                    echo '<input class="js-zippio-address-parts" type="hidden" name="'.esc_attr($field['variable']).'_parts" />';
                   echo '</div>';
                   break;
 
                 case 'select':
-                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
-                  echo '<div class="cc-field__input">';
-                    echo '<select class="js-cc-select" name="'.esc_attr($field['variable']).'" data-placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : 'Select...').'">';
+                  echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="zippio-field__input">';
+                    echo '<select class="js-zippio-select" name="'.esc_attr($field['variable']).'" data-placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : 'Select...').'">';
                     echo '<option selected disabled></option>';
                     if (!empty($field['options'])) {
                       foreach ($field['options'] as $option) {
@@ -64,7 +64,7 @@ defined('ABSPATH') || exit;
                   if (!empty($field['options'])) {
                     foreach ($field['options'] as $index => $option) {
                       if (!empty($option['note'])) {
-                        echo '<div class="cc-field__note" data-index="'.($index + 1).'" style="display:none">'.esc_html($option['note']).'</div>';
+                        echo '<div class="zippio-field__note" data-index="'.($index + 1).'" style="display:none">'.esc_html($option['note']).'</div>';
                       }
                     }
                   }
@@ -78,9 +78,9 @@ defined('ABSPATH') || exit;
                   if ($paired_date_variable !== null) {
                     $time_booking_attrs .= ' data-date-field="'.esc_attr($paired_date_variable).'"';
                   }
-                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
-                  echo '<div class="cc-field__input">';
-                    echo '<select class="js-cc-select js-cc-time" name="'.esc_attr($field['variable']).'" data-placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : 'Select time...').'"'.$validation_attrs.$time_booking_attrs.'>';
+                  echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="zippio-field__input">';
+                    echo '<select class="js-zippio-select js-zippio-time" name="'.esc_attr($field['variable']).'" data-placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : 'Select time...').'"'.$validation_attrs.$time_booking_attrs.'>';
                     echo '<option selected disabled></option>';
                     if (!empty($field['options'])) {
                       foreach ($field['options'] as $option) {
@@ -98,42 +98,42 @@ defined('ABSPATH') || exit;
                   if (!empty($field['options'])) {
                     foreach ($field['options'] as $index => $option) {
                       if (!empty($option['note'])) {
-                        echo '<div class="cc-field__note" data-index="'.($index + 1).'" style="display:none">'.esc_html($option['note']).'</div>';
+                        echo '<div class="zippio-field__note" data-index="'.($index + 1).'" style="display:none">'.esc_html($option['note']).'</div>';
                       }
                     }
                   }
                   break;
 
                 case 'textarea':
-                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
-                  echo '<div class="cc-field__input">';
-                    echo '<textarea class="cc-input" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'" rows="4"'.$validation_attrs.'></textarea>';
+                  echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="zippio-field__input">';
+                    echo '<textarea class="zippio-input" name="'.esc_attr($field['variable']).'" placeholder="'.(!empty($field['placeholder']) ? esc_attr($field['placeholder']) : '').'" rows="4"'.$validation_attrs.'></textarea>';
                   echo '</div>';
                   break;
 
                 case 'date':
-                  echo '<div class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
-                  echo '<div class="cc-field__input">';
+                  echo '<div class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</div>';
+                  echo '<div class="zippio-field__input">';
                     // Create a data attribute with allowed days of the week
                     $enabledDays = !empty($field['enabled_days']) ? $field['enabled_days'] : [1, 2, 3, 4, 5, 6, 0];
                     $enabledDaysJson = esc_attr(json_encode($enabledDays));
                     $no_same_day = !empty($field['no_same_day'])
                       && ($field['no_same_day'] === true || $field['no_same_day'] === 1 || $field['no_same_day'] === '1');
-                    echo '<input class="cc-input js-cc-datepicker" type="text" name="'.esc_attr($field['variable']).'" data-enabled-days="'.$enabledDaysJson.'" data-no-same-day="'.($no_same_day ? '1' : '0').'" />';
+                    echo '<input class="zippio-input js-zippio-datepicker" type="text" name="'.esc_attr($field['variable']).'" data-enabled-days="'.$enabledDaysJson.'" data-no-same-day="'.($no_same_day ? '1' : '0').'" />';
                   echo '</div>';
                   break;
 
                 case 'file':
-                  $file_field_id = 'cc-form-'.(!empty($form->id) ? esc_attr($form->id) : '').'-'.(!empty($field['variable']) ? esc_attr($field['variable']) : '');
-                  echo '<label for="'.$file_field_id.'" class="cc-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</label>';
-                    echo '<div class="cc-field__input">';
-                    echo '<input id="'.$file_field_id.'" class="cc-input-file" type="file" name="'.esc_attr($field['variable']).'"'.$validation_attrs.' multiple />';
+                  $file_field_id = 'zippio-form-'.(!empty($form->id) ? esc_attr($form->id) : '').'-'.(!empty($field['variable']) ? esc_attr($field['variable']) : '');
+                  echo '<label for="'.$file_field_id.'" class="zippio-field__label">'.(!empty($field['label']) ? esc_html($field['label']) : '').'</label>';
+                    echo '<div class="zippio-field__input">';
+                    echo '<input id="'.$file_field_id.'" class="zippio-input-file" type="file" name="'.esc_attr($field['variable']).'"'.$validation_attrs.' multiple />';
                   echo '</div>';
                   break;
 
                 case 'editor':
                   if (!empty($field['content'])) {
-                    echo '<div class="cc-content">'.wp_kses_post($field['content']).'</div>';
+                    echo '<div class="zippio-content">'.wp_kses_post($field['content']).'</div>';
                   }
                   break;
               }
@@ -144,8 +144,8 @@ defined('ABSPATH') || exit;
       </div>
     <?php endif; ?>
 
-    <div class="cc-submit-wrapper">
-      <button class="cc-submit" type="submit">Send</button>
+    <div class="zippio-submit-wrapper">
+      <button class="zippio-submit" type="submit">Send</button>
     </div>
   </form>
 </div>

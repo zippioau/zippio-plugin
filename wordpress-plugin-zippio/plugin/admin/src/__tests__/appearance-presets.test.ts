@@ -98,8 +98,8 @@ describe('preset preview styles', () => {
   it('maps minimal settings to CSS variables', () => {
     const vars = settingsToCssVars(getPresetSettings('minimal'));
 
-    expect(vars['--cc-container-background']).toBe('#FFFFFF');
-    expect(vars['--cc-button-bg']).toBe('#000000');
+    expect(vars['--zippio-container-background']).toBe('#FFFFFF');
+    expect(vars['--zippio-button-bg']).toBe('#000000');
   });
 
   it('applies generated CSS for stored settings', () => {
@@ -111,8 +111,8 @@ describe('preset preview styles', () => {
     applyAppearanceGeneratedCss(host, getPresetSettings('minimal'));
 
     const generatedCss = host.querySelector<HTMLStyleElement>('#zippio-appearance-generated-css')?.textContent;
-    expect(generatedCss).toContain('--cc-button-bg: #000000;');
-    expect(generatedCss).toContain('--cc-button-text-transform: none;');
+    expect(generatedCss).toContain('--zippio-button-bg: #000000;');
+    expect(generatedCss).toContain('--zippio-button-text-transform: none;');
     expect(minimalContainer.getAttribute('style')).toBeNull();
   });
 });

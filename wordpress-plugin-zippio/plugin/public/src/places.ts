@@ -190,7 +190,7 @@ function showPredictions(
 
   for (const prediction of predictions) {
     const item = document.createElement('div');
-    item.className = 'cc-select-dropdown__item';
+    item.className = 'zippio-select-dropdown__item';
     item.textContent = prediction.description;
     item.addEventListener('mousedown', (event) => {
       event.preventDefault();
@@ -203,8 +203,8 @@ function showPredictions(
 }
 
 function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSettings): void {
-  const field = input.closest('.cc-field');
-  input.classList.add('cc-address-autocomplete', 'js-cc-address-autocomplete');
+  const field = input.closest('.zippio-field');
+  input.classList.add('zippio-address-autocomplete', 'js-zippio-address-autocomplete');
 
   const wrapper = document.createElement('div');
   wrapper.style.position = 'relative';
@@ -213,7 +213,7 @@ function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSetting
   wrapper.appendChild(input);
 
   const dropdown = document.createElement('div');
-  dropdown.className = 'cc-select-dropdown cc-address-autocomplete-dropdown';
+  dropdown.className = 'zippio-select-dropdown zippio-address-autocomplete-dropdown';
   dropdown.style.display = 'none';
   wrapper.appendChild(dropdown);
 
@@ -223,7 +223,7 @@ function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSetting
   let selecting = false;
   let sessionToken: string | null = null;
 
-  const hiddenInput = () => asFormControl(field?.querySelector('.js-cc-address-parts') ?? null);
+  const hiddenInput = () => asFormControl(field?.querySelector('.js-zippio-address-parts') ?? null);
 
   const ensureSessionToken = (): string => {
     if (!sessionToken) {
@@ -258,8 +258,8 @@ function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSetting
   };
 
   const clearFieldError = (): void => {
-    field?.classList.remove('cc-field--error');
-    field?.querySelectorAll('.cc-field__error').forEach((el) => el.remove());
+    field?.classList.remove('zippio-field--error');
+    field?.querySelectorAll('.zippio-field__error').forEach((el) => el.remove());
   };
 
   const applyAddressParts = (addressParts: AddressParts): void => {
@@ -280,7 +280,7 @@ function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSetting
     try {
       const result = await fetchPlaceDetails(config, prediction.place_id, token);
       if (!result?.geometry?.location) {
-        field?.classList.add('cc-field--error');
+        field?.classList.add('zippio-field--error');
         clearAddressParts();
         return;
       }
@@ -288,7 +288,7 @@ function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSetting
       applyAddressParts(buildAddressParts(result));
     } catch (err) {
       console.warn('Failed to load place details.', err);
-      field?.classList.add('cc-field--error');
+      field?.classList.add('zippio-field--error');
       clearAddressParts();
     } finally {
       clearSessionToken();
@@ -385,7 +385,7 @@ export function initPlacesAutocomplete(config: ZippioSettings): void {
     return;
   }
 
-  document.querySelectorAll<HTMLInputElement>('.js-cc-address').forEach((input) => {
+  document.querySelectorAll<HTMLInputElement>('.js-zippio-address').forEach((input) => {
     setupAddressAutocomplete(input, config);
   });
 }

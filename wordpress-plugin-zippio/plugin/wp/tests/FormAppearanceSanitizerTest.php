@@ -114,10 +114,10 @@ final class FormAppearanceSanitizerTest extends TestCase {
 
   public function test_sanitize_custom_css_strips_tags_and_style_breakout(): void {
     $result = Zippio_Form_Appearance::sanitize_settings([
-      'customCss' => '<script>alert(1)</script>.cc-container { color: red; }</style>',
+      'customCss' => '<script>alert(1)</script>.zippio-container { color: red; }</style>',
     ]);
 
-    $this->assertSame('alert(1).cc-container { color: red; }', $result['customCss']);
+    $this->assertSame('alert(1).zippio-container { color: red; }', $result['customCss']);
   }
 
   public function test_resolve_effective_settings_merges_preset_for_minimal_theme(): void {
@@ -206,13 +206,13 @@ final class FormAppearanceSanitizerTest extends TestCase {
   }
 
   public function test_sanitize_custom_css_strips_control_characters(): void {
-    $result = Zippio_Form_Appearance::sanitize_custom_css(".cc-container {\x07 color: red; }");
+    $result = Zippio_Form_Appearance::sanitize_custom_css(".zippio-container {\x07 color: red; }");
 
-    $this->assertSame('.cc-container { color: red; }', $result);
+    $this->assertSame('.zippio-container { color: red; }', $result);
   }
 
   public function test_sanitize_settings_preserves_backslashes_across_repeated_passes(): void {
-    $css = '.cc-field__label::after { content: "\\2022"; }';
+    $css = '.zippio-field__label::after { content: "\\2022"; }';
 
     $once = Zippio_Form_Appearance::sanitize_settings(['customCss' => $css]);
     $twice = Zippio_Form_Appearance::sanitize_settings($once);

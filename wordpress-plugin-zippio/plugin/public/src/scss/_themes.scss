@@ -1,26 +1,26 @@
-@mixin cc-theme-alignment($alignment) {
+@mixin zippio-theme-alignment($alignment) {
   @if $alignment == 'left' {
-    --cc-container-margin: 0 auto 0 0;
+    --zippio-container-margin: 0 auto 0 0;
   } @else if $alignment == 'right' {
-    --cc-container-margin: 0 0 0 auto;
+    --zippio-container-margin: 0 0 0 auto;
   } @else {
-    --cc-container-margin: 0 auto;
+    --zippio-container-margin: 0 auto;
   }
 }
 
-@mixin cc-theme-input-border($mode: 'box') {
+@mixin zippio-theme-input-border($mode: 'box') {
   @if $mode == 'underline' {
-    --cc-input-border: none;
-    --cc-input-border-bottom: var(--cc-fields-border-width) var(--cc-fields-border-style) var(--cc-fields-border-color);
-    --cc-input-border-radius: 0;
+    --zippio-input-border: none;
+    --zippio-input-border-bottom: var(--zippio-fields-border-width) var(--zippio-fields-border-style) var(--zippio-fields-border-color);
+    --zippio-input-border-radius: 0;
   } @else {
-    --cc-input-border: var(--cc-fields-border-width) var(--cc-fields-border-style) var(--cc-fields-border-color);
-    --cc-input-border-bottom: none;
-    --cc-input-border-radius: var(--cc-container-border-radius);
+    --zippio-input-border: var(--zippio-fields-border-width) var(--zippio-fields-border-style) var(--zippio-fields-border-color);
+    --zippio-input-border-bottom: none;
+    --zippio-input-border-radius: var(--zippio-container-border-radius);
   }
 }
 
-@mixin cc-theme-tokens(
+@mixin zippio-theme-tokens(
   $max-width,
   $padding,
   $alignment,
@@ -65,62 +65,62 @@
   $message-error-border,
   $input-border-mode: 'box'
 ) {
-  --cc-container-max-width: #{$max-width};
-  --cc-container-padding: #{$padding};
-  --cc-container-background: #{$background};
-  --cc-container-color: #{$text-color};
-  --cc-container-font-family: #{$font-family};
-  --cc-container-font-size: #{$font-size};
-  --cc-container-border-radius: #{$border-radius};
-  --cc-fields-gap: #{$field-gap};
-  --cc-container-box-shadow: #{$box-shadow};
-  --cc-container-border-top: 0;
-  --cc-container-border-right: 0;
-  --cc-container-border-bottom: 0;
-  --cc-container-border-left: 0;
+  --zippio-container-max-width: #{$max-width};
+  --zippio-container-padding: #{$padding};
+  --zippio-container-background: #{$background};
+  --zippio-container-color: #{$text-color};
+  --zippio-container-font-family: #{$font-family};
+  --zippio-container-font-size: #{$font-size};
+  --zippio-container-border-radius: #{$border-radius};
+  --zippio-fields-gap: #{$field-gap};
+  --zippio-container-box-shadow: #{$box-shadow};
+  --zippio-container-border-top: 0;
+  --zippio-container-border-right: 0;
+  --zippio-container-border-bottom: 0;
+  --zippio-container-border-left: 0;
 
-  --cc-fields-border-style: #{$field-border-style};
-  --cc-fields-border-color: #{$field-border-color};
-  --cc-fields-border-width: #{$field-border-width};
-  --cc-fields-background: #{$field-background};
-  --cc-fields-placeholder-color: #{$placeholder-color};
-  --cc-fields-focus-color: #{$focus-color};
-  --cc-fields-focus-ring: #{$focus-ring};
-  --cc-fields-error-color: #{$error-color};
-  --cc-fields-label-font-weight: #{$label-font-weight};
-  --cc-input-font-size: #{$input-font-size};
-  --cc-input-min-height: #{$input-min-height};
-  --cc-input-padding: #{$input-padding};
+  --zippio-fields-border-style: #{$field-border-style};
+  --zippio-fields-border-color: #{$field-border-color};
+  --zippio-fields-border-width: #{$field-border-width};
+  --zippio-fields-background: #{$field-background};
+  --zippio-fields-placeholder-color: #{$placeholder-color};
+  --zippio-fields-focus-color: #{$focus-color};
+  --zippio-fields-focus-ring: #{$focus-ring};
+  --zippio-fields-error-color: #{$error-color};
+  --zippio-fields-label-font-weight: #{$label-font-weight};
+  --zippio-input-font-size: #{$input-font-size};
+  --zippio-input-min-height: #{$input-min-height};
+  --zippio-input-padding: #{$input-padding};
 
-  --cc-button-bg: #{$button-bg};
-  --cc-button-color: #{$button-color};
-  --cc-button-border-color: #{$button-border-color};
-  --cc-button-border-radius: #{$button-border-radius};
-  --cc-button-hover-bg: #{$button-hover-bg};
-  --cc-button-hover-color: #{$button-hover-color};
-  --cc-button-hover-border-color: #{$button-hover-border-color};
-  --cc-button-active-bg: #{$button-active-bg};
-  --cc-button-active-color: #{$button-active-color};
-  --cc-button-active-border-color: #{$button-active-border-color};
-  --cc-button-text-transform: #{$button-text-transform};
-  --cc-button-font-weight: #{$button-font-weight};
-  --cc-button-min-height: #{$button-min-height};
-  --cc-button-padding: #{$button-padding};
+  --zippio-button-bg: #{$button-bg};
+  --zippio-button-color: #{$button-color};
+  --zippio-button-border-color: #{$button-border-color};
+  --zippio-button-border-radius: #{$button-border-radius};
+  --zippio-button-hover-bg: #{$button-hover-bg};
+  --zippio-button-hover-color: #{$button-hover-color};
+  --zippio-button-hover-border-color: #{$button-hover-border-color};
+  --zippio-button-active-bg: #{$button-active-bg};
+  --zippio-button-active-color: #{$button-active-color};
+  --zippio-button-active-border-color: #{$button-active-border-color};
+  --zippio-button-text-transform: #{$button-text-transform};
+  --zippio-button-font-weight: #{$button-font-weight};
+  --zippio-button-min-height: #{$button-min-height};
+  --zippio-button-padding: #{$button-padding};
 
-  --cc-message-success-bg: #{$message-success-bg};
-  --cc-message-success-color: #{$message-success-color};
-  --cc-message-success-border: #{$message-success-border};
-  --cc-message-error-bg: #{$message-error-bg};
-  --cc-message-error-color: #{$message-error-color};
-  --cc-message-error-border: #{$message-error-border};
+  --zippio-message-success-bg: #{$message-success-bg};
+  --zippio-message-success-color: #{$message-success-color};
+  --zippio-message-success-border: #{$message-success-border};
+  --zippio-message-error-bg: #{$message-error-bg};
+  --zippio-message-error-color: #{$message-error-color};
+  --zippio-message-error-border: #{$message-error-border};
 
-  @include cc-theme-alignment($alignment);
-  @include cc-theme-input-border($input-border-mode);
+  @include zippio-theme-alignment($alignment);
+  @include zippio-theme-input-border($input-border-mode);
 }
 
-.cc-container:not(.cc-theme-custom),
-.cc-theme-minimal {
-  @include cc-theme-tokens(
+.zippio-container:not(.zippio-theme-custom),
+.zippio-theme-minimal {
+  @include zippio-theme-tokens(
     $max-width: 800px,
     $padding: 32px,
     $alignment: left,

@@ -467,7 +467,7 @@ describe('look and brand controls', () => {
     initAppearanceTab();
 
     const css = document.querySelector<HTMLTextAreaElement>('[data-appearance-field="customCss"]')!;
-    css.value = '.cc-container { outline: 1px solid red; }';
+    css.value = '.zippio-container { outline: 1px solid red; }';
     css.dispatchEvent(new Event('input', { bubbles: true }));
 
     const parsed = parseAppearanceInput(

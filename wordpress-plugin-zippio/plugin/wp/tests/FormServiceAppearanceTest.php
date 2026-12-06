@@ -265,7 +265,7 @@ final class FormServiceAppearanceTest extends TestCase {
   }
 
   public function test_backslashes_in_custom_css_survive_post_save_and_reload(): void {
-    $css = '.cc-field__label::after { content: "\\2022"; }';
+    $css = '.zippio-field__label::after { content: "\\2022"; }';
     $_POST['appearance'] = addslashes((string) wp_json_encode(['customCss' => $css]));
 
     $parsed = zippio_parse_form_appearance_from_post();

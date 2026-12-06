@@ -1,6 +1,6 @@
 import { PREVIEW_FORM_SELECTOR } from './preview-styles';
 
-const CONTAINER_ROOT_PATTERN = /^\.cc-container(?=[:.#[>+~\s,]|$)/;
+const CONTAINER_ROOT_PATTERN = /^\.zippio-container(?=[:.#[>+~\s,]|$)/;
 
 export function scopeSelectorPart(part: string, scope: string): string {
   const trimmed = part.trim();
@@ -13,7 +13,7 @@ export function scopeSelectorPart(part: string, scope: string): string {
   }
 
   if (CONTAINER_ROOT_PATTERN.test(trimmed)) {
-    return trimmed.replace(/^\.cc-container/, scope);
+    return trimmed.replace(/^\.zippio-container/, scope);
   }
 
   return `${scope} ${trimmed}`;

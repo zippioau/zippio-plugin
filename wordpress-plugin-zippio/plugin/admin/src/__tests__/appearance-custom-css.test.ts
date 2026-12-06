@@ -41,44 +41,44 @@ function createAppearancePanelWithCustomCss(customCss: string): string {
 
 describe('scopeCustomCss', () => {
   it('scopes descendant selectors under the preview container', () => {
-    const scoped = scopeCustomCss('.cc-submit { color: red; }');
+    const scoped = scopeCustomCss('.zippio-submit { color: red; }');
 
-    expect(scoped).toBe(`${PREVIEW_FORM_SELECTOR} .cc-submit { color: red; }`);
+    expect(scoped).toBe(`${PREVIEW_FORM_SELECTOR} .zippio-submit { color: red; }`);
   });
 
   it('scopes container root selectors without a descendant combinator', () => {
-    const scoped = scopeCustomCss('.cc-container { color: red; }');
+    const scoped = scopeCustomCss('.zippio-container { color: red; }');
 
     expect(scoped).toBe(`${PREVIEW_FORM_SELECTOR} { color: red; }`);
   });
 
   it('handles comma-separated selectors independently', () => {
-    const scoped = scopeSelectorList('.cc-container, .cc-submit', PREVIEW_FORM_SELECTOR);
+    const scoped = scopeSelectorList('.zippio-container, .zippio-submit', PREVIEW_FORM_SELECTOR);
 
-    expect(scoped).toBe(`${PREVIEW_FORM_SELECTOR}, ${PREVIEW_FORM_SELECTOR} .cc-submit`);
+    expect(scoped).toBe(`${PREVIEW_FORM_SELECTOR}, ${PREVIEW_FORM_SELECTOR} .zippio-submit`);
   });
 
   it('scopes rules inside grouping at-rules without dropping the following rule', () => {
     const scoped = scopeCustomCss(
-      '/* mobile */\n@media (max-width: 600px) { .cc-submit { width: 100%; } }\n.cc-input { color: red; }',
-      '.cc-container[data-form-id="15"]',
+      '/* mobile */\n@media (max-width: 600px) { .zippio-submit { width: 100%; } }\n.zippio-input { color: red; }',
+      '.zippio-container[data-form-id="15"]',
     );
 
     expect(scoped).toBe(
-      '@media (max-width: 600px) {\n.cc-container[data-form-id="15"] .cc-submit { width: 100%; }\n}\n' +
-        '.cc-container[data-form-id="15"] .cc-input { color: red; }',
+      '@media (max-width: 600px) {\n.zippio-container[data-form-id="15"] .zippio-submit { width: 100%; }\n}\n' +
+        '.zippio-container[data-form-id="15"] .zippio-input { color: red; }',
     );
   });
 
   it('keeps non-grouping at-rules unscoped', () => {
     const scoped = scopeCustomCss(
-      '@keyframes pulse { from { opacity: 0; } to { opacity: 1; } } .cc-submit { animation: pulse 1s; }',
-      '.cc-container[data-form-id="15"]',
+      '@keyframes pulse { from { opacity: 0; } to { opacity: 1; } } .zippio-submit { animation: pulse 1s; }',
+      '.zippio-container[data-form-id="15"]',
     );
 
     expect(scoped).toBe(
       '@keyframes pulse { from { opacity: 0; } to { opacity: 1; } }\n' +
-        '.cc-container[data-form-id="15"] .cc-submit { animation: pulse 1s; }',
+        '.zippio-container[data-form-id="15"] .zippio-submit { animation: pulse 1s; }',
     );
   });
 });
@@ -86,16 +86,16 @@ describe('scopeCustomCss', () => {
 describe('applyAppearanceCustomCss', () => {
   it('injects a style element with scoped rules into the preview host', () => {
     const host = document.createElement('div');
-    applyAppearanceCustomCss(host, '.cc-submit { color: red; }');
+    applyAppearanceCustomCss(host, '.zippio-submit { color: red; }');
 
     const styleEl = host.querySelector<HTMLStyleElement>(`#${APPEARANCE_CUSTOM_CSS_STYLE_ID}`);
     expect(styleEl).not.toBeNull();
-    expect(styleEl?.textContent).toContain(`${PREVIEW_FORM_SELECTOR} .cc-submit { color: red; }`);
+    expect(styleEl?.textContent).toContain(`${PREVIEW_FORM_SELECTOR} .zippio-submit { color: red; }`);
   });
 
   it('removes the style element when custom CSS is cleared', () => {
     const host = document.createElement('div');
-    applyAppearanceCustomCss(host, '.cc-submit { color: red; }');
+    applyAppearanceCustomCss(host, '.zippio-submit { color: red; }');
     applyAppearanceCustomCss(host, '');
 
     expect(host.querySelector(`#${APPEARANCE_CUSTOM_CSS_STYLE_ID}`)).toBeNull();
@@ -108,7 +108,7 @@ describe('initAppearanceTab custom CSS preview', () => {
   });
 
   beforeEach(() => {
-    document.body.innerHTML = createAppearancePanelWithCustomCss('.cc-submit { color: red; }');
+    document.body.innerHTML = createAppearancePanelWithCustomCss('.zippio-submit { color: red; }');
   });
 
   it('applies scoped additional CSS to the live preview on init', () => {
@@ -118,7 +118,7 @@ describe('initAppearanceTab custom CSS preview', () => {
     const styleEl = previewRoot?.querySelector<HTMLStyleElement>(`#${APPEARANCE_CUSTOM_CSS_STYLE_ID}`);
 
     expect(styleEl).not.toBeNull();
-    expect(styleEl?.textContent).toContain(`${PREVIEW_FORM_SELECTOR} .cc-submit { color: red; }`);
+    expect(styleEl?.textContent).toContain(`${PREVIEW_FORM_SELECTOR} .zippio-submit { color: red; }`);
   });
 
   it('updates additional CSS after a debounced control change', async () => {
@@ -128,7 +128,7 @@ describe('initAppearanceTab custom CSS preview', () => {
     const customCssField = document.querySelector<HTMLTextAreaElement>(
       '[data-appearance-field="customCss"]',
     )!;
-    customCssField.value = '.cc-container { background: black; }';
+    customCssField.value = '.zippio-container { background: black; }';
     customCssField.dispatchEvent(new Event('input', { bubbles: true }));
 
     await vi.advanceTimersByTimeAsync(150);

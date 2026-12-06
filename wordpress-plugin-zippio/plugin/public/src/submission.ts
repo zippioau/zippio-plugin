@@ -5,7 +5,7 @@ import { getAddressAutocompleteDisplayValue } from './validation';
 
 function showFormMessage(form: Element, message: string, type: 'success' | 'error'): void {
   const messageEl = document.createElement('div');
-  messageEl.className = `cc-message cc-message--${type}`;
+  messageEl.className = `zippio-message zippio-message--${type}`;
   messageEl.textContent = message;
   form.appendChild(messageEl);
 }
@@ -13,16 +13,16 @@ function showFormMessage(form: Element, message: string, type: 'success' | 'erro
 function applyFieldErrors(form: Element, fieldErrors: Record<string, string>): void {
   Object.entries(fieldErrors).forEach(([name, message]) => {
     const input = form.querySelector<HTMLElement>(`[name="${CSS.escape(name)}"]`);
-    const field = input?.closest('.cc-field');
+    const field = input?.closest('.zippio-field');
     if (!field) {
       return;
     }
 
-    field.classList.add('cc-field--error');
-    field.querySelectorAll('.cc-field__error').forEach(el => el.remove());
+    field.classList.add('zippio-field--error');
+    field.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
 
     const errorEl = document.createElement('div');
-    errorEl.className = 'cc-field__error';
+    errorEl.className = 'zippio-field__error';
     errorEl.textContent = message;
     field.appendChild(errorEl);
   });
@@ -43,7 +43,7 @@ export async function submitForm(
   }
 
   const data: Record<string, unknown> = {};
-  form.querySelectorAll('input, textarea, select, .js-cc-address-autocomplete').forEach(el => {
+  form.querySelectorAll('input, textarea, select, .js-zippio-address-autocomplete').forEach(el => {
     const input = el as FormControl & HTMLElement;
     if (input instanceof HTMLInputElement && input.type === 'file') return;
     if (input.name === 'form_id') return;
@@ -51,7 +51,7 @@ export async function submitForm(
       data[input.name] = input.checked;
     } else if (input instanceof HTMLInputElement && input.type === 'radio') {
       if (input.checked) data[input.name] = input.value;
-    } else if (input.classList.contains('js-cc-address-parts')) {
+    } else if (input.classList.contains('js-zippio-address-parts')) {
       const raw = input.value.trim();
       let value: Record<string, unknown> = {};
       if (raw !== '') {
@@ -63,7 +63,7 @@ export async function submitForm(
         }
       }
       data[input.name] = value;
-    } else if (input.classList.contains('js-cc-address-autocomplete')) {
+    } else if (input.classList.contains('js-zippio-address-autocomplete')) {
       data[input.name] = getAddressAutocompleteDisplayValue(input);
     } else {
       data[input.name] = input.value;
@@ -87,7 +87,7 @@ export async function submitForm(
   }
 
   btn.disabled = true;
-  btn.innerHTML = '<svg class="cc-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity:.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path style="opacity:.75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+  btn.innerHTML = '<svg class="zippio-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity:.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path style="opacity:.75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
 
   try {
     const res = await fetch(config.ajax.url, {
@@ -119,7 +119,7 @@ export async function submitForm(
     showFormMessage(form, 'Something went wrong. Try again later.', 'error');
   }
 
-  const messageEl = form.querySelector('.cc-message');
+  const messageEl = form.querySelector('.zippio-message');
   if (messageEl) {
     messageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }

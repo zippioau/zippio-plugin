@@ -49,8 +49,8 @@ function createAppearancePanelWithPreviewMarkup(
 
 describe('getThemeClassName', () => {
   it('maps appearance themes to public CSS classes', () => {
-    expect(getThemeClassName('minimal')).toBe('cc-theme-minimal');
-    expect(getThemeClassName('custom')).toBe('cc-theme-custom');
+    expect(getThemeClassName('minimal')).toBe('zippio-theme-minimal');
+    expect(getThemeClassName('custom')).toBe('zippio-theme-custom');
   });
 });
 
@@ -58,26 +58,26 @@ describe('settingsToCssVars', () => {
   it('maps minimal settings to CSS custom properties', () => {
     const vars = settingsToCssVars(FORM_APPEARANCE_DEFAULTS);
 
-    expect(vars['--cc-container-max-width']).toBe('800px');
-    expect(vars['--cc-container-padding']).toBe('32px 32px 32px 32px');
-    expect(vars['--cc-container-background']).toBe('#FFFFFF');
-    expect(vars['--cc-button-bg']).toBe('#000000');
-    expect(vars['--cc-button-hover-bg']).toBe('#000000');
-    expect(vars['--cc-message-success-bg']).toBe('#4CAF50');
-    expect(vars['--cc-fields-border-top']).toContain('1px');
-    expect(vars['--cc-button-border-top']).toContain('1px');
-    expect(vars['--cc-container-margin']).toBe('0 auto 0 0');
-    expect(vars['--cc-container-border-top']).toBe('0');
-    expect(vars['--cc-container-border-right']).toBe('0');
-    expect(vars['--cc-container-border-bottom']).toBe('0');
-    expect(vars['--cc-container-border-left']).toBe('0');
-    expect(vars['--cc-container-font-family']).toBeUndefined();
+    expect(vars['--zippio-container-max-width']).toBe('800px');
+    expect(vars['--zippio-container-padding']).toBe('32px 32px 32px 32px');
+    expect(vars['--zippio-container-background']).toBe('#FFFFFF');
+    expect(vars['--zippio-button-bg']).toBe('#000000');
+    expect(vars['--zippio-button-hover-bg']).toBe('#000000');
+    expect(vars['--zippio-message-success-bg']).toBe('#4CAF50');
+    expect(vars['--zippio-fields-border-top']).toContain('1px');
+    expect(vars['--zippio-button-border-top']).toContain('1px');
+    expect(vars['--zippio-container-margin']).toBe('0 auto 0 0');
+    expect(vars['--zippio-container-border-top']).toBe('0');
+    expect(vars['--zippio-container-border-right']).toBe('0');
+    expect(vars['--zippio-container-border-bottom']).toBe('0');
+    expect(vars['--zippio-container-border-left']).toBe('0');
+    expect(vars['--zippio-container-font-family']).toBeUndefined();
   });
 
   it('uses resolved theme font for preset previews when provided', () => {
     const vars = settingsToCssVars(FORM_APPEARANCE_DEFAULTS, 'Inter, sans-serif');
 
-    expect(vars['--cc-container-font-family']).toBe('Inter, sans-serif');
+    expect(vars['--zippio-container-font-family']).toBe('Inter, sans-serif');
   });
 
   it('reflects control changes in CSS variables', () => {
@@ -97,21 +97,21 @@ describe('settingsToCssVars', () => {
       },
     });
 
-    expect(vars['--cc-container-max-width']).toBe('640px');
-    expect(vars['--cc-container-background']).toBe('#F0F0F0');
-    expect(vars['--cc-container-margin']).toBe('0 auto 0 auto');
-    expect(vars['--cc-container-border-top']).toBe('1px solid #E2E2E2');
+    expect(vars['--zippio-container-max-width']).toBe('640px');
+    expect(vars['--zippio-container-background']).toBe('#F0F0F0');
+    expect(vars['--zippio-container-margin']).toBe('0 auto 0 auto');
+    expect(vars['--zippio-container-border-top']).toBe('1px solid #E2E2E2');
   });
 
   it('maps brand color onto preset-driven button and field CSS variables', () => {
     const settings = applyBrandToPreset(getPresetSettings('modern'), '#E07A2F');
     const vars = settingsToCssVars(settings);
 
-    expect(vars['--cc-button-bg']).toBe('#E07A2F');
-    expect(vars['--cc-button-hover-bg']).toBe('#B86427');
-    expect(vars['--cc-fields-border-color']).toBe('#E2E2E2');
-    expect(vars['--cc-fields-focus-color']).toBe('#E07A2F');
-    expect(vars['--cc-fields-focus-ring']).toBe('rgba(224, 122, 47, 0.35)');
+    expect(vars['--zippio-button-bg']).toBe('#E07A2F');
+    expect(vars['--zippio-button-hover-bg']).toBe('#B86427');
+    expect(vars['--zippio-fields-border-color']).toBe('#E2E2E2');
+    expect(vars['--zippio-fields-focus-color']).toBe('#E07A2F');
+    expect(vars['--zippio-fields-focus-ring']).toBe('rgba(224, 122, 47, 0.35)');
   });
 
   it('splits container radius from input and message radius', () => {
@@ -131,9 +131,9 @@ describe('settingsToCssVars', () => {
     };
     const vars = settingsToCssVars(settings);
 
-    expect(vars['--cc-container-border-radius']).toBe('4px');
-    expect(vars['--cc-input-border-radius']).toBe('16px');
-    expect(vars['--cc-message-border-radius']).toBe('16px');
+    expect(vars['--zippio-container-border-radius']).toBe('4px');
+    expect(vars['--zippio-input-border-radius']).toBe('16px');
+    expect(vars['--zippio-message-border-radius']).toBe('16px');
   });
 
   it('maps right alignment to trailing-edge margins', () => {
@@ -146,7 +146,7 @@ describe('settingsToCssVars', () => {
       },
     });
 
-    expect(vars['--cc-container-margin']).toBe('0 0 0 auto');
+    expect(vars['--zippio-container-margin']).toBe('0 0 0 auto');
   });
 });
 
@@ -154,11 +154,11 @@ describe('generateCss', () => {
   it('outputs a scoped CSS block with theme comment and variables', () => {
     const css = generateCss(FORM_APPEARANCE_DEFAULTS);
 
-    expect(css).toContain('/* Theme: minimal (cc-theme-minimal) */');
+    expect(css).toContain('/* Theme: minimal (zippio-theme-minimal) */');
     expect(css).toContain(`${PREVIEW_FORM_SELECTOR} {`);
-    expect(css).toContain('  --cc-container-max-width: 800px;');
-    expect(css).toContain('  --cc-button-hover-bg: #000000;');
-    expect(css).toContain('  --cc-message-error-border: #F44336;');
+    expect(css).toContain('  --zippio-container-max-width: 800px;');
+    expect(css).toContain('  --zippio-button-hover-bg: #000000;');
+    expect(css).toContain('  --zippio-message-error-border: #F44336;');
   });
 
   it('updates generated CSS when settings change', () => {
@@ -174,24 +174,24 @@ describe('generateCss', () => {
       },
     });
 
-    expect(css).toContain('/* Theme: custom (cc-theme-custom) */');
-    expect(css).toContain('  --cc-button-bg: #123456;');
+    expect(css).toContain('/* Theme: custom (zippio-theme-custom) */');
+    expect(css).toContain('  --zippio-button-bg: #123456;');
   });
 
   it('supports a custom selector', () => {
-    const css = generateCss(FORM_APPEARANCE_DEFAULTS, '.cc-container[data-form-id="42"]');
+    const css = generateCss(FORM_APPEARANCE_DEFAULTS, '.zippio-container[data-form-id="42"]');
 
-    expect(css).toContain('.cc-container[data-form-id="42"] {');
+    expect(css).toContain('.zippio-container[data-form-id="42"] {');
   });
 });
 
 describe('applyAppearanceStyles', () => {
   it('applies theme class and data-form-id without inline CSS variables', () => {
     const container = document.createElement('div');
-    container.style.setProperty('--cc-container-padding', '1px');
+    container.style.setProperty('--zippio-container-padding', '1px');
     applyAppearanceStyles(container, getPresetSettings('minimal'));
 
-    expect(container.className).toBe('cc-container cc-theme-minimal');
+    expect(container.className).toBe('zippio-container zippio-theme-minimal');
     expect(container.dataset.formId).toBe('preview');
     expect(container.getAttribute('style')).toBeNull();
   });
@@ -209,7 +209,7 @@ describe('applyAppearanceStyles', () => {
         },
       },
     });
-    expect(customContainer.className).toBe('cc-container cc-theme-custom');
+    expect(customContainer.className).toBe('zippio-container zippio-theme-custom');
     expect(customContainer.getAttribute('style')).toBeNull();
   });
 });
@@ -232,8 +232,8 @@ describe('applyAppearanceGeneratedCss', () => {
     });
 
     const styleEl = host.querySelector<HTMLStyleElement>('#zippio-appearance-generated-css');
-    expect(styleEl?.textContent).toContain('--cc-button-bg: #123456;');
-    expect(styleEl?.textContent).toContain('.cc-container[data-form-id="preview"]');
+    expect(styleEl?.textContent).toContain('--zippio-button-bg: #123456;');
+    expect(styleEl?.textContent).toContain('.zippio-container[data-form-id="preview"]');
   });
 });
 
@@ -241,14 +241,14 @@ describe('createPreviewMarkup', () => {
   it('includes sample fields, submit button, and message placeholders', () => {
     const markup = createPreviewMarkup();
 
-    expect(markup).toContain('cc-field');
+    expect(markup).toContain('zippio-field');
     expect(markup).toContain('type="text"');
     expect(markup).toContain('type="email"');
     expect(markup).toContain('<select');
     expect(markup).toContain('<textarea');
-    expect(markup).toContain('cc-submit');
-    expect(markup).toContain('cc-message--success');
-    expect(markup).toContain('cc-message--error');
+    expect(markup).toContain('zippio-submit');
+    expect(markup).toContain('zippio-message--success');
+    expect(markup).toContain('zippio-message--error');
     expect(markup).not.toContain('preview-controls');
     expect(markup).not.toContain('hidden');
   });
@@ -267,13 +267,13 @@ describe('initAppearanceTab live preview', () => {
   it('renders preview markup and generated CSS on init', () => {
     initAppearanceTab();
 
-    const previewContainer = document.querySelector('#zippio-appearance-preview .cc-container');
+    const previewContainer = document.querySelector('#zippio-appearance-preview .zippio-container');
     const generatedCss = document.querySelector<HTMLTextAreaElement>('.js-appearance-generated-css');
 
     expect(previewContainer).not.toBeNull();
-    expect(previewContainer?.className).toBe('cc-container cc-theme-minimal');
-    expect(generatedCss?.value).toContain('--cc-container-max-width: 800px');
-    expect(generatedCss?.value).toContain('/* Theme: minimal (cc-theme-minimal) */');
+    expect(previewContainer?.className).toBe('zippio-container zippio-theme-minimal');
+    expect(generatedCss?.value).toContain('--zippio-container-max-width: 800px');
+    expect(generatedCss?.value).toContain('/* Theme: minimal (zippio-theme-minimal) */');
   });
 
   it('updates generated CSS after a debounced control change', async () => {
@@ -289,14 +289,14 @@ describe('initAppearanceTab live preview', () => {
     await vi.advanceTimersByTimeAsync(150);
 
     const generatedCss = document.querySelector<HTMLTextAreaElement>('.js-appearance-generated-css');
-    expect(generatedCss?.value).toContain('--cc-container-background: #ABCDEF');
+    expect(generatedCss?.value).toContain('--zippio-container-background: #ABCDEF');
   });
 
   it('always shows success and error message previews', () => {
     initAppearanceTab();
 
-    const successMessage = document.querySelector('.cc-preview-message--success');
-    const errorMessage = document.querySelector('.cc-preview-message--error');
+    const successMessage = document.querySelector('.zippio-preview-message--success');
+    const errorMessage = document.querySelector('.zippio-preview-message--error');
 
     expect(successMessage).not.toBeNull();
     expect(errorMessage).not.toBeNull();
@@ -310,7 +310,7 @@ describe('initAppearanceTab live preview', () => {
     const editorForm = document.querySelector<HTMLFormElement>('form.zippio-form')!;
     const previewRoot = document.querySelector('#zippio-appearance-preview')!;
 
-    expect(previewRoot.querySelector('.cc-form')).not.toBeNull();
+    expect(previewRoot.querySelector('.zippio-form')).not.toBeNull();
     expect(previewRoot.querySelector('form')).toBeNull();
     expect(previewRoot.querySelectorAll('[name]')).toHaveLength(0);
     expect([...new FormData(editorForm).keys()]).toEqual(['appearance']);

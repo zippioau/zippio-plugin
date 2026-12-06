@@ -14,7 +14,7 @@ export function isBoxSpacingEmpty(spacing?: BoxSpacing): boolean {
   return BOX_SPACING_SIDES.every((side) => (spacing[side] ?? '').trim() === '');
 }
 
-/** CSS margin sides that yield the desired horizontal alignment on `.cc-container`. */
+/** CSS margin sides that yield the desired horizontal alignment on `.zippio-container`. */
 export const MARGIN_FOR_ALIGNMENT: Record<AppearanceAlignment, BoxSpacing> = {
   left: { top: '0', right: 'auto', bottom: '0', left: '0' },
   center: { top: '0', right: 'auto', bottom: '0', left: 'auto' },
@@ -41,6 +41,6 @@ export function marginToCssVars(
   alignment: AppearanceAlignment,
 ): Record<string, string> {
   return {
-    '--cc-container-margin': boxSpacingToCss(resolveGeneralMargin(margin, alignment)),
+    '--zippio-container-margin': boxSpacingToCss(resolveGeneralMargin(margin, alignment)),
   };
 }

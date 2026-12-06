@@ -45,7 +45,7 @@ function dateHasBookableSlotForField(
   now: BookingClockParts,
   intervals: BlockingInterval[],
 ): boolean {
-  const pairedTimeSelects = Array.from(form.querySelectorAll<HTMLSelectElement>('.js-cc-time')).filter(
+  const pairedTimeSelects = Array.from(form.querySelectorAll<HTMLSelectElement>('.js-zippio-time')).filter(
     (select) => (select.dataset.dateField || '') === dateFieldVariable,
   );
 
@@ -101,17 +101,17 @@ function filterTimeOptionsForPairedDate(
   const month = selectedDate.getMonth() + 1;
   const day = selectedDate.getDate();
 
-  form.querySelectorAll<HTMLSelectElement>('.js-cc-time').forEach((timeSelect) => {
+  form.querySelectorAll<HTMLSelectElement>('.js-zippio-time').forEach((timeSelect) => {
     if ((timeSelect.dataset.dateField || '') !== dateVariable) {
       return;
     }
 
-    const timeSelectWrapper = timeSelect.closest('.cc-select');
+    const timeSelectWrapper = timeSelect.closest('.zippio-select');
     if (!timeSelectWrapper) return;
 
     const notice = Number.parseInt(timeSelect.dataset.minimumNoticeHours || '0', 10);
-    const dropdownItems = timeSelectWrapper.querySelectorAll('.cc-select-dropdown__item');
-    const selectedItem = timeSelectWrapper.querySelector('.cc-select-dropdown__item--selected');
+    const dropdownItems = timeSelectWrapper.querySelectorAll('.zippio-select-dropdown__item');
+    const selectedItem = timeSelectWrapper.querySelector('.zippio-select-dropdown__item--selected');
     let selectedItemStillValid = false;
 
     dropdownItems.forEach((item) => {
@@ -148,26 +148,26 @@ function filterTimeOptionsForPairedDate(
     });
 
     if (selectedItem && !selectedItemStillValid) {
-      const selectedEl = timeSelectWrapper.querySelector('.cc-select-selected');
+      const selectedEl = timeSelectWrapper.querySelector('.zippio-select-selected');
       if (selectedEl) {
         selectedEl.innerHTML = timeSelect.dataset.placeholder || 'Select time...';
-        selectedEl.classList.add('cc-select-selected--placeholder');
+        selectedEl.classList.add('zippio-select-selected--placeholder');
       }
-      selectedItem.classList.remove('cc-select-dropdown__item--selected');
+      selectedItem.classList.remove('zippio-select-dropdown__item--selected');
 
       timeSelect.selectedIndex = 0;
       dispatchChange(timeSelect);
 
-      const field = timeSelect.closest('.cc-field');
+      const field = timeSelect.closest('.zippio-field');
       if (field) {
-        field.querySelectorAll<HTMLElement>('.cc-field__note').forEach((el) => (el.style.display = 'none'));
+        field.querySelectorAll<HTMLElement>('.zippio-field__note').forEach((el) => (el.style.display = 'none'));
       }
     }
   });
 }
 
 export function initDatepickers(root: ParentNode, intervals: BlockingInterval[] = []): void {
-  root.querySelectorAll<HTMLInputElement>('.js-cc-datepicker').forEach((input) => {
+  root.querySelectorAll<HTMLInputElement>('.js-zippio-datepicker').forEach((input) => {
     const form = input.closest('form');
     const now = getFormBookingNow(form);
     if (!now) {

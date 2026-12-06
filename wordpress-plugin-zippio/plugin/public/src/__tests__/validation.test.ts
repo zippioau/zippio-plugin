@@ -35,11 +35,11 @@ function createAddressField(options: {
   productionDomOrder?: boolean;
 } = {}): HTMLDivElement {
   const field = document.createElement('div');
-  field.className = options.required ? 'cc-field cc-field--required' : 'cc-field';
+  field.className = options.required ? 'zippio-field zippio-field--required' : 'zippio-field';
 
   const hidden = document.createElement('input');
   hidden.type = 'hidden';
-  hidden.className = 'js-cc-address-parts';
+  hidden.className = 'js-zippio-address-parts';
   hidden.value = options.partsValue ?? '{}';
 
   const appendHidden = () => field.appendChild(hidden);
@@ -48,7 +48,7 @@ function createAddressField(options: {
       return;
     }
     const autocomplete = document.createElement('div');
-    autocomplete.className = 'js-cc-address-autocomplete';
+    autocomplete.className = 'js-zippio-address-autocomplete';
     Object.defineProperty(autocomplete, 'value', {
       get: () => options.autocompleteValue ?? '',
       configurable: true,
@@ -134,7 +134,7 @@ describe('validateAddressFieldSelection', () => {
   it('passes when the autocomplete value is empty', () => {
     const field = createAddressField({ autocompleteValue: '', partsValue: '{}' });
     expect(validateAddressFieldSelection(field)).toBe(true);
-    expect(field.classList.contains('cc-field--error')).toBe(false);
+    expect(field.classList.contains('zippio-field--error')).toBe(false);
   });
 
   it('fails and shows an error when text is entered without a Places selection', () => {
@@ -144,8 +144,8 @@ describe('validateAddressFieldSelection', () => {
     });
 
     expect(validateAddressFieldSelection(field)).toBe(false);
-    expect(field.classList.contains('cc-field--error')).toBe(true);
-    const errorEl = field.querySelector('.cc-field__error');
+    expect(field.classList.contains('zippio-field--error')).toBe(true);
+    const errorEl = field.querySelector('.zippio-field__error');
     expect(errorEl?.textContent).toBe(ADDRESS_SELECTION_ERROR);
   });
 
@@ -156,7 +156,7 @@ describe('validateAddressFieldSelection', () => {
     });
 
     expect(validateAddressFieldSelection(field)).toBe(false);
-    expect(field.querySelector('.cc-field__error')?.textContent).toBe(ADDRESS_SELECTION_ERROR);
+    expect(field.querySelector('.zippio-field__error')?.textContent).toBe(ADDRESS_SELECTION_ERROR);
   });
 
   it('passes and clears prior errors when place_id is present', () => {
@@ -164,22 +164,22 @@ describe('validateAddressFieldSelection', () => {
       autocompleteValue: '1 Main St',
       partsValue: '{"place_id":"ChIJvalid"}',
     });
-    field.classList.add('cc-field--error');
+    field.classList.add('zippio-field--error');
     const staleError = document.createElement('div');
-    staleError.className = 'cc-field__error';
+    staleError.className = 'zippio-field__error';
     staleError.textContent = 'Stale';
     field.appendChild(staleError);
 
     expect(validateAddressFieldSelection(field)).toBe(true);
-    expect(field.classList.contains('cc-field--error')).toBe(false);
-    expect(field.querySelectorAll('.cc-field__error').length).toBe(0);
+    expect(field.classList.contains('zippio-field--error')).toBe(false);
+    expect(field.querySelectorAll('.zippio-field__error').length).toBe(0);
   });
 
   it('treats missing hidden parts input as no Places selection', () => {
     const field = document.createElement('div');
-    field.className = 'cc-field';
+    field.className = 'zippio-field';
     const autocomplete = document.createElement('input');
-    autocomplete.className = 'js-cc-address-autocomplete';
+    autocomplete.className = 'js-zippio-address-autocomplete';
     autocomplete.value = 'Typed address';
     field.appendChild(autocomplete);
 
@@ -197,7 +197,7 @@ describe('validateForm address autocomplete integration', () => {
     });
 
     expect(validateForm(form)).toBe(true);
-    expect(form.querySelector('.cc-field--error')).toBeNull();
+    expect(form.querySelector('.zippio-field--error')).toBeNull();
   });
 
   it('fails when autocomplete is enabled and address was typed without a selection', () => {
@@ -210,9 +210,9 @@ describe('validateForm address autocomplete integration', () => {
     });
 
     expect(validateForm(form)).toBe(false);
-    const field = form.querySelector('.cc-field')!;
-    expect(field.classList.contains('cc-field--error')).toBe(true);
-    expect(field.querySelector('.cc-field__error')?.textContent).toBe(ADDRESS_SELECTION_ERROR);
+    const field = form.querySelector('.zippio-field')!;
+    expect(field.classList.contains('zippio-field--error')).toBe(true);
+    expect(field.querySelector('.zippio-field__error')?.textContent).toBe(ADDRESS_SELECTION_ERROR);
   });
 
   it('passes when autocomplete is enabled and a suggestion was selected', () => {
@@ -225,14 +225,14 @@ describe('validateForm address autocomplete integration', () => {
     });
 
     expect(validateForm(form)).toBe(true);
-    expect(form.querySelector('.cc-field--error')).toBeNull();
+    expect(form.querySelector('.zippio-field--error')).toBeNull();
   });
 
   it('does not run Places validation on fields without an address autocomplete', () => {
     setPlacesEnabled(true);
     const form = document.createElement('form');
     const field = document.createElement('div');
-    field.className = 'cc-field cc-field--required';
+    field.className = 'zippio-field zippio-field--required';
     const input = document.createElement('input');
     input.value = 'hello';
     field.appendChild(input);
@@ -251,9 +251,9 @@ describe('validateForm address autocomplete integration', () => {
     });
 
     expect(validateForm(form)).toBe(false);
-    const field = form.querySelector('.cc-field')!;
-    expect(field.classList.contains('cc-field--error')).toBe(true);
-    expect(field.querySelector('.cc-field__error')).toBeNull();
+    const field = form.querySelector('.zippio-field')!;
+    expect(field.classList.contains('zippio-field--error')).toBe(true);
+    expect(field.querySelector('.zippio-field__error')).toBeNull();
   });
 });
 
