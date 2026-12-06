@@ -4,8 +4,8 @@
 set -eu
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-PLUGIN_FILE="$ROOT_DIR/plugin/wp/zippio.php"
-README_FILE="$ROOT_DIR/plugin/wp/readme.txt"
+PLUGIN_FILE=${ZIPPIO_METADATA_PLUGIN_FILE:-$ROOT_DIR/plugin/wp/zippio.php}
+README_FILE=${ZIPPIO_METADATA_README_FILE:-$ROOT_DIR/plugin/wp/readme.txt}
 
 extract_plugin_header() {
   field=$1
@@ -32,6 +32,9 @@ define_min_php=$(
   grep "define('ZIPPIO_MIN_PHP_VERSION'" "$PLUGIN_FILE" \
     | sed -n "s/.*'\([^']*\)'.*/\1/p" | head -1
 )
+plugin_tested_up_to=$(extract_plugin_header "Tested up to")
+readme_tested_up_to=$(extract_readme_field "Tested up to")
+MATRIX_FILE=${ZIPPIO_METADATA_MATRIX_FILE:-$ROOT_DIR/compat/matrix.txt}
 
 errors=0
 
@@ -94,6 +97,24 @@ fi
 
 if [ "$readme_requires_php" != "$define_min_php" ]; then
   fail "Requires PHP mismatch: readme.txt has '$readme_requires_php', ZIPPIO_MIN_PHP_VERSION is '$define_min_php'"
+fi
+
+if [ -z "$plugin_tested_up_to" ] || [ -z "$readme_tested_up_to" ]; then
+  fail "Could not read Tested up to from plugin header and readme.txt"
+fi
+
+if [ "$plugin_tested_up_to" != "$readme_tested_up_to" ]; then
+  fail "Tested up to mismatch: plugin header has '$plugin_tested_up_to', readme.txt has '$readme_tested_up_to'"
+fi
+
+if [ ! -f "$MATRIX_FILE" ]; then
+  fail "Could not read compatibility matrix $MATRIX_FILE"
+else
+  # shellcheck disable=SC1091
+  . "$ROOT_DIR/scripts/compat-lib.sh"
+  if ! compat_assert_release_metadata "$MATRIX_FILE" "$define_min_wp" "$define_min_php" "$plugin_tested_up_to"; then
+    errors=$((errors + 1))
+  fi
 fi
 
 if [ "$errors" -gt 0 ]; then

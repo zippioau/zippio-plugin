@@ -1,0 +1,65 @@
+# Throwaway WordPress for `make plugin-wp-compat`. Project name and volume names
+# are fixed so this stack never reuses the daily `zippio` volumes.
+name: zippio-compat
+
+services:
+  wordpress:
+    depends_on:
+      db:
+        condition: service_healthy
+    image: ${WORDPRESS_IMAGE:-wordpress:7.1-php8.2-apache}
+    ports:
+      - '127.0.0.1:${ZIPPIO_COMPAT_PORT:-8010}:80'
+    volumes:
+      - wordpress:/var/www/html
+      - ./plugin/wp:/var/www/html/wp-content/plugins/zippio
+      - ./theme/wp:/var/www/html/wp-content/themes/starter
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: zippio
+      WORDPRESS_DB_PASSWORD: zippio
+      WORDPRESS_DB_NAME: zippio_compat
+      WORDPRESS_DEBUG: "1"
+      WORDPRESS_CONFIG_EXTRA: "define('WP_DEBUG_LOG', true); define('WP_DEBUG_DISPLAY', false);"
+      ZIPPIO_ENCRYPTION_KEY: zippio-compat-encryption-key-32b
+      WORDPRESS_ENV: development
+      ZIPPIO_DEV_ASSETS: "true"
+
+  wordpress-cli:
+    depends_on:
+      db:
+        condition: service_healthy
+    image: ${WORDPRESS_CLI_IMAGE:-wordpress:cli-php8.2}
+    volumes:
+      - wordpress:/var/www/html
+      - ./plugin/wp:/var/www/html/wp-content/plugins/zippio
+      - ./theme/wp:/var/www/html/wp-content/themes/starter
+      - ./scripts/compat-smoke.php:/tmp/compat-smoke.php:ro
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: zippio
+      WORDPRESS_DB_PASSWORD: zippio
+      WORDPRESS_DB_NAME: zippio_compat
+    user: root
+
+  db:
+    image: mariadb:latest
+    environment:
+      MARIADB_DATABASE: zippio_compat
+      MARIADB_USER: zippio
+      MARIADB_PASSWORD: zippio
+      MARIADB_ROOT_PASSWORD: zippio
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  wordpress:
+    name: zippio-compat-wordpress
+  db:
+    name: zippio-compat-db

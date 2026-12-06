@@ -9,7 +9,8 @@ COMPOSE := docker-compose
 	plugin-admin-npm-build plugin-admin-npm-build-only plugin-admin-npm-test \
 	plugin-public-init plugin-public-npm-install plugin-public-npm-upgrade \
 	plugin-public-npm-build plugin-public-npm-build-only plugin-public-npm-test plugin-assets-build \
-	lint phpcs eslint eslint-docker plugin-wp-check-metadata ci ci-gate \
+	lint phpcs eslint eslint-docker plugin-wp-check-metadata \
+	plugin-wp-compat plugin-wp-compat-cell plugin-wp-compat-down ci ci-gate \
 	wordpress-clear wordpress-init wordpress-install wordpress-fix-permissions
 
 init: init-ci
@@ -213,6 +214,20 @@ plugin-wp-check-metadata:
 	@chmod +x scripts/check-plugin-release-metadata.sh
 	./scripts/check-plugin-release-metadata.sh
 
+# Separate compose project (zippio-compat). Does not stop the daily stack.
+plugin-wp-compat:
+	@chmod +x scripts/plugin-wp-compat.sh
+	./scripts/plugin-wp-compat.sh all
+
+plugin-wp-compat-cell:
+	@test -n "$(CELL)" || (echo "Usage: make plugin-wp-compat-cell CELL=floor" && exit 1)
+	@chmod +x scripts/plugin-wp-compat.sh
+	./scripts/plugin-wp-compat.sh cell "$(CELL)"
+
+plugin-wp-compat-down:
+	@chmod +x scripts/plugin-wp-compat.sh
+	./scripts/plugin-wp-compat.sh down
+
 ci-gate: plugin-wp-check-metadata plugin-wp-gate-test
 
 ci-gate-full: ci-gate eslint-docker plugin-admin-npm-test plugin-public-npm-test
@@ -222,7 +237,7 @@ ci: lint plugin-admin-npm-test plugin-public-npm-test plugin-wp-test
 wordpress-clear:
 	@echo "Removing WordPress data volume (DB volume is preserved)..."
 	-$(COMPOSE) down --remove-orphans
-	@for vol in $$(docker volume ls -q --filter label=com.docker.compose.volume=wordpress); do \
+	@for vol in $$(docker volume ls -q --filter label=com.docker.compose.project=$(COMPOSE_PROJECT_NAME) --filter label=com.docker.compose.volume=wordpress); do \
 		echo "Removing volume $$vol..."; \
 		docker volume rm -f $$vol || true; \
 	done

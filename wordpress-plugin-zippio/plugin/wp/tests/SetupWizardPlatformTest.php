@@ -84,8 +84,13 @@ final class SetupWizardPlatformTest extends TestCase {
     );
   }
 
-  public function test_plugin_header_tested_up_to_stays_7_1(): void {
-    $this->assertSame('7.1', $this->extract_plugin_docblock_header('Tested up to'));
+  public function test_plugin_header_tested_up_to_matches_readme(): void {
+    $readme = file_get_contents(dirname(__DIR__).'/readme.txt');
+    $this->assertIsString($readme);
+    $this->assertMatchesRegularExpression(
+      '/^Tested up to:\s*'.preg_quote($this->extract_plugin_docblock_header('Tested up to'), '/').'\s*$/m',
+      $readme,
+    );
   }
 
   public function test_minimum_constants_match_readme_requires_fields(): void {
@@ -191,39 +196,42 @@ final class SetupWizardPlatformTest extends TestCase {
   }
 
   public function test_platform_failures_reports_wordpress_only_when_wordpress_is_older(): void {
-    $failures = Zippio_Setup_Wizard::platform_failures('6.7.1', '8.2.12');
+    $minimums = $this->minimum_versions_from_plugin_source();
+    $failures = Zippio_Setup_Wizard::platform_failures('6.7.1', $minimums['php'].'.12');
     $this->assert_platform_failures($failures, [
       [
         'platform' => 'wordpress',
         'detected' => '6.7.1',
-        'required' => '6.7.2',
+        'required' => $minimums['wordpress'],
       ],
     ]);
   }
 
   public function test_platform_failures_reports_php_only_when_php_is_older(): void {
-    $failures = Zippio_Setup_Wizard::platform_failures('6.7.2', '8.1.32');
+    $minimums = $this->minimum_versions_from_plugin_source();
+    $failures = Zippio_Setup_Wizard::platform_failures($minimums['wordpress'], '8.1.32');
     $this->assert_platform_failures($failures, [
       [
         'platform' => 'php',
         'detected' => '8.1.32',
-        'required' => '8.2',
+        'required' => $minimums['php'],
       ],
     ]);
   }
 
   public function test_platform_failures_lists_wordpress_before_php_when_both_fail(): void {
+    $minimums = $this->minimum_versions_from_plugin_source();
     $failures = Zippio_Setup_Wizard::platform_failures('6.7.1', '8.1.32');
     $this->assert_platform_failures($failures, [
       [
         'platform' => 'wordpress',
         'detected' => '6.7.1',
-        'required' => '6.7.2',
+        'required' => $minimums['wordpress'],
       ],
       [
         'platform' => 'php',
         'detected' => '8.1.32',
-        'required' => '8.2',
+        'required' => $minimums['php'],
       ],
     ]);
   }
@@ -232,12 +240,45 @@ final class SetupWizardPlatformTest extends TestCase {
    * @return array<string, array{0: string, 1: string}>
    */
   public static function supportedPlatformVersionProvider(): array {
+    $minimums = self::minimumVersionsFromPluginFile();
+
     return [
-      'minimum patch versions' => ['6.7.2', '8.2'],
-      'php patch' => ['6.7.2', '8.2.0'],
-      'php newer patch' => ['6.7.2', '8.2.12'],
-      'newer pair' => ['7.1', '8.3.0'],
+      'minimum patch versions' => [$minimums['wordpress'], $minimums['php']],
+      'php patch' => [$minimums['wordpress'], $minimums['php'].'.0'],
+      'php newer patch' => [$minimums['wordpress'], $minimums['php'].'.12'],
+      'newer pair' => ['7.1', '8.6.0'],
     ];
+  }
+
+  /**
+   * @return array{wordpress: string, php: string}
+   */
+  private static function minimumVersionsFromPluginFile(): array {
+    $source = file_get_contents(dirname(__DIR__).'/zippio.php');
+    if (!is_string($source)) {
+      throw new RuntimeException('Could not read zippio.php for version constants.');
+    }
+    preg_match(
+      "/define\\('ZIPPIO_MIN_WORDPRESS_VERSION',\\s*'([^']+)'\\)/",
+      $source,
+      $wp_matches,
+    );
+    preg_match(
+      "/define\\('ZIPPIO_MIN_PHP_VERSION',\\s*'([^']+)'\\)/",
+      $source,
+      $php_matches,
+    );
+
+    return [
+      'wordpress' => $wp_matches[1],
+      'php' => $php_matches[1],
+    ];
+  }
+
+  private function supportedPhpPatch(): string {
+    $minimums = $this->minimum_versions_from_plugin_source();
+
+    return $minimums['php'].'.0';
   }
 
   /**
@@ -251,17 +292,32 @@ final class SetupWizardPlatformTest extends TestCase {
   }
 
   public function test_platform_failures_rejects_wordpress_prerelease_below_minimum(): void {
-    $failures = Zippio_Setup_Wizard::platform_failures('6.7.2-RC1', '8.2');
+    $minimums = $this->minimum_versions_from_plugin_source();
+    $failures = Zippio_Setup_Wizard::platform_failures('6.7.2-RC1', $minimums['php']);
     $this->assert_platform_failures($failures, [
       [
         'platform' => 'wordpress',
         'detected' => '6.7.2-RC1',
-        'required' => '6.7.2',
+        'required' => $minimums['wordpress'],
       ],
     ]);
   }
 
   public function test_platform_failures_with_no_arguments_uses_host_versions(): void {
+    $minimums = $this->minimum_versions_from_plugin_source();
+    add_filter(
+      'zippio_setup_wizard_wordpress_version',
+      static function () use ($minimums): string {
+        return $minimums['wordpress'];
+      },
+    );
+    add_filter(
+      'zippio_setup_wizard_php_version',
+      static function () use ($minimums): string {
+        return $minimums['php'];
+      },
+    );
+
     $this->assertSame([], Zippio_Setup_Wizard::platform_failures());
   }
 
@@ -348,7 +404,8 @@ final class SetupWizardPlatformTest extends TestCase {
 
   public function test_supported_render_keeps_wizard_actions_on_first_step(): void {
     $this->configure_wizard_render_fixture(Zippio_Setup_Wizard_Constants::STEP_MIN);
-    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+    $minimums = $this->minimum_versions_from_plugin_source();
+    $html = $this->render_setup_wizard_template($minimums['wordpress'], $this->supportedPhpPatch());
 
     $this->assertStringNotContainsString('notice notice-error', $html);
     $this->assertStringContainsString('data-zippio-wizard-action="continue"', $html);
@@ -379,7 +436,8 @@ final class SetupWizardPlatformTest extends TestCase {
       'zippio_setup_wizard_install_checkout_url',
       static fn (): string => 'https://example.com/install',
     );
-    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+    $minimums = $this->minimum_versions_from_plugin_source();
+    $html = $this->render_setup_wizard_template($minimums['wordpress'], $this->supportedPhpPatch());
 
     $this->assertStringContainsString('zippio-setup-wizard__footer', $html);
     $this->assertStringContainsString('zippio-setup-wizard__install-offer', $html);
@@ -401,7 +459,8 @@ final class SetupWizardPlatformTest extends TestCase {
       'zippio_setup_wizard_install_checkout_url',
       static fn (): string => 'http://example.com/install',
     );
-    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+    $minimums = $this->minimum_versions_from_plugin_source();
+    $html = $this->render_setup_wizard_template($minimums['wordpress'], $this->supportedPhpPatch());
 
     $this->assertStringContainsString('http://example.com/install', $html);
     $this->assertStringContainsString('Stuck? We’ll set it up for you', $html);
@@ -413,7 +472,8 @@ final class SetupWizardPlatformTest extends TestCase {
       'zippio_setup_wizard_install_checkout_url',
       static fn (): string => 'javascript:alert(1)',
     );
-    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+    $minimums = $this->minimum_versions_from_plugin_source();
+    $html = $this->render_setup_wizard_template($minimums['wordpress'], $this->supportedPhpPatch());
 
     $this->assertStringNotContainsString('zippio-setup-wizard__install-offer', $html);
     $this->assertStringNotContainsString('Stuck? We’ll set it up for you', $html);
@@ -427,7 +487,8 @@ final class SetupWizardPlatformTest extends TestCase {
       'zippio_setup_wizard_install_checkout_url',
       static fn (): string => '',
     );
-    $html = $this->render_setup_wizard_template('6.7.2', '8.2.0');
+    $minimums = $this->minimum_versions_from_plugin_source();
+    $html = $this->render_setup_wizard_template($minimums['wordpress'], $this->supportedPhpPatch());
 
     $this->assertStringNotContainsString('zippio-setup-wizard__install-offer', $html);
     $this->assertStringNotContainsString('Stuck? We’ll set it up for you', $html);

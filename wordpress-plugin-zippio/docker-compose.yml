@@ -1,4 +1,5 @@
-# Image tags are pinned for reproducible local dev. Bump versions intentionally when upgrading.
+# Image tags are pinned for reproducible local dev. Compatibility corners are
+# compat/matrix.txt, run with `make plugin-wp-compat` (separate compose project).
 # Project name must match Traefik's docker provider constraint (see traefik.command).
 name: zippio
 
