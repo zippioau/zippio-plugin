@@ -149,7 +149,6 @@ Copy `.env.example` to `.env` and set passwords, API keys, and other settings. S
 | `ZIPPIO_FS_SECRET_KEY` | Freemius sandbox secret key |
 | `ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL` | ServiceM8 OAuth proxy base URL (server-side only; OAuth app credentials live on the proxy) |
 | `ZIPPIO_PLACES_PROXY_URL` | Address autocomplete proxy base URL (server-side only) |
-| `GOOGLE_RECAPTCHA_SECRET_KEY` | reCAPTCHA secret key |
 
 Non-secret settings (database host/name, mailer host, Freemius public product ID/key, debug flags) are also in `.env`.
 

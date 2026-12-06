@@ -33,8 +33,6 @@ assert_file_contains "$COMPOSE_FILE" 'ZIPPIO_ENCRYPTION_KEY: \$\{ZIPPIO_ENCRYPTI
 	'WordPress encryption key from .env'
 assert_file_contains "$COMPOSE_FILE" 'ZIPPIO_FS_SECRET_KEY: \$\{ZIPPIO_FS_SECRET_KEY' \
 	'WordPress Freemius secret key from .env'
-assert_file_contains "$COMPOSE_FILE" 'GOOGLE_RECAPTCHA_SECRET_KEY: \$\{GOOGLE_RECAPTCHA_SECRET_KEY' \
-	'WordPress reCAPTCHA secret key from .env'
 
 for env_var in $COMPOSE_ENV_SECRET_VARS; do
 	pattern='\$\{'"${env_var}"
