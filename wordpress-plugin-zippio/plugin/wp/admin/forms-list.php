@@ -19,7 +19,7 @@ if (isset($_GET['delete_error']) && $_GET['delete_error'] === '1') {
 }
 ?>
 
-<div class="wrap">
+<div class="wrap zippio-admin">
   <h1 class="wp-heading-inline zippio-page-title">Zippio Forms</h1>
   <a href="<?php echo esc_url(admin_url('admin.php?page=zippio-new')); ?>" class="page-title-action">Add New</a>
 

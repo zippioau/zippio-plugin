@@ -41,7 +41,7 @@ $servicem8_premium_available = Zippio_License::can_use_servicem8();
 $servicem8_fields_disabled = $servicem8_premium_available ? '' : 'disabled';
 ?>
 
-<div class="wrap">
+<div class="wrap zippio-admin">
   <h1 class="zippio-page-title"><?php echo isset($form) ? 'Edit Form' : 'Add New Form'; ?></h1>
 
   <?php zippio_render_license_notice(); ?>

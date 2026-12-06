@@ -60,7 +60,7 @@ $wizard_show_step_notice = $validation_error
     && $wizard_quote_page_links !== null
   );
 ?>
-<div id="zippio-setup-wizard" class="wrap zippio-setup-wizard">
+<div id="zippio-setup-wizard" class="wrap zippio-admin zippio-setup-wizard">
   <header class="zippio-setup-wizard__header">
     <div class="zippio-setup-wizard__header-top">
       <h1 class="zippio-page-title"><?php esc_html_e('Zippio Setup', 'zippio'); ?></h1>

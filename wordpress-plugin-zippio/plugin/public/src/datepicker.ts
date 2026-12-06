@@ -181,7 +181,10 @@ export function initDatepickers(root: ParentNode, intervals: BlockingInterval[] 
     const siteToday = siteTodayDate(now);
     const dateFieldVariable = input.name;
 
+    const appendTo = input.closest('.zippio-container') ?? undefined;
+
     const config = {
+      appendTo,
       minDate: siteToday,
       dateFormat: 'd/m/Y',
       enable: [

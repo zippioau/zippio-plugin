@@ -1,5 +1,5 @@
-.zippio {
-  --zippio-color-primary: #2271b1;
+.zippio-admin {
+  --zippio-admin-color-primary: #2271b1;
 }
 
 @import 'appearance';
@@ -48,8 +48,8 @@
   color: inherit;
 
   &--active {
-    border-bottom-color: var(--zippio-color-primary, #2271b1);
-    color: var(--zippio-color-primary, #2271b1);
+    border-bottom-color: var(--zippio-admin-color-primary, #2271b1);
+    color: var(--zippio-admin-color-primary, #2271b1);
     font-weight: bold !important;
   }
 
@@ -215,7 +215,7 @@
   cursor: pointer;
 
   &:hover {
-    color: #2271b1;
+    color: var(--zippio-admin-color-primary, #2271b1);
   }
 
   &:focus {
@@ -282,7 +282,7 @@
   line-height: 1;
 
   &:hover {
-    color: #2271b1;
+    color: var(--zippio-admin-color-primary, #2271b1);
   }
 
   &:disabled {

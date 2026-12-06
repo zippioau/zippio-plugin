@@ -12,9 +12,11 @@ describe('zippio-container box-sizing reset', () => {
     );
   });
 
-  it('does not apply a site-wide box-sizing reset on :root', () => {
-    const rootBlock = styleScss.match(/:root\s*\{([^}]+)\}/)?.[1] ?? '';
-    expect(rootBlock).not.toContain('box-sizing');
+  it('scopes form design tokens to .zippio-container instead of :root', () => {
+    expect(styleScss).not.toMatch(/:root\s*\{/);
+    expect(styleScss).toMatch(
+      /\.zippio-container\s*\{[\s\S]*--zippio-color-primary:\s*#FFA220;/,
+    );
   });
 
   it('declares border-box only once in the public form stylesheet entry', () => {

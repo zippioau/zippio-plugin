@@ -145,8 +145,8 @@
     cursor: pointer;
 
     &[aria-pressed='true'] {
-      border-color: #2271b1;
-      box-shadow: 0 0 0 1px #2271b1;
+      border-color: var(--zippio-admin-color-primary, #2271b1);
+      box-shadow: 0 0 0 1px var(--zippio-admin-color-primary, #2271b1);
     }
   }
 

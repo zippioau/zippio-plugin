@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 $settings_license_only = $settings_license_only ?? false;
 
 ?>
-<div class="wrap">
+<div class="wrap zippio-admin">
   <h1 class="zippio-page-title">Settings</h1>
 
   <?php if (!$settings_license_only): ?>

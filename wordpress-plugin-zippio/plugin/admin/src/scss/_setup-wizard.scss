@@ -77,8 +77,8 @@
 
   &:hover:not(:disabled),
   &:focus-visible {
-    border-color: var(--zippio-color-primary, #2271b1);
-    color: var(--zippio-color-primary, #2271b1);
+    border-color: var(--zippio-admin-color-primary, #2271b1);
+    color: var(--zippio-admin-color-primary, #2271b1);
     outline: none;
   }
 
@@ -153,8 +153,8 @@
 
   &:hover,
   &:focus {
-    border-color: var(--zippio-color-primary, #2271b1);
-    color: var(--zippio-color-primary, #2271b1);
+    border-color: var(--zippio-admin-color-primary, #2271b1);
+    color: var(--zippio-admin-color-primary, #2271b1);
   }
 }
 
@@ -190,14 +190,14 @@
 
 .zippio-setup-wizard__progress-item--current {
   .zippio-setup-wizard__progress-link {
-    border-color: var(--zippio-color-primary, #2271b1);
+    border-color: var(--zippio-admin-color-primary, #2271b1);
     background: #f0f6fc;
-    color: var(--zippio-color-primary, #2271b1);
+    color: var(--zippio-admin-color-primary, #2271b1);
     font-weight: 600;
   }
 
   .zippio-setup-wizard__progress-marker {
-    background: var(--zippio-color-primary, #2271b1);
+    background: var(--zippio-admin-color-primary, #2271b1);
     color: #fff;
   }
 }

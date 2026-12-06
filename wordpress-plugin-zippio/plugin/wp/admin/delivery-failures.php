@@ -34,7 +34,7 @@ if (isset($_GET['retry_error']) && $_GET['retry_error'] === '1') {
 
 ?>
 
-<div class="wrap">
+<div class="wrap zippio-admin">
   <h1 class="wp-heading-inline"><?php echo esc_html__('Failed deliveries', 'zippio'); ?></h1>
 
   <?php if ($failed_count > 0) : ?>

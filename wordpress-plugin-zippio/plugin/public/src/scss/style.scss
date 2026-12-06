@@ -1,7 +1,7 @@
 @use './flatpickr' as *;
 @use './themes' as *;
 
-:root {
+.zippio-container {
   --zippio-radius-xs: 2px;
   --zippio-radius-sm: 4px;
   --zippio-radius-md: 6px;
@@ -48,9 +48,6 @@
   --zippio-color-white: #FFFFFF;
 
   --zippio-transition: all 0.3s ease-in;
-}
-
-.zippio-container {
   &,
   &::before,
   &::after,
