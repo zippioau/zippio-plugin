@@ -1191,7 +1191,6 @@ function zippio_validate_upload_file(array $file): array {
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     if ($finfo !== false) {
       $detected_mime = finfo_file($finfo, $file['tmp_name']);
-      finfo_close($finfo);
 
       if (
         $detected_mime === false

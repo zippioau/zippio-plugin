@@ -288,7 +288,6 @@ if (!function_exists('zippio_fs_clear_require_license_activation')) {
       }
 
       $storage_property = $reflection->getProperty('_storage');
-      $storage_property->setAccessible(true);
       $storage = $storage_property->getValue($fs);
 
       if (!is_object($storage) || !property_exists($storage, 'require_license_activation')) {

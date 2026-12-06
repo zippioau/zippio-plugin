@@ -32,7 +32,6 @@ final class AdminMenuRestoreTest extends TestCase {
   private function bind_menu_instance(\Zippio_Admin_Menu $menu): void {
     $reflection = new ReflectionClass(\Zippio_Admin_Menu::class);
     $property = $reflection->getProperty('instance');
-    $property->setAccessible(true);
     $property->setValue(null, $menu);
   }
 
