@@ -57,7 +57,7 @@ plugin-wp-composer-update:
 PLUGIN_WP_DIR := plugin/wp
 PLUGIN_WP_SLUG := zippio
 PLUGIN_WP_DIST_DIR := dist
-PLUGIN_WP_VERSION ?= $(shell grep "ZIPPIO_VERSION" $(PLUGIN_WP_DIR)/zippio.php | head -1 | sed -n "s/.*'\([^']*\)'.*/\1/p")
+PLUGIN_WP_VERSION ?= $(shell grep "define('ZIPPIO_VERSION'" $(PLUGIN_WP_DIR)/zippio.php | sed -n "s/.*'\([^']*\)'.*/\1/p" | head -1)
 PLUGIN_WP_PHPUNIT_PHAR := plugin/wp/tests/bin/phpunit.phar
 PLUGIN_WP_PHPUNIT_URL := https://phar.phpunit.de/phpunit-10.5.phar
 PLUGIN_WP_PHPUNIT := $(if $(shell command -v phpunit 2>/dev/null),phpunit,php $(PLUGIN_WP_PHPUNIT_PHAR))
