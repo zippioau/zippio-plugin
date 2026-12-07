@@ -135,6 +135,182 @@ final class SlotDiaryReadTest extends TestCase {
     $this->assertFalse(get_transient(\Zippio_Slot_Diary::TRANSIENT_PREFIX.'staff-a'));
   }
 
+  public function test_loads_twenty_distinct_parent_jobs_in_one_batch(): void {
+    $activities = [];
+    $parent_rows = [];
+    for ($index = 1; $index <= 20; $index++) {
+      $uuid = 'job-batch-'.$index;
+      $activities[] = $this->activityRow(
+        'staff-a',
+        $this->todayAt(sprintf('%02d:00:00', $index)),
+        $this->todayAt(sprintf('%02d:30:00', $index)),
+        $uuid,
+      );
+      $parent_rows[] = ['uuid' => $uuid, 'status' => 'Quote', 'active' => 1];
+    }
+
+    $job_endpoints = [];
+    $this->client->set_request_handler(function (string $method, string $endpoint) use ($activities, $parent_rows, &$job_endpoints) {
+      if (str_contains($endpoint, 'jobactivity.json')) {
+        return $this->jsonResponse($activities);
+      }
+      if (str_contains($endpoint, 'job.json')) {
+        $job_endpoints[] = $endpoint;
+
+        return $this->jsonResponse($parent_rows);
+      }
+
+      return false;
+    });
+
+    $intervals = $this->diary->read_blocking_intervals('staff-a', false);
+
+    $this->assertIsArray($intervals);
+    $this->assertCount(20, $intervals);
+    $this->assertCount(1, $job_endpoints);
+    $filter = $this->extractJobFilter($job_endpoints[0]);
+    $this->assertSame(20, substr_count($filter, 'uuid eq '));
+    $this->assertStringNotContainsString('cursor', $job_endpoints[0]);
+  }
+
+  public function test_twenty_one_distinct_parents_use_two_batches_in_order(): void {
+    $activities = [];
+    for ($index = 1; $index <= 21; $index++) {
+      $uuid = 'job-chunk-'.$index;
+      $activities[] = $this->activityRow(
+        'staff-a',
+        $this->todayAt('09:00:00'),
+        $this->todayAt('10:00:00'),
+        $uuid,
+      );
+    }
+
+    $job_endpoints = [];
+    $this->client->set_request_handler(function (string $method, string $endpoint) use ($activities, &$job_endpoints) {
+      if (str_contains($endpoint, 'jobactivity.json')) {
+        return $this->jsonResponse($activities);
+      }
+      if (str_contains($endpoint, 'job.json')) {
+        $job_endpoints[] = $endpoint;
+        $filter = $this->extractJobFilter($endpoint);
+        $jobs = [];
+        foreach ($activities as $activity) {
+          $uuid = (string) ($activity['job_uuid'] ?? '');
+          if ($uuid !== '' && str_contains($filter, "uuid eq '{$uuid}'")) {
+            $jobs[] = ['uuid' => $uuid, 'status' => 'Quote', 'active' => 1];
+          }
+        }
+
+        return $this->jsonResponse($jobs);
+      }
+
+      return false;
+    });
+
+    $intervals = $this->diary->read_blocking_intervals('staff-a', false);
+
+    $this->assertIsArray($intervals);
+    $this->assertCount(2, $job_endpoints);
+    $this->assertSame(20, substr_count($this->extractJobFilter($job_endpoints[0]), 'uuid eq '));
+    $this->assertSame(1, substr_count($this->extractJobFilter($job_endpoints[1]), 'uuid eq '));
+    $this->assertStringContainsString("uuid eq 'job-chunk-1'", $this->extractJobFilter($job_endpoints[0]));
+    $this->assertStringContainsString("uuid eq 'job-chunk-21'", $this->extractJobFilter($job_endpoints[1]));
+  }
+
+  public function test_duplicate_job_uuid_in_activities_fetches_parent_once(): void {
+    $this->client->set_request_handler(function (string $method, string $endpoint) {
+      if (str_contains($endpoint, 'jobactivity.json')) {
+        return $this->jsonResponse([
+          $this->activityRow('staff-a', $this->todayAt('09:00:00'), $this->todayAt('10:00:00'), 'job-dup'),
+          $this->activityRow('staff-a', $this->todayAt('11:00:00'), $this->todayAt('12:00:00'), 'job-dup'),
+        ]);
+      }
+      if (str_contains($endpoint, 'job.json')) {
+        $this->assertSame(1, substr_count($this->extractJobFilter($endpoint), 'uuid eq '));
+
+        return $this->jsonResponse([['uuid' => 'job-dup', 'status' => 'Quote', 'active' => 1]]);
+      }
+
+      return false;
+    });
+
+    $intervals = $this->diary->read_blocking_intervals('staff-a', false);
+
+    $this->assertIsArray($intervals);
+    $this->assertCount(2, $intervals);
+    $job_requests = array_filter(
+      $this->client->requests,
+      static fn(array $row): bool => str_contains($row['endpoint'], 'job.json'),
+    );
+    $this->assertCount(1, $job_requests);
+  }
+
+  public function test_second_parent_batch_failure_returns_null_without_cache(): void {
+    $activities = [];
+    for ($index = 1; $index <= 21; $index++) {
+      $uuid = 'job-fail-'.$index;
+      $activities[] = $this->activityRow(
+        'staff-a',
+        $this->todayAt('09:00:00'),
+        $this->todayAt('10:00:00'),
+        $uuid,
+      );
+    }
+
+    $job_calls = 0;
+    $this->client->set_request_handler(function (string $method, string $endpoint) use ($activities, &$job_calls) {
+      if (str_contains($endpoint, 'jobactivity.json')) {
+        return $this->jsonResponse($activities);
+      }
+      if (str_contains($endpoint, 'job.json')) {
+        ++$job_calls;
+        if ($job_calls === 1) {
+          $jobs = [];
+          for ($index = 1; $index <= 20; $index++) {
+            $uuid = 'job-fail-'.$index;
+            $jobs[] = ['uuid' => $uuid, 'status' => 'Quote', 'active' => 1];
+          }
+
+          return $this->jsonResponse($jobs);
+        }
+
+        return false;
+      }
+
+      return false;
+    });
+
+    $result = $this->diary->read_blocking_intervals('staff-a', true);
+
+    $this->assertNull($result);
+    $this->assertFalse(get_transient(\Zippio_Slot_Diary::TRANSIENT_PREFIX.'staff-a'));
+    $this->assertSame(2, $job_calls);
+  }
+
+  public function test_parent_batch_filter_escapes_odata_quotes(): void {
+    $quoted_uuid = "O'Brien";
+    $this->client->set_request_handler(function (string $method, string $endpoint) use ($quoted_uuid) {
+      if (str_contains($endpoint, 'jobactivity.json')) {
+        return $this->jsonResponse([
+          $this->activityRow('staff-a', $this->todayAt('09:00:00'), $this->todayAt('10:00:00'), $quoted_uuid),
+        ]);
+      }
+      if (str_contains($endpoint, 'job.json')) {
+        $filter = $this->extractJobFilter($endpoint);
+        $this->assertStringContainsString("uuid eq 'O''Brien'", $filter);
+
+        return $this->jsonResponse([['uuid' => $quoted_uuid, 'status' => 'Quote', 'active' => 1]]);
+      }
+
+      return false;
+    });
+
+    $intervals = $this->diary->read_blocking_intervals('staff-a', false);
+
+    $this->assertIsArray($intervals);
+    $this->assertCount(1, $intervals);
+  }
+
   public function test_activity_request_failure_logs_and_leaves_cache_empty(): void {
     $this->client->set_request_handler(static fn (): bool => false);
 
@@ -191,6 +367,17 @@ final class SlotDiaryReadTest extends TestCase {
       'start_date' => $start,
       'end_date' => $end,
     ];
+  }
+
+  private function extractJobFilter(string $endpoint): string {
+    $query = parse_url($endpoint, PHP_URL_QUERY);
+    if (!is_string($query)) {
+      return '';
+    }
+
+    parse_str($query, $params);
+
+    return (string) ($params['$filter'] ?? '');
   }
 
   private function todayAt(string $time): string {
