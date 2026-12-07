@@ -37,6 +37,7 @@ function setActiveDropdownItem(dropdown: Element, item: Element | null): void {
   if (item) {
     item.classList.add('zippio-select-dropdown__item--active');
     item.setAttribute('aria-selected', 'true');
+    item.scrollIntoView({ block: 'nearest' });
   }
 }
 

@@ -321,7 +321,8 @@
     cursor: pointer;
   }
   .zippio-select-dropdown__item:hover,
-  .zippio-select-dropdown__item.zippio-select-dropdown__item--selected {
+  .zippio-select-dropdown__item.zippio-select-dropdown__item--selected,
+  .zippio-select-dropdown__item.zippio-select-dropdown__item--active {
     background-color: #EAEAEA;
   }
   .zippio-select:not(.zippio-select--opened) .zippio-select-dropdown {

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { initCustomSelects } from '../custom-select';
 import { setFieldError } from '../validation';
@@ -111,12 +111,28 @@ describe('initCustomSelects', () => {
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     expect(wrapper.classList.contains('zippio-select--opened')).toBe(true);
 
-    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true });
-    const defaultPrevented = tabEvent.defaultPrevented;
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
     trigger.dispatchEvent(tabEvent);
 
     expect(wrapper.classList.contains('zippio-select--opened')).toBe(false);
-    expect(defaultPrevented).toBe(false);
     expect(tabEvent.defaultPrevented).toBe(false);
+  });
+
+  it('moves the active class with arrow keys and scrolls the armed option into view', () => {
+    const field = buildSelectField();
+    initCustomSelects(field);
+    const trigger = field.querySelector('.zippio-select-selected') as HTMLElement;
+    const items = field.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item');
+    const scrollSpy = vi.spyOn(items[1], 'scrollIntoView');
+
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(items[0].classList.contains('zippio-select-dropdown__item--active')).toBe(true);
+
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(items[0].classList.contains('zippio-select-dropdown__item--active')).toBe(false);
+    expect(items[1].classList.contains('zippio-select-dropdown__item--active')).toBe(true);
+    expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest' });
+
+    scrollSpy.mockRestore();
   });
 });
