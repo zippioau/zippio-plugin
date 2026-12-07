@@ -61,7 +61,27 @@ function renderTimeOptions(options: SavedFieldOption[] | undefined): string {
     .join('');
 }
 
-function renderFieldMarkup(field: SavedFieldData): string {
+function resolveTimeFieldPairedDateVariable(
+  fields: SavedFieldData[],
+  timeField: SavedFieldData,
+): string | null {
+  const dateVariables = fields
+    .filter((field) => field.type === 'date' && typeof field.variable === 'string' && field.variable !== '')
+    .map((field) => field.variable as string);
+
+  if (dateVariables.length === 0) {
+    return null;
+  }
+
+  const candidate = timeField.date_variable;
+  if (typeof candidate === 'string' && candidate !== '' && dateVariables.includes(candidate)) {
+    return candidate;
+  }
+
+  return dateVariables[0];
+}
+
+function renderFieldMarkup(field: SavedFieldData, fields: SavedFieldData[]): string {
   const type = field.type ?? '';
   const label = escapeHtml(field.label ?? '');
   const placeholder = escapeHtml(field.placeholder ?? '');
@@ -118,7 +138,7 @@ function renderFieldMarkup(field: SavedFieldData): string {
         <div class="${fieldClass(field)}" data-variable="${variable}">
           <div class="zippio-field__label">${label}</div>
           <div class="zippio-field__input">
-            <select class="zippio-input" data-placeholder="${placeholder || 'Select...'}">
+            <select class="js-zippio-select zippio-input" data-placeholder="${placeholder || 'Select...'}">
               <option value="" disabled selected></option>
               ${renderSelectOptions(field.options)}
             </select>
@@ -127,12 +147,20 @@ function renderFieldMarkup(field: SavedFieldData): string {
         </div>
       `.trim();
 
-    case 'time':
+    case 'time': {
+      const minimumNoticeHours =
+        typeof field.minimum_notice_hours === 'number'
+          ? field.minimum_notice_hours
+          : Number.parseInt(String(field.minimum_notice_hours ?? '0'), 10) || 0;
+      const pairedDateVariable = resolveTimeFieldPairedDateVariable(fields, field);
+      const timeBookingAttrs = ` data-minimum-notice-hours="${minimumNoticeHours}"${
+        pairedDateVariable ? ` data-date-field="${escapeHtml(pairedDateVariable)}"` : ''
+      }`;
       return `
         <div class="${fieldClass(field)}" data-variable="${variable}">
           <div class="zippio-field__label">${label}</div>
           <div class="zippio-field__input">
-            <select class="zippio-input js-zippio-time" data-placeholder="${placeholder || 'Select time...'}">
+            <select class="js-zippio-select js-zippio-time zippio-input" data-placeholder="${placeholder || 'Select time...'}"${timeBookingAttrs}>
               <option value="" disabled selected></option>
               ${renderTimeOptions(field.options)}
             </select>
@@ -140,6 +168,7 @@ function renderFieldMarkup(field: SavedFieldData): string {
           ${renderOptionNotes(field)}
         </div>
       `.trim();
+    }
 
     case 'textarea':
       return `
@@ -162,6 +191,7 @@ function renderFieldMarkup(field: SavedFieldData): string {
             <input
               class="zippio-input js-zippio-datepicker"
               type="text"
+              data-field-variable="${variable}"
               data-enabled-days="${escapeHtml(JSON.stringify(enabledDays))}"
               data-no-same-day="${noSameDay ? '1' : '0'}"
             />
@@ -199,7 +229,7 @@ function renderFieldMarkup(field: SavedFieldData): string {
 export function createFormPreviewMarkup(fields: SavedFieldData[]): string {
   const fieldMarkup = fields
     .filter((field) => Boolean(field.type))
-    .map((field) => renderFieldMarkup(field))
+    .map((field) => renderFieldMarkup(field, fields))
     .filter((markup) => markup !== '')
     .join('\n');
 

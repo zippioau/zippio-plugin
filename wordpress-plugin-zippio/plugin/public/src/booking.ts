@@ -7,6 +7,22 @@ export interface BookingClockParts {
   second: number;
 }
 
+function padBookingClockUnit(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+export function formatBookingNow(date: Date = new Date()): string {
+  return [
+    date.getFullYear(),
+    padBookingClockUnit(date.getMonth() + 1),
+    padBookingClockUnit(date.getDate()),
+  ].join('-')
+    .concat(
+      'T',
+      [date.getHours(), date.getMinutes(), date.getSeconds()].map(padBookingClockUnit).join(':'),
+    );
+}
+
 export function parseBookingNow(raw: string | undefined): BookingClockParts | null {
   if (!raw) {
     return null;

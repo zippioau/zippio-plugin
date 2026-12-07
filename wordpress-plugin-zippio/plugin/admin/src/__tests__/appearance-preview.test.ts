@@ -272,6 +272,20 @@ describe('createFormPreviewMarkup', () => {
     expect(markup).toContain('zippio-field--required');
     expect(markup).not.toContain('name=');
   });
+
+  it('renders date fields with preview-safe field variable metadata', () => {
+    const markup = createFormPreviewMarkup([
+      {
+        type: 'date',
+        label: 'Preferred date',
+        variable: 'preferred_date',
+      },
+    ]);
+
+    expect(markup).toContain('js-zippio-datepicker');
+    expect(markup).toContain('data-field-variable="preferred_date"');
+    expect(markup).not.toContain('name=');
+  });
 });
 
 describe('resolvePreviewFormFields', () => {

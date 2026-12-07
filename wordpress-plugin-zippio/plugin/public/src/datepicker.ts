@@ -8,12 +8,16 @@ import {
   type BookingClockParts,
   isDateSelectable,
   isSlotBookable,
-  parseBookingNow,
   siteTodayDate,
 } from './booking';
 import { dispatchChange } from './dom';
+import { getZippioFormBookingNow, resolveZippioFormRoot } from './form-root';
 
 const DEFAULT_ENABLED_DAYS = [1, 2, 3, 4, 5, 6, 0];
+
+function getDateFieldVariable(input: HTMLInputElement): string {
+  return input.name || input.dataset.fieldVariable || '';
+}
 
 function parseEnabledDays(raw: string, fallback: number[] = DEFAULT_ENABLED_DAYS): number[] {
   try {
@@ -28,16 +32,8 @@ function parseEnabledDays(raw: string, fallback: number[] = DEFAULT_ENABLED_DAYS
   return fallback;
 }
 
-function getFormBookingNow(form: HTMLFormElement | null): BookingClockParts | null {
-  if (!form) {
-    return null;
-  }
-
-  return parseBookingNow(form.dataset.bookingNow);
-}
-
 function dateHasBookableSlotForField(
-  form: HTMLFormElement,
+  form: HTMLElement,
   dateFieldVariable: string,
   year: number,
   month: number,
@@ -88,10 +84,10 @@ function filterTimeOptionsForPairedDate(
   now: BookingClockParts,
   intervals: BlockingInterval[],
 ): void {
-  const form = datepickerField.closest('form');
+  const form = resolveZippioFormRoot(datepickerField);
   if (!form) return;
 
-  const dateVariable = datepickerField.name;
+  const dateVariable = getDateFieldVariable(datepickerField);
   if (intervals.length > 0) {
     applyBlockingIntervalsToTimeSelect(form, dateVariable, selectedDate, intervals, now);
     return;
@@ -168,8 +164,8 @@ function filterTimeOptionsForPairedDate(
 
 export function initDatepickers(root: ParentNode, intervals: BlockingInterval[] = []): void {
   root.querySelectorAll<HTMLInputElement>('.js-zippio-datepicker').forEach((input) => {
-    const form = input.closest('form');
-    const now = getFormBookingNow(form);
+    const form = resolveZippioFormRoot(input);
+    const now = getZippioFormBookingNow(input);
     if (!now) {
       return;
     }
@@ -179,7 +175,7 @@ export function initDatepickers(root: ParentNode, intervals: BlockingInterval[] 
       : DEFAULT_ENABLED_DAYS;
     const noSameDay = input.dataset.noSameDay === '1';
     const siteToday = siteTodayDate(now);
-    const dateFieldVariable = input.name;
+    const dateFieldVariable = getDateFieldVariable(input);
 
     const appendTo = input.closest('.zippio-container') ?? undefined;
 

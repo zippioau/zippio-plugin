@@ -18,6 +18,7 @@ import {
   PREVIEW_FORM_FIELDS_CHANGED_EVENT,
   resolvePreviewFormFields,
 } from './preview-fields';
+import { initAppearancePreviewWidgets } from './preview-widgets';
 import { applyAppearanceCustomCss } from './scope-custom-css';
 import { generateCss } from './preview-styles';
 import type { FormAppearanceSettings } from './types';
@@ -208,6 +209,8 @@ function initAppearancePreview(
     if (generatedCssField) {
       generatedCssField.value = generateCss(currentSettings, undefined, themeFontFamily);
     }
+
+    initAppearancePreviewWidgets(previewRoot);
   };
 
   const refreshPreviewStyles = debounce(refreshPreview, PREVIEW_REFRESH_DEBOUNCE_MS);

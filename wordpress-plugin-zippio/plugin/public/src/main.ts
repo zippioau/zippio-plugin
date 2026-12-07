@@ -1,9 +1,7 @@
 import './scss/style.scss';
 import { AVAILABILITY_ERROR_MESSAGE, initAvailabilityList, isSubmitBlockedByAvailability } from './availability';
 import { parseBookingNow } from './booking';
-import { initCustomSelects } from './custom-select';
-import { initDatepickers } from './datepicker';
-import { initPhoneInputs } from './phone-mask';
+import { initZippioFormWidgets } from './form-widgets';
 import { initPlacesAutocomplete } from './places';
 import { submitForm } from './submission';
 import { clearValidationState, setupValidationClearing, validateForm } from './validation';
@@ -40,9 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      initCustomSelects(container);
-      initDatepickers(container, blockingIntervals);
-      initPhoneInputs(container);
+      initZippioFormWidgets(container, blockingIntervals);
       setupValidationClearing(form);
 
       (container as HTMLElement).style.display = '';
