@@ -301,7 +301,7 @@
     left: 0;
     right: 0;
     max-height: calc(31px * 6);
-    background-color: var(--zippio-fields-background, var(--zippio-color-white));
+    background-color: var(--zippio-color-white);
     box-shadow: 0px 5px 25px rgba(169,178,182,.3);
     overflow-y: auto;
     z-index: 9999;

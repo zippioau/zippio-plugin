@@ -43,4 +43,10 @@ describe('appearance field chrome in public stylesheet', () => {
       /\.zippio-select\.zippio-select--opened \.zippio-select-selected\s*\{[^}]*border-color:\s*var\(--zippio-input-active-border-color/,
     );
   });
+
+  it('keeps all select dropdown panels white regardless of field background', () => {
+    const dropdownRule = styleScss.match(/\.zippio-select-dropdown\s*\{([^}]+)\}/)?.[1] ?? '';
+    expect(dropdownRule).toContain('background-color: var(--zippio-color-white)');
+    expect(dropdownRule).not.toContain('--zippio-fields-background');
+  });
 });
