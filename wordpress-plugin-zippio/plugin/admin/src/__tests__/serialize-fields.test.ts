@@ -160,8 +160,10 @@ describe('updateFormFields', () => {
         1,
       );
 
-      const optionInput = document.querySelector<HTMLInputElement>('.js-option-value.zippio-form-field__option-input--time')!;
-      optionInput.value = '12:30 PM';
+      const optionInput = document.querySelector<HTMLInputElement>('.js-option-time-clock')!;
+      const periodSelect = document.querySelector<HTMLSelectElement>('.js-option-time-period')!;
+      optionInput.value = '12:30';
+      periodSelect.value = 'PM';
 
       updateFormFields(fieldsHiddenInput);
 

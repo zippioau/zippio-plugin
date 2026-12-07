@@ -237,6 +237,8 @@ describe('buildFieldHtml', () => {
       expect(html).toContain('class="js-field-date-variable"');
       expect(html).toContain('js-field-time-format');
       expect(html).toContain('12-hour (AM/PM)');
+      expect(html).toContain('js-option-time-clock');
+      expect(html).toContain('js-option-time-period');
     });
   });
 

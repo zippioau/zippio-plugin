@@ -6,7 +6,97 @@ const TWENTY_FOUR_HOUR_RE = /^(\d{1,2}):(\d{2})$/;
 const TWELVE_HOUR_RE = /^(\d{1,2}):(\d{2})\s*([AaPp][Mm])$/i;
 
 export function timeInputPlaceholder(format: TimeDisplayFormat): string {
-  return format === '24' ? 'HH:MM' : 'hh:mm AM';
+  return format === '24' ? 'HH:MM' : 'hh:mm';
+}
+
+export type TwelveHourPeriod = 'AM' | 'PM';
+
+export function splitTwelveHourFromCanonical(hm24: string): { clock: string; period: TwelveHourPeriod } | null {
+  const formatted = formatTimeFrom24Hour(hm24, '12');
+  const match = formatted.match(/^(\d{1,2}:\d{2})\s+(AM|PM)$/);
+  if (!match) {
+    return null;
+  }
+
+  return {
+    clock: match[1],
+    period: match[2] as TwelveHourPeriod,
+  };
+}
+
+export function combineTwelveHourEditorParts(clock: string, period: TwelveHourPeriod): string {
+  const trimmedClock = clock.trim();
+  if (trimmedClock === '') {
+    return '';
+  }
+
+  return `${trimmedClock} ${period}`;
+}
+
+export function maskTimeInputValue(raw: string, format: TimeDisplayFormat): string {
+  if (format === '24') {
+    const digits = raw.replace(/\D/g, '').slice(0, 4);
+    if (digits.length <= 2) {
+      return digits;
+    }
+
+    return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+  }
+
+  const digits = raw.replace(/\D/g, '').slice(0, 4);
+  return formatTwelveHourDigits(digits);
+}
+
+function formatTwelveHourDigits(digits: string): string {
+  const raw = digits.replace(/\D/g, '').slice(0, 4);
+  if (raw === '') {
+    return '';
+  }
+
+  if (raw === '0') {
+    return '0';
+  }
+
+  let normalized = raw;
+  if (normalized.length > 1 && normalized.startsWith('0')) {
+    normalized = normalized.replace(/^0+/, '') || '0';
+    if (normalized === '0') {
+      return '0';
+    }
+  }
+
+  if (normalized.length === 1) {
+    return normalized;
+  }
+
+  if (normalized.length === 2) {
+    const first = normalized.charCodeAt(0) - 48;
+    if (first >= 2 && first <= 9) {
+      return `${normalized[0]}:${normalized[1]}`;
+    }
+
+    return `${normalized[0]}:${normalized[1]}`;
+  }
+
+  if (normalized.length === 3) {
+    const twoDigitHour = Number.parseInt(normalized.slice(0, 2), 10);
+    if (twoDigitHour === 10 && normalized[2] !== '0') {
+      return `10:${normalized[2]}`;
+    }
+
+    if (twoDigitHour === 11 || twoDigitHour === 12) {
+      return `${normalized.slice(0, 2)}:${normalized[2]}`;
+    }
+
+    return `${normalized[0]}:${normalized.slice(1)}`;
+  }
+
+  const twoDigitHour = Number.parseInt(normalized.slice(0, 2), 10);
+  if (twoDigitHour >= 10 && twoDigitHour <= 12) {
+    return `${normalized.slice(0, 2)}:${normalized.slice(2, 4)}`;
+  }
+
+  return `${normalized[0]}:${normalized.slice(1, 3)}`;
 }
 
 export function parseTimeTo24Hour(raw: string, _preferredFormat: TimeDisplayFormat = '12'): string | null {

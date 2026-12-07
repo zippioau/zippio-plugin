@@ -5,8 +5,8 @@ import { initWordPressEditor } from './editor';
 import { buildFieldHtml } from './render-field';
 import { notifyPreviewFormFieldsChanged } from '../appearance/preview-fields';
 import { initTimeOptionInputs, refreshTimeOptionInput, syncTimeFieldFormat } from './time-option-input';
+import { buildTimeOptionValueControlsHtml } from './time-option-markup';
 import { updateFieldNumbers, updateFormFields } from './serialize-fields';
-import { timeInputPlaceholder } from '../../../common/time-format';
 import type { SavedFieldData } from './types';
 import './types';
 
@@ -120,7 +120,7 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
         optionHtml =
           '<div class="js-option-item zippio-form-field__option">' +
           '<div class="zippio-form-field__option-row">' +
-          `<input type="text" class="js-option-value zippio-form-field__option-input--time" placeholder="${timeInputPlaceholder(timeFormat)}" />` +
+          buildTimeOptionValueControlsHtml(timeFormat) +
           `<input type="text" class="js-note-value zippio-form-field__option-input--note" placeholder="Note" style="${showNote ? '' : 'display: none;'}" />` +
           '<button type="button" class="js-remove-option button zippio-form-field__btn-remove">Remove</button>' +
           '</div>' +
@@ -151,9 +151,12 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
       const optionEl = createElementFromHTML(optionHtml);
       (optionsList ?? addOptionBtn.parentElement?.querySelector('.js-options-list'))?.appendChild(optionEl);
       if (fieldType === 'time') {
-        const timeInput = optionEl.querySelector<HTMLInputElement>('.js-option-value.zippio-form-field__option-input--time');
+        const timeInput = optionEl.querySelector<HTMLInputElement>('.js-option-time-clock');
         if (timeInput) {
-          refreshTimeOptionInput(timeInput, field.querySelector<HTMLSelectElement>('.js-field-time-format')?.value === '24' ? '24' : '12');
+          refreshTimeOptionInput(
+            timeInput,
+            field.querySelector<HTMLSelectElement>('.js-field-time-format')?.value === '24' ? '24' : '12',
+          );
         }
       }
       syncFields();
@@ -191,7 +194,7 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
   });
 
   const updateTriggerSelector =
-    '.js-field-label, .js-field-variable, .js-field-placeholder, .js-field-required, .js-field-show-note, .js-field-max-files, .js-field-no-same-day, .js-field-minimum-notice-hours, .js-field-date-variable, .js-field-time-format, .js-option-value, .js-note-value, .js-field-content, .js-field-enabled-day, .js-day-checkbox';
+    '.js-field-label, .js-field-variable, .js-field-placeholder, .js-field-required, .js-field-show-note, .js-field-max-files, .js-field-no-same-day, .js-field-minimum-notice-hours, .js-field-date-variable, .js-field-time-format, .js-option-value, .js-option-time-clock, .js-option-time-period, .js-note-value, .js-field-content, .js-field-enabled-day, .js-day-checkbox';
 
   ['input', 'change', 'keyup'].forEach((eventType) => {
     document.body.addEventListener(eventType, (e) => {
