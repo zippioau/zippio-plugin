@@ -1,6 +1,10 @@
 # Changelog
 
-Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.7).
+Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.8).
+
+## 1.0.8
+
+- Form appearance editor: container styles in General; field styling split across Labels, Inputs, and Buttons; spacing and width/height controls; presets align with CSS variables on the public form.
 
 ## 1.0.7
 
