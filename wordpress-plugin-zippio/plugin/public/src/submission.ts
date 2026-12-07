@@ -1,7 +1,7 @@
 import { getAjaxErrorMessage, getAjaxFieldErrors, parseAjaxResponse } from './ajax';
 import { isSubmitBlockedByAvailability } from './availability';
 import type { FormControl } from './dom';
-import { getAddressAutocompleteDisplayValue } from './validation';
+import { getAddressAutocompleteDisplayValue, setFieldError } from './validation';
 
 const SUBMIT_LABEL_DATA_KEY = 'zippioSubmitLabel';
 const SUBMIT_SPINNER_HTML =
@@ -42,13 +42,7 @@ function applyFieldErrors(form: Element, fieldErrors: Record<string, string>): v
       return;
     }
 
-    field.classList.add('zippio-field--error');
-    field.querySelectorAll('.zippio-field__error').forEach(el => el.remove());
-
-    const errorEl = document.createElement('div');
-    errorEl.className = 'zippio-field__error';
-    errorEl.textContent = message;
-    field.appendChild(errorEl);
+    setFieldError(field, message);
   });
 }
 

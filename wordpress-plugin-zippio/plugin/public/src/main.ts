@@ -34,14 +34,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       if (isSubmitBlockedByAvailability(htmlForm)) {
-        (container as HTMLElement).style.display = '';
         return;
       }
 
       initZippioFormWidgets(container, blockingIntervals);
       setupValidationClearing(form);
-
-      (container as HTMLElement).style.display = '';
     })();
 
     form.addEventListener('submit', async function (e) {

@@ -99,13 +99,20 @@ final class FormAppearanceRendererTest extends TestCase {
 
   public function test_render_container_attributes_includes_theme_class_and_css_vars(): void {
     $settings = Zippio_Form_Appearance::get_defaults();
-    $attributes = Zippio_Form_Appearance_Renderer::render_container_attributes($settings, 42, 'display:none;');
+    $attributes = Zippio_Form_Appearance_Renderer::render_container_attributes($settings, 42);
 
     $this->assertStringContainsString('class="zippio-container zippio-theme-custom"', $attributes);
     $this->assertStringContainsString('data-form-id="42"', $attributes);
-    $this->assertStringContainsString('style="display:none"', $attributes);
+    $this->assertStringNotContainsString('style=', $attributes);
     $this->assertStringNotContainsString('--zippio-container-max-width', $attributes);
     $this->assertStringNotContainsString('--zippio-button-hover-bg', $attributes);
+  }
+
+  public function test_render_container_attributes_applies_optional_extra_style(): void {
+    $settings = Zippio_Form_Appearance::get_defaults();
+    $attributes = Zippio_Form_Appearance_Renderer::render_container_attributes($settings, 42, 'display:none;');
+
+    $this->assertStringContainsString('style="display:none"', $attributes);
   }
 
   public function test_generate_css_matches_admin_output_shape(): void {

@@ -659,6 +659,46 @@ function zippio_render_integration_status_icon(
  * @return array{name: string, fields: array<int, mixed>, email: array<string, mixed>, customer_email: array<string, mixed>, servicem8: array<string, mixed>}
  */
 /**
+ * Stable id for a labeled public form control.
+ */
+function zippio_public_form_field_control_id(int $form_id, string $variable): string {
+  return 'zippio-form-'.$form_id.'-'.$variable;
+}
+
+/**
+ * @param array<string, mixed> $field
+ */
+function zippio_public_form_field_data_label_attr(array $field): string {
+  $label = !empty($field['label']) && is_string($field['label']) ? $field['label'] : '';
+
+  if ($label === '') {
+    return '';
+  }
+
+  return ' data-label="'.esc_attr($label).'"';
+}
+
+/**
+ * @param array<string, mixed> $field
+ */
+function zippio_public_form_field_aria_required_attr(array $field): string {
+  return !empty($field['is_required']) ? ' aria-required="true"' : '';
+}
+
+/**
+ * @param array<string, mixed> $field
+ */
+function zippio_public_form_field_label_html(array $field, string $control_id): string {
+  $label = !empty($field['label']) && is_string($field['label']) ? $field['label'] : '';
+  $text = esc_html($label);
+  if (!empty($field['is_required'])) {
+    $text .= '*';
+  }
+
+  return '<label for="'.esc_attr($control_id).'" class="zippio-field__label">'.$text.'</label>';
+}
+
+/**
  * Render validation constraint data-* attributes for a public form field.
  *
  * @param array<string, mixed> $field
