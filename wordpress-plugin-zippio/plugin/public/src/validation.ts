@@ -61,6 +61,11 @@ function getControlTrimmedValue(control: FormControl & HTMLElement): string {
   }
 
   if (control.classList.contains('zippio-select-selected')) {
+    const select = control.closest('.zippio-select')?.querySelector('select');
+    if (select instanceof HTMLSelectElement) {
+      return select.value.trim();
+    }
+
     return control.classList.contains('zippio-select-selected--placeholder')
       ? ''
       : control.textContent?.trim() ?? '';
@@ -270,6 +275,15 @@ export function clearValidationState(form: Element): void {
 
 export function setupValidationClearing(form: Element): void {
   form.querySelectorAll('.zippio-field--required').forEach(field => {
+    const nativeSelect = field.querySelector<HTMLSelectElement>('select');
+    const hasCustomSelectTrigger = field.querySelector('.zippio-select-selected');
+    if (nativeSelect && hasCustomSelectTrigger) {
+      nativeSelect.addEventListener('change', () => {
+        clearFieldError(field);
+      });
+      return;
+    }
+
     const input = getFieldControl(field);
     if (input) {
       input.addEventListener('input', () => {

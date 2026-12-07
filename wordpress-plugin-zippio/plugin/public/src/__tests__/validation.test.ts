@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { initCustomSelects } from '../custom-select';
+import { dispatchChange } from '../dom';
 import {
   ADDRESS_SELECTION_ERROR,
   hasValidAddressPlaceSelection,
   isValidEmail,
   readFieldConstraints,
+  setFieldError,
+  setupValidationClearing,
   validateAddressFieldSelection,
   validateForm,
 } from '../validation';
@@ -293,6 +297,65 @@ describe('validateForm address autocomplete integration', () => {
 
     expect(validateForm(form)).toBe(false);
     expect(field.querySelector('.zippio-field__error')?.textContent).toBe('Name is required.');
+  });
+
+  it('validates required time against canonical select value, not 12-hour trigger label', () => {
+    const form = document.createElement('form');
+    form.className = 'zippio-form';
+    form.dataset.id = '4';
+    const field = document.createElement('div');
+    field.className = 'zippio-field zippio-field--required';
+    field.dataset.variable = 'time_slot';
+    field.innerHTML = `
+      <select id="zippio-form-4-time_slot" class="js-zippio-select js-zippio-time" name="time_slot" aria-required="true" data-pattern="^\\d{2}:\\d{2}$">
+        <option selected disabled></option>
+        <option value="09:00">9:00 AM</option>
+      </select>
+    `;
+    form.appendChild(field);
+    document.body.appendChild(form);
+    initCustomSelects(field);
+
+    const select = field.querySelector('select') as HTMLSelectElement;
+    const trigger = field.querySelector('.zippio-select-selected') as HTMLElement;
+    select.selectedIndex = 1;
+    trigger.textContent = '9:00 AM';
+    trigger.classList.remove('zippio-select-selected--placeholder');
+
+    expect(trigger.textContent).toBe('9:00 AM');
+    expect(select.value).toBe('09:00');
+    expect(validateForm(form)).toBe(true);
+  });
+
+  it('clears field errors when a custom select dispatches change', () => {
+    const form = document.createElement('form');
+    form.className = 'zippio-form';
+    form.dataset.id = '4';
+    const field = document.createElement('div');
+    field.className = 'zippio-field zippio-field--required';
+    field.dataset.variable = 'service';
+    field.innerHTML = `
+      <select id="zippio-form-4-service" class="js-zippio-select" name="service" aria-required="true">
+        <option selected disabled></option>
+        <option value="a">Option A</option>
+      </select>
+    `;
+    form.appendChild(field);
+    document.body.appendChild(form);
+    initCustomSelects(field);
+    setupValidationClearing(form);
+    setFieldError(field, 'Service is required.');
+
+    const trigger = field.querySelector('.zippio-select-selected') as HTMLElement;
+    expect(trigger.getAttribute('aria-invalid')).toBe('true');
+
+    const select = field.querySelector('select') as HTMLSelectElement;
+    select.selectedIndex = 1;
+    dispatchChange(select);
+
+    expect(field.querySelector('.zippio-field__error')).toBeNull();
+    expect(trigger.getAttribute('aria-invalid')).toBeNull();
+    expect(trigger.getAttribute('aria-describedby')).toBeNull();
   });
 });
 
