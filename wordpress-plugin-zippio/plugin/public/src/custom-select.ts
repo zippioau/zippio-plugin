@@ -40,8 +40,14 @@ function setActiveDropdownItem(dropdown: Element, item: Element | null): void {
   }
 }
 
+function isKeyboardSelectableItem(item: HTMLElement): boolean {
+  return item.style.display !== 'none';
+}
+
 function listItems(dropdown: Element): HTMLElement[] {
-  return Array.from(dropdown.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item'));
+  return Array.from(dropdown.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item')).filter(
+    isKeyboardSelectableItem,
+  );
 }
 
 export function initCustomSelects(root: ParentNode): void {

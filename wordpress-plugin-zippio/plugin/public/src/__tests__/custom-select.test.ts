@@ -87,4 +87,36 @@ describe('initCustomSelects', () => {
     expect(trigger.getAttribute('aria-invalid')).toBe('true');
     expect(trigger.getAttribute('aria-describedby')).toBe('zippio-form-9-service-error');
   });
+
+  it('skips availability-hidden items when moving with arrow keys', () => {
+    const field = buildSelectField();
+    initCustomSelects(field);
+    const trigger = field.querySelector('.zippio-select-selected') as HTMLElement;
+    const select = field.querySelector('select') as HTMLSelectElement;
+    const items = field.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item');
+    items[0].style.display = 'none';
+
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    expect(select.value).toBe('b');
+  });
+
+  it('closes an open list when Tab is pressed without trapping focus', () => {
+    const field = buildSelectField();
+    initCustomSelects(field);
+    const trigger = field.querySelector('.zippio-select-selected') as HTMLElement;
+    const wrapper = field.querySelector('.zippio-select') as HTMLElement;
+
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(wrapper.classList.contains('zippio-select--opened')).toBe(true);
+
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true });
+    const defaultPrevented = tabEvent.defaultPrevented;
+    trigger.dispatchEvent(tabEvent);
+
+    expect(wrapper.classList.contains('zippio-select--opened')).toBe(false);
+    expect(defaultPrevented).toBe(false);
+    expect(tabEvent.defaultPrevented).toBe(false);
+  });
 });
