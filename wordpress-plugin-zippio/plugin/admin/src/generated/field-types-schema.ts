@@ -84,7 +84,8 @@ export const fieldTypesSchema = {
         "is_show_note",
         "options",
         "minimum_notice_hours",
-        "date_variable"
+        "date_variable",
+        "time_format"
       ]
     },
     "file": {
@@ -140,6 +141,7 @@ export const fieldTypesSchema = {
   },
   "defaults": {
     "max_files": 10,
-    "phone_country": "au"
+    "phone_country": "au",
+    "time_format": "12"
   }
 } as const;

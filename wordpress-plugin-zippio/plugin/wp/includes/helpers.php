@@ -2378,6 +2378,79 @@ function zippio_read_minimum_notice_hours(mixed $value): int {
   return 0;
 }
 
+function zippio_resolve_time_display_format(mixed $raw): string {
+  return is_string($raw) && $raw === '24' ? '24' : '12';
+}
+
+/**
+ * Parse admin or legacy time option text into canonical HH:MM (24-hour).
+ */
+function zippio_normalize_time_option_value(string $raw): ?string {
+  $trimmed = trim($raw);
+  if ($trimmed === '') {
+    return null;
+  }
+
+  if (preg_match('/^(\d{1,2}):(\d{2})\s*([AaPp][Mm])$/i', $trimmed, $matches)) {
+    return zippio_hour_minute_to_hm24((int) $matches[1], (int) $matches[2], strtoupper($matches[3]) === 'PM');
+  }
+
+  if (preg_match('/^(\d{1,2}):(\d{2})$/', $trimmed, $matches)) {
+    $hour = (int) $matches[1];
+    $minute = (int) $matches[2];
+    if ($hour < 0 || $hour > 23 || $minute < 0 || $minute > 59) {
+      return null;
+    }
+
+    return sprintf('%02d:%02d', $hour, $minute);
+  }
+
+  return null;
+}
+
+/**
+ * Format canonical HH:MM for public display.
+ */
+function zippio_format_time_option_label(string $hm24, string $time_format = '12'): string {
+  if (!preg_match('/^(\d{2}):(\d{2})$/', $hm24, $matches)) {
+    return $hm24;
+  }
+
+  $hour24 = (int) $matches[1];
+  $minute = (int) $matches[2];
+  if ($hour24 < 0 || $hour24 > 23 || $minute < 0 || $minute > 59) {
+    return $hm24;
+  }
+
+  if (zippio_resolve_time_display_format($time_format) === '24') {
+    return sprintf('%02d:%02d', $hour24, $minute);
+  }
+
+  $period = $hour24 >= 12 ? 'PM' : 'AM';
+  $hour12 = $hour24 % 12;
+  if ($hour12 === 0) {
+    $hour12 = 12;
+  }
+
+  return sprintf('%d:%02d %s', $hour12, $minute, $period);
+}
+
+/**
+ * @return string|null Canonical HH:MM or null when invalid.
+ */
+function zippio_hour_minute_to_hm24(int $hour12, int $minute, bool $is_pm): ?string {
+  if ($hour12 < 1 || $hour12 > 12 || $minute < 0 || $minute > 59) {
+    return null;
+  }
+
+  $hour24 = $hour12 % 12;
+  if ($is_pm) {
+    $hour24 += 12;
+  }
+
+  return sprintf('%02d:%02d', $hour24, $minute);
+}
+
 function zippio_time_field_paired_date_variable(array $fields, array $time_field): ?string {
   $date_variables = [];
 

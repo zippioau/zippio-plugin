@@ -1,3 +1,4 @@
+import { parseTimeTo24Hour } from '../../../common/time-format';
 import { qsa } from '../dom';
 import { DEFAULT_MAX_FILES, fieldHasProperty } from '../field-types';
 import { refreshAppointmentDateSelects } from './appointment-date-sync';
@@ -103,9 +104,28 @@ export function updateFormFields(fieldsHiddenInput: HTMLInputElement | null): vo
         }
       }
 
+      const timeFormat =
+        fieldData.type === 'time'
+          ? fieldEl.querySelector<HTMLSelectElement>('.js-field-time-format')?.value === '24'
+            ? '24'
+            : '12'
+          : '12';
+
+      if (fieldHasProperty(fieldData.type, 'time_format')) {
+        fieldData.time_format = timeFormat;
+      }
+
       fieldEl.querySelectorAll<HTMLElement>('.js-option-item').forEach((optionEl) => {
-        const optionValue = (optionEl.querySelector<HTMLInputElement>('.js-option-value')?.value || '').trim();
+        const rawOptionValue = (optionEl.querySelector<HTMLInputElement>('.js-option-value')?.value || '').trim();
         const noteValue = (optionEl.querySelector<HTMLInputElement>('.js-note-value')?.value || '').trim();
+        let optionValue = rawOptionValue;
+        if (fieldData.type === 'time' && rawOptionValue !== '') {
+          const normalized = parseTimeTo24Hour(rawOptionValue, timeFormat);
+          if (normalized) {
+            optionValue = normalized;
+          }
+        }
+
         if (optionValue !== '') {
           const optionData: SavedFieldOption = {
             value: optionValue,

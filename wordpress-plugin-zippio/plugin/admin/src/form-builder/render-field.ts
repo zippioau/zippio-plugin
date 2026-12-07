@@ -1,7 +1,29 @@
+import {
+  DEFAULT_TIME_DISPLAY_FORMAT,
+  formatTimeFrom24Hour,
+  timeInputPlaceholder,
+  type TimeDisplayFormat,
+} from '../../../common/time-format';
 import { escapeHtml } from '../dom';
 import { DEFAULT_MAX_FILES, fieldHasProperty } from '../field-types';
 import { DEFAULT_PHONE_COUNTRY, PHONE_COUNTRY_CODES, PHONE_COUNTRY_LABELS } from '../generated/phone-countries-schema';
 import type { SavedFieldData } from './types';
+
+function resolveSavedTimeFormat(savedData: SavedFieldData): TimeDisplayFormat {
+  return savedData.time_format === '24' ? '24' : DEFAULT_TIME_DISPLAY_FORMAT;
+}
+
+function formatStoredTimeOptionValue(raw: string, format: TimeDisplayFormat): string {
+  if (raw === '') {
+    return '';
+  }
+
+  if (/^\d{2}:\d{2}$/.test(raw)) {
+    return formatTimeFrom24Hour(raw, format);
+  }
+
+  return raw;
+}
 
 export function buildFieldHtml(
   type: string,
@@ -132,9 +154,18 @@ export function buildFieldHtml(
     const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const noticeHours = savedData.minimum_notice_hours ?? 0;
     const savedDateVariable = escapeHtml(savedData.date_variable || '');
+    const timeFormat = resolveSavedTimeFormat(savedData);
+    const timePlaceholder = timeInputPlaceholder(timeFormat);
 
     o +=
       '<div class="zippio-form-field__row">' +
+      '<div class="zippio-form-field__group">' +
+      '<div class="zippio-form-field__group-label">Time format:</div>' +
+      '<select class="js-field-time-format zippio-form-field__input">' +
+      `<option value="12"${timeFormat === '12' ? ' selected' : ''}>12-hour (AM/PM)</option>` +
+      `<option value="24"${timeFormat === '24' ? ' selected' : ''}>24-hour</option>` +
+      '</select>' +
+      '</div>' +
       '<div class="zippio-form-field__group">' +
       '<div class="zippio-form-field__group-label">Minimum notice (hours):</div>' +
       `<input type="number" class="js-field-minimum-notice-hours" min="0" step="1" value="${noticeHours}" />` +
@@ -159,7 +190,7 @@ export function buildFieldHtml(
         o +=
           '<div class="js-option-item zippio-form-field__option">' +
           '<div class="zippio-form-field__option-row">' +
-          `<input type="text" class="js-option-value zippio-form-field__option-input--time" placeholder="HH:MM" value="${escapeHtml(option.value || '')}" />` +
+          `<input type="text" class="js-option-value zippio-form-field__option-input--time" placeholder="${escapeHtml(timePlaceholder)}" value="${escapeHtml(formatStoredTimeOptionValue(option.value || '', timeFormat))}" />` +
           `<input type="text" class="js-note-value zippio-form-field__option-input--note" placeholder="Note" value="${escapeHtml(option.note || '')}" style="${showNote ? '' : 'display: none;'}" />` +
           '<button type="button" class="js-remove-option button zippio-form-field__btn-remove">Remove</button>' +
           '</div>' +
@@ -183,7 +214,7 @@ export function buildFieldHtml(
       o +=
         '<div class="js-option-item zippio-form-field__option">' +
         '<div class="zippio-form-field__option-row">' +
-        '<input type="text" class="js-option-value zippio-form-field__option-input--time" placeholder="HH:MM" />' +
+        `<input type="text" class="js-option-value zippio-form-field__option-input--time" placeholder="${escapeHtml(timePlaceholder)}" />` +
         `<input type="text" class="js-note-value zippio-form-field__option-input--note" placeholder="Note" style="${showNote ? '' : 'display: none;'}" />` +
         '<button type="button" class="js-remove-option button zippio-form-field__btn-remove">Remove</button>' +
         '</div>' +

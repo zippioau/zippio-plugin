@@ -148,6 +148,28 @@ describe('updateFormFields', () => {
   });
 
   describe('booking rules', () => {
+    it('normalizes 12-hour time options to HH:MM when serializing', () => {
+      addField(
+        'time',
+        {
+          variable: 'preferred_time',
+          label: 'Preferred Time',
+          time_format: '12',
+          options: [{ value: '09:00', note: '' }],
+        },
+        1,
+      );
+
+      const optionInput = document.querySelector<HTMLInputElement>('.js-option-value.zippio-form-field__option-input--time')!;
+      optionInput.value = '12:30 PM';
+
+      updateFormFields(fieldsHiddenInput);
+
+      const fields = JSON.parse(fieldsHiddenInput.value);
+      expect(fields[0].time_format).toBe('12');
+      expect(fields[0].options[0].value).toBe('12:30');
+    });
+
     it('serializes no_same_day and minimum_notice_hours defaults', () => {
       addField('date', { variable: 'preferred_date', label: 'Preferred Date' }, 1);
       addField(

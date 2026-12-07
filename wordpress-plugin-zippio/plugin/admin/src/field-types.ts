@@ -52,6 +52,7 @@ export interface InputFormField extends BaseFormField {
   date_variable?: string;
   max_files?: number;
   phone_country?: string;
+  time_format?: '12' | '24';
 }
 
 export type FormField = EditorFormField | InputFormField;

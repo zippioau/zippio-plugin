@@ -21,6 +21,7 @@ export interface SavedFieldData {
   content?: string;
   max_files?: number;
   phone_country?: string;
+  time_format?: '12' | '24' | string;
 }
 
 declare global {

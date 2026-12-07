@@ -672,6 +672,18 @@ class HelpersTest extends TestCase {
     $this->assertStringContainsString('viewBox="0 0 120 120"', $svg);
   }
 
+  public function test_zippio_normalize_time_option_value_accepts_12_and_24_hour_values(): void {
+    $this->assertSame('12:00', zippio_normalize_time_option_value('12:00 PM'));
+    $this->assertSame('09:15', zippio_normalize_time_option_value('9:15 am'));
+    $this->assertSame('23:45', zippio_normalize_time_option_value('23:45'));
+    $this->assertNull(zippio_normalize_time_option_value('not-a-time'));
+  }
+
+  public function test_zippio_format_time_option_label_respects_display_format(): void {
+    $this->assertSame('12:00 PM', zippio_format_time_option_label('12:00', '12'));
+    $this->assertSame('12:00', zippio_format_time_option_label('12:00', '24'));
+  }
+
   public function test_zippio_admin_menu_icon_mask_data_uri_is_base64_svg(): void {
     $url = zippio_admin_menu_icon_mask_data_uri();
 

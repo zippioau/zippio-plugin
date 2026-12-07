@@ -4,7 +4,9 @@ import { FIELD_TYPE_LABELS } from '../field-types';
 import { initWordPressEditor } from './editor';
 import { buildFieldHtml } from './render-field';
 import { notifyPreviewFormFieldsChanged } from '../appearance/preview-fields';
+import { initTimeOptionInputs, refreshTimeOptionInput, syncTimeFieldFormat } from './time-option-input';
 import { updateFieldNumbers, updateFormFields } from './serialize-fields';
+import { timeInputPlaceholder } from '../../../common/time-format';
 import type { SavedFieldData } from './types';
 import './types';
 
@@ -85,6 +87,10 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
     if (type === 'editor') {
       initWordPressEditor('editor_field_' + number);
     }
+
+    if (type === 'time') {
+      initTimeOptionInputs(fieldEl);
+    }
   }
 
   document.body.addEventListener('click', (e) => {
@@ -109,11 +115,12 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
 
       if (fieldType === 'time') {
         const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const timeFormat = field.querySelector<HTMLSelectElement>('.js-field-time-format')?.value === '24' ? '24' : '12';
 
         optionHtml =
           '<div class="js-option-item zippio-form-field__option">' +
           '<div class="zippio-form-field__option-row">' +
-          '<input type="text" class="js-option-value zippio-form-field__option-input--time" placeholder="HH:MM" />' +
+          `<input type="text" class="js-option-value zippio-form-field__option-input--time" placeholder="${timeInputPlaceholder(timeFormat)}" />` +
           `<input type="text" class="js-note-value zippio-form-field__option-input--note" placeholder="Note" style="${showNote ? '' : 'display: none;'}" />` +
           '<button type="button" class="js-remove-option button zippio-form-field__btn-remove">Remove</button>' +
           '</div>' +
@@ -143,6 +150,12 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
       const optionsList = addOptionBtn.previousElementSibling as HTMLElement | null;
       const optionEl = createElementFromHTML(optionHtml);
       (optionsList ?? addOptionBtn.parentElement?.querySelector('.js-options-list'))?.appendChild(optionEl);
+      if (fieldType === 'time') {
+        const timeInput = optionEl.querySelector<HTMLInputElement>('.js-option-value.zippio-form-field__option-input--time');
+        if (timeInput) {
+          refreshTimeOptionInput(timeInput, field.querySelector<HTMLSelectElement>('.js-field-time-format')?.value === '24' ? '24' : '12');
+        }
+      }
       syncFields();
       return;
     }
@@ -166,10 +179,19 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
       });
       syncFields();
     }
+
+    if (target.matches('.js-field-time-format')) {
+      const field = target.closest<HTMLElement>('.js-form-field');
+      if (field) {
+        const format = (target as HTMLSelectElement).value === '24' ? '24' : '12';
+        syncTimeFieldFormat(field, format);
+      }
+      syncFields();
+    }
   });
 
   const updateTriggerSelector =
-    '.js-field-label, .js-field-variable, .js-field-placeholder, .js-field-required, .js-field-show-note, .js-field-max-files, .js-field-no-same-day, .js-field-minimum-notice-hours, .js-field-date-variable, .js-option-value, .js-note-value, .js-field-content, .js-field-enabled-day, .js-day-checkbox';
+    '.js-field-label, .js-field-variable, .js-field-placeholder, .js-field-required, .js-field-show-note, .js-field-max-files, .js-field-no-same-day, .js-field-minimum-notice-hours, .js-field-date-variable, .js-field-time-format, .js-option-value, .js-note-value, .js-field-content, .js-field-enabled-day, .js-day-checkbox';
 
   ['input', 'change', 'keyup'].forEach((eventType) => {
     document.body.addEventListener(eventType, (e) => {

@@ -108,6 +108,7 @@ class Zippio_Field_Types_Schema {
         'options',
         'minimum_notice_hours',
         'date_variable',
+        'time_format',
       ],
       'file' => [
         'label',

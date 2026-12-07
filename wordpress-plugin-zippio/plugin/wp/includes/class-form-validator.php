@@ -199,6 +199,10 @@ class Zippio_Form_Validator {
         $sanitized_field['phone_country'] = $country;
       }
 
+      if (Zippio_Field_Types_Schema::field_has_property($type, 'time_format')) {
+        $sanitized_field['time_format'] = zippio_resolve_time_display_format($field['time_format'] ?? null);
+      }
+
       $sanitized_fields[] = $sanitized_field;
     }
 
@@ -896,8 +900,21 @@ class Zippio_Form_Validator {
         continue;
       }
 
+      $raw_value = sanitize_text_field($option['value']);
+      $normalized_value = $raw_value;
+      if ($include_enabled_days) {
+        $canonical = zippio_normalize_time_option_value($raw_value);
+        if ($canonical === null) {
+          return $this->error(
+            sprintf('Field %d option %d must be a valid time.', $field_number, $option_index + 1)
+          );
+        }
+
+        $normalized_value = $canonical;
+      }
+
       $sanitized_option = [
-        'value' => sanitize_text_field($option['value']),
+        'value' => $normalized_value,
         'note' => isset($option['note']) && is_string($option['note'])
           ? sanitize_text_field($option['note'])
           : '',

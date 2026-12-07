@@ -32,7 +32,7 @@
     },
     "time": {
       "label": "Time Picker",
-      "properties": ["label", "variable", "placeholder", "is_required", "is_show_note", "options", "minimum_notice_hours", "date_variable"]
+      "properties": ["label", "variable", "placeholder", "is_required", "is_show_note", "options", "minimum_notice_hours", "date_variable", "time_format"]
     },
     "file": {
       "label": "File Upload",
@@ -143,6 +143,11 @@
       "type": "string",
       "required": false,
       "description": "ISO-style country key that selects the Inputmask phone format for phone fields."
+    },
+    "time_format": {
+      "type": "string",
+      "required": false,
+      "description": "Display format for time options on the public form and in the editor. Values are stored as HH:MM. Use \"12\" or \"24\"; defaults to \"12\"."
     }
   },
   "groups": {
@@ -182,6 +187,7 @@
   },
   "defaults": {
     "max_files": 10,
-    "phone_country": "au"
+    "phone_country": "au",
+    "time_format": "12"
   }
 }

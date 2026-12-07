@@ -83,6 +83,7 @@ defined('ABSPATH') || exit;
                 case 'time':
                   $minimum_notice_hours = zippio_read_minimum_notice_hours($field['minimum_notice_hours'] ?? null);
                   $paired_date_variable = zippio_time_field_paired_date_variable($fields, $field);
+                  $time_display_format = zippio_resolve_time_display_format($field['time_format'] ?? null);
                   $time_booking_attrs =
                     ' data-minimum-notice-hours="'.esc_attr((string) $minimum_notice_hours).'"';
                   if ($paired_date_variable !== null) {
@@ -94,12 +95,18 @@ defined('ABSPATH') || exit;
                     echo '<option selected disabled></option>';
                     if (!empty($field['options'])) {
                       foreach ($field['options'] as $option) {
+                        $canonical_time = zippio_normalize_time_option_value((string) ($option['value'] ?? ''));
+                        if ($canonical_time === null) {
+                          continue;
+                        }
+
                         $enabledDays = !empty($option['enabled_days']) ? $option['enabled_days'] : [1, 2, 3, 4, 5, 6, 0];
                         $enabledDaysJson = esc_attr(json_encode($enabledDays));
-                        echo '<option value="'.esc_attr($option['value']).'"'.
+                        $time_label = zippio_format_time_option_label($canonical_time, $time_display_format);
+                        echo '<option value="'.esc_attr($canonical_time).'"'.
                             (!empty($option['note']) ? ' data-note="'.esc_attr($option['note']).'"' : '').
                             ' data-enabled-days="'.$enabledDaysJson.'">'.
-                            esc_html($option['value']).
+                            esc_html($time_label).
                             '</option>';
                       }
                     }
