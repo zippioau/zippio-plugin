@@ -125,16 +125,22 @@ export interface AppearanceMessages {
 
 export interface AppearanceCalendar {
   backgroundColor: string;
+  selectedDayBackground: string;
   selectedDayColor: string;
+  todayBackground: string;
   todayColor: string;
+  dayHoverBackground: string;
   dayHoverColor: string;
 }
 
 export const DEFAULT_APPEARANCE_CALENDAR: AppearanceCalendar = {
   backgroundColor: '#FFFFFF',
-  selectedDayColor: '#000000',
-  todayColor: '#959EA9',
-  dayHoverColor: '#E6E6E6',
+  selectedDayBackground: '#000000',
+  selectedDayColor: '#FFFFFF',
+  todayBackground: '#959EA9',
+  todayColor: '#FFFFFF',
+  dayHoverBackground: '#E6E6E6',
+  dayHoverColor: '#000000',
 };
 
 export interface AppearanceSettingsBase {

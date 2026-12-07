@@ -113,12 +113,16 @@ class Zippio_Form_Appearance_Brand {
     if (!is_array($next['calendar'] ?? null)) {
       $next['calendar'] = [
         'backgroundColor' => '#FFFFFF',
-        'selectedDayColor' => '#000000',
-        'todayColor' => '#959EA9',
-        'dayHoverColor' => '#E6E6E6',
+        'selectedDayBackground' => '#000000',
+        'selectedDayColor' => '#FFFFFF',
+        'todayBackground' => '#959EA9',
+        'todayColor' => '#FFFFFF',
+        'dayHoverBackground' => '#E6E6E6',
+        'dayHoverColor' => '#000000',
       ];
     }
-    $next['calendar']['selectedDayColor'] = $brand;
+    $next['calendar']['selectedDayBackground'] = $brand;
+    $next['calendar']['selectedDayColor'] = self::readable_text($brand);
 
     return $next;
   }

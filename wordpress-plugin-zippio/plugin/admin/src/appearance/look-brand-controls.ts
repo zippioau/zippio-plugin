@@ -1,4 +1,4 @@
-import { normalizeBrandHex } from './brand';
+import { normalizeBrandHex, readableText } from './brand';
 import { mergeAppearanceSettings } from './calendar-colors';
 import { cloneAppearanceSettings } from './controls';
 import { DEFAULT_APPEARANCE_CALENDAR } from './types';
@@ -82,7 +82,8 @@ export function setAppearanceBrandColor(
     updated.calendar = {
       ...DEFAULT_APPEARANCE_CALENDAR,
       ...(updated.calendar ?? {}),
-      selectedDayColor: normalized,
+      selectedDayBackground: normalized,
+      selectedDayColor: readableText(normalized),
     };
     return updated;
   }

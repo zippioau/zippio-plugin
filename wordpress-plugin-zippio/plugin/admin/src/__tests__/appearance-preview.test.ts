@@ -84,9 +84,12 @@ describe('settingsToCssVars', () => {
     expect(vars['--zippio-button-min-width']).toBe('auto');
     expect(vars['--zippio-button-height']).toBe('auto');
     expect(vars['--zippio-calendar-background']).toBe('#FFFFFF');
-    expect(vars['--zippio-calendar-day-selected-color']).toBe('#000000');
-    expect(vars['--zippio-calendar-day-today-color']).toBe('#959EA9');
-    expect(vars['--zippio-calendar-day-hover-color']).toBe('#E6E6E6');
+    expect(vars['--zippio-calendar-day-selected-background']).toBe('#000000');
+    expect(vars['--zippio-calendar-day-selected-color']).toBe('#FFFFFF');
+    expect(vars['--zippio-calendar-day-today-background']).toBe('#959EA9');
+    expect(vars['--zippio-calendar-day-today-color']).toBe('#FFFFFF');
+    expect(vars['--zippio-calendar-day-hover-background']).toBe('#E6E6E6');
+    expect(vars['--zippio-calendar-day-hover-color']).toBe('#000000');
   });
 
   it('uses resolved theme font for preset previews when provided', () => {

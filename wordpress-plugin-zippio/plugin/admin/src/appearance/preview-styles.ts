@@ -1,5 +1,8 @@
 import { boxSpacingToCss, marginToCssVars } from './box-spacing';
-import { resolveCalendarSelectedDayColor } from './calendar-colors';
+import {
+  resolveCalendarSelectedDayBackground,
+  resolveCalendarSelectedDayColor,
+} from './calendar-colors';
 import { previewContainerFontFamily } from './theme-font';
 import type {
   AppearanceButtons,
@@ -154,8 +157,11 @@ export function settingsToCssVars(
     '--zippio-message-error-color': messages.error.textColor,
     '--zippio-message-error-border': messages.error.borderColor,
     '--zippio-calendar-background': calendar.backgroundColor,
+    '--zippio-calendar-day-selected-background': resolveCalendarSelectedDayBackground(settings),
     '--zippio-calendar-day-selected-color': resolveCalendarSelectedDayColor(settings),
+    '--zippio-calendar-day-today-background': calendar.todayBackground,
     '--zippio-calendar-day-today-color': calendar.todayColor,
+    '--zippio-calendar-day-hover-background': calendar.dayHoverBackground,
     '--zippio-calendar-day-hover-color': calendar.dayHoverColor,
   };
 

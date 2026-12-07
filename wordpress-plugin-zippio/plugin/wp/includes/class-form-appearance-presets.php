@@ -140,9 +140,12 @@ class Zippio_Form_Appearance_Presets {
       ],
       'calendar' => [
         'backgroundColor' => '#FFFFFF',
-        'selectedDayColor' => '#000000',
-        'todayColor' => '#959EA9',
-        'dayHoverColor' => '#E6E6E6',
+        'selectedDayBackground' => '#000000',
+        'selectedDayColor' => '#FFFFFF',
+        'todayBackground' => '#959EA9',
+        'todayColor' => '#FFFFFF',
+        'dayHoverBackground' => '#E6E6E6',
+        'dayHoverColor' => '#000000',
       ],
       'customCss' => '',
     ];

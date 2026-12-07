@@ -134,7 +134,8 @@ export function applyBrandToPreset(
   next.calendar = {
     ...DEFAULT_APPEARANCE_CALENDAR,
     ...(next.calendar ?? {}),
-    selectedDayColor: brand,
+    selectedDayBackground: brand,
+    selectedDayColor: readableText(brand),
   };
 
   return next;

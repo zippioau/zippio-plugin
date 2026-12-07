@@ -29,8 +29,11 @@ describe('appearance field chrome in public stylesheet', () => {
 
   it('styles flatpickr calendar days from appearance calendar css variables', () => {
     expect(flatpickrScss).toMatch(/\.flatpickr-calendar\s*\{[^}]*--zippio-calendar-background/);
+    expect(flatpickrScss).toMatch(/--zippio-calendar-day-hover-background/);
     expect(flatpickrScss).toMatch(/--zippio-calendar-day-hover-color/);
+    expect(flatpickrScss).toMatch(/--zippio-calendar-day-today-background/);
     expect(flatpickrScss).toMatch(/--zippio-calendar-day-today-color/);
+    expect(flatpickrScss).toMatch(/--zippio-calendar-day-selected-background/);
     expect(flatpickrScss).toMatch(/--zippio-calendar-day-selected-color/);
   });
 

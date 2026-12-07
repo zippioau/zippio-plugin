@@ -158,9 +158,9 @@ class Zippio_Form_Appearance {
    *
    * @param array<string, mixed> $settings
    */
-  public static function resolve_calendar_selected_day_color(array $settings): string {
+  public static function resolve_calendar_selected_day_background(array $settings): string {
     $calendar = is_array($settings['calendar'] ?? null) ? $settings['calendar'] : [];
-    $from_calendar = (string) ($calendar['selectedDayColor'] ?? '#000000');
+    $from_calendar = (string) ($calendar['selectedDayBackground'] ?? '#000000');
     $theme = self::sanitize_theme($settings['theme'] ?? self::DEFAULT_THEME);
 
     if (!in_array($theme, self::PRESET_THEMES, true)) {
@@ -170,6 +170,23 @@ class Zippio_Form_Appearance {
     $brand = self::sanitize_brand_color($settings['brandColor'] ?? null, null);
 
     return $brand ?? $from_calendar;
+  }
+
+  public static function resolve_calendar_selected_day_color(array $settings): string {
+    $calendar = is_array($settings['calendar'] ?? null) ? $settings['calendar'] : [];
+    $from_calendar = (string) ($calendar['selectedDayColor'] ?? '#FFFFFF');
+    $theme = self::sanitize_theme($settings['theme'] ?? self::DEFAULT_THEME);
+
+    if (!in_array($theme, self::PRESET_THEMES, true)) {
+      return $from_calendar;
+    }
+
+    $brand = self::sanitize_brand_color($settings['brandColor'] ?? null, null);
+    if ($brand === null) {
+      return $from_calendar;
+    }
+
+    return Zippio_Form_Appearance_Brand::readable_text($brand);
   }
 
   /**
@@ -451,22 +468,61 @@ class Zippio_Form_Appearance {
    * @return array<string, mixed>
    */
   private static function sanitize_calendar(array $input, array $defaults): array {
+    $has_selected_day_background = array_key_exists('selectedDayBackground', $input);
+    $has_today_background = array_key_exists('todayBackground', $input);
+    $has_day_hover_background = array_key_exists('dayHoverBackground', $input);
+
+    $legacy_selected_fill = self::sanitize_color(
+      $input['selectedDayColor'] ?? $defaults['selectedDayBackground'] ?? $defaults['selectedDayColor'] ?? '#000000',
+      '#000000'
+    );
+    $legacy_today_fill = self::sanitize_color(
+      $input['todayColor'] ?? $defaults['todayBackground'] ?? $defaults['todayColor'] ?? '#959EA9',
+      '#959EA9'
+    );
+    $legacy_hover_fill = self::sanitize_color(
+      $input['dayHoverColor'] ?? $defaults['dayHoverBackground'] ?? $defaults['dayHoverColor'] ?? '#E6E6E6',
+      '#E6E6E6'
+    );
+
+    $selected_day_text_default = $has_selected_day_background
+      ? (string) ($defaults['selectedDayColor'] ?? '#FFFFFF')
+      : '#FFFFFF';
+    $today_text_default = $has_today_background
+      ? (string) ($defaults['todayColor'] ?? '#FFFFFF')
+      : '#FFFFFF';
+    $day_hover_text_default = $has_day_hover_background
+      ? (string) ($defaults['dayHoverColor'] ?? '#000000')
+      : '#000000';
+
     return [
       'backgroundColor' => self::sanitize_color(
         $input['backgroundColor'] ?? $defaults['backgroundColor'],
         (string) $defaults['backgroundColor']
       ),
+      'selectedDayBackground' => self::sanitize_color(
+        $input['selectedDayBackground'] ?? ($has_selected_day_background ? $defaults['selectedDayBackground'] : $legacy_selected_fill),
+        (string) ($defaults['selectedDayBackground'] ?? '#000000')
+      ),
       'selectedDayColor' => self::sanitize_color(
-        $input['selectedDayColor'] ?? $defaults['selectedDayColor'],
-        (string) $defaults['selectedDayColor']
+        $has_selected_day_background ? ($input['selectedDayColor'] ?? $selected_day_text_default) : $selected_day_text_default,
+        $selected_day_text_default
+      ),
+      'todayBackground' => self::sanitize_color(
+        $input['todayBackground'] ?? ($has_today_background ? $defaults['todayBackground'] : $legacy_today_fill),
+        (string) ($defaults['todayBackground'] ?? '#959EA9')
       ),
       'todayColor' => self::sanitize_color(
-        $input['todayColor'] ?? $defaults['todayColor'],
-        (string) $defaults['todayColor']
+        $has_today_background ? ($input['todayColor'] ?? $today_text_default) : $today_text_default,
+        $today_text_default
+      ),
+      'dayHoverBackground' => self::sanitize_color(
+        $input['dayHoverBackground'] ?? ($has_day_hover_background ? $defaults['dayHoverBackground'] : $legacy_hover_fill),
+        (string) ($defaults['dayHoverBackground'] ?? '#E6E6E6')
       ),
       'dayHoverColor' => self::sanitize_color(
-        $input['dayHoverColor'] ?? $defaults['dayHoverColor'],
-        (string) $defaults['dayHoverColor']
+        $has_day_hover_background ? ($input['dayHoverColor'] ?? $day_hover_text_default) : $day_hover_text_default,
+        $day_hover_text_default
       ),
     ];
   }
@@ -771,6 +827,7 @@ class Zippio_Form_Appearance {
       }
     }
 
+    $settings['calendar']['selectedDayBackground'] = $branded['calendar']['selectedDayBackground'];
     $settings['calendar']['selectedDayColor'] = $branded['calendar']['selectedDayColor'];
 
     return $settings;

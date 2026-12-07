@@ -144,9 +144,12 @@ class Zippio_Form_Appearance_Renderer {
         '--zippio-message-error-color' => (string) ($messages['error']['textColor'] ?? '#FFFFFF'),
         '--zippio-message-error-border' => (string) ($messages['error']['borderColor'] ?? '#F44336'),
         '--zippio-calendar-background' => (string) ($calendar['backgroundColor'] ?? '#FFFFFF'),
+        '--zippio-calendar-day-selected-background' => Zippio_Form_Appearance::resolve_calendar_selected_day_background($settings),
         '--zippio-calendar-day-selected-color' => Zippio_Form_Appearance::resolve_calendar_selected_day_color($settings),
-        '--zippio-calendar-day-today-color' => (string) ($calendar['todayColor'] ?? '#959EA9'),
-        '--zippio-calendar-day-hover-color' => (string) ($calendar['dayHoverColor'] ?? '#E6E6E6'),
+        '--zippio-calendar-day-today-background' => (string) ($calendar['todayBackground'] ?? '#959EA9'),
+        '--zippio-calendar-day-today-color' => (string) ($calendar['todayColor'] ?? '#FFFFFF'),
+        '--zippio-calendar-day-hover-background' => (string) ($calendar['dayHoverBackground'] ?? '#E6E6E6'),
+        '--zippio-calendar-day-hover-color' => (string) ($calendar['dayHoverColor'] ?? '#000000'),
       ]
     );
   }

@@ -159,8 +159,11 @@ final class FormAppearanceTabPartialTest extends TestCase {
 
     $this->assertStringContainsString('>Calendar</h4>', $html);
     $this->assertStringContainsString('data-appearance-field="calendar.backgroundColor"', $html);
+    $this->assertStringContainsString('data-appearance-field="calendar.selectedDayBackground"', $html);
     $this->assertStringContainsString('data-appearance-field="calendar.selectedDayColor"', $html);
+    $this->assertStringContainsString('data-appearance-field="calendar.todayBackground"', $html);
     $this->assertStringContainsString('data-appearance-field="calendar.todayColor"', $html);
+    $this->assertStringContainsString('data-appearance-field="calendar.dayHoverBackground"', $html);
     $this->assertStringContainsString('data-appearance-field="calendar.dayHoverColor"', $html);
   }
 

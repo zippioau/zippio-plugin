@@ -166,8 +166,11 @@ type DatepickerInput = HTMLInputElement & { _flatpickr?: { destroy(): void } };
 
 export const FLATPICKR_CALENDAR_APPEARANCE_VARS = [
   '--zippio-calendar-background',
+  '--zippio-calendar-day-selected-background',
   '--zippio-calendar-day-selected-color',
+  '--zippio-calendar-day-today-background',
   '--zippio-calendar-day-today-color',
+  '--zippio-calendar-day-hover-background',
   '--zippio-calendar-day-hover-color',
 ] as const;
 

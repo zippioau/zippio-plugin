@@ -490,7 +490,8 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame('modern', $result['theme']);
     $this->assertSame('#AABBCC', $result['brandColor']);
     $this->assertSame('#AABBCC', $result['buttons']['normal']['backgroundColor']);
-    $this->assertSame('#AABBCC', $result['calendar']['selectedDayColor']);
+    $this->assertSame('#AABBCC', $result['calendar']['selectedDayBackground']);
+    $this->assertSame('#000000', $result['calendar']['selectedDayColor']);
     $hover = Zippio_Form_Appearance_Brand::darken_brand_hex('#AABBCC');
     $this->assertSame($hover, $result['buttons']['hover']['backgroundColor']);
   }

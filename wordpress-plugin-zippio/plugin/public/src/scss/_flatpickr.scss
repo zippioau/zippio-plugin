@@ -603,19 +603,20 @@ span.flatpickr-weekday {
 .flatpickr-day.nextMonthDay:focus {
   cursor: pointer;
   outline: 0;
-  background: var(--zippio-calendar-day-hover-color, #e6e6e6);
-  border-color: var(--zippio-calendar-day-hover-color, #e6e6e6);
+  background: var(--zippio-calendar-day-hover-background, #e6e6e6);
+  border-color: var(--zippio-calendar-day-hover-background, #e6e6e6);
+  color: var(--zippio-calendar-day-hover-color, #000000);
 }
 
 .flatpickr-day.today {
-  border-color: var(--zippio-calendar-day-today-color, #959ea9);
+  border-color: var(--zippio-calendar-day-today-background, #959ea9);
 }
 
 .flatpickr-day.today:hover,
 .flatpickr-day.today:focus {
-  border-color: var(--zippio-calendar-day-today-color, #959ea9);
-  background: var(--zippio-calendar-day-today-color, #959ea9);
-  color: var(--zippio-color-white);
+  border-color: var(--zippio-calendar-day-today-background, #959ea9);
+  background: var(--zippio-calendar-day-today-background, #959ea9);
+  color: var(--zippio-calendar-day-today-color, #ffffff);
 }
 
 .flatpickr-day.selected,
@@ -636,11 +637,11 @@ span.flatpickr-weekday {
 .flatpickr-day.selected.nextMonthDay,
 .flatpickr-day.startRange.nextMonthDay,
 .flatpickr-day.endRange.nextMonthDay {
-  background: var(--zippio-calendar-day-selected-color, #000000);
+  background: var(--zippio-calendar-day-selected-background, #000000);
   -webkit-box-shadow: none;
   box-shadow: none;
-  color: var(--zippio-color-white);
-  border-color: var(--zippio-calendar-day-selected-color, #000000);
+  color: var(--zippio-calendar-day-selected-color, #ffffff);
+  border-color: var(--zippio-calendar-day-selected-background, #000000);
 }
 
 .flatpickr-day.selected.startRange,
@@ -658,8 +659,8 @@ span.flatpickr-weekday {
 .flatpickr-day.selected.startRange+.endRange:not(:nth-child(7n + 1)),
 .flatpickr-day.startRange.startRange+.endRange:not(:nth-child(7n + 1)),
 .flatpickr-day.endRange.startRange+.endRange:not(:nth-child(7n + 1)) {
-  -webkit-box-shadow: -10px 0 0 var(--zippio-calendar-day-selected-color, #000000);
-  box-shadow: -10px 0 0 var(--zippio-calendar-day-selected-color, #000000);
+  -webkit-box-shadow: -10px 0 0 var(--zippio-calendar-day-selected-background, #000000);
+  box-shadow: -10px 0 0 var(--zippio-calendar-day-selected-background, #000000);
 }
 
 .flatpickr-day.selected.startRange.endRange,
@@ -695,10 +696,10 @@ span.flatpickr-weekday {
 
 .flatpickr-day.week.selected {
   border-radius: 0;
-  -webkit-box-shadow: -5px 0 0 var(--zippio-calendar-day-selected-color, #000000),
-    5px 0 0 var(--zippio-calendar-day-selected-color, #000000);
-  box-shadow: -5px 0 0 var(--zippio-calendar-day-selected-color, #000000),
-    5px 0 0 var(--zippio-calendar-day-selected-color, #000000);
+  -webkit-box-shadow: -5px 0 0 var(--zippio-calendar-day-selected-background, #000000),
+    5px 0 0 var(--zippio-calendar-day-selected-background, #000000);
+  box-shadow: -5px 0 0 var(--zippio-calendar-day-selected-background, #000000),
+    5px 0 0 var(--zippio-calendar-day-selected-background, #000000);
 }
 
 .flatpickr-day.hidden {
