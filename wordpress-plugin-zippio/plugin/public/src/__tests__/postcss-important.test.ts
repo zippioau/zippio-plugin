@@ -16,4 +16,13 @@ describe('postcss-zippio-important', () => {
 
     expect(result.css).toBe('.flatpickr-calendar { box-shadow: none !important; }');
   });
+
+  it('does not mark @keyframes declarations as important', async () => {
+    const input = '@keyframes cc_spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }';
+    const result = await postcss([zippioImportant()]).process(input, { from: undefined });
+
+    expect(result.css).toBe(
+      '@keyframes cc_spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }',
+    );
+  });
 });
