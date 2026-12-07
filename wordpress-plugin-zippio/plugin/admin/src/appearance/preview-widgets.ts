@@ -1,5 +1,5 @@
 import { formatBookingNow } from '../../../public/src/booking';
-import { initDatepickers } from '../../../public/src/datepicker';
+import { initZippioFormWidgets } from '../../../public/src/form-widgets';
 
 import { PREVIEW_FORM_SELECTOR } from './preview-styles';
 
@@ -14,5 +14,5 @@ export function initAppearancePreviewWidgets(previewRoot: ParentNode): void {
     formRoot.dataset.bookingNow = formatBookingNow();
   }
 
-  initDatepickers(container);
+  initZippioFormWidgets(container);
 }

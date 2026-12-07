@@ -209,6 +209,12 @@
       max-width: 100% !important;
       box-sizing: border-box;
       --zippio-container-max-width: 100%;
+
+      .zippio-field__input > select.zippio-input,
+      .zippio-field__input > .zippio-select {
+        width: 100%;
+        max-width: none;
+      }
     }
   }
 

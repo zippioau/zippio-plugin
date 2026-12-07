@@ -193,8 +193,8 @@ form.zippio-form {
   margin-right: 8px;
 }
 
-// Select
-.zippio-select {
+// Native admin <select> only — public forms use a div.zippio-select wrapper in Live preview.
+select.zippio-select {
   max-width: 200px;
 }
 

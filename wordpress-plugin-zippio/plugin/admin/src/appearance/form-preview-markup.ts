@@ -138,7 +138,7 @@ function renderFieldMarkup(field: SavedFieldData, fields: SavedFieldData[]): str
         <div class="${fieldClass(field)}" data-variable="${variable}">
           <div class="zippio-field__label">${label}</div>
           <div class="zippio-field__input">
-            <select class="js-zippio-select zippio-input" data-placeholder="${placeholder || 'Select...'}">
+            <select class="js-zippio-select" data-placeholder="${placeholder || 'Select...'}">
               <option value="" disabled selected></option>
               ${renderSelectOptions(field.options)}
             </select>
@@ -160,7 +160,7 @@ function renderFieldMarkup(field: SavedFieldData, fields: SavedFieldData[]): str
         <div class="${fieldClass(field)}" data-variable="${variable}">
           <div class="zippio-field__label">${label}</div>
           <div class="zippio-field__input">
-            <select class="js-zippio-select js-zippio-time zippio-input" data-placeholder="${placeholder || 'Select time...'}"${timeBookingAttrs}>
+            <select class="js-zippio-select js-zippio-time" data-placeholder="${placeholder || 'Select time...'}"${timeBookingAttrs}>
               <option value="" disabled selected></option>
               ${renderTimeOptions(field.options)}
             </select>

@@ -25,8 +25,8 @@ export function createPreviewMarkup(fields?: SavedFieldData[] | null): string {
           <div class="zippio-field">
             <div class="zippio-field__label">Service</div>
             <div class="zippio-field__input">
-              <select class="zippio-input">
-                <option value="" disabled selected>Select an option</option>
+              <select class="js-zippio-select" data-placeholder="Select an option">
+                <option value="" disabled selected></option>
                 <option value="consultation">Consultation</option>
                 <option value="installation">Installation</option>
               </select>

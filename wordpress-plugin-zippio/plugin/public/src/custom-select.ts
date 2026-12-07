@@ -54,7 +54,7 @@ function listItems(dropdown: Element): HTMLElement[] {
 export function initCustomSelects(root: ParentNode): void {
   bindClickOutside();
 
-  root.querySelectorAll<HTMLSelectElement>('.js-zippio-select').forEach(select => {
+  root.querySelectorAll<HTMLSelectElement>('select.js-zippio-select:not(.zippio-select-hidden)').forEach(select => {
     const existingClasses = select.className;
     select.className = existingClasses.replace('js-zippio-select', 'js-zippio-select zippio-select-hidden');
     select.tabIndex = -1;

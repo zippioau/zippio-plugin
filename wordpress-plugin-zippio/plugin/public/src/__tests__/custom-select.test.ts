@@ -135,4 +135,12 @@ describe('initCustomSelects', () => {
 
     scrollSpy.mockRestore();
   });
+
+  it('does not wrap selects that were already enhanced', () => {
+    const field = buildSelectField();
+    initCustomSelects(field);
+    initCustomSelects(field);
+
+    expect(field.querySelectorAll('.zippio-select')).toHaveLength(1);
+  });
 });
