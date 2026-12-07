@@ -1,6 +1,11 @@
 # Changelog
 
-Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.9).
+Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.10).
+
+## 1.0.10
+
+- Time picker options are sorted when a form is saved in the admin editor.
+- Bug fixes.
 
 ## 1.0.9
 

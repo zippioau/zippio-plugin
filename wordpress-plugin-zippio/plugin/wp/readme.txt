@@ -3,7 +3,7 @@ Tags: crm, form, recaptcha, servicem8
 Requires at least: 6.7.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,10 @@ Zippio is a WordPress plugin for building custom forms that send submissions to 
 Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-side Google address autocomplete, and reCAPTCHA. An guided setup wizard helps you configure integrations after activation. Form appearance can be customized with themes, live preview, and per-form CSS. Updates are distributed through Freemius licensing.
 
 == Changelog ==
+
+= 1.0.10 =
+* Time picker options are sorted when a form is saved in the admin editor.
+* Bug fixes.
 
 = 1.0.9 =
 * Form appearance: stronger shortcode styles, live preview with working date/time pickers, and extended input styling.
@@ -57,4 +61,4 @@ Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-s
 
 == Upgrade Notice ==
 
-= 1.0.9 =
+= 1.0.10 =
