@@ -28,17 +28,18 @@ describe('MINIMAL_PRESET', () => {
 
   it('defines the production baseline token values', () => {
     expect(MINIMAL_PRESET.general).toEqual({
-      maxWidth: '800px',
-      padding: { top: '32px', right: '32px', bottom: '32px', left: '32px' },
-      margin: { top: '0', right: 'auto', bottom: '0', left: '0' },
+      maxWidth: 'inherit',
+      padding: { top: '0', right: '0', bottom: '0', left: '0' },
+      margin: { top: '0', right: 'auto', bottom: '0', left: 'auto' },
       alignment: 'left',
+      buttonGap: '32px',
+      messageGap: '32px',
     });
 
     expect(MINIMAL_PRESET.styles).toEqual({
       backgroundColor: '#FFFFFF',
       textColor: '#333333',
-      fontFamily:
-        '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif',
+      fontFamily: 'inherit',
       fontSize: '16px',
       borderRadius: '4px',
       fieldGap: '20px',

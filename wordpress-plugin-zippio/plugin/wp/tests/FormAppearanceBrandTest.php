@@ -62,8 +62,8 @@ final class FormAppearanceBrandTest extends TestCase {
     $this->assertSame('#000000', $after['buttons']['active']['textColor']);
 
     $this->assertSame($before['fields']['borderColor'], $after['fields']['borderColor']);
-    $this->assertSame('#E07A2F', $after['fields']['focusColor']);
-    $this->assertSame('rgba(224, 122, 47, 0.35)', $after['fields']['focusRingColor']);
+    $this->assertSame('#E07A2F', $after['fields']['active']['borderColor']);
+    $this->assertSame('#E07A2F', $after['fields']['active']['textColor']);
   }
 
   public function test_apply_brand_to_preset_uses_white_text_on_teal(): void {

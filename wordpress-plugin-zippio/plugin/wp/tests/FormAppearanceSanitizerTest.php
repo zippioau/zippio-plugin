@@ -15,8 +15,8 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $defaults = Zippio_Form_Appearance::get_defaults();
 
     $this->assertSame('minimal', $defaults['theme']);
-    $this->assertSame('800px', $defaults['general']['maxWidth']);
-    $this->assertSame('32px', $defaults['general']['padding']['top']);
+    $this->assertSame('inherit', $defaults['general']['maxWidth']);
+    $this->assertSame('0', $defaults['general']['padding']['top']);
     $this->assertSame('auto', $defaults['general']['margin']['right']);
     $this->assertSame('#000000', $defaults['buttons']['hover']['backgroundColor']);
     $this->assertSame('#000000', $defaults['brandColor']);
@@ -63,11 +63,13 @@ final class FormAppearanceSanitizerTest extends TestCase {
   public function test_sanitize_settings_accepts_rgba_colors(): void {
     $result = Zippio_Form_Appearance::sanitize_settings([
       'fields' => [
-        'focusRingColor' => 'rgba(12, 34, 56, 0.25)',
+        'error' => [
+          'textColor' => 'rgba(12, 34, 56, 0.25)',
+        ],
       ],
     ]);
 
-    $this->assertSame('rgba(12, 34, 56, 0.25)', $result['fields']['focusRingColor']);
+    $this->assertSame('rgba(12, 34, 56, 0.25)', $result['fields']['error']['textColor']);
   }
 
   public function test_sanitize_settings_preserves_border_widths_above_legacy_eight_px_cap(): void {
@@ -225,15 +227,33 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $result = Zippio_Form_Appearance::sanitize_settings([
       'general' => ['maxWidth' => '100%'],
       'styles' => ['fontSize' => '1rem'],
-      'fields' => ['inputFontSize' => '1.125em', 'inputMinHeight' => '3rem'],
-      'buttons' => ['minHeight' => '2.5rem'],
+      'fields' => [
+        'inputFontSize' => '1.125em',
+        'inputWidth' => '80%',
+        'inputMinWidth' => '10rem',
+        'inputHeight' => '3rem',
+        'inputMinHeight' => '3rem',
+      ],
+      'buttons' => [
+        'width' => '50%',
+        'minWidth' => '12rem',
+        'height' => '3rem',
+        'minHeight' => '2.5rem',
+      ],
     ]);
 
     $this->assertSame('100%', $result['general']['maxWidth']);
     $this->assertSame('1rem', $result['styles']['fontSize']);
     $this->assertSame('1.125em', $result['fields']['inputFontSize']);
+    $this->assertSame('80%', $result['fields']['inputWidth']);
+    $this->assertSame('10rem', $result['fields']['inputMinWidth']);
+    $this->assertSame('3rem', $result['fields']['inputHeight']);
     $this->assertSame('3rem', $result['fields']['inputMinHeight']);
+    $this->assertSame('50%', $result['buttons']['width']);
+    $this->assertSame('12rem', $result['buttons']['minWidth']);
+    $this->assertSame('3rem', $result['buttons']['height']);
     $this->assertSame('2.5rem', $result['buttons']['minHeight']);
+    $this->assertSame('auto', Zippio_Form_Appearance::sanitize_size_or_auto('auto', '47px', 24, 120));
 
     $this->assertSame('50rem', Zippio_Form_Appearance::sanitize_size('50rem', '800px', 200, 2000));
   }
@@ -446,7 +466,7 @@ final class FormAppearanceSanitizerTest extends TestCase {
 
     $this->assertSame('#E2E2E2', $result['fields']['borderColor']);
     $this->assertSame('#E07A2F', $result['buttons']['normal']['backgroundColor']);
-    $this->assertSame('#E07A2F', $result['fields']['focusColor']);
+    $this->assertSame('#E07A2F', $result['fields']['active']['borderColor']);
   }
 
   public function test_sanitize_global_defaults_keeps_stored_brand_on_invalid_json_post(): void {

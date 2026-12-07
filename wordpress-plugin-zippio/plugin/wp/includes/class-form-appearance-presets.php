@@ -11,25 +11,27 @@ class Zippio_Form_Appearance_Presets {
   private static function base_tokens(): array {
     return [
       'general' => [
-        'maxWidth' => '800px',
+        'maxWidth' => 'inherit',
         'padding' => [
-          'top' => '32px',
-          'right' => '32px',
-          'bottom' => '32px',
-          'left' => '32px',
+          'top' => '0',
+          'right' => '0',
+          'bottom' => '0',
+          'left' => '0',
         ],
         'margin' => [
           'top' => '0',
           'right' => 'auto',
           'bottom' => '0',
-          'left' => '0',
+          'left' => 'auto',
         ],
         'alignment' => 'left',
+        'buttonGap' => '32px',
+        'messageGap' => '32px',
       ],
       'styles' => [
         'backgroundColor' => '#FFFFFF',
         'textColor' => '#333333',
-        'fontFamily' => '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif',
+        'fontFamily' => 'inherit',
         'fontSize' => '16px',
         'borderRadius' => '4px',
         'fieldGap' => '20px',
@@ -51,11 +53,27 @@ class Zippio_Form_Appearance_Presets {
         'borderLeft' => true,
         'backgroundColor' => '#FFFFFF',
         'placeholderColor' => '#B2B2B2',
-        'focusColor' => '#333333',
-        'focusRingColor' => 'rgba(0, 0, 0, 0.1)',
-        'errorColor' => '#dc3545',
+        'hover' => [
+          'borderColor' => '#E2E2E2',
+          'textColor' => '#333333',
+        ],
+        'active' => [
+          'borderColor' => '#333333',
+          'textColor' => '#333333',
+        ],
+        'error' => [
+          'borderColor' => '#dc3545',
+          'textColor' => '#dc3545',
+        ],
+        'labelFontSize' => 'inherit',
+        'labelLineHeight' => 'inherit',
         'labelFontWeight' => '600',
         'inputFontSize' => '18px',
+        'inputLineHeight' => 'inherit',
+        'inputFontWeight' => 'inherit',
+        'inputWidth' => '100%',
+        'inputMinWidth' => 'auto',
+        'inputHeight' => 'auto',
         'inputMinHeight' => '47px',
         'inputPadding' => [
           'top' => '6px',
@@ -87,7 +105,12 @@ class Zippio_Form_Appearance_Presets {
         'borderBottom' => true,
         'borderLeft' => true,
         'textTransform' => 'none',
+        'fontSize' => 'inherit',
+        'lineHeight' => 'inherit',
         'fontWeight' => '600',
+        'width' => '100%',
+        'minWidth' => 'auto',
+        'height' => 'auto',
         'minHeight' => '47px',
         'padding' => [
           'top' => '0',
@@ -97,6 +120,9 @@ class Zippio_Form_Appearance_Presets {
         ],
       ],
       'messages' => [
+        'fontSize' => 'inherit',
+        'lineHeight' => 'inherit',
+        'fontWeight' => 'inherit',
         'success' => [
           'backgroundColor' => '#4CAF50',
           'textColor' => '#FFFFFF',

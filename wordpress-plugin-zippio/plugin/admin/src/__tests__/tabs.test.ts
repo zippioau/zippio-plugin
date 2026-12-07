@@ -84,10 +84,10 @@ describe('initTabs', () => {
           <div class="zippio-tabs zippio-appearance__sub-tabs">
             <div class="zippio-tabs__nav">
               <button type="button" class="js-tab-button zippio-tabs__button zippio-tabs__button--active" data-tab="appearance-general">General</button>
-              <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-styles">Styles</button>
+              <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-buttons">Buttons</button>
             </div>
             <div class="js-tab-content" data-tab="appearance-general">General settings</div>
-            <div class="js-tab-content zippio-hidden" data-tab="appearance-styles">Style settings</div>
+            <div class="js-tab-content zippio-hidden" data-tab="appearance-buttons">Button settings</div>
           </div>
         </div>
       </div>
@@ -98,9 +98,9 @@ describe('initTabs', () => {
     const appearanceButton = document.querySelector<HTMLButtonElement>('#form-editor-tabs > .zippio-tabs__nav .js-tab-button[data-tab="appearance"]')!;
     const formContent = document.querySelector<HTMLElement>('#form-editor-tabs > .js-tab-content[data-tab="form"]')!;
     const appearanceContent = document.querySelector<HTMLElement>('#form-editor-tabs > .js-tab-content[data-tab="appearance"]')!;
-    const stylesButton = document.querySelector<HTMLButtonElement>('.zippio-appearance__sub-tabs .js-tab-button[data-tab="appearance-styles"]')!;
+    const buttonsButton = document.querySelector<HTMLButtonElement>('.zippio-appearance__sub-tabs .js-tab-button[data-tab="appearance-buttons"]')!;
     const generalContent = document.querySelector<HTMLElement>('.zippio-appearance__sub-tabs .js-tab-content[data-tab="appearance-general"]')!;
-    const stylesContent = document.querySelector<HTMLElement>('.zippio-appearance__sub-tabs .js-tab-content[data-tab="appearance-styles"]')!;
+    const buttonsContent = document.querySelector<HTMLElement>('.zippio-appearance__sub-tabs .js-tab-content[data-tab="appearance-buttons"]')!;
 
     appearanceButton.click();
 
@@ -108,11 +108,11 @@ describe('initTabs', () => {
     expect(formContent.classList.contains('zippio-hidden')).toBe(true);
     expect(appearanceContent.classList.contains('zippio-hidden')).toBe(false);
 
-    stylesButton.click();
+    buttonsButton.click();
 
-    expect(stylesButton.classList.contains('zippio-tabs__button--active')).toBe(true);
+    expect(buttonsButton.classList.contains('zippio-tabs__button--active')).toBe(true);
     expect(generalContent.classList.contains('zippio-hidden')).toBe(true);
-    expect(stylesContent.classList.contains('zippio-hidden')).toBe(false);
+    expect(buttonsContent.classList.contains('zippio-hidden')).toBe(false);
     expect(appearanceContent.classList.contains('zippio-hidden')).toBe(false);
   });
 

@@ -31,7 +31,7 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
 
     $this->assertSame('minimal', $defaults['theme']);
     $this->assertSame('left', $defaults['general']['alignment']);
-    $this->assertSame('800px', $defaults['general']['maxWidth']);
+    $this->assertSame('inherit', $defaults['general']['maxWidth']);
   }
 
   public function test_get_global_form_appearance_defaults_falls_back_when_option_is_invalid(): void {

@@ -43,9 +43,9 @@ final class FormAppearanceTabPartialTest extends TestCase {
 
     $sub_tabs = [
       'appearance-general',
-      'appearance-styles',
+      'appearance-labels',
+      'appearance-inputs',
       'appearance-buttons',
-      'appearance-fields',
       'appearance-messages',
       'appearance-css',
     ];
@@ -81,8 +81,9 @@ final class FormAppearanceTabPartialTest extends TestCase {
     $this->assertStringContainsString('id="zippio-appearance-look-label">Styles</span>', $html);
     $this->assertStringContainsString('aria-label="Form styles and brand color"', $html);
     $this->assertStringNotContainsString('Form look and brand color', $html);
-    $this->assertStringContainsString('data-tab="appearance-styles"', $html);
-    $this->assertMatchesRegularExpression('/data-tab="appearance-styles"[^>]*>\s*Styles\s*</', $html);
+    $this->assertStringNotContainsString('data-tab="appearance-styles"', $html);
+    $this->assertStringContainsString('data-appearance-field="styles.fontFamily"', $html);
+    $this->assertStringContainsString('data-appearance-field="general.alignment"', $html);
   }
 
   public function test_partial_marks_active_look_choice_with_aria_pressed(): void {

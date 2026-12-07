@@ -95,8 +95,8 @@ class Zippio_Form_Appearance_Brand {
       throw new RuntimeException('Preset could not be cloned.');
     }
 
-    $next['fields']['focusColor'] = $brand;
-    $next['fields']['focusRingColor'] = self::brand_focus_ring($brand);
+    $next['fields']['active']['borderColor'] = $brand;
+    $next['fields']['active']['textColor'] = $brand;
 
     $next['buttons']['normal']['backgroundColor'] = $brand;
     $next['buttons']['normal']['borderColor'] = $brand;

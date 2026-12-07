@@ -178,10 +178,12 @@ class Zippio_Form_Appearance {
     $padding_defaults = self::normalize_box_spacing_defaults($defaults['padding'] ?? null, null, false);
 
     return [
-      'maxWidth' => self::sanitize_size($input['maxWidth'] ?? $defaults['maxWidth'], (string) $defaults['maxWidth'], 200, 2000),
+      'maxWidth' => self::sanitize_max_width($input['maxWidth'] ?? $defaults['maxWidth'], (string) $defaults['maxWidth']),
       'padding' => self::sanitize_box_spacing($input['padding'] ?? null, $padding_defaults, false),
       'margin' => self::sanitize_margin_box_spacing($input['margin'] ?? null, $alignment, $defaults['margin'] ?? null),
       'alignment' => $alignment,
+      'buttonGap' => self::sanitize_size($input['buttonGap'] ?? $defaults['buttonGap'], (string) $defaults['buttonGap'], 0, 120),
+      'messageGap' => self::sanitize_size($input['messageGap'] ?? $defaults['messageGap'], (string) $defaults['messageGap'], 0, 120),
     ];
   }
 
@@ -394,11 +396,33 @@ class Zippio_Form_Appearance {
       'borderLeft' => self::sanitize_bool($input['borderLeft'] ?? $defaults['borderLeft'], (bool) $defaults['borderLeft']),
       'backgroundColor' => self::sanitize_color($input['backgroundColor'] ?? $defaults['backgroundColor'], (string) $defaults['backgroundColor']),
       'placeholderColor' => self::sanitize_color($input['placeholderColor'] ?? $defaults['placeholderColor'], (string) $defaults['placeholderColor']),
-      'focusColor' => self::sanitize_color($input['focusColor'] ?? $defaults['focusColor'], (string) $defaults['focusColor']),
-      'focusRingColor' => self::sanitize_color($input['focusRingColor'] ?? $defaults['focusRingColor'], (string) $defaults['focusRingColor']),
-      'errorColor' => self::sanitize_color($input['errorColor'] ?? $defaults['errorColor'], (string) $defaults['errorColor']),
+      'hover' => self::sanitize_field_input_state($input['hover'] ?? [], $defaults['hover']),
+      'active' => self::sanitize_field_input_state($input['active'] ?? [], $defaults['active']),
+      'error' => self::sanitize_field_input_state($input['error'] ?? [], $defaults['error']),
+      'labelFontSize' => self::sanitize_font_size_inherit($input['labelFontSize'] ?? $defaults['labelFontSize'], (string) $defaults['labelFontSize'], 10, 48),
+      'labelLineHeight' => self::sanitize_line_height($input['labelLineHeight'] ?? $defaults['labelLineHeight'], (string) $defaults['labelLineHeight']),
       'labelFontWeight' => self::sanitize_font_weight($input['labelFontWeight'] ?? $defaults['labelFontWeight'], (string) $defaults['labelFontWeight']),
       'inputFontSize' => self::sanitize_size($input['inputFontSize'] ?? $defaults['inputFontSize'], (string) $defaults['inputFontSize'], 10, 48),
+      'inputLineHeight' => self::sanitize_line_height($input['inputLineHeight'] ?? $defaults['inputLineHeight'], (string) $defaults['inputLineHeight']),
+      'inputFontWeight' => self::sanitize_font_weight($input['inputFontWeight'] ?? $defaults['inputFontWeight'], (string) $defaults['inputFontWeight']),
+      'inputWidth' => self::sanitize_size(
+        $input['inputWidth'] ?? $defaults['inputWidth'],
+        (string) ($defaults['inputWidth'] ?? '100%'),
+        0,
+        2000
+      ),
+      'inputMinWidth' => self::sanitize_size_or_auto(
+        $input['inputMinWidth'] ?? $defaults['inputMinWidth'],
+        (string) ($defaults['inputMinWidth'] ?? 'auto'),
+        0,
+        2000
+      ),
+      'inputHeight' => self::sanitize_size_or_auto(
+        $input['inputHeight'] ?? $defaults['inputHeight'],
+        (string) ($defaults['inputHeight'] ?? 'auto'),
+        24,
+        2000
+      ),
       'inputMinHeight' => self::sanitize_size($input['inputMinHeight'] ?? $defaults['inputMinHeight'], (string) $defaults['inputMinHeight'], 24, 120),
       'inputPadding' => self::sanitize_box_spacing(
         $input['inputPadding'] ?? null,
@@ -435,7 +459,27 @@ class Zippio_Form_Appearance {
       'borderBottom' => self::sanitize_bool($input['borderBottom'] ?? $defaults['borderBottom'], (bool) $defaults['borderBottom']),
       'borderLeft' => self::sanitize_bool($input['borderLeft'] ?? $defaults['borderLeft'], (bool) $defaults['borderLeft']),
       'textTransform' => self::sanitize_enum($input['textTransform'] ?? $defaults['textTransform'], self::TEXT_TRANSFORMS, (string) $defaults['textTransform']),
+      'fontSize' => self::sanitize_font_size_inherit($input['fontSize'] ?? $defaults['fontSize'], (string) $defaults['fontSize'], 10, 48),
+      'lineHeight' => self::sanitize_line_height($input['lineHeight'] ?? $defaults['lineHeight'], (string) $defaults['lineHeight']),
       'fontWeight' => self::sanitize_font_weight($input['fontWeight'] ?? $defaults['fontWeight'], (string) $defaults['fontWeight']),
+      'width' => self::sanitize_size(
+        $input['width'] ?? $defaults['width'],
+        (string) ($defaults['width'] ?? '100%'),
+        0,
+        2000
+      ),
+      'minWidth' => self::sanitize_size_or_auto(
+        $input['minWidth'] ?? $defaults['minWidth'],
+        (string) ($defaults['minWidth'] ?? 'auto'),
+        0,
+        2000
+      ),
+      'height' => self::sanitize_size_or_auto(
+        $input['height'] ?? $defaults['height'],
+        (string) ($defaults['height'] ?? 'auto'),
+        24,
+        2000
+      ),
       'minHeight' => self::sanitize_size($input['minHeight'] ?? $defaults['minHeight'], (string) $defaults['minHeight'], 24, 120),
       'padding' => self::sanitize_box_spacing(
         $input['padding'] ?? null,
@@ -452,6 +496,9 @@ class Zippio_Form_Appearance {
    */
   private static function sanitize_messages(array $input, array $defaults): array {
     return [
+      'fontSize' => self::sanitize_font_size_inherit($input['fontSize'] ?? $defaults['fontSize'], (string) $defaults['fontSize'], 10, 48),
+      'lineHeight' => self::sanitize_line_height($input['lineHeight'] ?? $defaults['lineHeight'], (string) $defaults['lineHeight']),
+      'fontWeight' => self::sanitize_font_weight($input['fontWeight'] ?? $defaults['fontWeight'], (string) $defaults['fontWeight']),
       'success' => self::sanitize_message_style($input['success'] ?? [], $defaults['success']),
       'error' => self::sanitize_message_style($input['error'] ?? [], $defaults['error']),
     ];
@@ -467,6 +514,18 @@ class Zippio_Form_Appearance {
       'backgroundColor' => self::sanitize_color($input['backgroundColor'] ?? $defaults['backgroundColor'], (string) $defaults['backgroundColor']),
       'textColor' => self::sanitize_color($input['textColor'] ?? $defaults['textColor'], (string) $defaults['textColor']),
       'borderColor' => self::sanitize_color($input['borderColor'] ?? $defaults['borderColor'], (string) $defaults['borderColor']),
+    ];
+  }
+
+  /**
+   * @param array<string, mixed> $input
+   * @param array<string, mixed> $defaults
+   * @return array<string, string>
+   */
+  private static function sanitize_field_input_state(array $input, array $defaults): array {
+    return [
+      'borderColor' => self::sanitize_color($input['borderColor'] ?? $defaults['borderColor'], (string) $defaults['borderColor']),
+      'textColor' => self::sanitize_color($input['textColor'] ?? $defaults['textColor'], (string) $defaults['textColor']),
     ];
   }
 
@@ -594,6 +653,10 @@ class Zippio_Form_Appearance {
 
   private static function sanitize_font_family(mixed $value, string $fallback): string {
     $value = sanitize_text_field((string) $value);
+    if (strtolower(trim($value)) === 'inherit') {
+      return 'inherit';
+    }
+
     $value = preg_replace('/[<>"\']/', '', $value) ?? '';
 
     return $value !== '' ? $value : $fallback;
@@ -601,9 +664,57 @@ class Zippio_Form_Appearance {
 
   private static function sanitize_font_weight(mixed $value, string $fallback): string {
     $value = trim((string) $value);
-    $allowed = ['100', '200', '300', '400', '500', '600', '700', '800', '900', 'normal', 'bold'];
+    $allowed = ['inherit', '100', '200', '300', '400', '500', '600', '700', '800', '900', 'normal', 'bold'];
 
     return in_array($value, $allowed, true) ? $value : $fallback;
+  }
+
+  public static function sanitize_max_width(mixed $value, string $fallback): string {
+    if (self::is_inherit_keyword($value)) {
+      return 'inherit';
+    }
+
+    return self::sanitize_size($value, $fallback, 200, 2000);
+  }
+
+  public static function sanitize_size_or_auto(mixed $value, string $fallback, int $min = 0, int $max = 999): string {
+    if (strtolower(trim((string) $value)) === 'auto') {
+      return 'auto';
+    }
+
+    return self::sanitize_size($value, $fallback, $min, $max);
+  }
+
+  public static function sanitize_font_size_inherit(mixed $value, string $fallback, int $min, int $max): string {
+    if (self::is_inherit_keyword($value)) {
+      return 'inherit';
+    }
+
+    return self::sanitize_size($value, $fallback, $min, $max);
+  }
+
+  public static function sanitize_line_height(mixed $value, string $fallback): string {
+    $value = trim((string) $value);
+
+    if ($value === '') {
+      return $fallback;
+    }
+
+    if (self::is_inherit_keyword($value)) {
+      return 'inherit';
+    }
+
+    if (preg_match('/^\d+(\.\d+)?$/', $value) === 1) {
+      $number = (float) $value;
+
+      return $number >= 0.5 && $number <= 5 ? $value : $fallback;
+    }
+
+    return self::sanitize_size($value, $fallback, 8, 96);
+  }
+
+  private static function is_inherit_keyword(mixed $value): bool {
+    return strtolower(trim((string) $value)) === 'inherit';
   }
 
   private static function sanitize_box_shadow(mixed $value, string $fallback): string {
@@ -661,8 +772,8 @@ class Zippio_Form_Appearance {
 
     $branded = Zippio_Form_Appearance_Brand::apply_brand_to_preset($preset_body, $brand_color);
 
-    $settings['fields']['focusColor'] = $branded['fields']['focusColor'];
-    $settings['fields']['focusRingColor'] = $branded['fields']['focusRingColor'];
+    $settings['fields']['active']['borderColor'] = $branded['fields']['active']['borderColor'];
+    $settings['fields']['active']['textColor'] = $branded['fields']['active']['textColor'];
 
     foreach (['normal', 'hover', 'active'] as $state) {
       foreach (['backgroundColor', 'borderColor', 'textColor'] as $key) {

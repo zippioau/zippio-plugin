@@ -30,17 +30,25 @@
   $font-size,
   $border-radius,
   $field-gap,
+  $fields-button-gap,
+  $button-message-gap,
   $box-shadow,
   $field-border-style,
   $field-border-color,
   $field-border-width,
   $field-background,
   $placeholder-color,
-  $focus-color,
-  $focus-ring,
-  $error-color,
+  $input-hover-border-color,
+  $input-hover-color,
+  $input-active-border-color,
+  $input-active-color,
+  $input-error-border-color,
+  $input-error-color,
   $label-font-weight,
   $input-font-size,
+  $input-width,
+  $input-min-width,
+  $input-height,
   $input-min-height,
   $input-padding,
   $button-bg,
@@ -55,6 +63,9 @@
   $button-active-border-color,
   $button-text-transform,
   $button-font-weight,
+  $button-width,
+  $button-min-width,
+  $button-height,
   $button-min-height,
   $button-padding,
   $message-success-bg,
@@ -73,6 +84,8 @@
   --zippio-container-font-size: #{$font-size};
   --zippio-container-border-radius: #{$border-radius};
   --zippio-fields-gap: #{$field-gap};
+  --zippio-fields-button-gap: #{$fields-button-gap};
+  --zippio-button-message-gap: #{$button-message-gap};
   --zippio-container-box-shadow: #{$box-shadow};
   --zippio-container-border-top: 0;
   --zippio-container-border-right: 0;
@@ -84,11 +97,17 @@
   --zippio-fields-border-width: #{$field-border-width};
   --zippio-fields-background: #{$field-background};
   --zippio-fields-placeholder-color: #{$placeholder-color};
-  --zippio-fields-focus-color: #{$focus-color};
-  --zippio-fields-focus-ring: #{$focus-ring};
-  --zippio-fields-error-color: #{$error-color};
+  --zippio-input-hover-border-color: #{$input-hover-border-color};
+  --zippio-input-hover-color: #{$input-hover-color};
+  --zippio-input-active-border-color: #{$input-active-border-color};
+  --zippio-input-active-color: #{$input-active-color};
+  --zippio-input-error-border-color: #{$input-error-border-color};
+  --zippio-input-error-color: #{$input-error-color};
   --zippio-fields-label-font-weight: #{$label-font-weight};
   --zippio-input-font-size: #{$input-font-size};
+  --zippio-input-width: #{$input-width};
+  --zippio-input-min-width: #{$input-min-width};
+  --zippio-input-height: #{$input-height};
   --zippio-input-min-height: #{$input-min-height};
   --zippio-input-padding: #{$input-padding};
 
@@ -104,6 +123,9 @@
   --zippio-button-active-border-color: #{$button-active-border-color};
   --zippio-button-text-transform: #{$button-text-transform};
   --zippio-button-font-weight: #{$button-font-weight};
+  --zippio-button-width: #{$button-width};
+  --zippio-button-min-width: #{$button-min-width};
+  --zippio-button-height: #{$button-height};
   --zippio-button-min-height: #{$button-min-height};
   --zippio-button-padding: #{$button-padding};
 
@@ -130,17 +152,25 @@
     $font-size: 16px,
     $border-radius: 4px,
     $field-gap: 20px,
+    $fields-button-gap: 32px,
+    $button-message-gap: 32px,
     $box-shadow: none,
     $field-border-style: solid,
     $field-border-color: #E2E2E2,
     $field-border-width: 1px,
     $field-background: #FFFFFF,
     $placeholder-color: #B2B2B2,
-    $focus-color: #333333,
-    $focus-ring: rgba(0, 0, 0, 0.1),
-    $error-color: #dc3545,
+    $input-hover-border-color: #E2E2E2,
+    $input-hover-color: #333333,
+    $input-active-border-color: #333333,
+    $input-active-color: #333333,
+    $input-error-border-color: #dc3545,
+    $input-error-color: #dc3545,
     $label-font-weight: 600,
     $input-font-size: 18px,
+    $input-width: 100%,
+    $input-min-width: auto,
+    $input-height: auto,
     $input-min-height: 47px,
     $input-padding: 6px 16px,
     $button-bg: #000000,
@@ -155,6 +185,9 @@
     $button-active-border-color: #FFA220,
     $button-text-transform: none,
     $button-font-weight: 600,
+    $button-width: 100%,
+    $button-min-width: auto,
+    $button-height: auto,
     $button-min-height: 47px,
     $button-padding: 0 32px,
     $message-success-bg: #4CAF50,

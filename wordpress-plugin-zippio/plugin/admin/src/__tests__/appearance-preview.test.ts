@@ -58,20 +58,29 @@ describe('settingsToCssVars', () => {
   it('maps minimal settings to CSS custom properties', () => {
     const vars = settingsToCssVars(FORM_APPEARANCE_DEFAULTS);
 
-    expect(vars['--zippio-container-max-width']).toBe('800px');
-    expect(vars['--zippio-container-padding']).toBe('32px 32px 32px 32px');
+    expect(vars['--zippio-container-max-width']).toBe('inherit');
+    expect(vars['--zippio-container-padding']).toBe('0 0 0 0');
     expect(vars['--zippio-container-background']).toBe('#FFFFFF');
     expect(vars['--zippio-button-bg']).toBe('#000000');
     expect(vars['--zippio-button-hover-bg']).toBe('#000000');
     expect(vars['--zippio-message-success-bg']).toBe('#4CAF50');
     expect(vars['--zippio-fields-border-top']).toContain('1px');
     expect(vars['--zippio-button-border-top']).toContain('1px');
-    expect(vars['--zippio-container-margin']).toBe('0 auto 0 0');
+    expect(vars['--zippio-container-margin']).toBe('0 auto 0 auto');
+    expect(vars['--zippio-fields-button-gap']).toBe('32px');
+    expect(vars['--zippio-button-message-gap']).toBe('32px');
+    expect(vars['--zippio-fields-gap']).toBe('20px');
     expect(vars['--zippio-container-border-top']).toBe('0');
     expect(vars['--zippio-container-border-right']).toBe('0');
     expect(vars['--zippio-container-border-bottom']).toBe('0');
     expect(vars['--zippio-container-border-left']).toBe('0');
     expect(vars['--zippio-container-font-family']).toBeUndefined();
+    expect(vars['--zippio-input-width']).toBe('100%');
+    expect(vars['--zippio-input-min-width']).toBe('auto');
+    expect(vars['--zippio-input-height']).toBe('auto');
+    expect(vars['--zippio-button-width']).toBe('100%');
+    expect(vars['--zippio-button-min-width']).toBe('auto');
+    expect(vars['--zippio-button-height']).toBe('auto');
   });
 
   it('uses resolved theme font for preset previews when provided', () => {
@@ -110,8 +119,8 @@ describe('settingsToCssVars', () => {
     expect(vars['--zippio-button-bg']).toBe('#E07A2F');
     expect(vars['--zippio-button-hover-bg']).toBe('#B86427');
     expect(vars['--zippio-fields-border-color']).toBe('#E2E2E2');
-    expect(vars['--zippio-fields-focus-color']).toBe('#E07A2F');
-    expect(vars['--zippio-fields-focus-ring']).toBe('rgba(224, 122, 47, 0.35)');
+    expect(vars['--zippio-input-active-border-color']).toBe('#E07A2F');
+    expect(vars['--zippio-input-active-color']).toBe('#E07A2F');
   });
 
   it('splits container radius from input and message radius', () => {
@@ -153,7 +162,7 @@ describe('generateCss', () => {
 
     expect(css).toContain('/* Theme: minimal (zippio-theme-minimal) */');
     expect(css).toContain(`${PREVIEW_FORM_SELECTOR} {`);
-    expect(css).toContain('  --zippio-container-max-width: 800px;');
+    expect(css).toContain('  --zippio-container-max-width: inherit;');
     expect(css).toContain('  --zippio-button-hover-bg: #000000;');
     expect(css).toContain('  --zippio-message-error-border: #F44336;');
   });
@@ -269,7 +278,7 @@ describe('initAppearanceTab live preview', () => {
 
     expect(previewContainer).not.toBeNull();
     expect(previewContainer?.className).toBe('zippio-container zippio-theme-minimal');
-    expect(generatedCss?.value).toContain('--zippio-container-max-width: 800px');
+    expect(generatedCss?.value).toContain('--zippio-container-max-width: inherit');
     expect(generatedCss?.value).toContain('/* Theme: minimal (zippio-theme-minimal) */');
   });
 

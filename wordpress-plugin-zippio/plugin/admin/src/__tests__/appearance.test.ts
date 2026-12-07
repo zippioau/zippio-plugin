@@ -38,17 +38,18 @@ describe('FORM_APPEARANCE_DEFAULTS', () => {
 
   it('matches the minimal preset token values', () => {
     expect(FORM_APPEARANCE_DEFAULTS.general).toEqual({
-      maxWidth: '800px',
-      padding: { top: '32px', right: '32px', bottom: '32px', left: '32px' },
-      margin: { top: '0', right: 'auto', bottom: '0', left: '0' },
+      maxWidth: 'inherit',
+      padding: { top: '0', right: '0', bottom: '0', left: '0' },
+      margin: { top: '0', right: 'auto', bottom: '0', left: 'auto' },
       alignment: 'left',
+      buttonGap: '32px',
+      messageGap: '32px',
     });
 
     expect(FORM_APPEARANCE_DEFAULTS.styles).toEqual({
       backgroundColor: '#FFFFFF',
       textColor: '#333333',
-      fontFamily:
-        '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif',
+      fontFamily: 'inherit',
       fontSize: '16px',
       borderRadius: '4px',
       fieldGap: '20px',
@@ -76,7 +77,7 @@ describe('FORM_APPEARANCE_DEFAULTS', () => {
     });
 
     expect(FORM_APPEARANCE_DEFAULTS.fields.borderStyle).toBe('solid');
-    expect(FORM_APPEARANCE_DEFAULTS.fields.focusRingColor).toBe('rgba(0, 0, 0, 0.35)');
+    expect(FORM_APPEARANCE_DEFAULTS.fields.active.borderColor).toBe('#000000');
     expect(FORM_APPEARANCE_DEFAULTS.brandColor).toBe('#000000');
     expect(FORM_APPEARANCE_DEFAULTS.buttons.hover.backgroundColor).toBe('#000000');
     expect(FORM_APPEARANCE_DEFAULTS.buttons.textTransform).toBe('none');

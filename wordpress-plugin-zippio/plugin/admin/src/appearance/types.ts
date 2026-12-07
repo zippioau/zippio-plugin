@@ -29,6 +29,8 @@ export interface AppearanceGeneral {
   padding: BoxSpacing;
   margin: BoxSpacing;
   alignment: AppearanceAlignment;
+  buttonGap: string;
+  messageGap: string;
 }
 
 export interface AppearanceStyles {
@@ -47,6 +49,11 @@ export interface AppearanceStyles {
   frameBorderLeft: boolean;
 }
 
+export interface AppearanceFieldInputState {
+  borderColor: string;
+  textColor: string;
+}
+
 export interface AppearanceFields {
   borderStyle: AppearanceBorderStyle;
   borderColor: string;
@@ -57,11 +64,18 @@ export interface AppearanceFields {
   borderLeft: boolean;
   backgroundColor: string;
   placeholderColor: string;
-  focusColor: string;
-  focusRingColor: string;
-  errorColor: string;
+  hover: AppearanceFieldInputState;
+  active: AppearanceFieldInputState;
+  error: AppearanceFieldInputState;
+  labelFontSize: string;
+  labelLineHeight: string;
   labelFontWeight: string;
   inputFontSize: string;
+  inputLineHeight: string;
+  inputFontWeight: string;
+  inputWidth: string;
+  inputMinWidth: string;
+  inputHeight: string;
   inputMinHeight: string;
   inputPadding: BoxSpacing;
 }
@@ -83,7 +97,12 @@ export interface AppearanceButtons {
   borderBottom: boolean;
   borderLeft: boolean;
   textTransform: AppearanceTextTransform;
+  fontSize: string;
+  lineHeight: string;
   fontWeight: string;
+  width: string;
+  minWidth: string;
+  height: string;
   minHeight: string;
   padding: BoxSpacing;
 }
@@ -95,6 +114,9 @@ export interface AppearanceMessageStyle {
 }
 
 export interface AppearanceMessages {
+  fontSize: string;
+  lineHeight: string;
+  fontWeight: string;
   success: AppearanceMessageStyle;
   error: AppearanceMessageStyle;
 }

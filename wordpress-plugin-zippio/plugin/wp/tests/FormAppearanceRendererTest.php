@@ -114,8 +114,16 @@ final class FormAppearanceRendererTest extends TestCase {
 
     $this->assertStringContainsString('/* Theme: minimal (zippio-theme-minimal) */', $css);
     $this->assertStringContainsString('.zippio-container[data-form-id="42"] {', $css);
-    $this->assertStringContainsString('  --zippio-container-max-width: 800px;', $css);
-    $this->assertStringContainsString('  --zippio-container-margin: 0 auto 0 0;', $css);
+    $this->assertStringContainsString('  --zippio-container-max-width: inherit;', $css);
+    $this->assertStringContainsString('  --zippio-container-margin: 0 auto 0 auto;', $css);
+    $this->assertStringContainsString('  --zippio-input-width: 100%;', $css);
+    $this->assertStringContainsString('  --zippio-input-min-width: auto;', $css);
+    $this->assertStringContainsString('  --zippio-input-height: auto;', $css);
+    $this->assertStringContainsString('  --zippio-button-width: 100%;', $css);
+    $this->assertStringContainsString('  --zippio-button-min-width: auto;', $css);
+    $this->assertStringContainsString('  --zippio-button-height: auto;', $css);
+    $this->assertStringContainsString('  --zippio-fields-button-gap: 32px;', $css);
+    $this->assertStringContainsString('  --zippio-button-message-gap: 32px;', $css);
     $this->assertStringContainsString('  --zippio-message-error-border: #F44336;', $css);
   }
 
@@ -148,8 +156,8 @@ final class FormAppearanceRendererTest extends TestCase {
     $this->assertSame('#E07A2F', $vars['--zippio-button-bg']);
     $this->assertSame('#B86427', $vars['--zippio-button-hover-bg']);
     $this->assertSame('#E2E2E2', $vars['--zippio-fields-border-color']);
-    $this->assertSame('#E07A2F', $vars['--zippio-fields-focus-color']);
-    $this->assertSame('rgba(224, 122, 47, 0.35)', $vars['--zippio-fields-focus-ring']);
+    $this->assertSame('#E07A2F', $vars['--zippio-input-active-border-color']);
+    $this->assertSame('#E07A2F', $vars['--zippio-input-active-color']);
   }
 
   public function test_settings_to_css_vars_splits_container_and_input_message_radius(): void {

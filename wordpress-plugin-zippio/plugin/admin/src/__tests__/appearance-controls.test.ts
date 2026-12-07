@@ -81,7 +81,6 @@ function createAppearancePanelMarkup(
           <div class="zippio-tabs__nav">
             <div class="zippio-tabs__list">
               <button type="button" class="js-tab-button zippio-tabs__button zippio-tabs__button--active" data-tab="appearance-general">General</button>
-              <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-styles">Styles</button>
               <button type="button" class="js-tab-button zippio-tabs__button" data-tab="appearance-buttons">Buttons</button>
             </div>
           </div>
@@ -95,13 +94,10 @@ function createAppearancePanelMarkup(
               <option value="right">Right</option>
             </select>
             ${renderBoxSpacingInputs('general.margin', settings.general.margin)}
-            <textarea class="js-appearance-control" data-appearance-field="customCss">${settings.customCss}</textarea>
-          </div>
-
-          <div class="js-tab-content zippio-hidden" data-tab="appearance-styles">
             <input type="text" class="js-appearance-control" data-appearance-field="styles.backgroundColor" value="${settings.styles.backgroundColor}" />
             <input type="text" class="js-appearance-control" data-appearance-field="styles.textColor" value="${settings.styles.textColor}" />
             <input type="text" class="js-appearance-control" data-appearance-field="styles.fontSize" value="${settings.styles.fontSize}" />
+            <textarea class="js-appearance-control" data-appearance-field="customCss">${settings.customCss}</textarea>
           </div>
 
           <div class="js-tab-content zippio-hidden" data-tab="appearance-buttons">
@@ -136,7 +132,7 @@ describe('cloneAppearanceSettings', () => {
     clone.general.maxWidth = '999px';
     clone.buttons.normal.backgroundColor = '#ABCDEF';
 
-    expect(FORM_APPEARANCE_DEFAULTS.general.maxWidth).toBe('800px');
+    expect(FORM_APPEARANCE_DEFAULTS.general.maxWidth).toBe('inherit');
     expect(FORM_APPEARANCE_DEFAULTS.buttons.normal.backgroundColor).toBe('#000000');
   });
 });
@@ -231,7 +227,7 @@ describe('appearance control serialization', () => {
     expect(readBack.styles.backgroundColor).toBe('#F5F5F5');
     expect(readBack.styles.fontSize).toBe('18px');
     expect(readBack.buttons.normal.backgroundColor).toBe('#123456');
-    expect(readBack.fields.focusRingColor).toBe(FORM_APPEARANCE_DEFAULTS.fields.focusRingColor);
+    expect(readBack.fields.error.borderColor).toBe(FORM_APPEARANCE_DEFAULTS.fields.error.borderColor);
   });
 
   it('serializes settings into the hidden appearance input', () => {
@@ -300,7 +296,7 @@ describe('initAppearanceTab', () => {
     maxWidthInput.value = '720px';
     maxWidthInput.dispatchEvent(new Event('input', { bubbles: true }));
 
-    document.querySelector<HTMLButtonElement>('[data-tab="appearance-styles"]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-tab="appearance-buttons"]')?.click();
 
     const parsed = parseAppearanceInput(
       document.querySelector<HTMLInputElement>('#zippio-appearance-input')!,
@@ -308,7 +304,7 @@ describe('initAppearanceTab', () => {
 
     expect(parsed?.general.maxWidth).toBe('720px');
     expect(
-      document.querySelector<HTMLElement>('.js-tab-content[data-tab="appearance-styles"]')?.classList.contains(
+      document.querySelector<HTMLElement>('.js-tab-content[data-tab="appearance-buttons"]')?.classList.contains(
         'zippio-hidden',
       ),
     ).toBe(false);
@@ -381,7 +377,7 @@ describe('look and brand controls', () => {
     expect(modern.brandColor).toBe('#E07A2F');
     expect(modern.buttons.normal.backgroundColor).toBe('#E07A2F');
     expect(modern.buttons.hover.backgroundColor).toBe('#B86427');
-    expect(modern.fields.focusColor).toBe('#E07A2F');
+    expect(modern.fields.active.borderColor).toBe('#E07A2F');
   });
 
   it('selecting Custom keeps hand-edited tokens', () => {

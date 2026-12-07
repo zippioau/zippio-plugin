@@ -69,8 +69,8 @@ describe('applyBrandToPreset', () => {
 
     expect(after.fields.borderColor).toBe(before.fields.borderColor);
     expect(after.fields.placeholderColor).toBe(before.fields.placeholderColor);
-    expect(after.fields.focusColor).toBe('#E07A2F');
-    expect(after.fields.focusRingColor).toBe('rgba(224, 122, 47, 0.35)');
+    expect(after.fields.active.borderColor).toBe('#E07A2F');
+    expect(after.fields.active.textColor).toBe('#E07A2F');
   });
 
   it('uses white text on teal brand color', () => {

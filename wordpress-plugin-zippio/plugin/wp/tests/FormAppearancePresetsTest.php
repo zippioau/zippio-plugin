@@ -41,16 +41,15 @@ final class FormAppearancePresetsTest extends TestCase {
   public function test_get_minimal_has_expected_token_values(): void {
     $minimal = Zippio_Form_Appearance_Presets::get_minimal();
 
-    $this->assertSame('800px', $minimal['general']['maxWidth']);
-    $this->assertSame('32px', $minimal['general']['padding']['top']);
+    $this->assertSame('inherit', $minimal['general']['maxWidth']);
+    $this->assertSame('0', $minimal['general']['padding']['top']);
     $this->assertSame('0', $minimal['general']['margin']['top']);
     $this->assertSame('auto', $minimal['general']['margin']['right']);
     $this->assertSame('left', $minimal['general']['alignment']);
+    $this->assertSame('32px', $minimal['general']['buttonGap']);
+    $this->assertSame('32px', $minimal['general']['messageGap']);
     $this->assertSame('#FFFFFF', $minimal['styles']['backgroundColor']);
-    $this->assertSame(
-      '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif',
-      $minimal['styles']['fontFamily']
-    );
+    $this->assertSame('inherit', $minimal['styles']['fontFamily']);
     $this->assertSame('none', $minimal['styles']['boxShadow']);
     $this->assertSame('#E2E2E2', $minimal['styles']['frameBorderColor']);
     $this->assertSame('1px', $minimal['styles']['frameBorderWidth']);
@@ -58,7 +57,10 @@ final class FormAppearancePresetsTest extends TestCase {
     $this->assertFalse($minimal['styles']['frameBorderRight']);
     $this->assertFalse($minimal['styles']['frameBorderBottom']);
     $this->assertFalse($minimal['styles']['frameBorderLeft']);
-    $this->assertSame('rgba(0, 0, 0, 0.35)', $minimal['fields']['focusRingColor']);
+    $this->assertSame('100%', $minimal['fields']['inputWidth']);
+    $this->assertSame('auto', $minimal['fields']['inputMinWidth']);
+    $this->assertSame('auto', $minimal['fields']['inputHeight']);
+    $this->assertSame('#000000', $minimal['fields']['active']['borderColor']);
     $this->assertSame('#000000', $minimal['buttons']['hover']['backgroundColor']);
     $this->assertSame('none', $minimal['buttons']['textTransform']);
     $this->assertSame('4px', $minimal['buttons']['borderRadius']);

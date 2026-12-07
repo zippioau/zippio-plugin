@@ -201,3 +201,26 @@ function zippio_settings_render_box_spacing_row(
   </tr>
   <?php
 }
+
+/**
+ * @param bool $include_named_weights Include "normal" and "bold".
+ */
+function zippio_appearance_render_font_weight_select(
+  string $id,
+  string $path,
+  string $current,
+  bool $include_named_weights = false,
+): void {
+  $weights = ['inherit', '100', '200', '300', '400', '500', '600', '700', '800', '900'];
+  if ($include_named_weights) {
+    $weights[] = 'normal';
+    $weights[] = 'bold';
+  }
+  ?>
+  <select id="<?php echo esc_attr($id); ?>" class="zippio-select js-appearance-control" data-appearance-field="<?php echo esc_attr($path); ?>">
+    <?php foreach ($weights as $weight): ?>
+      <option value="<?php echo esc_attr($weight); ?>" <?php selected($current, $weight); ?>><?php echo esc_html($weight); ?></option>
+    <?php endforeach; ?>
+  </select>
+  <?php
+}
