@@ -265,6 +265,18 @@ describe('validateForm address autocomplete integration', () => {
     expect(control.getAttribute('aria-describedby')).toBe('zippio-form-7-address-error');
   });
 
+  it('leaves no field error element before validation runs', () => {
+    const form = createFormWithAddressField({
+      required: true,
+      autocompleteValue: '',
+      partsValue: '{}',
+      productionDomOrder: true,
+    });
+    const field = form.querySelector('.zippio-field')!;
+
+    expect(field.querySelector('.zippio-field__error')).toBeNull();
+  });
+
   it('uses data-label for required empty fields', () => {
     const form = document.createElement('form');
     form.className = 'zippio-form';
