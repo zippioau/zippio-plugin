@@ -15,24 +15,20 @@ class Zippio_Rate_Limiter {
    * @return array{allowed: bool, message?: string}
    */
   public static function check(string $action, int $form_id, string $ip): array {
-    $config = apply_filters('zippio_rate_limit', [
-      'max_attempts' => self::DEFAULT_MAX_ATTEMPTS,
-      'window_seconds' => self::DEFAULT_WINDOW_SECONDS,
-    ], $action, $form_id, $ip);
+    $defaults = self::get_action_defaults($action);
+
+    $config = apply_filters('zippio_rate_limit', $defaults, $action, $form_id, $ip);
 
     if ($config === false) {
       return ['allowed' => true];
     }
 
     if (!is_array($config)) {
-      $config = [
-        'max_attempts' => self::DEFAULT_MAX_ATTEMPTS,
-        'window_seconds' => self::DEFAULT_WINDOW_SECONDS,
-      ];
+      $config = $defaults;
     }
 
-    $max_attempts = (int) ($config['max_attempts'] ?? self::DEFAULT_MAX_ATTEMPTS);
-    $window_seconds = (int) ($config['window_seconds'] ?? self::DEFAULT_WINDOW_SECONDS);
+    $max_attempts = (int) ($config['max_attempts'] ?? $defaults['max_attempts']);
+    $window_seconds = (int) ($config['window_seconds'] ?? $defaults['window_seconds']);
 
     if ($max_attempts <= 0 || $window_seconds <= 0) {
       return ['allowed' => true];
@@ -83,5 +79,22 @@ class Zippio_Rate_Limiter {
 
   private static function get_transient_key(string $action, int $form_id, string $ip): string {
     return 'zippio_rl_'.md5($action.'_'.$form_id.'_'.$ip);
+  }
+
+  /**
+   * @return array{max_attempts: int, window_seconds: int}
+   */
+  private static function get_action_defaults(string $action): array {
+    if ($action === 'slot_list') {
+      return [
+        'max_attempts' => 60,
+        'window_seconds' => 60,
+      ];
+    }
+
+    return [
+      'max_attempts' => self::DEFAULT_MAX_ATTEMPTS,
+      'window_seconds' => self::DEFAULT_WINDOW_SECONDS,
+    ];
   }
 }

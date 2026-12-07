@@ -56,24 +56,31 @@ class Zippio_Slot_Diary {
       return null;
     }
 
-    /** @var array<string, array<string, mixed>> $parent_jobs */
-    $parent_jobs = [];
+    $ordered_parent_uuids = [];
+    $seen_parent_uuids = [];
+    foreach ($activities as $activity) {
+      $job_uuid = (string) ($activity['job_uuid'] ?? '');
+      if ($job_uuid === '' || isset($seen_parent_uuids[$job_uuid])) {
+        continue;
+      }
+
+      $seen_parent_uuids[$job_uuid] = true;
+      $ordered_parent_uuids[] = $job_uuid;
+    }
+
+    $parent_jobs = $this->fetch_parent_jobs($ordered_parent_uuids);
+    if ($parent_jobs === null) {
+      zippio_log_error('servicem8_availability', 'Parent job could not be loaded');
+
+      return null;
+    }
+
     $normalized = [];
 
     foreach ($activities as $activity) {
       $job_uuid = (string) ($activity['job_uuid'] ?? '');
-      if ($job_uuid === '') {
+      if ($job_uuid === '' || !isset($parent_jobs[$job_uuid])) {
         continue;
-      }
-
-      if (!isset($parent_jobs[$job_uuid])) {
-        $parent = $this->fetch_parent_job($job_uuid);
-        if ($parent === null) {
-          zippio_log_error('servicem8_availability', 'Parent job could not be loaded');
-
-          return null;
-        }
-        $parent_jobs[$job_uuid] = $parent;
       }
 
       $parent = $parent_jobs[$job_uuid];
@@ -191,11 +198,43 @@ class Zippio_Slot_Diary {
   }
 
   /**
-   * @return array<string, mixed>|null
+   * @param list<string> $job_uuids_in_order
+   * @return array<string, array<string, mixed>>|null
    */
-  private function fetch_parent_job(string $job_uuid): ?array {
-    $escaped = zippio_escape_odata_string($job_uuid);
-    $filter = "uuid eq '{$escaped}'";
+  private function fetch_parent_jobs(array $job_uuids_in_order): ?array {
+    if ($job_uuids_in_order === []) {
+      return [];
+    }
+
+    /** @var array<string, array<string, mixed>> $parent_jobs */
+    $parent_jobs = [];
+
+    foreach (array_chunk($job_uuids_in_order, 20) as $chunk) {
+      $batch = $this->fetch_parent_job_batch($chunk);
+      if ($batch === null) {
+        return null;
+      }
+
+      foreach ($batch as $uuid => $job) {
+        $parent_jobs[$uuid] = $job;
+      }
+    }
+
+    return $parent_jobs;
+  }
+
+  /**
+   * @param list<string> $job_uuids
+   * @return array<string, array<string, mixed>>|null
+   */
+  private function fetch_parent_job_batch(array $job_uuids): ?array {
+    $filter_terms = [];
+    foreach ($job_uuids as $job_uuid) {
+      $escaped = zippio_escape_odata_string($job_uuid);
+      $filter_terms[] = "uuid eq '{$escaped}'";
+    }
+
+    $filter = implode(' or ', $filter_terms);
     $endpoint = 'job.json?'.http_build_query(['$filter' => $filter], '', '&', PHP_QUERY_RFC3986);
 
     $result = $this->client->request('GET', $endpoint, null, [
@@ -203,18 +242,42 @@ class Zippio_Slot_Diary {
       'error_context' => 'servicem8_availability',
     ]);
 
-    if ($result === false || ($result['code'] ?? 0) < 200 || ($result['code'] ?? 0) >= 300) {
+    if (Zippio_ServiceM8_Api_Client::is_failed_response($result)) {
+      return null;
+    }
+
+    if (($result['code'] ?? 0) < 200 || ($result['code'] ?? 0) >= 300) {
       return null;
     }
 
     $jobs = json_decode((string) ($result['body'] ?? ''), true);
-    if (!is_array($jobs) || $jobs === []) {
+    if (!is_array($jobs)) {
       return null;
     }
 
-    $first = $jobs[0] ?? null;
+    /** @var array<string, array<string, mixed>> $by_uuid */
+    $by_uuid = [];
+    foreach ($jobs as $job) {
+      if (!is_array($job)) {
+        continue;
+      }
 
-    return is_array($first) ? $first : null;
+      $uuid = (string) ($job['uuid'] ?? '');
+      if ($uuid !== '') {
+        $by_uuid[$uuid] = $job;
+      }
+    }
+
+    /** @var array<string, array<string, mixed>> $matched */
+    $matched = [];
+    foreach ($job_uuids as $requested_uuid) {
+      if (!isset($by_uuid[$requested_uuid])) {
+        return null;
+      }
+      $matched[$requested_uuid] = $by_uuid[$requested_uuid];
+    }
+
+    return $matched;
   }
 
   private function parse_civil_datetime(string $value): ?DateTimeImmutable {
