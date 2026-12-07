@@ -368,6 +368,12 @@
     background-color: var(--zippio-button-active-bg, var(--zippio-color-primary));
     color: var(--zippio-button-active-color, var(--zippio-color-white));
   }
+  .zippio-submit:disabled,
+  .zippio-submit--loading {
+    opacity: 1 !important;
+    cursor: wait;
+    pointer-events: none;
+  }
 
   .zippio-message {
     margin-top: var(--zippio-button-message-gap, 32px);
@@ -391,8 +397,11 @@
   }
 
   .zippio-spinner {
+    display: block;
+    flex-shrink: 0;
     width: 24px;
     height: 24px;
+    color: var(--zippio-button-color, var(--zippio-color-white));
     animation: cc_spin 1s linear infinite;
   }
   @keyframes cc_spin {

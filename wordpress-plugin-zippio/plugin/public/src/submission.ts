@@ -3,6 +3,29 @@ import { isSubmitBlockedByAvailability } from './availability';
 import type { FormControl } from './dom';
 import { getAddressAutocompleteDisplayValue } from './validation';
 
+const SUBMIT_LABEL_DATA_KEY = 'zippioSubmitLabel';
+const SUBMIT_SPINNER_HTML =
+  '<svg class="zippio-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle style="opacity:.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path style="opacity:.75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+
+export function setSubmitButtonLoading(btn: HTMLButtonElement, loading: boolean): void {
+  if (loading) {
+    if (!btn.dataset[SUBMIT_LABEL_DATA_KEY]) {
+      btn.dataset[SUBMIT_LABEL_DATA_KEY] = btn.innerHTML.trim();
+    }
+
+    btn.classList.add('zippio-submit--loading');
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.innerHTML = SUBMIT_SPINNER_HTML;
+    return;
+  }
+
+  btn.classList.remove('zippio-submit--loading');
+  btn.removeAttribute('aria-busy');
+  btn.innerHTML = btn.dataset[SUBMIT_LABEL_DATA_KEY] ?? 'Send';
+  btn.disabled = false;
+}
+
 function showFormMessage(form: Element, message: string, type: 'success' | 'error'): void {
   const messageEl = document.createElement('div');
   messageEl.className = `zippio-message zippio-message--${type}`;
@@ -33,6 +56,8 @@ export async function submitForm(
   btn: HTMLButtonElement,
   config: ZippioSettings,
 ): Promise<void> {
+  setSubmitButtonLoading(btn, true);
+
   const payload = new FormData();
   payload.append('nonce', config.ajax.nonce);
   payload.append('action', 'zippio_submit');
@@ -86,9 +111,6 @@ export async function submitForm(
     }
   }
 
-  btn.disabled = true;
-  btn.innerHTML = '<svg class="zippio-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity:.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path style="opacity:.75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
-
   try {
     const res = await fetch(config.ajax.url, {
       method: 'POST',
@@ -124,9 +146,9 @@ export async function submitForm(
     messageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  btn.innerHTML = 'Send';
+  setSubmitButtonLoading(btn, false);
   const formEl = form as HTMLFormElement;
-  if (!isSubmitBlockedByAvailability(formEl)) {
-    btn.disabled = false;
+  if (isSubmitBlockedByAvailability(formEl)) {
+    btn.disabled = true;
   }
 }
