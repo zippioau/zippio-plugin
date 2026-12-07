@@ -57,7 +57,6 @@ describe('initDatepickers', () => {
     const calendar = document.createElement('div');
     const container = document.querySelector<HTMLElement>('.zippio-container')!;
     container.style.setProperty('--zippio-calendar-background', '#FEDCBA');
-    const input = document.querySelector<HTMLInputElement>('.js-zippio-datepicker')!;
 
     expect(config.onReady).toBeTypeOf('function');
     config.onReady?.([], '', { calendarContainer: calendar });
