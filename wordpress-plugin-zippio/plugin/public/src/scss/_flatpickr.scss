@@ -1,5 +1,4 @@
 .flatpickr-calendar {
-  background: transparent;
   opacity: 0;
   display: none;
   text-align: center;
@@ -18,7 +17,7 @@
   box-sizing: border-box;
   -ms-touch-action: manipulation;
   touch-action: manipulation;
-  background: var(--zippio-calendar-background, var(--zippio-color-white));
+  background: var(--zippio-calendar-background, #ffffff);
   -webkit-box-shadow: 1px 0 0 #e6e6e6, -1px 0 0 #e6e6e6, 0 1px 0 #e6e6e6, 0 -1px 0 #e6e6e6, 0 3px 13px rgba(0, 0, 0, 0.08);
   box-shadow: 1px 0 0 #e6e6e6, -1px 0 0 #e6e6e6, 0 1px 0 #e6e6e6, 0 -1px 0 #e6e6e6, 0 3px 13px rgba(0, 0, 0, 0.08);
 }
@@ -637,11 +636,11 @@ span.flatpickr-weekday {
 .flatpickr-day.selected.nextMonthDay,
 .flatpickr-day.startRange.nextMonthDay,
 .flatpickr-day.endRange.nextMonthDay {
-  background: var(--zippio-calendar-day-selected-color, var(--zippio-color-primary));
+  background: var(--zippio-calendar-day-selected-color, #000000);
   -webkit-box-shadow: none;
   box-shadow: none;
   color: var(--zippio-color-white);
-  border-color: var(--zippio-calendar-day-selected-color, var(--zippio-color-primary));
+  border-color: var(--zippio-calendar-day-selected-color, #000000);
 }
 
 .flatpickr-day.selected.startRange,
@@ -659,8 +658,8 @@ span.flatpickr-weekday {
 .flatpickr-day.selected.startRange+.endRange:not(:nth-child(7n + 1)),
 .flatpickr-day.startRange.startRange+.endRange:not(:nth-child(7n + 1)),
 .flatpickr-day.endRange.startRange+.endRange:not(:nth-child(7n + 1)) {
-  -webkit-box-shadow: -10px 0 0 var(--zippio-calendar-day-selected-color, var(--zippio-color-primary));
-  box-shadow: -10px 0 0 var(--zippio-calendar-day-selected-color, var(--zippio-color-primary));
+  -webkit-box-shadow: -10px 0 0 var(--zippio-calendar-day-selected-color, #000000);
+  box-shadow: -10px 0 0 var(--zippio-calendar-day-selected-color, #000000);
 }
 
 .flatpickr-day.selected.startRange.endRange,
@@ -696,10 +695,10 @@ span.flatpickr-weekday {
 
 .flatpickr-day.week.selected {
   border-radius: 0;
-  -webkit-box-shadow: -5px 0 0 var(--zippio-calendar-day-selected-color, var(--zippio-color-primary)),
-    5px 0 0 var(--zippio-calendar-day-selected-color, var(--zippio-color-primary));
-  box-shadow: -5px 0 0 var(--zippio-calendar-day-selected-color, var(--zippio-color-primary)),
-    5px 0 0 var(--zippio-calendar-day-selected-color, var(--zippio-color-primary));
+  -webkit-box-shadow: -5px 0 0 var(--zippio-calendar-day-selected-color, #000000),
+    5px 0 0 var(--zippio-calendar-day-selected-color, #000000);
+  box-shadow: -5px 0 0 var(--zippio-calendar-day-selected-color, #000000),
+    5px 0 0 var(--zippio-calendar-day-selected-color, #000000);
 }
 
 .flatpickr-day.hidden {

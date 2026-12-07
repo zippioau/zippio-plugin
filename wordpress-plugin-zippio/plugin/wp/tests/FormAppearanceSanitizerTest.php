@@ -45,9 +45,7 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame('#123456', $result['styles']['textColor']);
   }
 
-  public function test_sanitize_settings_falls_back_for_invalid_sizes(): void {
-    $defaults = Zippio_Form_Appearance::get_defaults();
-
+  public function test_sanitize_settings_preserves_arbitrary_css_sizes(): void {
     $result = Zippio_Form_Appearance::sanitize_settings([
       'general' => [
         'maxWidth' => '99999px',
@@ -55,7 +53,7 @@ final class FormAppearanceSanitizerTest extends TestCase {
       ],
     ]);
 
-    $this->assertSame($defaults['general']['maxWidth'], $result['general']['maxWidth']);
+    $this->assertSame('99999px', $result['general']['maxWidth']);
     $this->assertSame('12rem', $result['general']['padding']['top']);
     $this->assertSame('12rem', $result['general']['padding']['left']);
   }
@@ -90,14 +88,11 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame('10px', $result['buttons']['borderWidth']);
   }
 
-  public function test_sanitize_border_width_rejects_out_of_range_values(): void {
+  public function test_sanitize_border_width_preserves_large_values(): void {
     $fallback = '1px';
 
     $this->assertSame('10px', Zippio_Form_Appearance::sanitize_border_width('10px', $fallback));
-    $this->assertSame(
-      $fallback,
-      Zippio_Form_Appearance::sanitize_border_width('250px', $fallback)
-    );
+    $this->assertSame('250px', Zippio_Form_Appearance::sanitize_border_width('250px', $fallback));
   }
 
   public function test_sanitize_settings_sanitizes_theme_and_alignment_enums(): void {
@@ -195,7 +190,7 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame('0 32px', Zippio_Form_Appearance::sanitize_spacing('0 32px', $fallback));
     $this->assertSame('12px', Zippio_Form_Appearance::sanitize_spacing('12px', $fallback));
     $this->assertSame($fallback, Zippio_Form_Appearance::sanitize_spacing('', $fallback));
-    $this->assertSame($fallback, Zippio_Form_Appearance::sanitize_spacing('invalid spacing', $fallback));
+    $this->assertSame('invalid spacing', Zippio_Form_Appearance::sanitize_spacing('invalid spacing', $fallback));
   }
 
   public function test_sanitize_custom_css_truncates_to_max_length(): void {
@@ -299,17 +294,61 @@ final class FormAppearanceSanitizerTest extends TestCase {
     $this->assertSame('none', $result['styles']['boxShadow']);
     $this->assertSame('dashed', $result['fields']['borderStyle']);
 
-    $invalid = Zippio_Form_Appearance::sanitize_settings([
+    $valid_shadow = Zippio_Form_Appearance::sanitize_settings([
       'styles' => [
-        'boxShadow' => '0 4px 8px black',
+        'boxShadow' => '0 4px 8px rgba(0, 0, 0, 0.12)',
       ],
       'fields' => [
         'borderStyle' => 'double',
       ],
     ]);
 
-    $this->assertSame($defaults['styles']['boxShadow'], $invalid['styles']['boxShadow']);
-    $this->assertSame($defaults['fields']['borderStyle'], $invalid['fields']['borderStyle']);
+    $this->assertSame('0 4px 8px rgba(0, 0, 0, 0.12)', $valid_shadow['styles']['boxShadow']);
+    $this->assertSame($defaults['fields']['borderStyle'], $valid_shadow['fields']['borderStyle']);
+  }
+
+  public function test_sanitize_settings_preserves_complex_font_size_values(): void {
+    $clamp = 'clamp(14px, 0.875rem + ((1vw - 3.2px) * 0.341), 17px)';
+
+    $result = Zippio_Form_Appearance::sanitize_settings([
+      'styles' => ['fontSize' => $clamp],
+      'fields' => [
+        'inputFontSize' => $clamp,
+        'labelFontSize' => $clamp,
+      ],
+      'buttons' => ['fontSize' => $clamp],
+      'messages' => ['fontSize' => $clamp],
+    ]);
+
+    $this->assertSame($clamp, $result['styles']['fontSize']);
+    $this->assertSame($clamp, $result['fields']['inputFontSize']);
+    $this->assertSame($clamp, $result['fields']['labelFontSize']);
+    $this->assertSame($clamp, $result['buttons']['fontSize']);
+    $this->assertSame($clamp, $result['messages']['fontSize']);
+  }
+
+  public function test_sanitize_css_value_rejects_breakout_characters(): void {
+    $fallback = '16px';
+
+    $this->assertSame('16px', Zippio_Form_Appearance::sanitize_css_value('16px', $fallback));
+    $this->assertSame($fallback, Zippio_Form_Appearance::sanitize_css_value('16px; color: red', $fallback));
+    $this->assertSame($fallback, Zippio_Form_Appearance::sanitize_css_value('16px} body {', $fallback));
+  }
+
+  public function test_sanitize_settings_preserves_input_box_shadow_tokens(): void {
+    $result = Zippio_Form_Appearance::sanitize_settings([
+      'fields' => [
+        'boxShadow' => '0 2px 4px rgba(0,0,0,0.08)',
+        'hover' => ['boxShadow' => '0 4px 8px rgba(0,0,0,0.1)'],
+        'active' => ['boxShadow' => 'inset 0 1px 2px rgba(0,0,0,0.1)'],
+        'error' => ['boxShadow' => '0 0 0 3px rgba(220,53,69,0.2)'],
+      ],
+    ]);
+
+    $this->assertSame('0 2px 4px rgba(0,0,0,0.08)', $result['fields']['boxShadow']);
+    $this->assertSame('0 4px 8px rgba(0,0,0,0.1)', $result['fields']['hover']['boxShadow']);
+    $this->assertSame('inset 0 1px 2px rgba(0,0,0,0.1)', $result['fields']['active']['boxShadow']);
+    $this->assertSame('0 0 0 3px rgba(220,53,69,0.2)', $result['fields']['error']['boxShadow']);
   }
 
   public function test_sanitize_settings_sanitizes_button_states_and_text_transform(): void {
@@ -395,7 +434,7 @@ final class FormAppearanceSanitizerTest extends TestCase {
       ],
     ]);
 
-    $this->assertSame('0', $invalid['general']['margin']['top']);
+    $this->assertSame('not-valid', $invalid['general']['margin']['top']);
     $this->assertSame('auto', $invalid['general']['margin']['right']);
 
     $single = Zippio_Form_Appearance::sanitize_settings([

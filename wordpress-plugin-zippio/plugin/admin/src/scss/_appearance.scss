@@ -201,7 +201,7 @@
     gap: 12px;
     width: 100%;
     max-width: 100%;
-    overflow: hidden;
+    overflow: visible;
 
     .zippio-container {
       display: block;
@@ -257,6 +257,11 @@
   font-weight: 600;
   line-height: 1;
   color: #646970;
+}
+
+// flatpickr appends the calendar to document.body; keep it above WP admin chrome.
+body.wp-admin .flatpickr-calendar.open {
+  z-index: 100001;
 }
 
 .zippio-appearance__box-spacing-side-input.small-text {

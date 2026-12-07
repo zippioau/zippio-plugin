@@ -110,6 +110,7 @@
     color: var(--zippio-color-primary);
   }
   .zippio-field__input {
+    position: relative;
     display: flex;
     flex-direction: column;
   }
@@ -127,7 +128,10 @@
   .zippio-field.zippio-field--error .zippio-select-selected {
     border-color: var(--zippio-input-error-border-color, #dc3545);
     color: var(--zippio-input-error-color, #dc3545);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--zippio-input-error-border-color, #dc3545) 30%, transparent);
+    box-shadow: var(
+      --zippio-input-error-box-shadow,
+      0 0 0 2px color-mix(in srgb, var(--zippio-input-error-border-color, #dc3545) 30%, transparent)
+    );
   }
   .zippio-field__error {
     margin-top: 4px;
@@ -152,16 +156,19 @@
     font-weight: var(--zippio-input-font-weight, inherit);
     background-color: var(--zippio-fields-background, var(--zippio-color-white));
     color: var(--zippio-container-color, var(--zippio-color-dark));
+    box-shadow: var(--zippio-input-box-shadow, none);
     outline: none;
     transition: var(--zippio-transition);
   }
   .zippio-input:hover {
     border-color: var(--zippio-input-hover-border-color, var(--zippio-fields-border-color, #E2E2E2));
     color: var(--zippio-input-hover-color, var(--zippio-container-color, var(--zippio-color-dark)));
+    box-shadow: var(--zippio-input-hover-box-shadow, var(--zippio-input-box-shadow, none));
   }
   .zippio-input:focus {
     border-color: var(--zippio-input-active-border-color, var(--zippio-color-dark));
     color: var(--zippio-input-active-color, var(--zippio-container-color, var(--zippio-color-dark)));
+    box-shadow: var(--zippio-input-active-box-shadow, var(--zippio-input-box-shadow, none));
   }
 
   .zippio-address-autocomplete-dropdown {
@@ -252,12 +259,14 @@
     color: var(--zippio-container-color, var(--zippio-color-dark));
     outline: none;
     user-select: none;
+    box-shadow: var(--zippio-input-box-shadow, none);
     overflow: hidden;
     cursor: pointer;
   }
   .zippio-select-selected:hover {
     border-color: var(--zippio-input-hover-border-color, var(--zippio-fields-border-color, #E2E2E2));
     color: var(--zippio-input-hover-color, var(--zippio-container-color, var(--zippio-color-dark)));
+    box-shadow: var(--zippio-input-hover-box-shadow, var(--zippio-input-box-shadow, none));
   }
   .zippio-select-selected.zippio-select-selected--placeholder {
     color: var(--zippio-fields-placeholder-color, #B2B2B2);
@@ -281,6 +290,7 @@
   .zippio-select.zippio-select--opened .zippio-select-selected {
     border-color: var(--zippio-input-active-border-color, var(--zippio-color-dark));
     color: var(--zippio-input-active-color, var(--zippio-container-color, var(--zippio-color-dark)));
+    box-shadow: var(--zippio-input-active-box-shadow, var(--zippio-input-box-shadow, none));
   }
   .zippio-select.zippio-select--opened .zippio-select-selected:after {
     transform: rotate(180deg);

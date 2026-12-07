@@ -52,6 +52,7 @@ export interface AppearanceStyles {
 export interface AppearanceFieldInputState {
   borderColor: string;
   textColor: string;
+  boxShadow: string;
 }
 
 export interface AppearanceFields {
@@ -64,6 +65,7 @@ export interface AppearanceFields {
   borderLeft: boolean;
   backgroundColor: string;
   placeholderColor: string;
+  boxShadow: string;
   hover: AppearanceFieldInputState;
   active: AppearanceFieldInputState;
   error: AppearanceFieldInputState;

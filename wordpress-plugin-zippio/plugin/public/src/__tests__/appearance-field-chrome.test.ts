@@ -12,6 +12,12 @@ describe('appearance field chrome in public stylesheet', () => {
     expect(styleScss).toMatch(/\.zippio-message\s*\{[^}]*border-radius:\s*var\(--zippio-message-border-radius/);
   });
 
+  it('applies configurable input box shadows via css variables', () => {
+    expect(styleScss).toMatch(/\.zippio-input\s*\{[^}]*box-shadow:\s*var\(--zippio-input-box-shadow/);
+    expect(styleScss).toMatch(/\.zippio-input:hover\s*\{[^}]*--zippio-input-hover-box-shadow/);
+    expect(styleScss).toMatch(/\.zippio-input:focus\s*\{[^}]*--zippio-input-active-box-shadow/);
+  });
+
   it('uses container text color at rest and active state colors while focused', () => {
     const inputRule = styleScss.match(/\.zippio-input\s*\{([^}]+)\}/)?.[1] ?? '';
     const focusRule = styleScss.match(/\.zippio-input:focus\s*\{([^}]+)\}/)?.[1] ?? '';

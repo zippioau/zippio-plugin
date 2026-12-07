@@ -202,8 +202,8 @@ class Zippio_Form_Appearance {
       'padding' => self::sanitize_box_spacing($input['padding'] ?? null, $padding_defaults, false),
       'margin' => self::sanitize_margin_box_spacing($input['margin'] ?? null, $alignment, $defaults['margin'] ?? null),
       'alignment' => $alignment,
-      'buttonGap' => self::sanitize_size($input['buttonGap'] ?? $defaults['buttonGap'], (string) $defaults['buttonGap'], 0, 120),
-      'messageGap' => self::sanitize_size($input['messageGap'] ?? $defaults['messageGap'], (string) $defaults['messageGap'], 0, 120),
+      'buttonGap' => self::sanitize_css_value($input['buttonGap'] ?? $defaults['buttonGap'], (string) $defaults['buttonGap']),
+      'messageGap' => self::sanitize_css_value($input['messageGap'] ?? $defaults['messageGap'], (string) $defaults['messageGap']),
     ];
   }
 
@@ -366,9 +366,7 @@ class Zippio_Form_Appearance {
       return '0';
     }
 
-    $size = self::sanitize_size($value, '', 0, 200);
-
-    return $size !== '' ? $size : $fallback;
+    return self::sanitize_css_value($value, $fallback);
   }
 
   /**
@@ -381,10 +379,10 @@ class Zippio_Form_Appearance {
       'backgroundColor' => self::sanitize_color($input['backgroundColor'] ?? $defaults['backgroundColor'], (string) $defaults['backgroundColor']),
       'textColor' => self::sanitize_color($input['textColor'] ?? $defaults['textColor'], (string) $defaults['textColor']),
       'fontFamily' => self::sanitize_font_family($input['fontFamily'] ?? $defaults['fontFamily'], (string) $defaults['fontFamily']),
-      'fontSize' => self::sanitize_size($input['fontSize'] ?? $defaults['fontSize'], (string) $defaults['fontSize'], 10, 48),
-      'borderRadius' => self::sanitize_size($input['borderRadius'] ?? $defaults['borderRadius'], (string) $defaults['borderRadius'], 0, 64),
-      'fieldGap' => self::sanitize_size($input['fieldGap'] ?? $defaults['fieldGap'], (string) $defaults['fieldGap'], 0, 80),
-      'boxShadow' => self::sanitize_box_shadow($input['boxShadow'] ?? $defaults['boxShadow'], (string) $defaults['boxShadow']),
+      'fontSize' => self::sanitize_css_value($input['fontSize'] ?? $defaults['fontSize'], (string) $defaults['fontSize']),
+      'borderRadius' => self::sanitize_css_value($input['borderRadius'] ?? $defaults['borderRadius'], (string) $defaults['borderRadius']),
+      'fieldGap' => self::sanitize_css_value($input['fieldGap'] ?? $defaults['fieldGap'], (string) $defaults['fieldGap']),
+      'boxShadow' => self::sanitize_css_value($input['boxShadow'] ?? $defaults['boxShadow'], (string) $defaults['boxShadow']),
       'frameBorderColor' => self::sanitize_color($input['frameBorderColor'] ?? $defaults['frameBorderColor'], (string) $defaults['frameBorderColor']),
       'frameBorderWidth' => self::sanitize_border_width(
         $input['frameBorderWidth'] ?? $defaults['frameBorderWidth'],
@@ -416,34 +414,29 @@ class Zippio_Form_Appearance {
       'borderLeft' => self::sanitize_bool($input['borderLeft'] ?? $defaults['borderLeft'], (bool) $defaults['borderLeft']),
       'backgroundColor' => self::sanitize_color($input['backgroundColor'] ?? $defaults['backgroundColor'], (string) $defaults['backgroundColor']),
       'placeholderColor' => self::sanitize_color($input['placeholderColor'] ?? $defaults['placeholderColor'], (string) $defaults['placeholderColor']),
+      'boxShadow' => self::sanitize_css_value($input['boxShadow'] ?? $defaults['boxShadow'], (string) ($defaults['boxShadow'] ?? 'none')),
       'hover' => self::sanitize_field_input_state($input['hover'] ?? [], $defaults['hover']),
       'active' => self::sanitize_field_input_state($input['active'] ?? [], $defaults['active']),
       'error' => self::sanitize_field_input_state($input['error'] ?? [], $defaults['error']),
-      'labelFontSize' => self::sanitize_font_size_inherit($input['labelFontSize'] ?? $defaults['labelFontSize'], (string) $defaults['labelFontSize'], 10, 48),
-      'labelLineHeight' => self::sanitize_line_height($input['labelLineHeight'] ?? $defaults['labelLineHeight'], (string) $defaults['labelLineHeight']),
+      'labelFontSize' => self::sanitize_css_value($input['labelFontSize'] ?? $defaults['labelFontSize'], (string) $defaults['labelFontSize']),
+      'labelLineHeight' => self::sanitize_css_value($input['labelLineHeight'] ?? $defaults['labelLineHeight'], (string) $defaults['labelLineHeight']),
       'labelFontWeight' => self::sanitize_font_weight($input['labelFontWeight'] ?? $defaults['labelFontWeight'], (string) $defaults['labelFontWeight']),
-      'inputFontSize' => self::sanitize_size($input['inputFontSize'] ?? $defaults['inputFontSize'], (string) $defaults['inputFontSize'], 10, 48),
-      'inputLineHeight' => self::sanitize_line_height($input['inputLineHeight'] ?? $defaults['inputLineHeight'], (string) $defaults['inputLineHeight']),
+      'inputFontSize' => self::sanitize_css_value($input['inputFontSize'] ?? $defaults['inputFontSize'], (string) $defaults['inputFontSize']),
+      'inputLineHeight' => self::sanitize_css_value($input['inputLineHeight'] ?? $defaults['inputLineHeight'], (string) $defaults['inputLineHeight']),
       'inputFontWeight' => self::sanitize_font_weight($input['inputFontWeight'] ?? $defaults['inputFontWeight'], (string) $defaults['inputFontWeight']),
-      'inputWidth' => self::sanitize_size(
+      'inputWidth' => self::sanitize_css_value(
         $input['inputWidth'] ?? $defaults['inputWidth'],
         (string) ($defaults['inputWidth'] ?? '100%'),
-        0,
-        2000
       ),
-      'inputMinWidth' => self::sanitize_size_or_auto(
+      'inputMinWidth' => self::sanitize_css_value(
         $input['inputMinWidth'] ?? $defaults['inputMinWidth'],
         (string) ($defaults['inputMinWidth'] ?? 'auto'),
-        0,
-        2000
       ),
-      'inputHeight' => self::sanitize_size_or_auto(
+      'inputHeight' => self::sanitize_css_value(
         $input['inputHeight'] ?? $defaults['inputHeight'],
         (string) ($defaults['inputHeight'] ?? 'auto'),
-        24,
-        2000
       ),
-      'inputMinHeight' => self::sanitize_size($input['inputMinHeight'] ?? $defaults['inputMinHeight'], (string) $defaults['inputMinHeight'], 24, 120),
+      'inputMinHeight' => self::sanitize_css_value($input['inputMinHeight'] ?? $defaults['inputMinHeight'], (string) $defaults['inputMinHeight']),
       'inputPadding' => self::sanitize_box_spacing(
         $input['inputPadding'] ?? null,
         self::normalize_box_spacing_defaults($defaults['inputPadding'] ?? null, null, false),
@@ -485,11 +478,9 @@ class Zippio_Form_Appearance {
       'normal' => self::sanitize_button_state($input['normal'] ?? [], $defaults['normal']),
       'hover' => self::sanitize_button_state($input['hover'] ?? [], $defaults['hover']),
       'active' => self::sanitize_button_state($input['active'] ?? [], $defaults['active']),
-      'borderRadius' => self::sanitize_size(
+      'borderRadius' => self::sanitize_css_value(
         $input['borderRadius'] ?? $border_radius_default,
         $border_radius_default,
-        0,
-        64
       ),
       'borderWidth' => self::sanitize_border_width(
         $input['borderWidth'] ?? $defaults['borderWidth'],
@@ -500,28 +491,22 @@ class Zippio_Form_Appearance {
       'borderBottom' => self::sanitize_bool($input['borderBottom'] ?? $defaults['borderBottom'], (bool) $defaults['borderBottom']),
       'borderLeft' => self::sanitize_bool($input['borderLeft'] ?? $defaults['borderLeft'], (bool) $defaults['borderLeft']),
       'textTransform' => self::sanitize_enum($input['textTransform'] ?? $defaults['textTransform'], self::TEXT_TRANSFORMS, (string) $defaults['textTransform']),
-      'fontSize' => self::sanitize_font_size_inherit($input['fontSize'] ?? $defaults['fontSize'], (string) $defaults['fontSize'], 10, 48),
-      'lineHeight' => self::sanitize_line_height($input['lineHeight'] ?? $defaults['lineHeight'], (string) $defaults['lineHeight']),
+      'fontSize' => self::sanitize_css_value($input['fontSize'] ?? $defaults['fontSize'], (string) $defaults['fontSize']),
+      'lineHeight' => self::sanitize_css_value($input['lineHeight'] ?? $defaults['lineHeight'], (string) $defaults['lineHeight']),
       'fontWeight' => self::sanitize_font_weight($input['fontWeight'] ?? $defaults['fontWeight'], (string) $defaults['fontWeight']),
-      'width' => self::sanitize_size(
+      'width' => self::sanitize_css_value(
         $input['width'] ?? $defaults['width'],
         (string) ($defaults['width'] ?? '100%'),
-        0,
-        2000
       ),
-      'minWidth' => self::sanitize_size_or_auto(
+      'minWidth' => self::sanitize_css_value(
         $input['minWidth'] ?? $defaults['minWidth'],
         (string) ($defaults['minWidth'] ?? 'auto'),
-        0,
-        2000
       ),
-      'height' => self::sanitize_size_or_auto(
+      'height' => self::sanitize_css_value(
         $input['height'] ?? $defaults['height'],
         (string) ($defaults['height'] ?? 'auto'),
-        24,
-        2000
       ),
-      'minHeight' => self::sanitize_size($input['minHeight'] ?? $defaults['minHeight'], (string) $defaults['minHeight'], 24, 120),
+      'minHeight' => self::sanitize_css_value($input['minHeight'] ?? $defaults['minHeight'], (string) $defaults['minHeight']),
       'padding' => self::sanitize_box_spacing(
         $input['padding'] ?? null,
         self::normalize_box_spacing_defaults($defaults['padding'] ?? null, null, false),
@@ -537,8 +522,8 @@ class Zippio_Form_Appearance {
    */
   private static function sanitize_messages(array $input, array $defaults): array {
     return [
-      'fontSize' => self::sanitize_font_size_inherit($input['fontSize'] ?? $defaults['fontSize'], (string) $defaults['fontSize'], 10, 48),
-      'lineHeight' => self::sanitize_line_height($input['lineHeight'] ?? $defaults['lineHeight'], (string) $defaults['lineHeight']),
+      'fontSize' => self::sanitize_css_value($input['fontSize'] ?? $defaults['fontSize'], (string) $defaults['fontSize']),
+      'lineHeight' => self::sanitize_css_value($input['lineHeight'] ?? $defaults['lineHeight'], (string) $defaults['lineHeight']),
       'fontWeight' => self::sanitize_font_weight($input['fontWeight'] ?? $defaults['fontWeight'], (string) $defaults['fontWeight']),
       'success' => self::sanitize_message_style($input['success'] ?? [], $defaults['success']),
       'error' => self::sanitize_message_style($input['error'] ?? [], $defaults['error']),
@@ -567,6 +552,10 @@ class Zippio_Form_Appearance {
     return [
       'borderColor' => self::sanitize_color($input['borderColor'] ?? $defaults['borderColor'], (string) $defaults['borderColor']),
       'textColor' => self::sanitize_color($input['textColor'] ?? $defaults['textColor'], (string) $defaults['textColor']),
+      'boxShadow' => self::sanitize_css_value(
+        $input['boxShadow'] ?? $defaults['boxShadow'],
+        (string) ($defaults['boxShadow'] ?? 'none'),
+      ),
     ];
   }
 
@@ -607,7 +596,30 @@ class Zippio_Form_Appearance {
    * @param int $max Maximum in px; percentages are always limited to 0–100%.
    */
   public static function sanitize_border_width(mixed $value, string $fallback): string {
-    return self::sanitize_size($value, $fallback, 0, self::MAX_BORDER_WIDTH_PX);
+    return self::sanitize_css_value($value, $fallback);
+  }
+
+  /**
+   * Free-form CSS value for appearance text inputs (font-size, width, box-shadow, etc.).
+   */
+  public static function sanitize_css_value(mixed $value, string $fallback, int $max_length = 512): string {
+    $value = trim((string) $value);
+
+    if ($value === '') {
+      return $fallback;
+    }
+
+    if (preg_match('/[;<>{}]/', $value) === 1) {
+      return $fallback;
+    }
+
+    $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $value) ?? '';
+
+    if (strlen($value) > $max_length) {
+      $value = substr($value, 0, $max_length);
+    }
+
+    return $value !== '' ? $value : $fallback;
   }
 
   public static function sanitize_size(mixed $value, string $fallback, int $min = 0, int $max = 999): string {
@@ -635,17 +647,7 @@ class Zippio_Form_Appearance {
   }
 
   public static function sanitize_spacing(mixed $value, string $fallback): string {
-    $value = trim((string) $value);
-
-    if ($value === '') {
-      return $fallback;
-    }
-
-    if (preg_match('/^(?:(?:\d+(?:\.\d+)?(?:px|rem|em|%)|0))(?:\s+(?:\d+(?:\.\d+)?(?:px|rem|em|%)|0)){0,3}$/', $value) === 1) {
-      return $value;
-    }
-
-    return self::sanitize_size($value, $fallback);
+    return self::sanitize_css_value($value, $fallback);
   }
 
   public static function sanitize_custom_css(string $value): string {
@@ -711,73 +713,19 @@ class Zippio_Form_Appearance {
   }
 
   public static function sanitize_max_width(mixed $value, string $fallback): string {
-    if (self::is_inherit_keyword($value)) {
-      return 'inherit';
-    }
-
-    return self::sanitize_size($value, $fallback, 200, 2000);
+    return self::sanitize_css_value($value, $fallback);
   }
 
   public static function sanitize_size_or_auto(mixed $value, string $fallback, int $min = 0, int $max = 999): string {
-    if (strtolower(trim((string) $value)) === 'auto') {
-      return 'auto';
-    }
-
-    return self::sanitize_size($value, $fallback, $min, $max);
+    return self::sanitize_css_value($value, $fallback);
   }
 
   public static function sanitize_font_size_inherit(mixed $value, string $fallback, int $min, int $max): string {
-    if (self::is_inherit_keyword($value)) {
-      return 'inherit';
-    }
-
-    return self::sanitize_size($value, $fallback, $min, $max);
+    return self::sanitize_css_value($value, $fallback);
   }
 
   public static function sanitize_line_height(mixed $value, string $fallback): string {
-    $value = trim((string) $value);
-
-    if ($value === '') {
-      return $fallback;
-    }
-
-    if (self::is_inherit_keyword($value)) {
-      return 'inherit';
-    }
-
-    if (preg_match('/^\d+(\.\d+)?$/', $value) === 1) {
-      $number = (float) $value;
-
-      return $number >= 0.5 && $number <= 5 ? $value : $fallback;
-    }
-
-    return self::sanitize_size($value, $fallback, 8, 96);
-  }
-
-  private static function is_inherit_keyword(mixed $value): bool {
-    return strtolower(trim((string) $value)) === 'inherit';
-  }
-
-  private static function sanitize_box_shadow(mixed $value, string $fallback): string {
-    $value = trim((string) $value);
-
-    if ($value === 'none') {
-      return 'none';
-    }
-
-    if (preg_match('/^0(?:px)?\s+0(?:px)?\s+0(?:px)?\s+0(?:px)?\s+rgba?\([^)]+\)$/i', $value) === 1) {
-      return $value;
-    }
-
-    if (preg_match('/^0px\s+0px\s+\d+(?:px)?\s+0px\s+rgba?\([^)]+\)$/i', $value) === 1) {
-      return $value;
-    }
-
-    if (preg_match('/^0\s+\d+px\s+\d+px\s+rgba?\([^)]+\)$/i', $value) === 1) {
-      return $value;
-    }
-
-    return $fallback;
+    return self::sanitize_css_value($value, $fallback);
   }
 
   /**

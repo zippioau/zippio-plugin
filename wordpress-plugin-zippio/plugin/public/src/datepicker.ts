@@ -162,8 +162,36 @@ function filterTimeOptionsForPairedDate(
   });
 }
 
+type DatepickerInput = HTMLInputElement & { _flatpickr?: { destroy(): void } };
+
+export const FLATPICKR_CALENDAR_APPEARANCE_VARS = [
+  '--zippio-calendar-background',
+  '--zippio-calendar-day-selected-color',
+  '--zippio-calendar-day-today-color',
+  '--zippio-calendar-day-hover-color',
+] as const;
+
+/** Copy appearance tokens from the form container onto the body-mounted calendar. */
+export function syncFlatpickrCalendarAppearance(input: HTMLElement, calendar: HTMLElement): void {
+  const container = input.closest('.zippio-container');
+  if (!container) {
+    return;
+  }
+
+  const containerStyle = getComputedStyle(container);
+  for (const varName of FLATPICKR_CALENDAR_APPEARANCE_VARS) {
+    const value = containerStyle.getPropertyValue(varName).trim();
+    if (value !== '') {
+      calendar.style.setProperty(varName, value);
+    }
+  }
+}
+
 export function initDatepickers(root: ParentNode, intervals: BlockingInterval[] = []): void {
-  root.querySelectorAll<HTMLInputElement>('.js-zippio-datepicker').forEach((input) => {
+  root.querySelectorAll<DatepickerInput>('.js-zippio-datepicker').forEach((input) => {
+    if (input._flatpickr) {
+      input._flatpickr.destroy();
+    }
     const form = resolveZippioFormRoot(input);
     const now = getZippioFormBookingNow(input);
     if (!now) {
@@ -177,10 +205,7 @@ export function initDatepickers(root: ParentNode, intervals: BlockingInterval[] 
     const siteToday = siteTodayDate(now);
     const dateFieldVariable = getDateFieldVariable(input);
 
-    const appendTo = input.closest('.zippio-container') ?? undefined;
-
     const config = {
-      appendTo,
       minDate: siteToday,
       dateFormat: 'd/m/Y',
       enable: [
@@ -199,6 +224,12 @@ export function initDatepickers(root: ParentNode, intervals: BlockingInterval[] 
         if (selectedDates.length > 0) {
           filterTimeOptionsForPairedDate(input, selectedDates[0], now, intervals);
         }
+      },
+      onReady: function (_selectedDates, _dateStr, instance) {
+        syncFlatpickrCalendarAppearance(input, instance.calendarContainer);
+      },
+      onOpen: function (_selectedDates, _dateStr, instance) {
+        syncFlatpickrCalendarAppearance(input, instance.calendarContainer);
       },
     };
 
