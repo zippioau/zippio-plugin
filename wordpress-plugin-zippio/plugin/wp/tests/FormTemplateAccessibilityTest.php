@@ -138,6 +138,21 @@ final class FormTemplateAccessibilityTest extends TestCase {
     $this->assertStringContainsString('<div class="zippio-content">', $html);
   }
 
+  public function test_public_container_is_not_hidden_inline(): void {
+    $form = (object) ['id' => 1];
+    $appearance = ['preset' => 'default'];
+    $fields = [
+      ['type' => 'text', 'label' => 'Name', 'variable' => 'name'],
+    ];
+
+    $html = $this->renderForm($form, $appearance, $fields);
+
+    $this->assertDoesNotMatchRegularExpression(
+      '/class="zippio-container[^"]*"[^>]*style="[^"]*display:\s*none/i',
+      $html,
+    );
+  }
+
   public function test_date_field_includes_validation_data_attributes(): void {
     $form = (object) ['id' => 2];
     $appearance = ['preset' => 'default'];

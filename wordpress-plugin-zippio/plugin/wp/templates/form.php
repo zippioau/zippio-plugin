@@ -3,7 +3,7 @@
 defined('ABSPATH') || exit;
 
 ?>
-<div <?php echo Zippio_Form_Appearance_Renderer::render_container_attributes($appearance, (int) $form->id, 'display:none;'); ?>>
+<div <?php echo Zippio_Form_Appearance_Renderer::render_container_attributes($appearance, (int) $form->id); ?>>
   <?php
     $booking_now = wp_date('Y-m-d\TH:i:s', null, wp_timezone());
     $diary_list_attrs = '';
