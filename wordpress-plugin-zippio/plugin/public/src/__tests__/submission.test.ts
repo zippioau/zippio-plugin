@@ -49,6 +49,7 @@ describe('submitForm', () => {
   });
 
   it('shows the spinner before the network request resolves', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
     const form = buildForm();
     const btn = form.querySelector('.zippio-submit') as HTMLButtonElement;
     let spinnerVisibleDuringFetch = false;
@@ -67,5 +68,6 @@ describe('submitForm', () => {
 
     expect(spinnerVisibleDuringFetch).toBe(true);
     expect(btn.textContent).toBe('Book now');
+    expect(form.querySelector('.zippio-message--success')?.textContent).toBe('Done');
   });
 });

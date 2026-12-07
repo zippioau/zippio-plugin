@@ -218,7 +218,11 @@ class Zippio_Form_Handler {
       zippio_emit_ajax_success_response(['message' => 'Form submitted successfully!']);
 
       if (apply_filters('zippio_process_submission_jobs_after_response', true)) {
-        zippio_process_submission_jobs($queued_job_ids);
+        if (zippio_ajax_client_connection_was_released()) {
+          zippio_process_submission_jobs($queued_job_ids);
+        } else {
+          zippio_schedule_submission_jobs_for_async_processing($queued_job_ids);
+        }
       }
 
       zippio_finish_ajax_request();

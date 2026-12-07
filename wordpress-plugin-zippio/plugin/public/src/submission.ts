@@ -27,6 +27,7 @@ export function setSubmitButtonLoading(btn: HTMLButtonElement, loading: boolean)
 }
 
 function showFormMessage(form: Element, message: string, type: 'success' | 'error'): void {
+  form.querySelectorAll('.zippio-message').forEach(el => el.remove());
   const messageEl = document.createElement('div');
   messageEl.className = `zippio-message zippio-message--${type}`;
   messageEl.textContent = message;
@@ -142,8 +143,8 @@ export async function submitForm(
   }
 
   const messageEl = form.querySelector('.zippio-message');
-  if (messageEl) {
-    messageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (messageEl && typeof messageEl.scrollIntoView === 'function') {
+    messageEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
   }
 
   setSubmitButtonLoading(btn, false);

@@ -335,7 +335,15 @@ function wp_send_json_success(mixed $data = null, int $status_code = null): void
 }
 
 function zippio_test_reset_json_responses(): void {
-  unset($GLOBALS['zippio_test_last_json_response']);
+  unset(
+    $GLOBALS['zippio_test_last_json_response'],
+    $GLOBALS['zippio_test_ajax_client_released'],
+    $GLOBALS['zippio_ajax_client_connection_released'],
+  );
+}
+
+function zippio_test_set_ajax_client_connection_released(bool $released): void {
+  $GLOBALS['zippio_test_ajax_client_released'] = $released;
 }
 
 /**

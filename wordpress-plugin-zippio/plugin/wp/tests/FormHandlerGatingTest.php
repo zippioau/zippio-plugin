@@ -285,6 +285,7 @@ final class FormHandlerGatingTest extends TestCase {
       0,
     );
     $this->seed_form();
+    zippio_test_set_ajax_client_connection_released(true);
 
     $this->submit_form();
 
@@ -292,6 +293,31 @@ final class FormHandlerGatingTest extends TestCase {
     $this->assertCount(1, $jobs);
     $this->assertSame(Zippio_Submission_Job_Repository::STATUS_SENT, $jobs[0]['status']);
     $this->assertCount(1, zippio_test_get_wp_mail_calls());
+  }
+
+  public function test_handle_form_submission_schedules_cron_when_client_stays_connected(): void {
+    add_filter(
+      'zippio_process_submission_jobs_after_response',
+      static fn (): bool => true,
+      20,
+      0,
+    );
+    $this->seed_form();
+
+    $this->submit_form();
+
+    $jobs = zippio_test_get_submission_jobs();
+    $this->assertCount(1, $jobs);
+    $this->assertSame(Zippio_Submission_Job_Repository::STATUS_PENDING, $jobs[0]['status']);
+    $this->assertSame([], zippio_test_get_wp_mail_calls());
+
+    $events = zippio_test_get_scheduled_events();
+    $cron_events = array_values(array_filter(
+      $events,
+      static fn (array $event): bool => $event['hook'] === \Zippio_Submission_Queue::CRON_HOOK,
+    ));
+    $this->assertCount(1, $cron_events);
+    $this->assertSame([(string) $jobs[0]['job_id']], $cron_events[0]['args']);
   }
 
   public function test_handle_form_submission_returns_success_when_dispatch_fails(): void {

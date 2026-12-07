@@ -2125,6 +2125,34 @@ function zippio_submission_loopback_request(string $url): array {
 }
 
 /**
+ * Whether the AJAX success response was followed by detaching the visitor connection.
+ */
+function zippio_ajax_client_connection_was_released(): bool {
+  if (!empty($GLOBALS['zippio_test_ajax_client_released'])) {
+    return true;
+  }
+
+  return !empty($GLOBALS['zippio_ajax_client_connection_released']);
+}
+
+/**
+ * Close the visitor HTTP connection while PHP keeps running (post-success job work).
+ */
+function zippio_release_ajax_client_connection(): bool {
+  if (function_exists('fastcgi_finish_request')) {
+    return fastcgi_finish_request();
+  }
+
+  if (function_exists('litespeed_finish_request')) {
+    litespeed_finish_request();
+
+    return true;
+  }
+
+  return false;
+}
+
+/**
  * Emit a JSON success response and flush it to the client when possible.
  *
  * @param mixed $data
@@ -2142,6 +2170,7 @@ function zippio_emit_ajax_success_response(mixed $data = null, ?int $status_code
     'data' => $data,
     'status_code' => $status_code,
   ];
+  $GLOBALS['zippio_ajax_client_connection_released'] = false;
 
   if (!empty($GLOBALS['zippio_test_skip_ajax_emit'])) {
     return;
@@ -2159,6 +2188,7 @@ function zippio_emit_ajax_success_response(mixed $data = null, ?int $status_code
     header('Content-Type: application/json; charset='.get_option('blog_charset'));
     header('Content-Length: '.strlen($body));
     header('Connection: close');
+    header('X-Accel-Buffering: no');
   }
 
   echo $body;
@@ -2173,6 +2203,24 @@ function zippio_emit_ajax_success_response(mixed $data = null, ?int $status_code
 
   @flush();
   @ignore_user_abort(true);
+  $GLOBALS['zippio_ajax_client_connection_released'] = zippio_release_ajax_client_connection();
+}
+
+/**
+ * Schedule WP-Cron runs without spawn_cron() so buffered hosts return JSON promptly.
+ *
+ * @param list<string> $job_ids
+ */
+function zippio_schedule_submission_jobs_for_async_processing(array $job_ids): void {
+  foreach ($job_ids as $job_id) {
+    if (!is_string($job_id) || $job_id === '') {
+      continue;
+    }
+
+    if (wp_next_scheduled(Zippio_Submission_Queue::CRON_HOOK, [$job_id]) === false) {
+      wp_schedule_single_event(time(), Zippio_Submission_Queue::CRON_HOOK, [$job_id]);
+    }
+  }
 }
 
 /**

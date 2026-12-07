@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (!validateForm(form)) {
         const fieldEl = form.querySelector('.zippio-field--error');
-        if (fieldEl) {
+        if (fieldEl && typeof fieldEl.scrollIntoView === 'function') {
           fieldEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
