@@ -1,4 +1,11 @@
-export function createPreviewMarkup(): string {
+import { createFormPreviewMarkup } from './form-preview-markup';
+import type { SavedFieldData } from '../form-builder/types';
+
+export function createPreviewMarkup(fields?: SavedFieldData[] | null): string {
+  if (fields && fields.length > 0) {
+    return createFormPreviewMarkup(fields);
+  }
+
   return `
     <div class="zippio-container zippio-theme-minimal" data-form-id="preview">
       <div class="zippio-form">

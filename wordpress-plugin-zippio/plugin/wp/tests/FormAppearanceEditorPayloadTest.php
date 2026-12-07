@@ -114,6 +114,13 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
 
   public function test_get_form_appearance_editor_payload_includes_defaults_and_appearance(): void {
     $form = (object) [
+      'fields' => wp_json_encode([
+        [
+          'type' => 'text',
+          'label' => 'Name',
+          'variable' => 'name',
+        ],
+      ]),
       'appearance' => wp_json_encode([
         'theme' => 'minimal',
         'general' => [
@@ -134,6 +141,8 @@ final class FormAppearanceEditorPayloadTest extends TestCase {
     $this->assertIsArray($payload['themePalette']);
     $this->assertArrayHasKey('themeFontFamily', $payload);
     $this->assertIsString($payload['themeFontFamily']);
+    $this->assertArrayHasKey('formFields', $payload);
+    $this->assertSame('Name', $payload['formFields'][0]['label']);
   }
 
   public function test_zippio_get_theme_color_palette_reads_fixture_and_omits_default_origin(): void {

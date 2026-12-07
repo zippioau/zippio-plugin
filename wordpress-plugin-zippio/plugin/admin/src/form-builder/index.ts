@@ -3,6 +3,7 @@ import { createElementFromHTML, qs } from '../dom';
 import { FIELD_TYPE_LABELS } from '../field-types';
 import { initWordPressEditor } from './editor';
 import { buildFieldHtml } from './render-field';
+import { notifyPreviewFormFieldsChanged } from '../appearance/preview-fields';
 import { updateFieldNumbers, updateFormFields } from './serialize-fields';
 import type { SavedFieldData } from './types';
 import './types';
@@ -32,6 +33,7 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
   const syncFields = (): void => {
     updateFormFields(fieldsHiddenInput);
     callbacks.onFieldsChange?.();
+    notifyPreviewFormFieldsChanged();
   };
 
   if (sortableFields) {

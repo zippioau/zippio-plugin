@@ -839,7 +839,7 @@ function zippio_maybe_sync_wizard_form_appearance_defaults(string $appearance_js
 function zippio_get_form_appearance_editor_payload(?object $form = null): array {
   $global_defaults = zippio_get_global_form_appearance_defaults();
 
-  return [
+  $payload = [
     'defaults' => Zippio_Form_Appearance::get_defaults(),
     'globalDefaults' => $global_defaults,
     'appearance' => $form === null ? $global_defaults : zippio_get_form_appearance_settings($form),
@@ -847,6 +847,13 @@ function zippio_get_form_appearance_editor_payload(?object $form = null): array 
     'themePalette' => zippio_get_theme_color_palette(),
     'themeFontFamily' => zippio_get_theme_font_family(),
   ];
+
+  if ($form !== null) {
+    $fields = json_decode($form->fields ?? '[]', true);
+    $payload['formFields'] = is_array($fields) ? $fields : [];
+  }
+
+  return $payload;
 }
 
 function zippio_get_form_editor_data(?object $form = null): array {

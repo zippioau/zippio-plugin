@@ -114,17 +114,17 @@ final class FormAppearanceRendererTest extends TestCase {
 
     $this->assertStringContainsString('/* Theme: minimal (zippio-theme-minimal) */', $css);
     $this->assertStringContainsString('.zippio-container[data-form-id="42"] {', $css);
-    $this->assertStringContainsString('  --zippio-container-max-width: inherit;', $css);
-    $this->assertStringContainsString('  --zippio-container-margin: 0 auto 0 auto;', $css);
-    $this->assertStringContainsString('  --zippio-input-width: 100%;', $css);
-    $this->assertStringContainsString('  --zippio-input-min-width: auto;', $css);
-    $this->assertStringContainsString('  --zippio-input-height: auto;', $css);
-    $this->assertStringContainsString('  --zippio-button-width: 100%;', $css);
-    $this->assertStringContainsString('  --zippio-button-min-width: auto;', $css);
-    $this->assertStringContainsString('  --zippio-button-height: auto;', $css);
-    $this->assertStringContainsString('  --zippio-fields-button-gap: 32px;', $css);
-    $this->assertStringContainsString('  --zippio-button-message-gap: 32px;', $css);
-    $this->assertStringContainsString('  --zippio-message-error-border: #F44336;', $css);
+    $this->assertStringContainsString('  --zippio-container-max-width: inherit !important;', $css);
+    $this->assertStringContainsString('  --zippio-container-margin: 0 auto 0 auto !important;', $css);
+    $this->assertStringContainsString('  --zippio-input-width: 100% !important;', $css);
+    $this->assertStringContainsString('  --zippio-input-min-width: auto !important;', $css);
+    $this->assertStringContainsString('  --zippio-input-height: auto !important;', $css);
+    $this->assertStringContainsString('  --zippio-button-width: 100% !important;', $css);
+    $this->assertStringContainsString('  --zippio-button-min-width: auto !important;', $css);
+    $this->assertStringContainsString('  --zippio-button-height: auto !important;', $css);
+    $this->assertStringContainsString('  --zippio-fields-button-gap: 32px !important;', $css);
+    $this->assertStringContainsString('  --zippio-button-message-gap: 32px !important;', $css);
+    $this->assertStringContainsString('  --zippio-message-error-border: #F44336 !important;', $css);
   }
 
   public function test_settings_to_css_vars_uses_general_margin(): void {
@@ -240,7 +240,7 @@ final class FormAppearanceRendererTest extends TestCase {
     );
 
     $this->assertSame(
-      '.zippio-container[data-form-id="15"] .zippio-submit { background-color: #123456; }',
+      '.zippio-container[data-form-id="15"] .zippio-submit { background-color: #123456 !important; }',
       trim($scoped)
     );
   }
@@ -252,7 +252,7 @@ final class FormAppearanceRendererTest extends TestCase {
     );
 
     $this->assertSame(
-      '.zippio-container[data-form-id="15"] { color: red; }',
+      '.zippio-container[data-form-id="15"] { color: red !important; }',
       trim($scoped)
     );
   }
@@ -264,8 +264,8 @@ final class FormAppearanceRendererTest extends TestCase {
     );
 
     $this->assertSame(
-      "@media (max-width: 600px) {\n.zippio-container[data-form-id=\"15\"] .zippio-submit { width: 100%; }\n}\n"
-        .'.zippio-container[data-form-id="15"] .zippio-input { color: red; }',
+      "@media (max-width: 600px) {\n.zippio-container[data-form-id=\"15\"] .zippio-submit { width: 100% !important; }\n}\n"
+        .'.zippio-container[data-form-id="15"] .zippio-input { color: red !important; }',
       $scoped
     );
   }
@@ -278,7 +278,7 @@ final class FormAppearanceRendererTest extends TestCase {
 
     $this->assertSame(
       "@keyframes pulse { from { opacity: 0; } to { opacity: 1; } }\n"
-        .'.zippio-container[data-form-id="15"] .zippio-submit { animation: pulse 1s; }',
+        .'.zippio-container[data-form-id="15"] .zippio-submit { animation: pulse 1s !important; }',
       $scoped
     );
   }
@@ -297,7 +297,7 @@ final class FormAppearanceRendererTest extends TestCase {
     $css = implode("\n", $inline_styles['zippio-form-appearance-21']);
     $this->assertStringContainsString('.zippio-container[data-form-id="21"] {', $css);
     $this->assertStringContainsString('/* Additional CSS */', $css);
-    $this->assertStringContainsString('.zippio-container[data-form-id="21"] .zippio-submit { color: red; }', $css);
+    $this->assertStringContainsString('.zippio-container[data-form-id="21"] .zippio-submit { color: red !important; }', $css);
   }
 
   public function test_shortcode_output_uses_form_specific_appearance(): void {
@@ -330,6 +330,6 @@ final class FormAppearanceRendererTest extends TestCase {
     $this->assertArrayHasKey('zippio-form-appearance-30', $inline_styles);
     $enqueued_css = implode("\n", $inline_styles['zippio-form-appearance-30']);
     $this->assertStringContainsString('.zippio-container[data-form-id="30"]', $enqueued_css);
-    $this->assertStringContainsString('--zippio-container-max-width: 620px;', $enqueued_css);
+    $this->assertStringContainsString('--zippio-container-max-width: 620px !important;', $enqueued_css);
   }
 }

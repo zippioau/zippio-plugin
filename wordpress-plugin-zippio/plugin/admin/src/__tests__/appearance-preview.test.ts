@@ -4,7 +4,9 @@ import { applyAppearanceGeneratedCss, applyAppearanceStyles } from '../appearanc
 import { applyBrandToPreset } from '../appearance/brand';
 import { FORM_APPEARANCE_DEFAULTS } from '../appearance/defaults';
 import { getPresetSettings } from '../appearance/presets';
+import { createFormPreviewMarkup } from '../appearance/form-preview-markup';
 import { createPreviewMarkup } from '../appearance/preview-markup';
+import { resolvePreviewFormFields } from '../appearance/preview-fields';
 import {
   PREVIEW_FORM_SELECTOR,
   generateCss,
@@ -243,6 +245,59 @@ describe('applyAppearanceGeneratedCss', () => {
   });
 });
 
+describe('createFormPreviewMarkup', () => {
+  it('renders saved form fields without name attributes', () => {
+    const markup = createFormPreviewMarkup([
+      {
+        type: 'text',
+        label: 'Full name',
+        variable: 'full_name',
+        placeholder: 'Jane Doe',
+        is_required: true,
+      },
+      {
+        type: 'email',
+        label: 'Email',
+        variable: 'email',
+        placeholder: 'jane@example.com',
+      },
+    ]);
+
+    expect(markup).toContain('Full name');
+    expect(markup).toContain('placeholder="Jane Doe"');
+    expect(markup).toContain('zippio-field--required');
+    expect(markup).not.toContain('name=');
+  });
+});
+
+describe('resolvePreviewFormFields', () => {
+  it('prefers the live fields hidden input over localized form data', () => {
+    (globalThis as typeof globalThis & { zippioFormData?: unknown }).zippioFormData = {
+      fields: [{ type: 'text', label: 'Saved', variable: 'saved' }],
+    };
+
+    document.body.innerHTML = `
+      <form>
+        <input type="hidden" name="fields" value='[{"type":"text","label":"Live","variable":"live"}]' />
+        <div id="zippio-appearance-panel"></div>
+      </form>
+    `;
+
+    expect(resolvePreviewFormFields()?.[0]?.label).toBe('Live');
+  });
+
+  it('falls back to appearance payload fields when no form builder is on the page', () => {
+    delete (globalThis as typeof globalThis & { zippioFormData?: unknown }).zippioFormData;
+    (globalThis as typeof globalThis & { zippioAppearance?: unknown }).zippioAppearance = {
+      formFields: [{ type: 'text', label: 'Wizard', variable: 'wizard' }],
+    };
+
+    document.body.innerHTML = '<div id="zippio-appearance-panel"></div>';
+
+    expect(resolvePreviewFormFields()?.[0]?.label).toBe('Wizard');
+  });
+});
+
 describe('createPreviewMarkup', () => {
   it('includes sample fields, submit button, and message placeholders', () => {
     const markup = createPreviewMarkup();
@@ -330,5 +385,18 @@ describe('initAppearanceTab live preview', () => {
     previewInput.dispatchEvent(event);
 
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('renders real form fields when form data is available', () => {
+    (globalThis as typeof globalThis & { zippioFormData?: unknown }).zippioFormData = {
+      fields: [{ type: 'text', label: 'Company', variable: 'company', placeholder: 'Acme' }],
+    };
+
+    document.body.innerHTML = createAppearancePanelWithPreviewMarkup();
+    initAppearanceTab();
+
+    const previewRoot = document.querySelector('#zippio-appearance-preview')!;
+    expect(previewRoot.textContent).toContain('Company');
+    expect(previewRoot.textContent).not.toContain('Full name');
   });
 });

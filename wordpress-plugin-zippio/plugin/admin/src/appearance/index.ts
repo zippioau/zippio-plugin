@@ -13,6 +13,10 @@ import { bindLookBrandControls, syncLookBrandControls } from './look-brand-contr
 import { FORM_APPEARANCE_DEFAULTS } from './defaults';
 import { resetAppearanceToDefault } from './presets';
 import { createPreviewMarkup } from './preview-markup';
+import {
+  PREVIEW_FORM_FIELDS_CHANGED_EVENT,
+  resolvePreviewFormFields,
+} from './preview-fields';
 import { applyAppearanceCustomCss } from './scope-custom-css';
 import { generateCss } from './preview-styles';
 import type { FormAppearanceSettings } from './types';
@@ -157,6 +161,7 @@ function debounce<T extends (...args: never[]) => void>(
 function initAppearancePreview(
   panel: HTMLElement,
   getSettings: () => FormAppearanceSettings,
+  root: ParentNode,
 ): () => void {
   const previewRoot = qs('#zippio-appearance-preview', panel);
   const generatedCssField = qs<HTMLTextAreaElement>('.js-appearance-generated-css', panel);
@@ -165,14 +170,18 @@ function initAppearancePreview(
     return () => {};
   }
 
-  previewRoot.innerHTML = createPreviewMarkup();
+  const renderPreviewStructure = (): HTMLElement | null => {
+    previewRoot.innerHTML = createPreviewMarkup(resolvePreviewFormFields(root));
+    return qs<HTMLElement>('.zippio-container', previewRoot);
+  };
+
   previewRoot.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
       event.preventDefault();
     }
   });
 
-  const previewContainer = qs<HTMLElement>('.zippio-container', previewRoot);
+  let previewContainer = renderPreviewStructure();
   if (!previewContainer) {
     return () => {};
   }
@@ -183,6 +192,13 @@ function initAppearancePreview(
       : '';
 
   const refreshPreview = (): void => {
+    if (!previewContainer || !previewRoot.contains(previewContainer)) {
+      previewContainer = renderPreviewStructure();
+      if (!previewContainer) {
+        return;
+      }
+    }
+
     const currentSettings = getSettings();
     applyAppearanceStyles(previewContainer, currentSettings);
     applyAppearanceGeneratedCss(previewRoot, currentSettings, themeFontFamily);
@@ -193,9 +209,18 @@ function initAppearancePreview(
     }
   };
 
+  const refreshPreviewStyles = debounce(refreshPreview, PREVIEW_REFRESH_DEBOUNCE_MS);
+
+  const refreshPreviewStructure = (): void => {
+    previewContainer = renderPreviewStructure();
+    refreshPreview();
+  };
+
   refreshPreview();
 
-  return debounce(refreshPreview, PREVIEW_REFRESH_DEBOUNCE_MS);
+  document.addEventListener(PREVIEW_FORM_FIELDS_CHANGED_EVENT, refreshPreviewStructure);
+
+  return refreshPreviewStyles;
 }
 
 export function initAppearanceTab(root: ParentNode = document): void {
@@ -212,7 +237,7 @@ export function initAppearanceTab(root: ParentNode = document): void {
   let settings = resolveInitialSettings(hiddenInput);
   const resetButton = qs<HTMLButtonElement>('.js-appearance-reset', panel);
 
-  const schedulePreviewRefresh = initAppearancePreview(panel, () => settings);
+  const schedulePreviewRefresh = initAppearancePreview(panel, () => settings, root);
 
   const refreshLookBrandChrome = (): void => {
     writeAppearanceControls(panel, settings);
@@ -281,6 +306,7 @@ declare global {
         themePalette?: Array<{ color: string; name: string; slug: string }>;
         themeFontFamily?: string;
         context?: 'settings' | 'form';
+        formFields?: import('../form-builder/types').SavedFieldData[];
       }
     | undefined;
 }

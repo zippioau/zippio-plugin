@@ -165,7 +165,7 @@ class Zippio_Form_Appearance_Renderer {
 
     $declarations = '';
     foreach ($vars as $name => $value) {
-      $declarations .= '  '.$name.': '.$value.";\n";
+      $declarations .= '  '.$name.': '.$value." !important;\n";
     }
 
     return '/* Theme: '.$theme.' ('.$theme_class.') */'."\n".$selector." {\n".$declarations."}\n";
@@ -253,10 +253,36 @@ class Zippio_Form_Appearance_Renderer {
     $scope = self::get_container_selector($form_id);
 
     if (!str_contains($css, '{')) {
-      return $scope." {\n".$css."\n}\n";
+      return $scope." {\n".self::importantize_rule_body($css)."\n}\n";
     }
 
     return implode("\n", self::scope_css_rules($css, $scope));
+  }
+
+  public static function importantize_rule_body(string $body): string {
+    $body = trim($body);
+    if ($body === '') {
+      return '';
+    }
+
+    $chunks = preg_split('/\s*;\s*/', $body) ?: [];
+    $declarations = [];
+
+    foreach ($chunks as $chunk) {
+      $chunk = trim($chunk);
+      if ($chunk === '') {
+        continue;
+      }
+
+      if (preg_match('/!important\s*$/i', $chunk) === 1) {
+        $declarations[] = $chunk;
+        continue;
+      }
+
+      $declarations[] = $chunk.' !important';
+    }
+
+    return implode('; ', $declarations).';';
   }
 
   /**
@@ -300,7 +326,7 @@ class Zippio_Form_Appearance_Renderer {
         continue;
       }
 
-      $rules[] = self::scope_selector_list($prelude, $scope).' { '.$body.' }';
+      $rules[] = self::scope_selector_list($prelude, $scope).' { '.self::importantize_rule_body($body).' }';
     }
 
     return $rules;
