@@ -272,6 +272,31 @@ class FormValidatorTest extends TestCase {
     $this->assertSame($expected, $decoded[0]['no_same_day']);
   }
 
+  public function test_validate_and_sanitize_sorts_time_picker_options_ascending(): void {
+    $fields = wp_json_encode([
+      [
+        'type' => 'time',
+        'label' => 'Time',
+        'variable' => 'appointment_time',
+        'options' => [
+          ['value' => '17:00', 'note' => 'late', 'enabled_days' => [1]],
+          ['value' => '09:00', 'note' => 'early', 'enabled_days' => [2]],
+          ['value' => '12:30', 'note' => 'mid', 'enabled_days' => [3]],
+        ],
+      ],
+    ]);
+
+    $result = $this->validator->validate_and_sanitize($fields);
+
+    $this->assertTrue($result['valid']);
+    $decoded = json_decode($result['fields'], true);
+    $this->assertSame(
+      ['09:00', '12:30', '17:00'],
+      array_column($decoded[0]['options'], 'value')
+    );
+    $this->assertSame(['early', 'mid', 'late'], array_column($decoded[0]['options'], 'note'));
+  }
+
   public function test_validate_and_sanitize_stores_minimum_notice_hours_on_time_fields(): void {
     $fields = wp_json_encode([
       [

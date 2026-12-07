@@ -932,6 +932,15 @@ class Zippio_Form_Validator {
       $sanitized_options[] = $sanitized_option;
     }
 
+    if ($include_enabled_days && count($sanitized_options) > 1) {
+      usort(
+        $sanitized_options,
+        static function (array $left, array $right): int {
+          return strcmp($left['value'], $right['value']);
+        }
+      );
+    }
+
     return [
       'valid' => true,
       'options' => $sanitized_options,

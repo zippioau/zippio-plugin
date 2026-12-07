@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FIELD_TYPE_LABELS } from '../field-types';
 import { buildFieldHtml } from '../form-builder/render-field';
+import { sortTimePickerOptionsInField } from '../form-builder/sort-time-options';
 import { updateFormFields } from '../form-builder/serialize-fields';
 
 describe('updateFormFields', () => {
@@ -148,6 +149,40 @@ describe('updateFormFields', () => {
   });
 
   describe('booking rules', () => {
+    it('sorts time options in ascending order when preparing to save', () => {
+      addField(
+        'time',
+        {
+          variable: 'preferred_time',
+          label: 'Preferred Time',
+          time_format: '24',
+          options: [
+            { value: '17:00', note: 'late' },
+            { value: '09:00', note: 'early' },
+            { value: '12:30', note: 'mid' },
+          ],
+        },
+        1,
+      );
+
+      const field = document.querySelector<HTMLElement>('.js-form-field[data-field-type="time"]')!;
+      sortTimePickerOptionsInField(field);
+      updateFormFields(fieldsHiddenInput);
+
+      const fields = JSON.parse(fieldsHiddenInput.value);
+      expect(fields[0].options.map((option: { value: string }) => option.value)).toEqual([
+        '09:00',
+        '12:30',
+        '17:00',
+      ]);
+      expect(fields[0].options.map((option: { note: string }) => option.note)).toEqual(['early', 'mid', 'late']);
+
+      const domValues = Array.from(field.querySelectorAll<HTMLInputElement>('.js-option-time-clock')).map(
+        (input) => input.value,
+      );
+      expect(domValues).toEqual(['09:00', '12:30', '17:00']);
+    });
+
     it('normalizes 12-hour time options to HH:MM when serializing', () => {
       addField(
         'time',

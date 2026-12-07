@@ -173,3 +173,32 @@ function isValid24HourClock(hour: number, minute: number): boolean {
 function padHourMinute(hour: number, minute: number): string {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
+
+/** Ascending sort for canonical HH:MM values; invalid values sort after valid ones. */
+export function compareCanonicalTimeOptionValues(a: string, b: string): number {
+  const toMinutes = (value: string): number | null => {
+    const match = value.match(/^(\d{2}):(\d{2})$/);
+    if (!match) {
+      return null;
+    }
+
+    return Number.parseInt(match[1], 10) * 60 + Number.parseInt(match[2], 10);
+  };
+
+  const minutesA = toMinutes(a);
+  const minutesB = toMinutes(b);
+
+  if (minutesA !== null && minutesB !== null) {
+    return minutesA - minutesB;
+  }
+
+  if (minutesA !== null) {
+    return -1;
+  }
+
+  if (minutesB !== null) {
+    return 1;
+  }
+
+  return a.localeCompare(b);
+}

@@ -6,6 +6,7 @@ import { buildFieldHtml } from './render-field';
 import { notifyPreviewFormFieldsChanged } from '../appearance/preview-fields';
 import { initTimeOptionInputs, refreshTimeOptionInput, syncTimeFieldFormat } from './time-option-input';
 import { buildTimeOptionValueControlsHtml } from './time-option-markup';
+import { sortAllTimePickerOptions } from './sort-time-options';
 import { updateFieldNumbers, updateFormFields } from './serialize-fields';
 import type { SavedFieldData } from './types';
 import './types';
@@ -213,6 +214,7 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
   hostForm?.addEventListener(
     'submit',
     () => {
+      sortAllTimePickerOptions(root);
       syncFields();
     },
     true,
