@@ -18,6 +18,19 @@ class Zippio_Slot_List {
     }
 
     $form_id = isset($_POST['form_id']) ? absint(wp_unslash($_POST['form_id'])) : 0;
+
+    $rate_limit = Zippio_Rate_Limiter::check(
+      'slot_list',
+      $form_id,
+      Zippio_Rate_Limiter::get_client_ip(),
+    );
+    if (!$rate_limit['allowed']) {
+      wp_send_json_error(
+        ['message' => $rate_limit['message'] ?? 'Too many submissions. Please try again later.'],
+        429,
+      );
+    }
+
     if ($form_id <= 0) {
       wp_send_json_error(['message' => 'Form not found'], 404);
     }
