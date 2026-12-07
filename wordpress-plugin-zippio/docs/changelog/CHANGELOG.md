@@ -1,6 +1,11 @@
 # Changelog
 
-Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.8).
+Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.9).
+
+## 1.0.9
+
+- Form appearance: stronger shortcode styles, live preview with working date/time pickers, and extended input styling.
+- Calendar controls tied to brand color, including day background and text colors; time picker format and masked options with clearer 12-hour editing.
 
 ## 1.0.8
 
