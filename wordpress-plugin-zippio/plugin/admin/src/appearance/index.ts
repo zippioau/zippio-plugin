@@ -10,6 +10,7 @@ import {
 } from './controls';
 import { bindAppearanceColorPickers, syncAppearanceColorPickers } from './color-controls';
 import { bindLookBrandControls, syncLookBrandControls } from './look-brand-controls';
+import { mergeAppearanceSettings } from './calendar-colors';
 import { FORM_APPEARANCE_DEFAULTS } from './defaults';
 import { resetAppearanceToDefault } from './presets';
 import { createPreviewMarkup } from './preview-markup';
@@ -131,11 +132,11 @@ const PREVIEW_REFRESH_DEBOUNCE_MS = 150;
 function resolveInitialSettings(hiddenInput: HTMLInputElement): FormAppearanceSettings {
   const fromInput = parseAppearanceInput(hiddenInput);
   if (fromInput) {
-    return fromInput;
+    return mergeAppearanceSettings(fromInput);
   }
 
   if (typeof zippioAppearance !== 'undefined') {
-    return zippioAppearance.appearance;
+    return mergeAppearanceSettings(zippioAppearance.appearance);
   }
 
   return FORM_APPEARANCE_DEFAULTS;

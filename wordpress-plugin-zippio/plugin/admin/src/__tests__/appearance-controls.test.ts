@@ -406,6 +406,7 @@ describe('look and brand controls', () => {
 
     expect(next?.brandColor).toBe('#0F6E6E');
     expect(next?.buttons.normal.backgroundColor).toBe('#ABCDEF');
+    expect(next?.calendar.selectedDayColor).toBe('#0F6E6E');
   });
 
   it('writes Modern plus orange swatch into the hidden appearance input', () => {
@@ -425,6 +426,7 @@ describe('look and brand controls', () => {
     expect(parsed?.buttons.normal.backgroundColor).toBe('#E07A2F');
     expect(parsed?.buttons.hover.backgroundColor).toBe('#B86427');
     expect(parsed?.fields.borderColor).toBe('#E2E2E2');
+    expect(parsed?.calendar.selectedDayColor).toBe('#E07A2F');
   });
 
   it('keeps container chrome when switching between presets', () => {

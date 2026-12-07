@@ -119,6 +119,7 @@ class Zippio_Form_Appearance {
       'fields' => self::sanitize_fields($input['fields'] ?? [], $defaults['fields']),
       'buttons' => self::sanitize_buttons($input['buttons'] ?? [], $defaults['buttons']),
       'messages' => self::sanitize_messages($input['messages'] ?? [], $defaults['messages']),
+      'calendar' => self::sanitize_calendar($input['calendar'] ?? [], $defaults['calendar']),
       'customCss' => self::sanitize_custom_css((string) ($input['customCss'] ?? '')),
     ];
 
@@ -150,6 +151,25 @@ class Zippio_Form_Appearance {
    */
   public static function resolve_effective_settings(array $settings): array {
     return self::sanitize_settings($settings);
+  }
+
+  /**
+   * Selected-day highlight on preset themes follows brand color when set.
+   *
+   * @param array<string, mixed> $settings
+   */
+  public static function resolve_calendar_selected_day_color(array $settings): string {
+    $calendar = is_array($settings['calendar'] ?? null) ? $settings['calendar'] : [];
+    $from_calendar = (string) ($calendar['selectedDayColor'] ?? '#000000');
+    $theme = self::sanitize_theme($settings['theme'] ?? self::DEFAULT_THEME);
+
+    if (!in_array($theme, self::PRESET_THEMES, true)) {
+      return $from_calendar;
+    }
+
+    $brand = self::sanitize_brand_color($settings['brandColor'] ?? null, null);
+
+    return $brand ?? $from_calendar;
   }
 
   /**
@@ -437,6 +457,27 @@ class Zippio_Form_Appearance {
    * @param array<string, mixed> $defaults
    * @return array<string, mixed>
    */
+  private static function sanitize_calendar(array $input, array $defaults): array {
+    return [
+      'backgroundColor' => self::sanitize_color(
+        $input['backgroundColor'] ?? $defaults['backgroundColor'],
+        (string) $defaults['backgroundColor']
+      ),
+      'selectedDayColor' => self::sanitize_color(
+        $input['selectedDayColor'] ?? $defaults['selectedDayColor'],
+        (string) $defaults['selectedDayColor']
+      ),
+      'todayColor' => self::sanitize_color(
+        $input['todayColor'] ?? $defaults['todayColor'],
+        (string) $defaults['todayColor']
+      ),
+      'dayHoverColor' => self::sanitize_color(
+        $input['dayHoverColor'] ?? $defaults['dayHoverColor'],
+        (string) $defaults['dayHoverColor']
+      ),
+    ];
+  }
+
   private static function sanitize_buttons(array $input, array $defaults): array {
     $border_radius_default = (string) ($defaults['borderRadius'] ?? '4px');
 
@@ -767,6 +808,7 @@ class Zippio_Form_Appearance {
       'fields' => $settings['fields'],
       'buttons' => $settings['buttons'],
       'messages' => $settings['messages'],
+      'calendar' => $settings['calendar'],
       'customCss' => $settings['customCss'],
     ];
 
@@ -780,6 +822,8 @@ class Zippio_Form_Appearance {
         $settings['buttons'][$state][$key] = $branded['buttons'][$state][$key];
       }
     }
+
+    $settings['calendar']['selectedDayColor'] = $branded['calendar']['selectedDayColor'];
 
     return $settings;
   }

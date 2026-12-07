@@ -158,6 +158,21 @@ final class FormAppearanceRendererTest extends TestCase {
     $this->assertSame('#E2E2E2', $vars['--zippio-fields-border-color']);
     $this->assertSame('#E07A2F', $vars['--zippio-input-active-border-color']);
     $this->assertSame('#E07A2F', $vars['--zippio-input-active-color']);
+    $this->assertSame('#E07A2F', $vars['--zippio-calendar-day-selected-color']);
+  }
+
+  public function test_settings_to_css_vars_uses_brand_for_calendar_selected_day_on_preset(): void {
+    $settings = Zippio_Form_Appearance::sanitize_settings([
+      'theme' => 'minimal',
+      'brandColor' => '#E07A2F',
+      'calendar' => [
+        'selectedDayColor' => '#123456',
+      ],
+    ]);
+
+    $vars = Zippio_Form_Appearance_Renderer::settings_to_css_vars($settings);
+
+    $this->assertSame('#E07A2F', $vars['--zippio-calendar-day-selected-color']);
   }
 
   public function test_settings_to_css_vars_splits_container_and_input_message_radius(): void {

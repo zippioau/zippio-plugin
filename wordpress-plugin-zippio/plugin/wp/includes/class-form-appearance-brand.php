@@ -110,6 +110,16 @@ class Zippio_Form_Appearance_Brand {
     $next['buttons']['active']['borderColor'] = $hover;
     $next['buttons']['active']['textColor'] = self::readable_text($hover);
 
+    if (!is_array($next['calendar'] ?? null)) {
+      $next['calendar'] = [
+        'backgroundColor' => '#FFFFFF',
+        'selectedDayColor' => '#000000',
+        'todayColor' => '#959EA9',
+        'dayHoverColor' => '#E6E6E6',
+      ];
+    }
+    $next['calendar']['selectedDayColor'] = $brand;
+
     return $next;
   }
 

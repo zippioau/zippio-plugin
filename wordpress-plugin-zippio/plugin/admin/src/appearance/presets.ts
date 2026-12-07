@@ -6,7 +6,7 @@ import type {
   PresetAppearanceSettings,
   PresetAppearanceTheme,
 } from './types';
-import { DEFAULT_APPEARANCE_THEME, DEFAULT_BRAND_COLOR } from './types';
+import { DEFAULT_APPEARANCE_CALENDAR, DEFAULT_APPEARANCE_THEME, DEFAULT_BRAND_COLOR } from './types';
 
 function baseTokens(): AppearanceSettingsBase {
   return {
@@ -105,6 +105,7 @@ function baseTokens(): AppearanceSettingsBase {
         borderColor: '#F44336',
       },
     },
+    calendar: { ...DEFAULT_APPEARANCE_CALENDAR },
     customCss: '',
   };
 }
@@ -135,6 +136,7 @@ function mergeTokens(base: AppearanceSettingsBase, overrides: Partial<Appearance
       success: { ...base.messages.success, ...overrides.messages?.success },
       error: { ...base.messages.error, ...overrides.messages?.error },
     },
+    calendar: { ...base.calendar, ...overrides.calendar },
   };
 }
 

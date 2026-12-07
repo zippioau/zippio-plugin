@@ -1,4 +1,5 @@
 import { boxSpacingToCss, marginToCssVars } from './box-spacing';
+import { resolveCalendarSelectedDayColor } from './calendar-colors';
 import { previewContainerFontFamily } from './theme-font';
 import type {
   AppearanceButtons,
@@ -78,7 +79,7 @@ export function settingsToCssVars(
   settings: FormAppearanceSettings,
   themeFontFamily = '',
 ): Record<string, string> {
-  const { general, styles, fields, buttons, messages } = settings;
+  const { general, styles, fields, buttons, messages, calendar } = settings;
   const containerFontFamily = previewContainerFontFamily(settings, themeFontFamily);
 
   const vars: Record<string, string> = {
@@ -148,6 +149,10 @@ export function settingsToCssVars(
     '--zippio-message-error-bg': messages.error.backgroundColor,
     '--zippio-message-error-color': messages.error.textColor,
     '--zippio-message-error-border': messages.error.borderColor,
+    '--zippio-calendar-background': calendar.backgroundColor,
+    '--zippio-calendar-day-selected-color': resolveCalendarSelectedDayColor(settings),
+    '--zippio-calendar-day-today-color': calendar.todayColor,
+    '--zippio-calendar-day-hover-color': calendar.dayHoverColor,
   };
 
   if (containerFontFamily !== undefined) {

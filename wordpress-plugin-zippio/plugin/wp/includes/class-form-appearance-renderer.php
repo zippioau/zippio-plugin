@@ -66,6 +66,7 @@ class Zippio_Form_Appearance_Renderer {
     $fields = is_array($settings['fields'] ?? null) ? $settings['fields'] : [];
     $buttons = is_array($settings['buttons'] ?? null) ? $settings['buttons'] : [];
     $messages = is_array($settings['messages'] ?? null) ? $settings['messages'] : [];
+    $calendar = is_array($settings['calendar'] ?? null) ? $settings['calendar'] : [];
     $container_font_family = self::container_font_family_for_theme($theme, $styles);
     $buttons_border_radius = (string) ($buttons['borderRadius'] ?? '0px');
 
@@ -138,6 +139,10 @@ class Zippio_Form_Appearance_Renderer {
         '--zippio-message-error-bg' => (string) ($messages['error']['backgroundColor'] ?? '#F44336'),
         '--zippio-message-error-color' => (string) ($messages['error']['textColor'] ?? '#FFFFFF'),
         '--zippio-message-error-border' => (string) ($messages['error']['borderColor'] ?? '#F44336'),
+        '--zippio-calendar-background' => (string) ($calendar['backgroundColor'] ?? '#FFFFFF'),
+        '--zippio-calendar-day-selected-color' => Zippio_Form_Appearance::resolve_calendar_selected_day_color($settings),
+        '--zippio-calendar-day-today-color' => (string) ($calendar['todayColor'] ?? '#959EA9'),
+        '--zippio-calendar-day-hover-color' => (string) ($calendar['dayHoverColor'] ?? '#E6E6E6'),
       ]
     );
   }

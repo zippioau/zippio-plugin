@@ -1,5 +1,7 @@
 import { normalizeBrandHex } from './brand';
+import { mergeAppearanceSettings } from './calendar-colors';
 import { cloneAppearanceSettings } from './controls';
+import { DEFAULT_APPEARANCE_CALENDAR } from './types';
 import {
   applyBrandToAppearanceTokens,
   applyPresetSettings,
@@ -77,10 +79,15 @@ export function setAppearanceBrandColor(
   const updated = cloneAppearanceSettings(settings);
   if (settings.theme === 'custom') {
     updated.brandColor = normalized;
+    updated.calendar = {
+      ...DEFAULT_APPEARANCE_CALENDAR,
+      ...(updated.calendar ?? {}),
+      selectedDayColor: normalized,
+    };
     return updated;
   }
 
-  const withBrand = applyBrandToAppearanceTokens(updated, normalized);
+  const withBrand = applyBrandToAppearanceTokens(mergeAppearanceSettings(updated), normalized);
 
   return {
     ...withBrand,

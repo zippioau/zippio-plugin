@@ -32,6 +32,7 @@ describe('FORM_APPEARANCE_DEFAULTS', () => {
       fields: expect.any(Object),
       buttons: expect.any(Object),
       messages: expect.any(Object),
+      calendar: expect.any(Object),
       customCss: '',
     });
   });

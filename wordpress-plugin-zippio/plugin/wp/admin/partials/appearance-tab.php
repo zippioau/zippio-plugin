@@ -370,6 +370,14 @@ $appearance_open_wrapper();
                 <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-inputs-error-border"><?php esc_html_e('Border color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-inputs-error-border', 'fields.error.borderColor', (string) ($appearance_settings['fields']['error']['borderColor'] ?? '')); ?></td></tr>
                 <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-inputs-error-text"><?php esc_html_e('Text color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-inputs-error-text', 'fields.error.textColor', (string) ($appearance_settings['fields']['error']['textColor'] ?? '')); ?></td></tr>
               </table>
+
+              <h4 class="zippio-appearance__subsection-title"><?php esc_html_e('Calendar', 'zippio'); ?></h4>
+              <table class="form-table zippio-form-table">
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-calendar-background"><?php esc_html_e('Background color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-calendar-background', 'calendar.backgroundColor', (string) ($appearance_settings['calendar']['backgroundColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-calendar-selected-day"><?php esc_html_e('Selected day color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-calendar-selected-day', 'calendar.selectedDayColor', (string) ($appearance_settings['calendar']['selectedDayColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-calendar-today"><?php esc_html_e('Current day color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-calendar-today', 'calendar.todayColor', (string) ($appearance_settings['calendar']['todayColor'] ?? '')); ?></td></tr>
+                <tr><th scope="row" class="zippio-form-table__label"><label for="appearance-calendar-day-hover"><?php esc_html_e('Day hover color', 'zippio'); ?></label></th><td class="zippio-form-table__cell"><?php zippio_appearance_render_color_field('appearance-calendar-day-hover', 'calendar.dayHoverColor', (string) ($appearance_settings['calendar']['dayHoverColor'] ?? '')); ?></td></tr>
+              </table>
             </div>
           </div>
 

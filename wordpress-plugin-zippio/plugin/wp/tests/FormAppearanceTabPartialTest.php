@@ -154,6 +154,16 @@ final class FormAppearanceTabPartialTest extends TestCase {
     );
   }
 
+  public function test_partial_renders_calendar_controls_on_inputs_tab(): void {
+    $html = $this->render_appearance_tab();
+
+    $this->assertStringContainsString('>Calendar</h4>', $html);
+    $this->assertStringContainsString('data-appearance-field="calendar.backgroundColor"', $html);
+    $this->assertStringContainsString('data-appearance-field="calendar.selectedDayColor"', $html);
+    $this->assertStringContainsString('data-appearance-field="calendar.todayColor"', $html);
+    $this->assertStringContainsString('data-appearance-field="calendar.dayHoverColor"', $html);
+  }
+
   public function test_partial_serializes_appearance_settings_into_hidden_input(): void {
     $settings = Zippio_Form_Appearance::get_defaults();
     $settings['theme'] = Zippio_Form_Appearance::THEME_MINIMAL;

@@ -71,6 +71,7 @@ describe('applyBrandToPreset', () => {
     expect(after.fields.placeholderColor).toBe(before.fields.placeholderColor);
     expect(after.fields.active.borderColor).toBe('#E07A2F');
     expect(after.fields.active.textColor).toBe('#E07A2F');
+    expect(after.calendar.selectedDayColor).toBe('#E07A2F');
   });
 
   it('uses white text on teal brand color', () => {

@@ -1,4 +1,5 @@
 import type { AppearanceSettingsBase } from './types';
+import { DEFAULT_APPEARANCE_CALENDAR } from './types';
 
 const SHORT_HEX_PATTERN = /^#([0-9a-fA-F]{3})$/;
 const FULL_HEX_PATTERN = /^#([0-9a-fA-F]{6})$/;
@@ -129,6 +130,12 @@ export function applyBrandToPreset(
   next.buttons.active.backgroundColor = hover;
   next.buttons.active.borderColor = hover;
   next.buttons.active.textColor = readableText(hover);
+
+  next.calendar = {
+    ...DEFAULT_APPEARANCE_CALENDAR,
+    ...(next.calendar ?? {}),
+    selectedDayColor: brand,
+  };
 
   return next;
 }

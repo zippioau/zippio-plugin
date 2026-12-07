@@ -121,12 +121,27 @@ export interface AppearanceMessages {
   error: AppearanceMessageStyle;
 }
 
+export interface AppearanceCalendar {
+  backgroundColor: string;
+  selectedDayColor: string;
+  todayColor: string;
+  dayHoverColor: string;
+}
+
+export const DEFAULT_APPEARANCE_CALENDAR: AppearanceCalendar = {
+  backgroundColor: '#FFFFFF',
+  selectedDayColor: '#000000',
+  todayColor: '#959EA9',
+  dayHoverColor: '#E6E6E6',
+};
+
 export interface AppearanceSettingsBase {
   general: AppearanceGeneral;
   styles: AppearanceStyles;
   fields: AppearanceFields;
   buttons: AppearanceButtons;
   messages: AppearanceMessages;
+  calendar: AppearanceCalendar;
   customCss: string;
 }
 

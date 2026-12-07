@@ -3,7 +3,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const stylePath = path.join(process.cwd(), 'src/scss/style.scss');
+const flatpickrPath = path.join(process.cwd(), 'src/scss/_flatpickr.scss');
 const styleScss = readFileSync(stylePath, 'utf-8');
+const flatpickrScss = readFileSync(flatpickrPath, 'utf-8');
 
 describe('appearance field chrome in public stylesheet', () => {
   it('rounds messages from --zippio-message-border-radius', () => {
@@ -17,6 +19,13 @@ describe('appearance field chrome in public stylesheet', () => {
     expect(inputRule).toContain('color: var(--zippio-container-color');
     expect(focusRule).toContain('border-color: var(--zippio-input-active-border-color');
     expect(focusRule).toContain('color: var(--zippio-input-active-color');
+  });
+
+  it('styles flatpickr calendar days from appearance calendar css variables', () => {
+    expect(flatpickrScss).toMatch(/\.flatpickr-calendar\s*\{[^}]*--zippio-calendar-background/);
+    expect(flatpickrScss).toMatch(/--zippio-calendar-day-hover-color/);
+    expect(flatpickrScss).toMatch(/--zippio-calendar-day-today-color/);
+    expect(flatpickrScss).toMatch(/--zippio-calendar-day-selected-color/);
   });
 
   it('matches select selected resting and open active border treatment', () => {
