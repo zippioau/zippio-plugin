@@ -36,6 +36,7 @@ function createAddressField(options: {
 } = {}): HTMLDivElement {
   const field = document.createElement('div');
   field.className = options.required ? 'zippio-field zippio-field--required' : 'zippio-field';
+  field.dataset.variable = 'address';
 
   const hidden = document.createElement('input');
   hidden.type = 'hidden';
@@ -71,6 +72,8 @@ function createFormWithAddressField(
   fieldOptions: Parameters<typeof createAddressField>[0] = {},
 ): HTMLFormElement {
   const form = document.createElement('form');
+  form.className = 'zippio-form';
+  form.dataset.id = '7';
   form.appendChild(createAddressField(fieldOptions));
   return form;
 }
@@ -252,8 +255,32 @@ describe('validateForm address autocomplete integration', () => {
 
     expect(validateForm(form)).toBe(false);
     const field = form.querySelector('.zippio-field')!;
+    const control = field.querySelector('.js-zippio-address-autocomplete') as HTMLElement;
+    const errorEl = field.querySelector('.zippio-field__error');
     expect(field.classList.contains('zippio-field--error')).toBe(true);
-    expect(field.querySelector('.zippio-field__error')).toBeNull();
+    expect(errorEl?.textContent).toBe('This field is required.');
+    expect(errorEl?.getAttribute('role')).toBe('alert');
+    expect(errorEl?.id).toBe('zippio-form-7-address-error');
+    expect(control.getAttribute('aria-invalid')).toBe('true');
+    expect(control.getAttribute('aria-describedby')).toBe('zippio-form-7-address-error');
+  });
+
+  it('uses data-label for required empty fields', () => {
+    const form = document.createElement('form');
+    form.className = 'zippio-form';
+    form.dataset.id = '4';
+    const field = document.createElement('div');
+    field.className = 'zippio-field zippio-field--required';
+    field.dataset.variable = 'name';
+    field.dataset.label = 'Name';
+    const input = document.createElement('input');
+    input.id = 'zippio-form-4-name';
+    field.appendChild(input);
+    form.appendChild(field);
+    document.body.appendChild(form);
+
+    expect(validateForm(form)).toBe(false);
+    expect(field.querySelector('.zippio-field__error')?.textContent).toBe('Name is required.');
   });
 });
 

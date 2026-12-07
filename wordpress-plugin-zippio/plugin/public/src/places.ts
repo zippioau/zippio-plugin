@@ -1,6 +1,6 @@
 import { getAjaxErrorMessage, parseAjaxResponse } from './ajax';
 import { asFormControl } from './dom';
-import { validateAddressFieldSelection } from './validation';
+import { clearFieldError, validateAddressFieldSelection } from './validation';
 
 const DEBOUNCE_MS = 300;
 const MIN_QUERY_LENGTH = 2;
@@ -257,9 +257,10 @@ function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSetting
     }
   };
 
-  const clearFieldError = (): void => {
-    field?.classList.remove('zippio-field--error');
-    field?.querySelectorAll('.zippio-field__error').forEach((el) => el.remove());
+  const clearAddressFieldError = (): void => {
+    if (field) {
+      clearFieldError(field);
+    }
   };
 
   const applyAddressParts = (addressParts: AddressParts): void => {
@@ -273,7 +274,7 @@ function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSetting
     selecting = true;
     hideDropdown(dropdown);
     input.value = prediction.description;
-    clearFieldError();
+    clearAddressFieldError();
 
     const token = ensureSessionToken();
 
@@ -324,7 +325,7 @@ function setupAddressAutocomplete(input: HTMLInputElement, config: ZippioSetting
   };
 
   input.addEventListener('input', () => {
-    clearFieldError();
+    clearAddressFieldError();
     clearAddressParts();
     ensureSessionToken();
 
