@@ -2,5 +2,6 @@
 /docs-dev/
 /graphify-out/
 /frontend/.ready
+/TODO.md
 .env*
 !.env*.example
