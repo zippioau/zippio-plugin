@@ -67,6 +67,9 @@ class Zippio_ServiceM8_Sync {
 
       if (!$this->create_job_activity($data, $form, $job_id)) {
         zippio_log_error('servicem8_api', 'job activity create failed after job was created');
+        if ($this->booking_schedule_context($data, $form) !== null) {
+          return $this->fail_at('create_job_activity');
+        }
       }
 
       if (!empty($data['files'])) {
@@ -164,18 +167,8 @@ class Zippio_ServiceM8_Sync {
     $description = Zippio_Template_Sanitizer::substitute($data, $form['servicem8']['job_description']);
     $work_completed = Zippio_Template_Sanitizer::substitute($data, $form['servicem8']['work_completed']);
     $address = Zippio_Template_Sanitizer::substitute($data, $form['servicem8']['job_address']);
-    $datetime = [];
+    $booking_context = $this->booking_schedule_context($data, $form);
     $parsed = $this->resolve_job_date($data, $form);
-    if ($parsed !== null) {
-      $datetime[] = $parsed['date'];
-      if ($parsed['time'] !== null) {
-        $datetime[] = $parsed['time'];
-      }
-    }
-    if (empty($datetime)) {
-      $datetime[] = wp_date('Y-m-d');
-    }
-
     $record_uuid = $this->new_record_uuid();
     $payload = [
       'uuid' => $record_uuid,
@@ -191,8 +184,16 @@ class Zippio_ServiceM8_Sync {
     if (!empty($form['servicem8']['job_category_uuid'])) {
       $payload['category_uuid'] = $form['servicem8']['job_category_uuid'];
     }
-    if (!empty($datetime)) {
+    if ($booking_context !== null) {
+      // Omit timed job.date; scheduled activity carries the diary slot (see booking_schedule_context).
+    } elseif ($parsed !== null) {
+      $datetime = [$parsed['date']];
+      if ($parsed['time'] !== null) {
+        $datetime[] = $parsed['time'];
+      }
       $payload['date'] = implode('T', $datetime);
+    } else {
+      $payload['date'] = wp_date('Y-m-d');
     }
 
     $result = $this->client->request('POST', 'job.json', $payload, ['timeout' => 10]);
@@ -274,6 +275,70 @@ class Zippio_ServiceM8_Sync {
     }
 
     return true;
+  }
+
+  /**
+   * @return array<int, array<string, mixed>>
+   */
+  private function decode_form_fields(array $form): array {
+    $raw = $form['fields'] ?? [];
+    if (is_string($raw)) {
+      $decoded = json_decode($raw, true);
+
+      return is_array($decoded) ? $decoded : [];
+    }
+
+    if (is_array($raw)) {
+      return $raw;
+    }
+
+    return [];
+  }
+
+  /**
+   * Diary-backed timed booking context, or null for lead / non-diary forms.
+   *
+   * @param array<string, mixed> $data
+   * @param array<string, mixed> $form
+   *
+   * @return array{
+   *   staff_uuid: string,
+   *   parsed: array{date: string, time: string, timestamp: int},
+   *   diary_variables: array{date: string, time: string}
+   * }|null
+   */
+  private function booking_schedule_context(array $data, array $form): ?array {
+    $servicem8 = $form['servicem8'] ?? [];
+    if (!is_array($servicem8)) {
+      $decoded = json_decode((string) $servicem8, true);
+      $servicem8 = is_array($decoded) ? $decoded : [];
+    }
+
+    $fields = $this->decode_form_fields($form);
+    $diary_variables = zippio_servicem8_diary_list_field_variables($servicem8, $fields);
+    if ($diary_variables === null) {
+      return null;
+    }
+
+    $parsed = $this->resolve_job_date($data, $form);
+    if ($parsed === null || $parsed['time'] === null) {
+      return null;
+    }
+
+    $staff_uuid = trim((string) ($servicem8['staff_uuid'] ?? ''));
+    if ($staff_uuid === '') {
+      return null;
+    }
+
+    return [
+      'staff_uuid' => $staff_uuid,
+      'parsed' => [
+        'date' => $parsed['date'],
+        'time' => $parsed['time'],
+        'timestamp' => $parsed['timestamp'],
+      ],
+      'diary_variables' => $diary_variables,
+    ];
   }
 
   /**
