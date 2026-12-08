@@ -3,13 +3,9 @@
 defined('ABSPATH') || exit;
 
 /**
- * Shared database schema definitions for install and upgrade paths.
+ * Shared database schema definitions for plugin activation.
  */
 class Zippio_DB_Schema {
-  public const DB_VERSION_OPTION = 'zippio_db_version';
-
-  public const CURRENT_VERSION = 1;
-
   public static function install_tables(): void {
     self::install_baseline_tables();
     self::install_submission_jobs_table();

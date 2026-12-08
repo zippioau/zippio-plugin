@@ -3,10 +3,6 @@
 class Zippio_Plugin_Activator {
   public static function activate(): void {
     Zippio_DB_Schema::install_tables();
-    update_option(
-      Zippio_DB_Schema::DB_VERSION_OPTION,
-      Zippio_DB_Schema::CURRENT_VERSION,
-    );
 
     require_once ZIPPIO_PLUGIN_DIR.'includes/helpers.php';
     zippio_get_upload_temp_dir();

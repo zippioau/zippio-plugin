@@ -41,19 +41,6 @@ final class PluginActivatorTest extends TestCase {
     $this->assertStringContainsString('staff_uuid_slot_start', $calls[4]);
   }
 
-  public function test_activate_stores_current_db_version(): void {
-    if (!defined('ZIPPIO_PLUGIN_DIR')) {
-      define('ZIPPIO_PLUGIN_DIR', dirname(__DIR__).'/');
-    }
-
-    \Zippio_Plugin_Activator::activate();
-
-    $this->assertSame(
-      \Zippio_DB_Schema::CURRENT_VERSION,
-      (int) get_option(\Zippio_DB_Schema::DB_VERSION_OPTION),
-    );
-  }
-
   public function test_activate_schedules_orphan_upload_cleanup(): void {
     if (!defined('ZIPPIO_PLUGIN_DIR')) {
       define('ZIPPIO_PLUGIN_DIR', dirname(__DIR__).'/');

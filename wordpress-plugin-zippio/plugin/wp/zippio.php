@@ -447,7 +447,7 @@ zippio_register_autoloader();
 
 if (!function_exists('zippio_bootstrap_plugin')) {
   /**
-   * Run one-time plugin bootstrap (hooks, DB upgrader, Freemius).
+   * Run one-time plugin bootstrap (hooks, Freemius).
    */
   function zippio_bootstrap_plugin(): void {
     static $bootstrapped = false;
@@ -459,7 +459,6 @@ if (!function_exists('zippio_bootstrap_plugin')) {
     $bootstrapped = true;
 
     Zippio_Plugin_Uninstaller::register_hook();
-    Zippio_DB_Upgrader::register();
     Zippio_License::register_hooks();
     add_action('zippio_fs_loaded', 'zippio_fs_register_flexible_licensing_hooks');
     zippio_fs();

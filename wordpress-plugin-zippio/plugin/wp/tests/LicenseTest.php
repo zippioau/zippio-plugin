@@ -504,18 +504,6 @@ final class LicenseTest extends TestCase {
     $this->assertTrue(\Zippio_License::can_access_core_features());
   }
 
-  public function test_migrate_ever_activated_flag_on_init_for_registered_site(): void {
-    $this->configure_active_license();
-    \Zippio_License::register_hooks();
-
-    $this->assertFalse(get_option('zippio_license_ever_activated', false));
-
-    do_action('init');
-
-    $this->assertTrue(get_option('zippio_license_ever_activated', false));
-    $this->assertTrue(\Zippio_License::has_ever_been_licensed());
-  }
-
   public function test_unregistered_without_flag_denies_core_access(): void {
     $this->configure_unregistered_license();
 

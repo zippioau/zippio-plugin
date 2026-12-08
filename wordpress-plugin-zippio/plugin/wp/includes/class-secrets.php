@@ -37,7 +37,7 @@ class Zippio_Secrets {
       return self::decrypt_v2($ciphertext);
     }
 
-    return $ciphertext;
+    return '';
   }
 
   public static function is_encrypted(string $value): bool {

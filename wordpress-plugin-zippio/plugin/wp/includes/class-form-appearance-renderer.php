@@ -9,7 +9,7 @@ class Zippio_Form_Appearance_Renderer {
   private static array $enqueued_forms = [];
 
   /**
-   * Decode stored form appearance only; legacy rows fall back to Modern defaults.
+   * Decode stored form appearance; missing or invalid JSON uses plugin defaults.
    *
    * @return array<string, mixed>
    */

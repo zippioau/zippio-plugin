@@ -22,7 +22,6 @@ class Zippio_License {
 
   public static function register_hooks(): void {
     add_action('zippio_fs_loaded', [self::class, 'register_freemius_hooks']);
-    add_action('init', [self::class, 'maybe_migrate_ever_activated_flag'], 1);
   }
 
   public static function register_freemius_hooks(): void {
@@ -55,23 +54,6 @@ class Zippio_License {
     }
 
     self::invalidate_cache();
-  }
-
-  /**
-   * One-time migration for sites that activated before the ever-activated flag existed.
-   */
-  public static function maybe_migrate_ever_activated_flag(): void {
-    if (self::has_ever_been_licensed()) {
-      return;
-    }
-
-    if (!self::is_plugin_connected()) {
-      return;
-    }
-
-    if (self::mark_ever_activated()) {
-      self::invalidate_cache();
-    }
   }
 
   public static function invalidate_cache(): void {

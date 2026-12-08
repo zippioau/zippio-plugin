@@ -38,10 +38,4 @@ foreach (['zippio_cleanup_orphan_uploads', 'zippio_retry_submission_jobs'] as $h
 	}
 }
 
-$db_version = get_option(Zippio_DB_Schema::DB_VERSION_OPTION);
-if ((string) $db_version !== (string) Zippio_DB_Schema::CURRENT_VERSION) {
-	fwrite(STDERR, "zippio_db_version is {$db_version}\n");
-	exit(1);
-}
-
 echo "compat smoke ok\n";

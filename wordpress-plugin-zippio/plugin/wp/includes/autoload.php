@@ -24,7 +24,6 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_CRM_Metadata_Provider' => 'integrations/interface-crm-metadata-provider.php',
       'Zippio_Customer_Email_Handler' => 'class-customer-email-handler.php',
       'Zippio_DB_Schema' => 'class-db-schema.php',
-      'Zippio_DB_Upgrader' => 'class-db-upgrader.php',
       'Zippio_Delivery_Channel' => 'integrations/interface-delivery-channel.php',
       'Zippio_Email_Handler' => 'class-email-handler.php',
       'Zippio_Field_Types_Schema' => 'generated/class-field-types-schema.php',

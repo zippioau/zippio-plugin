@@ -26,10 +26,8 @@ final class SecretsTest extends TestCase {
     $this->assertTrue(\Zippio_Secrets::is_encrypted('v2:'.base64_encode('gcm-payload')));
   }
 
-  public function test_decrypt_returns_legacy_plaintext_unchanged(): void {
-    $legacy = 'legacy-servicem8-key';
-
-    $this->assertSame($legacy, \Zippio_Secrets::decrypt($legacy));
+  public function test_decrypt_plaintext_returns_empty(): void {
+    $this->assertSame('', \Zippio_Secrets::decrypt('legacy-servicem8-key'));
   }
 
   public function test_decrypt_enc_prefix_returns_empty_and_is_not_encrypted(): void {
@@ -125,17 +123,15 @@ final class SecretsTest extends TestCase {
     zippio_test_reset_fs_stub();
   }
 
-  public function test_legacy_plaintext_migrates_on_next_settings_save(): void {
-    $legacy_plaintext = 'old-plaintext-password';
-
-    $this->assertSame($legacy_plaintext, \Zippio_Secrets::decrypt($legacy_plaintext));
+  public function test_settings_sanitizer_encrypts_plaintext_password_from_form_post(): void {
+    $plaintext = 'new-smtp-password';
 
     $saved = \Zippio_Settings_Sanitizer::sanitize_email_settings([
-      'smtp_password' => $legacy_plaintext,
+      'smtp_password' => $plaintext,
     ]);
 
     $this->assertTrue(\Zippio_Secrets::is_encrypted($saved['smtp_password']));
     $this->assertStringStartsWith('v2:', $saved['smtp_password']);
-    $this->assertSame($legacy_plaintext, \Zippio_Secrets::decrypt($saved['smtp_password']));
+    $this->assertSame($plaintext, \Zippio_Secrets::decrypt($saved['smtp_password']));
   }
 }
