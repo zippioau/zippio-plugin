@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { initCustomSelects } from '../custom-select';
+import { setDropdownItemHidden } from '../dropdown-item-visibility';
 import { setFieldError } from '../validation';
 
 function buildSelectField(): HTMLDivElement {
@@ -94,7 +95,7 @@ describe('initCustomSelects', () => {
     const trigger = field.querySelector('.zippio-select-selected') as HTMLElement;
     const select = field.querySelector('select') as HTMLSelectElement;
     const items = field.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item');
-    items[0].style.display = 'none';
+    setDropdownItemHidden(items[0], true);
 
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));

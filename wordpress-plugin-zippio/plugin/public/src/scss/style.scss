@@ -318,6 +318,9 @@
     user-select: none;
     cursor: pointer;
   }
+  .zippio-select-dropdown__item--hidden {
+    display: none !important;
+  }
   .zippio-select-dropdown__item:hover,
   .zippio-select-dropdown__item.zippio-select-dropdown__item--selected,
   .zippio-select-dropdown__item.zippio-select-dropdown__item--active {

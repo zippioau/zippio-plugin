@@ -10,6 +10,7 @@ import {
   isSlotBookable,
   siteTodayDate,
 } from './booking';
+import { setDropdownItemHidden } from './dropdown-item-visibility';
 import { dispatchChange } from './dom';
 import { getZippioFormBookingNow, resolveZippioFormRoot } from './form-root';
 
@@ -116,13 +117,15 @@ function filterTimeOptionsForPairedDate(
       const nativeOption = optionIndex > 0 ? timeSelect.options[optionIndex] : null;
       const value = nativeOption?.value || '';
       if (value === '') {
-        el.style.display = 'none';
+        setDropdownItemHidden(el, true);
         return;
       }
 
       let bookable = true;
-      if (nativeOption?.dataset.enabledDays) {
-        const enabledDays = parseEnabledDays(nativeOption.dataset.enabledDays, []);
+      const enabledDaysRaw =
+        el.dataset.enabledDays || nativeOption?.getAttribute('data-enabled-days') || undefined;
+      if (enabledDaysRaw) {
+        const enabledDays = parseEnabledDays(enabledDaysRaw, []);
         const weekday = selectedDate.getDay();
         if (enabledDays.length > 0 && !enabledDays.includes(weekday)) {
           bookable = false;
@@ -133,13 +136,9 @@ function filterTimeOptionsForPairedDate(
         bookable = false;
       }
 
-      if (bookable) {
-        el.style.display = '';
-        if (selectedItem && item === selectedItem) {
-          selectedItemStillValid = true;
-        }
-      } else {
-        el.style.display = 'none';
+      setDropdownItemHidden(el, !bookable);
+      if (bookable && selectedItem && item === selectedItem) {
+        selectedItemStillValid = true;
       }
     });
 

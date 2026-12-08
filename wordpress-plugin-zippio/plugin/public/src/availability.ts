@@ -1,4 +1,5 @@
 import { parseAjaxResponse } from './ajax';
+import { setDropdownItemHidden } from './dropdown-item-visibility';
 import { dispatchChange } from './dom';
 import { type BookingClockParts, isSlotBookable, slotStartDate } from './booking';
 
@@ -103,13 +104,15 @@ export function applyBlockingIntervalsToTimeSelect(
       const nativeOption = optionIndex > 0 ? timeSelect.options[optionIndex] : null;
       const value = nativeOption?.value || '';
       if (value === '') {
-        el.style.display = 'none';
+        setDropdownItemHidden(el, true);
         return;
       }
 
       let visible = true;
-      if (nativeOption?.dataset.enabledDays) {
-        const enabledDays = parseEnabledDays(nativeOption.dataset.enabledDays, []);
+      const enabledDaysRaw =
+        el.dataset.enabledDays || nativeOption?.getAttribute('data-enabled-days') || undefined;
+      if (enabledDaysRaw) {
+        const enabledDays = parseEnabledDays(enabledDaysRaw, []);
         const weekday = selectedDate.getDay();
         if (enabledDays.length > 0 && !enabledDays.includes(weekday)) {
           visible = false;
@@ -129,13 +132,9 @@ export function applyBlockingIntervalsToTimeSelect(
         }
       }
 
-      if (visible) {
-        el.style.display = '';
-        if (selectedItem && item === selectedItem) {
-          selectedItemStillValid = true;
-        }
-      } else {
-        el.style.display = 'none';
+      setDropdownItemHidden(el, !visible);
+      if (visible && selectedItem && item === selectedItem) {
+        selectedItemStillValid = true;
       }
     });
 

@@ -1,4 +1,5 @@
 import { dispatchChange } from './dom';
+import { isDropdownItemHidden } from './dropdown-item-visibility';
 
 let clickOutsideBound = false;
 
@@ -42,7 +43,7 @@ function setActiveDropdownItem(dropdown: Element, item: Element | null): void {
 }
 
 function isKeyboardSelectableItem(item: HTMLElement): boolean {
-  return item.style.display !== 'none';
+  return !isDropdownItemHidden(item);
 }
 
 function listItems(dropdown: Element): HTMLElement[] {
@@ -111,8 +112,9 @@ export function initCustomSelects(root: ParentNode): void {
       div.dataset.index = String(index);
       if (option.dataset.note && option.dataset.note.length) div.dataset.note = option.dataset.note;
 
-      if (option.dataset.enabledDays) {
-        div.dataset.enabledDays = option.dataset.enabledDays;
+      const enabledDaysAttr = option.getAttribute('data-enabled-days');
+      if (enabledDaysAttr) {
+        div.dataset.enabledDays = enabledDaysAttr;
       }
 
       div.innerText = option.innerText;
@@ -162,6 +164,7 @@ export function initCustomSelects(root: ParentNode): void {
     dropdown.addEventListener('click', function (e) {
       const target = e.target as HTMLElement;
       if (!target.matches('.zippio-select-dropdown__item')) return;
+      if (isDropdownItemHidden(target)) return;
       selectDropdownItem(target);
     });
 

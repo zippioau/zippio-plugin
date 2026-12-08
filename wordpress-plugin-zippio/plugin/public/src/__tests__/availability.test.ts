@@ -5,6 +5,7 @@ import {
   initAvailabilityList,
   isSubmitBlockedByAvailability,
 } from '../availability';
+import { isDropdownItemHidden } from '../dropdown-item-visibility';
 import { parseBookingNow } from '../booking';
 import { submitForm } from '../submission';
 
@@ -50,6 +51,61 @@ describe('availability list UI', () => {
     Element.prototype.scrollIntoView = vi.fn();
   });
 
+  it('hides time options that are not enabled for the selected weekday', () => {
+    const form = buildDiaryForm();
+    const select = form.querySelector('select') as HTMLSelectElement;
+    select.options[1]?.setAttribute('data-enabled-days', '[1]');
+    select.options[2]?.setAttribute('data-enabled-days', '[2]');
+    select.options[3]?.setAttribute('data-enabled-days', '[1]');
+    form.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item').forEach((item, index) => {
+      const option = select.options[index + 1];
+      if (option?.getAttribute('data-enabled-days')) {
+        item.dataset.enabledDays = option.getAttribute('data-enabled-days') ?? '';
+      }
+    });
+
+    const now = parseBookingNow('2026-06-15T08:00:00');
+    if (!now) {
+      throw new Error('invalid clock');
+    }
+
+    // Monday 2026-06-15
+    applyBlockingIntervalsToTimeSelect(form, 'preferred_date', new Date(2026, 5, 15), [], now);
+
+    const visibleValues = Array.from(form.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item'))
+      .filter((item) => !isDropdownItemHidden(item))
+      .map((item) => select.options[Number.parseInt(item.dataset.index || '0', 10)]?.value ?? '')
+      .filter(Boolean);
+
+    expect(visibleValues).toEqual(expect.arrayContaining(['09:00', '13:00']));
+    expect(visibleValues).not.toContain('10:00');
+  });
+
+  it('hides unavailable items even when dropdown items use display:flex !important', () => {
+    const form = buildDiaryForm();
+    const style = document.createElement('style');
+    style.textContent =
+      '.zippio-select-dropdown__item { display: flex !important; }' +
+      '.zippio-select-dropdown__item--hidden { display: none !important; }';
+    document.head.appendChild(style);
+
+    const now = parseBookingNow('2026-06-15T08:00:00');
+    if (!now) {
+      throw new Error('invalid clock');
+    }
+
+    applyBlockingIntervalsToTimeSelect(form, 'preferred_date', new Date(2026, 5, 15), [
+      { start: '2026-06-15 09:00:00', end: '2026-06-15 12:00:00' },
+    ], now);
+
+    const blocked = form.querySelector<HTMLElement>('.zippio-select-dropdown__item[data-index="1"]');
+    expect(blocked).not.toBeNull();
+    expect(isDropdownItemHidden(blocked!)).toBe(true);
+    expect(getComputedStyle(blocked!).display).toBe('none');
+
+    style.remove();
+  });
+
   it('hides 09:00 and 10:00 for a 09:00-12:00 interval and leaves 13:00 visible', () => {
     const form = buildDiaryForm();
     const now = parseBookingNow('2026-06-15T08:00:00');
@@ -64,7 +120,7 @@ describe('availability list UI', () => {
 
     const dropdownItems = Array.from(form.querySelectorAll<HTMLElement>('.zippio-select-dropdown__item'));
     const visibleValues = dropdownItems
-      .filter((item) => item.style.display !== 'none')
+      .filter((item) => !isDropdownItemHidden(item))
       .map((item) => {
         const index = Number.parseInt(item.dataset.index || '0', 10);
         const select = form.querySelector('select') as HTMLSelectElement;
