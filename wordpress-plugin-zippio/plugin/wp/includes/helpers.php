@@ -2700,6 +2700,44 @@ function zippio_servicem8_diary_list_field_variables(array $servicem8, array $fi
 }
 
 /**
+ * Whether a submission will receive a timed scheduled job activity in ServiceM8.
+ *
+ * Matches {@see Zippio_Slot_Claim::evaluate()} prerequisites (before diary/hold reads), not
+ * {@see zippio_servicem8_diary_list_field_variables()} field-type rules. Used to omit timed
+ * `job.date` so the staff diary shows one block per booking.
+ *
+ * @param array<string, mixed> $form
+ * @param array<string, mixed> $data
+ */
+function zippio_servicem8_timed_booking_sync_applies(array $form, array $data): bool {
+  if (!zippio_servicem8_diary_check_applies($form)) {
+    return false;
+  }
+
+  $servicem8 = is_array($form['servicem8'] ?? null) ? $form['servicem8'] : [];
+  if ($servicem8 === []) {
+    $decoded = json_decode((string) ($form['servicem8'] ?? ''), true);
+    $servicem8 = is_array($decoded) ? $decoded : [];
+  }
+
+  $date_template = (string) ($servicem8['job_date'] ?? '');
+  $time_template = (string) ($servicem8['job_time'] ?? '');
+  if ($date_template === '' || $time_template === '') {
+    return false;
+  }
+
+  $date = Zippio_Template_Sanitizer::substitute($data, $date_template);
+  $raw_time = trim(Zippio_Template_Sanitizer::substitute($data, $time_template));
+  if ($raw_time === '') {
+    return false;
+  }
+
+  $parsed = zippio_parse_submission_datetime($date, $raw_time);
+
+  return $parsed !== null && $parsed['time'] !== null;
+}
+
+/**
  * @param array<int, array<string, mixed>> $fields
  */
 function zippio_field_label_for_variable(array $fields, string $variable): string {

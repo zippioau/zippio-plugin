@@ -804,6 +804,58 @@ class ServiceM8SyncTest extends TestCase {
 
     $this->assertCount(1, $job_payloads);
     $this->assertArrayNotHasKey('date', $job_payloads[0]);
+    $this->assertArrayNotHasKey('created_by_staff_uuid', $job_payloads[0]);
+  }
+
+  public function test_booking_sync_omits_timed_job_date_when_field_types_do_not_match_diary_rules(): void {
+    zippio_test_configure_active_license();
+    zippio_test_set_option('timezone_string', 'Pacific/Auckland');
+
+    $job_payloads = [];
+
+    $client = $this->getMockBuilder(Zippio_ServiceM8_Api_Client::class)
+      ->disableOriginalConstructor()
+      ->onlyMethods(['is_authenticated', 'request', 'build_client_search_filter', 'extract_record_uuid'])
+      ->getMock();
+
+    $client->method('is_authenticated')->willReturn(true);
+    $client->method('build_client_search_filter')->willReturn("name eq 'Jane Doe'");
+    $client->method('extract_record_uuid')->willReturn(self::RECORD_UUID);
+    $client->method('request')->willReturnCallback(
+      static function (string $method, string $endpoint, $body = null) use (&$job_payloads) {
+        if ($method === 'POST' && $endpoint === 'job.json' && is_array($body)) {
+          $job_payloads[] = $body;
+        }
+
+        return [
+          'response' => ['headers' => ['x-record-uuid' => self::RECORD_UUID]],
+          'code' => 200,
+          'body' => '',
+        ];
+      }
+    );
+
+    $data = array_merge($this->sample_data(), [
+      'appointment_date' => '15/03/2024',
+      'appointment_time' => '09:30:00',
+    ]);
+
+    $booking_form = $this->sample_form();
+    $booking_form['servicem8']['enabled'] = true;
+    $booking_form['servicem8']['staff_uuid'] = self::BOOKING_STAFF_UUID;
+    $booking_form['servicem8']['job_date'] = '[appointment_date]';
+    $booking_form['servicem8']['job_time'] = '[appointment_time]';
+    $booking_form['fields'] = [
+      ['type' => 'text', 'variable' => 'appointment_date', 'label' => 'Date'],
+      ['type' => 'text', 'variable' => 'appointment_time', 'label' => 'Time'],
+    ];
+
+    $sync = new Zippio_ServiceM8_Sync($client);
+    $this->assertTrue($sync->sync($data, $booking_form));
+
+    $this->assertCount(1, $job_payloads);
+    $this->assertArrayNotHasKey('date', $job_payloads[0]);
+    $this->assertArrayNotHasKey('created_by_staff_uuid', $job_payloads[0]);
   }
 
   public function test_booking_sync_activity_includes_schedule(): void {

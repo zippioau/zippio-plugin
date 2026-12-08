@@ -178,14 +178,14 @@ class Zippio_ServiceM8_Sync {
       'work_done_description' => $work_completed,
       'status' => 'Quote',
     ];
-    if (!empty($form['servicem8']['staff_uuid'])) {
+    if ($booking_context === null && !empty($form['servicem8']['staff_uuid'])) {
       $payload['created_by_staff_uuid'] = $form['servicem8']['staff_uuid'];
     }
     if (!empty($form['servicem8']['job_category_uuid'])) {
       $payload['category_uuid'] = $form['servicem8']['job_category_uuid'];
     }
     if ($booking_context !== null) {
-      // Omit timed job.date; scheduled activity carries the diary slot (see booking_schedule_context).
+      // Timed diary block is only on jobactivity — omit job date and staff ownership fields.
     } elseif ($parsed !== null) {
       $datetime = [$parsed['date']];
       if ($parsed['time'] !== null) {
@@ -303,21 +303,18 @@ class Zippio_ServiceM8_Sync {
    *
    * @return array{
    *   staff_uuid: string,
-   *   parsed: array{date: string, time: string, timestamp: int},
-   *   diary_variables: array{date: string, time: string}
+   *   parsed: array{date: string, time: string, timestamp: int}
    * }|null
    */
   private function booking_schedule_context(array $data, array $form): ?array {
+    if (!zippio_servicem8_timed_booking_sync_applies($form, $data)) {
+      return null;
+    }
+
     $servicem8 = $form['servicem8'] ?? [];
     if (!is_array($servicem8)) {
       $decoded = json_decode((string) $servicem8, true);
       $servicem8 = is_array($decoded) ? $decoded : [];
-    }
-
-    $fields = $this->decode_form_fields($form);
-    $diary_variables = zippio_servicem8_diary_list_field_variables($servicem8, $fields);
-    if ($diary_variables === null) {
-      return null;
     }
 
     $parsed = $this->resolve_job_date($data, $form);
@@ -337,7 +334,6 @@ class Zippio_ServiceM8_Sync {
         'time' => $parsed['time'],
         'timestamp' => $parsed['timestamp'],
       ],
-      'diary_variables' => $diary_variables,
     ];
   }
 

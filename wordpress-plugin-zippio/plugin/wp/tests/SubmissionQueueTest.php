@@ -393,6 +393,57 @@ class SubmissionQueueTest extends TestCase {
     $this->assertSame([], zippio_test_get_submission_jobs());
   }
 
+  public function test_process_submission_invokes_handler_only_once_when_called_twice(): void {
+    zippio_test_configure_active_license();
+    $spy = $this->register_servicem8_handler_spy(true);
+
+    $job_id = 'sm8_single_invoke';
+    $form = $this->sample_form();
+    $data = ['email' => 'queued@example.com'];
+
+    zippio_submission_job_repository()->create(
+      $job_id,
+      Zippio_Submission_Job_Repository::TYPE_SERVICEM8,
+      5,
+      [
+        'data' => $data,
+        'form' => $form,
+        'created_at' => time(),
+      ],
+      3,
+      gmdate('Y-m-d H:i:s'),
+    );
+
+    Zippio_Submission_Queue::process_submission($job_id);
+    Zippio_Submission_Queue::process_submission($job_id);
+
+    $this->assertSame(1, $spy->send_data_calls);
+  }
+
+  public function test_process_submission_skips_when_another_worker_claimed_job(): void {
+    zippio_test_configure_active_license();
+    $spy = $this->register_servicem8_handler_spy(true);
+    $job_id = 'sm8_in_flight';
+    zippio_submission_job_repository()->create(
+      $job_id,
+      Zippio_Submission_Job_Repository::TYPE_SERVICEM8,
+      5,
+      [
+        'data' => ['email' => 'queued@example.com'],
+        'form' => $this->sample_form(),
+        'created_at' => time(),
+      ],
+      3,
+      gmdate('Y-m-d H:i:s'),
+    );
+
+    $this->assertTrue(zippio_submission_job_repository()->try_claim_for_processing($job_id, gmdate('Y-m-d H:i:s')));
+
+    Zippio_Submission_Queue::process_submission($job_id);
+
+    $this->assertSame(0, $spy->send_data_calls);
+  }
+
   public function test_process_submission_invokes_handler_and_marks_completed_job_sent(): void {
     zippio_test_configure_active_license();
     $spy = $this->register_servicem8_handler_spy(true);

@@ -5,6 +5,8 @@ defined('ABSPATH') || exit;
 class Zippio_Submission_Job_Repository {
   public const STATUS_PENDING = 'pending';
 
+  public const STATUS_PROCESSING = 'processing';
+
   public const STATUS_SENT = 'sent';
 
   public const STATUS_FAILED = 'failed';
@@ -191,6 +193,49 @@ class Zippio_Submission_Job_Repository {
     return $this->update_by_job_id($job_id, [
       'status' => self::STATUS_SENT,
     ]);
+  }
+
+  /**
+   * Atomically mark a due pending/failed job as processing so only one worker runs it.
+   */
+  public function try_claim_for_processing(string $job_id, string $now): bool {
+    $row = $this->find_by_job_id($job_id);
+    if ($row === null) {
+      return false;
+    }
+
+    $status = isset($row['status']) ? (string) $row['status'] : '';
+    if ($status === self::STATUS_PROCESSING) {
+      $updated_at = isset($row['updated_at']) ? (string) $row['updated_at'] : '';
+      $stale_before = gmdate('Y-m-d H:i:s', strtotime($now.' UTC') - 900);
+      if ($updated_at === '' || $updated_at > $stale_before) {
+        return false;
+      }
+    } elseif ($status !== self::STATUS_PENDING && $status !== self::STATUS_FAILED) {
+      return false;
+    }
+
+    if ($status === self::STATUS_PENDING) {
+      $next_run_at = isset($row['next_run_at']) ? (string) $row['next_run_at'] : '';
+      if ($next_run_at !== '' && $next_run_at > $now) {
+        return false;
+      }
+    }
+
+    global $wpdb;
+
+    $updated = $wpdb->update(
+      $this->get_table(),
+      ['status' => self::STATUS_PROCESSING],
+      [
+        'job_id' => $job_id,
+        'status' => $status,
+      ],
+      ['%s'],
+      ['%s', '%s'],
+    );
+
+    return $updated === 1;
   }
 
   public function delete_by_job_id(string $job_id): bool {

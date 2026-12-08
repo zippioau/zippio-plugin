@@ -401,6 +401,13 @@ class Zippio_Submission_Queue {
       return;
     }
 
+    $repository = zippio_submission_job_repository();
+    if (!$repository->try_claim_for_processing($job_id, self::format_datetime(time()))) {
+      return;
+    }
+
+    $row = $repository->find_by_job_id($job_id) ?? $row;
+
     $payload = self::decode_payload($row['payload'] ?? null);
     $submission_upload_dir = self::extract_submission_upload_dir($payload);
     $type = isset($row['type']) ? (string) $row['type'] : '';

@@ -98,6 +98,25 @@ final class SubmissionJobRepositoryTest extends TestCase {
   public function test_status_constants_match_expected_values(): void {
     $this->assertSame('sent', Zippio_Submission_Job_Repository::STATUS_SENT);
     $this->assertSame('failed', Zippio_Submission_Job_Repository::STATUS_FAILED);
+    $this->assertSame('processing', Zippio_Submission_Job_Repository::STATUS_PROCESSING);
+  }
+
+  public function test_try_claim_for_processing_claims_pending_job_once(): void {
+    $this->repository->create('claim-once', Zippio_Submission_Job_Repository::TYPE_SERVICEM8, 1, [], 3, '2026-08-23 09:00:00');
+    $now = '2026-08-23 10:00:00';
+
+    $this->assertTrue($this->repository->try_claim_for_processing('claim-once', $now));
+    $this->assertFalse($this->repository->try_claim_for_processing('claim-once', $now));
+
+    $job = $this->repository->find_by_job_id('claim-once');
+    $this->assertNotNull($job);
+    $this->assertSame(Zippio_Submission_Job_Repository::STATUS_PROCESSING, $job['status']);
+  }
+
+  public function test_try_claim_for_processing_skips_future_next_run_at(): void {
+    $this->repository->create('claim-future', Zippio_Submission_Job_Repository::TYPE_SERVICEM8, 1, [], 3, '2026-08-23 12:00:00');
+
+    $this->assertFalse($this->repository->try_claim_for_processing('claim-future', '2026-08-23 10:00:00'));
   }
 
   public function test_mark_sent_updates_status(): void {
