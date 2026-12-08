@@ -194,6 +194,13 @@ docker compose --env-file .env.production up -d
 
 Docker Compose still loads `.env` for database and mailer settings; `.env.production` overrides `WORDPRESS_ENV` and related flags.
 
+## Rollback
+
+To undo a bad plugin release on a customer site, **install the previous Freemius ZIP** through the same channel you used for the broken build (WordPress plugin upload or Freemius deployment). That replaces plugin files only.
+
+- **Database:** Schema version 1, applied through `dbDelta` on upgrade, **stays in place**. Existing rows in plugin tables are **kept**. Rollback does not run a down-migration, drop tables, or delete data.
+- **Uninstall is separate:** Removing the plugin via WordPress uninstall still runs the uninstall routine and **drops plugin tables**. Do not uninstall the plugin when you only need to roll back to an older ZIP.
+
 ## Form usage
 
 Embed a form on any page or post with the shortcode:
