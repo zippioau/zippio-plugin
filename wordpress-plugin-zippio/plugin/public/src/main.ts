@@ -33,10 +33,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
 
-      if (isSubmitBlockedByAvailability(htmlForm)) {
-        return;
-      }
-
       initZippioFormWidgets(container, blockingIntervals);
       setupValidationClearing(form);
     })();

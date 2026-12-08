@@ -228,53 +228,49 @@ class Zippio_Slot_Diary {
    * @return array<string, array<string, mixed>>|null
    */
   private function fetch_parent_job_batch(array $job_uuids): ?array {
-    $filter_terms = [];
-    foreach ($job_uuids as $job_uuid) {
-      $escaped = zippio_escape_odata_string($job_uuid);
-      $filter_terms[] = "uuid eq '{$escaped}'";
-    }
-
-    $filter = implode(' or ', $filter_terms);
-    $endpoint = 'job.json?'.http_build_query(['$filter' => $filter], '', '&', PHP_QUERY_RFC3986);
-
-    $result = $this->client->request('GET', $endpoint, null, [
-      'timeout' => 15,
-      'error_context' => 'servicem8_availability',
-    ]);
-
-    if (Zippio_ServiceM8_Api_Client::is_failed_response($result)) {
-      return null;
-    }
-
-    if (($result['code'] ?? 0) < 200 || ($result['code'] ?? 0) >= 300) {
-      return null;
-    }
-
-    $jobs = json_decode((string) ($result['body'] ?? ''), true);
-    if (!is_array($jobs)) {
-      return null;
-    }
-
-    /** @var array<string, array<string, mixed>> $by_uuid */
-    $by_uuid = [];
-    foreach ($jobs as $job) {
-      if (!is_array($job)) {
-        continue;
-      }
-
-      $uuid = (string) ($job['uuid'] ?? '');
-      if ($uuid !== '') {
-        $by_uuid[$uuid] = $job;
-      }
-    }
-
     /** @var array<string, array<string, mixed>> $matched */
     $matched = [];
-    foreach ($job_uuids as $requested_uuid) {
-      if (!isset($by_uuid[$requested_uuid])) {
+
+    foreach ($job_uuids as $job_uuid) {
+      $escaped = zippio_escape_odata_string($job_uuid);
+      $filter = "uuid eq '{$escaped}'";
+      $endpoint = 'job.json?'.http_build_query(['$filter' => $filter], '', '&', PHP_QUERY_RFC3986);
+
+      $result = $this->client->request('GET', $endpoint, null, [
+        'timeout' => 15,
+        'error_context' => 'servicem8_availability',
+      ]);
+
+      if (Zippio_ServiceM8_Api_Client::is_failed_response($result)) {
         return null;
       }
-      $matched[$requested_uuid] = $by_uuid[$requested_uuid];
+
+      if (($result['code'] ?? 0) < 200 || ($result['code'] ?? 0) >= 300) {
+        return null;
+      }
+
+      $jobs = json_decode((string) ($result['body'] ?? ''), true);
+      if (!is_array($jobs)) {
+        return null;
+      }
+
+      $parent_job = null;
+      foreach ($jobs as $job) {
+        if (!is_array($job)) {
+          continue;
+        }
+
+        if ((string) ($job['uuid'] ?? '') === $job_uuid) {
+          $parent_job = $job;
+          break;
+        }
+      }
+
+      if ($parent_job === null) {
+        return null;
+      }
+
+      $matched[$job_uuid] = $parent_job;
     }
 
     return $matched;

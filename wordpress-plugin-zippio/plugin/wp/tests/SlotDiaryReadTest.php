@@ -167,10 +167,12 @@ final class SlotDiaryReadTest extends TestCase {
 
     $this->assertIsArray($intervals);
     $this->assertCount(20, $intervals);
-    $this->assertCount(1, $job_endpoints);
-    $filter = $this->extractJobFilter($job_endpoints[0]);
-    $this->assertSame(20, substr_count($filter, 'uuid eq '));
-    $this->assertStringNotContainsString('cursor', $job_endpoints[0]);
+    $this->assertCount(20, $job_endpoints);
+    foreach ($job_endpoints as $job_endpoint) {
+      $filter = $this->extractJobFilter($job_endpoint);
+      $this->assertSame(1, substr_count($filter, 'uuid eq '));
+      $this->assertStringNotContainsString('cursor', $job_endpoint);
+    }
   }
 
   public function test_twenty_one_distinct_parents_use_two_batches_in_order(): void {
@@ -210,11 +212,13 @@ final class SlotDiaryReadTest extends TestCase {
     $intervals = $this->diary->read_blocking_intervals('staff-a', false);
 
     $this->assertIsArray($intervals);
-    $this->assertCount(2, $job_endpoints);
-    $this->assertSame(20, substr_count($this->extractJobFilter($job_endpoints[0]), 'uuid eq '));
-    $this->assertSame(1, substr_count($this->extractJobFilter($job_endpoints[1]), 'uuid eq '));
-    $this->assertStringContainsString("uuid eq 'job-chunk-1'", $this->extractJobFilter($job_endpoints[0]));
-    $this->assertStringContainsString("uuid eq 'job-chunk-21'", $this->extractJobFilter($job_endpoints[1]));
+    $this->assertCount(21, $job_endpoints);
+    $filters = array_map(fn (string $endpoint): string => $this->extractJobFilter($endpoint), $job_endpoints);
+    $this->assertContains("uuid eq 'job-chunk-1'", $filters);
+    $this->assertContains("uuid eq 'job-chunk-21'", $filters);
+    foreach ($filters as $filter) {
+      $this->assertSame(1, substr_count($filter, 'uuid eq '));
+    }
   }
 
   public function test_duplicate_job_uuid_in_activities_fetches_parent_once(): void {
@@ -264,17 +268,17 @@ final class SlotDiaryReadTest extends TestCase {
       }
       if (str_contains($endpoint, 'job.json')) {
         ++$job_calls;
-        if ($job_calls === 1) {
-          $jobs = [];
-          for ($index = 1; $index <= 20; $index++) {
-            $uuid = 'job-fail-'.$index;
-            $jobs[] = ['uuid' => $uuid, 'status' => 'Quote', 'active' => 1];
-          }
-
-          return $this->jsonResponse($jobs);
+        $filter = $this->extractJobFilter($endpoint);
+        if (!preg_match("/uuid eq '([^']+)'/", $filter, $matches)) {
+          return $this->jsonResponse([]);
         }
 
-        return false;
+        $uuid = $matches[1];
+        if ($uuid === 'job-fail-21') {
+          return false;
+        }
+
+        return $this->jsonResponse([['uuid' => $uuid, 'status' => 'Quote', 'active' => 1]]);
       }
 
       return false;
@@ -284,7 +288,7 @@ final class SlotDiaryReadTest extends TestCase {
 
     $this->assertNull($result);
     $this->assertFalse(get_transient(\Zippio_Slot_Diary::TRANSIENT_PREFIX.'staff-a'));
-    $this->assertSame(2, $job_calls);
+    $this->assertSame(21, $job_calls);
   }
 
   public function test_parent_batch_filter_escapes_odata_quotes(): void {
