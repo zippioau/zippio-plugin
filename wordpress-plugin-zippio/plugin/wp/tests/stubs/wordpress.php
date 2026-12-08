@@ -1569,6 +1569,9 @@ class Zippio_Test_WPDB {
       $this->insert_id++;
       $row = $data;
       $row['id'] = (string) $this->insert_id;
+      $now = gmdate('Y-m-d H:i:s');
+      $row['updated_at'] = $row['updated_at'] ?? $now;
+      $row['created_at'] = $row['created_at'] ?? $now;
       $this->submission_jobs[$this->insert_id] = $row;
 
       return 1;
@@ -1871,6 +1874,15 @@ class Zippio_Test_WPDB {
       return $rows;
     }
 
+    if (str_contains($query, 'zippio_submission_jobs') && preg_match('/^\s*SELECT payload FROM/i', $query)) {
+      $rows = [];
+      foreach ($this->submission_jobs as $row) {
+        $rows[] = $output === ARRAY_A ? ['payload' => $row['payload'] ?? ''] : $row;
+      }
+
+      return $rows;
+    }
+
     if (!str_contains($query, 'zippio_submission_jobs')) {
       return [];
     }
@@ -1887,6 +1899,12 @@ class Zippio_Test_WPDB {
     $due_before = null;
     if (preg_match('/next_run_at <= \'([^\']+)\'/', $query, $due_match)) {
       $due_before = $due_match[1];
+    }
+
+    $updated_before_cutoff = null;
+    if (preg_match('/updated_at < DATE_SUB\(NOW\(\), INTERVAL (\d+) DAY\)/', $query, $age_match)) {
+      $retention_days = (int) $age_match[1];
+      $updated_before_cutoff = gmdate('Y-m-d H:i:s', time() - ($retention_days * DAY_IN_SECONDS));
     }
 
     $limit = PHP_INT_MAX;
@@ -1908,10 +1926,18 @@ class Zippio_Test_WPDB {
         continue;
       }
 
+      if ($updated_before_cutoff !== null) {
+        $updated_at = (string) ($row['updated_at'] ?? '');
+        if ($updated_at === '' || $updated_at >= $updated_before_cutoff) {
+          continue;
+        }
+      }
+
       $rows[] = $output === ARRAY_A ? $row : $row;
     }
 
     $sort_updated_desc = str_contains($query, 'ORDER BY updated_at DESC');
+    $sort_id_asc = str_contains($query, 'ORDER BY id ASC');
     if ($sort_updated_desc) {
       usort(
         $rows,
@@ -1923,6 +1949,11 @@ class Zippio_Test_WPDB {
 
           return ((int) ($right['id'] ?? 0)) <=> ((int) ($left['id'] ?? 0));
         },
+      );
+    } elseif ($sort_id_asc) {
+      usort(
+        $rows,
+        static fn(array $left, array $right): int => ((int) ($left['id'] ?? 0)) <=> ((int) ($right['id'] ?? 0)),
       );
     } else {
       usort(
@@ -2215,6 +2246,39 @@ function zippio_test_get_submission_jobs(): array {
   }
 
   return array_values($wpdb->submission_jobs);
+}
+
+/**
+ * @param array<string, mixed> $overrides
+ */
+function zippio_test_seed_submission_job(array $overrides = []): int {
+  global $wpdb;
+
+  if (!isset($GLOBALS['wpdb']) || !$wpdb instanceof Zippio_Test_WPDB) {
+    zippio_test_reset_wpdb();
+    $wpdb = $GLOBALS['wpdb'];
+  }
+
+  $wpdb->insert_id++;
+  $id = $wpdb->insert_id;
+  $now = gmdate('Y-m-d H:i:s');
+  $row = array_merge([
+    'id' => (string) $id,
+    'job_id' => 'job-'.$id,
+    'type' => 'email_admin',
+    'form_id' => '1',
+    'payload' => wp_json_encode(['data' => []]),
+    'status' => 'pending',
+    'attempts' => '0',
+    'max_attempts' => '3',
+    'next_run_at' => $now,
+    'last_error' => null,
+    'created_at' => $now,
+    'updated_at' => $now,
+  ], $overrides);
+  $wpdb->submission_jobs[$id] = $row;
+
+  return $id;
 }
 
 function zippio_test_reset_wpdb(): void {

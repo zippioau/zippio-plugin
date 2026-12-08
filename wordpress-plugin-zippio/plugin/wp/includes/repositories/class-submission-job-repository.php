@@ -201,6 +201,73 @@ class Zippio_Submission_Job_Repository {
     return $result !== false;
   }
 
+  public function delete_by_id(int $id): bool {
+    global $wpdb;
+
+    $result = $wpdb->delete($this->get_table(), ['id' => $id], ['%d']);
+
+    return $result !== false;
+  }
+
+  /**
+   * @return array<int, array<string, mixed>>
+   */
+  public function find_expired_finished(int $days, int $limit = 100): array {
+    global $wpdb;
+
+    $limit = max(1, min($limit, 200));
+    $table = $this->get_table();
+    $rows = $wpdb->get_results(
+      $wpdb->prepare(
+        "SELECT id, job_id, payload FROM $table WHERE status IN (%s, %s) AND updated_at < DATE_SUB(NOW(), INTERVAL %d DAY) ORDER BY id ASC LIMIT %d",
+        self::STATUS_SENT,
+        self::STATUS_DEAD_LETTER,
+        $days,
+        $limit
+      ),
+      ARRAY_A
+    );
+
+    return is_array($rows) ? $rows : [];
+  }
+
+  public function submission_upload_dir_is_referenced(string $dir): bool {
+    if ($dir === '') {
+      return false;
+    }
+
+    global $wpdb;
+
+    $table = $this->get_table();
+    $rows = $wpdb->get_results("SELECT payload FROM $table", ARRAY_A);
+    if (!is_array($rows)) {
+      return false;
+    }
+
+    foreach ($rows as $row) {
+      if (!is_array($row)) {
+        continue;
+      }
+
+      $payload = json_decode((string) ($row['payload'] ?? ''), true);
+      if (!is_array($payload)) {
+        continue;
+      }
+
+      $data = $payload['data'] ?? null;
+      if (!is_array($data)) {
+        continue;
+      }
+
+      $candidate = $data['submission_upload_dir'] ?? '';
+      if (is_string($candidate) && $candidate === $dir) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   private function get_table(): string {
     global $wpdb;
 

@@ -272,6 +272,51 @@ class Zippio_Submission_Queue {
     );
   }
 
+  public static function purge_expired_submission_jobs(): int {
+    $days = (int) apply_filters('zippio_submission_retention_days', 30);
+    if ($days <= 0) {
+      return 0;
+    }
+
+    $repository = zippio_submission_job_repository();
+    $deleted = 0;
+    $batch_size = 100;
+    $max_batches = 20;
+
+    for ($batch = 0; $batch < $max_batches; $batch++) {
+      $rows = $repository->find_expired_finished($days, $batch_size);
+      if ($rows === []) {
+        break;
+      }
+
+      foreach ($rows as $row) {
+        $id = isset($row['id']) ? (int) $row['id'] : 0;
+        if ($id <= 0) {
+          continue;
+        }
+
+        $payload = isset($row['payload']) && is_string($row['payload']) ? $row['payload'] : '';
+        $submission_upload_dir = self::extract_submission_upload_dir_from_encoded_payload($payload);
+
+        if (!$repository->delete_by_id($id)) {
+          continue;
+        }
+
+        ++$deleted;
+
+        if ($submission_upload_dir !== '' && !$repository->submission_upload_dir_is_referenced($submission_upload_dir)) {
+          zippio_delete_submission_upload_dir($submission_upload_dir);
+        }
+      }
+
+      if (count($rows) < $batch_size) {
+        break;
+      }
+    }
+
+    return $deleted;
+  }
+
   /**
    * Move a dead-letter job back to pending and process it immediately.
    */
@@ -747,6 +792,16 @@ class Zippio_Submission_Queue {
     $submission_upload_dir = $data['submission_upload_dir'] ?? '';
 
     return is_string($submission_upload_dir) ? $submission_upload_dir : '';
+  }
+
+  private static function extract_submission_upload_dir_from_encoded_payload(string $encoded_payload): string {
+    if ($encoded_payload === '') {
+      return '';
+    }
+
+    $payload = json_decode($encoded_payload, true);
+
+    return self::extract_submission_upload_dir(is_array($payload) ? $payload : []);
   }
 
   private static function finalize_job(string $job_id, string $submission_upload_dir = ''): void {
