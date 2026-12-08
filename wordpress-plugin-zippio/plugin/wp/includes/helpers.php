@@ -1868,18 +1868,36 @@ function zippio_format_submission_time(string $time, string $date): ?string {
  * Build a Unix timestamp from date/time parts in the site timezone.
  */
 function zippio_submission_datetime_timestamp(string $date, ?string $time = null): ?int {
-  $time = $time !== null && $time !== '' ? $time : '00:00:00';
-  $datetime = DateTime::createFromFormat('Y-m-d H:i:s', $date.' '.$time, wp_timezone());
-  if (!$datetime instanceof DateTime) {
-    return null;
+  $zone = wp_timezone();
+  $time = $time !== null && $time !== '' ? trim($time) : '00:00:00';
+
+  $attempts = [];
+  if (preg_match('/^\d{2}:\d{2}:\d{2}$/', $time)) {
+    $attempts[] = ['Y-m-d H:i:s', $time];
+  } else {
+    $normalized = zippio_normalize_time_option_value($time);
+    if ($normalized !== null) {
+      $attempts[] = ['Y-m-d H:i', $normalized];
+    }
+    $attempts[] = ['Y-m-d H:i:s', $time];
+    $attempts[] = ['Y-m-d H:i', $time];
   }
 
-  $errors = DateTime::getLastErrors();
-  if (!empty($errors['warning_count']) || !empty($errors['error_count'])) {
-    return null;
+  foreach ($attempts as [$format, $time_part]) {
+    $datetime = DateTime::createFromFormat('!'.$format, $date.' '.$time_part, $zone);
+    if (!$datetime instanceof DateTime) {
+      continue;
+    }
+
+    $errors = DateTime::getLastErrors();
+    if (!empty($errors['warning_count']) || !empty($errors['error_count'])) {
+      continue;
+    }
+
+    return $datetime->getTimestamp();
   }
 
-  return $datetime->getTimestamp();
+  return null;
 }
 
 /**

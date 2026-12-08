@@ -684,6 +684,16 @@ class HelpersTest extends TestCase {
     $this->assertSame('12:00', zippio_format_time_option_label('12:00', '24'));
   }
 
+  public function test_zippio_parse_submission_datetime_accepts_hh_mm_time(): void {
+    zippio_test_set_option('timezone_string', 'Australia/Melbourne');
+
+    $parsed = zippio_parse_submission_datetime('09/12/2026', '15:00');
+
+    $this->assertIsArray($parsed);
+    $this->assertSame('2026-12-09', $parsed['date']);
+    $this->assertSame('15:00:00', $parsed['time']);
+  }
+
   public function test_zippio_admin_menu_icon_mask_data_uri_is_base64_svg(): void {
     $url = zippio_admin_menu_icon_mask_data_uri();
 

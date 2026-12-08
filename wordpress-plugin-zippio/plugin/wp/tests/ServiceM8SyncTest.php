@@ -511,6 +511,46 @@ class ServiceM8SyncTest extends TestCase {
     $this->assertSame('2024-03-15T09:30:00', $job_payloads[0]['date']);
   }
 
+  public function test_create_job_activity_uses_hh_mm_submission_time(): void {
+    zippio_test_set_option('timezone_string', 'Australia/Melbourne');
+
+    $activity_payloads = [];
+
+    $client = $this->getMockBuilder(Zippio_ServiceM8_Api_Client::class)
+      ->disableOriginalConstructor()
+      ->onlyMethods(['is_authenticated', 'request', 'build_client_search_filter', 'extract_record_uuid'])
+      ->getMock();
+
+    $client->method('is_authenticated')->willReturn(true);
+    $client->method('build_client_search_filter')->willReturn("name eq 'Jane Doe'");
+    $client->method('extract_record_uuid')->willReturn(self::RECORD_UUID);
+    $client->method('request')->willReturnCallback(
+      static function (string $method, string $endpoint, $body = null) use (&$activity_payloads) {
+        if ($method === 'POST' && $endpoint === 'jobactivity.json' && is_array($body)) {
+          $activity_payloads[] = $body;
+        }
+
+        return [
+          'response' => ['headers' => ['x-record-uuid' => self::RECORD_UUID]],
+          'code' => 200,
+          'body' => '',
+        ];
+      }
+    );
+
+    $sync = new Zippio_ServiceM8_Sync($client);
+    $data = $this->sample_data();
+    $data['job_date'] = '09/12/2026';
+    $data['job_time'] = '15:00';
+    $this->assertTrue($sync->sync(
+      $data,
+      $this->sample_form_with_job_schedule('[job_date]', '[job_time]')
+    ));
+
+    $this->assertCount(1, $activity_payloads);
+    $this->assertSame('2026-12-09 15:00:00', $activity_payloads[0]['start_date']);
+  }
+
   public function test_create_job_activity_omits_schedule_for_invalid_date(): void {
     $activity_payloads = [];
 
