@@ -199,78 +199,9 @@ final class PluginUninstallerTest extends TestCase {
     );
   }
 
-  public function test_uninstall_php_exists_and_guards_on_wp_uninstall_constant(): void {
+  public function test_plugin_does_not_ship_uninstall_php_for_freemius_deployment(): void {
     $path = dirname(__DIR__).'/uninstall.php';
-    $this->assertFileExists($path);
-    $contents = (string) file_get_contents($path);
-    $this->assertStringContainsString('WP_UNINSTALL_PLUGIN', $contents);
-    $this->assertStringContainsString('Zippio_Plugin_Uninstaller::uninstall()', $contents);
-  }
-
-  /**
-   * @runInSeparateProcess
-   * @preserveGlobalState disabled
-   */
-  public function test_uninstall_php_drops_tables_without_freemius_class(): void {
-    zippio_test_install_uninstall_wpdb();
-    if (!defined('WP_UNINSTALL_PLUGIN')) {
-      define('WP_UNINSTALL_PLUGIN', 'zippio/zippio.php');
-    }
-
-    require_once __DIR__.'/support/freemius-bootstrap.php';
-    zippio_test_stub_fs_dynamic_init();
-    if (!defined('ZIPPIO_FS_SKIP_SDK')) {
-      define('ZIPPIO_FS_SKIP_SDK', true);
-    }
-
-    require dirname(__DIR__).'/uninstall.php';
-
-    $this->assertSame(
-      [
-        'wp_zippio_forms',
-        'wp_zippio_servicem8_job_staffs',
-        'wp_zippio_servicem8_job_categories',
-        'wp_zippio_submission_jobs',
-        'wp_zippio_slot_holds',
-      ],
-      zippio_test_get_uninstall_drop_tables(),
-    );
-  }
-
-  /**
-   * @runInSeparateProcess
-   * @preserveGlobalState disabled
-   */
-  public function test_uninstall_php_fires_freemius_uninstall_hook_before_cleanup(): void {
-    if (!class_exists('Freemius', false)) {
-      require_once __DIR__.'/support/uninstall-freemius-stub.php';
-    }
-
-    zippio_test_install_uninstall_wpdb();
-    if (!defined('WP_UNINSTALL_PLUGIN')) {
-      define('WP_UNINSTALL_PLUGIN', 'zippio/zippio.php');
-    }
-
-    require_once __DIR__.'/support/freemius-bootstrap.php';
-    zippio_test_stub_fs_dynamic_init();
-    if (!defined('ZIPPIO_FS_SKIP_SDK')) {
-      define('ZIPPIO_FS_SKIP_SDK', true);
-    }
-
-    zippio_test_reset_actions();
-    require dirname(__DIR__).'/uninstall.php';
-
-    $hook = 'uninstall_'.WP_UNINSTALL_PLUGIN;
-    $callbacks = [];
-    foreach ($GLOBALS['zippio_test_action_hooks'][$hook] ?? [] as $priority_callbacks) {
-      foreach ($priority_callbacks as $callback) {
-        $callbacks[] = $callback;
-      }
-    }
-
-    $this->assertContains(['Freemius', '_uninstall_plugin_hook'], $callbacks);
-    $this->assertSame(1, \Freemius::$uninstall_hook_calls);
-    $this->assertCount(5, zippio_test_get_uninstall_drop_tables());
+    $this->assertFileDoesNotExist($path);
   }
 
   /**

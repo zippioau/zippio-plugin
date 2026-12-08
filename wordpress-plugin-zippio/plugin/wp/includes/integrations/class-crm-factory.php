@@ -47,7 +47,7 @@ class Zippio_CRM_Factory {
 
   public static function create_servicem8_client(): Zippio_ServiceM8_Api_Client {
     $tokens = new Zippio_ServiceM8_OAuth_Tokens();
-    if ($tokens->is_connected()) {
+    if ($tokens->get_refresh_token() !== '') {
       return new Zippio_ServiceM8_Api_Client('', new Zippio_ServiceM8_Token_Refresher());
     }
 

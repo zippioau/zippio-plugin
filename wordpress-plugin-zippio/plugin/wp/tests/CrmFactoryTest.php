@@ -57,6 +57,21 @@ class CrmFactoryTest extends TestCase {
     $this->assertFalse($client->is_authenticated());
   }
 
+  public function test_create_servicem8_client_uses_oauth_refresher_when_disconnected_but_refresh_token_remains(): void {
+    $tokens = new Zippio_ServiceM8_OAuth_Tokens();
+    $tokens->store_tokens([
+      'access_token' => 'stale-access',
+      'refresh_token' => 'stored-refresh',
+      'expires_at' => time() + 3600,
+      'scope' => 'read_staff',
+    ]);
+    $tokens->mark_disconnected('refresh_failed');
+
+    $client = \Zippio_CRM_Factory::create_servicem8_client();
+
+    $this->assertTrue($client->is_authenticated());
+  }
+
   public function test_create_for_form_returns_null_when_servicem8_disabled(): void {
     zippio_test_configure_active_license();
 

@@ -94,8 +94,16 @@ class Zippio_ServiceM8_Token_Refresher {
    * Refresh when the access token is within the proactive skew window.
    */
   public function refresh_if_needed(): bool {
-    if (!$this->tokens->is_connected()) {
+    if ($this->tokens->get_refresh_token() === '') {
       return false;
+    }
+
+    if (!$this->tokens->is_connected()) {
+      if (!$this->tokens->is_expired(self::REFRESH_SKEW_SECONDS)) {
+        return true;
+      }
+
+      return $this->refresh_with_lock();
     }
 
     if (!$this->tokens->is_expired(self::REFRESH_SKEW_SECONDS)) {
@@ -109,7 +117,7 @@ class Zippio_ServiceM8_Token_Refresher {
    * Force a refresh token exchange (used by cron and auth failure retry).
    */
   public function refresh_tokens(): bool {
-    if (!$this->tokens->is_connected()) {
+    if ($this->tokens->get_refresh_token() === '') {
       return false;
     }
 
@@ -127,14 +135,15 @@ class Zippio_ServiceM8_Token_Refresher {
 
   public static function handle_cron(): void {
     $refresher = new self();
+    $tokens = new Zippio_ServiceM8_OAuth_Tokens();
 
-    if (!$refresher->tokens->is_connected()) {
+    if ($tokens->get_refresh_token() === '') {
       self::unschedule_refresh();
 
       return;
     }
 
-    if ($refresher->tokens->is_expired(self::REFRESH_SKEW_SECONDS)) {
+    if (!$tokens->is_connected() || $tokens->is_expired(self::REFRESH_SKEW_SECONDS)) {
       $refresher->refresh_tokens();
     }
   }

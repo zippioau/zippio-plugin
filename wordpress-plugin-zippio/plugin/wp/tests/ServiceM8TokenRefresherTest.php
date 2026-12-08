@@ -213,6 +213,24 @@ final class ServiceM8TokenRefresherTest extends TestCase {
     $this->assertFalse($this->tokens->is_connected());
   }
 
+  public function test_refresh_tokens_reconnects_after_transient_refresh_failure(): void {
+    $this->store_connected_tokens(time() + 120);
+    $this->tokens->mark_disconnected('refresh_failed');
+
+    zippio_test_set_remote_post_response([
+      'data' => [
+        'access_token' => 'recovered-access',
+        'refresh_token' => 'recovered-refresh',
+        'expires_in' => 3600,
+        'scope' => 'read_staff',
+      ],
+    ]);
+
+    $this->assertTrue($this->refresher->refresh_tokens());
+    $this->assertTrue($this->tokens->is_connected());
+    $this->assertSame('recovered-access', $this->tokens->get_access_token());
+  }
+
   public function test_zippio_schedule_servicem8_token_refresh_cron_schedules_when_connected(): void {
     $this->store_connected_tokens(time() + 3600);
 
