@@ -12,6 +12,7 @@ class Zippio_Plugin_Activator {
     zippio_get_upload_temp_dir();
     zippio_schedule_orphan_upload_cleanup();
     zippio_schedule_submission_retry_cron();
+    zippio_schedule_submission_retention_purge_cron();
     zippio_schedule_servicem8_token_refresh_cron();
 
     require_once ZIPPIO_PLUGIN_DIR.'includes/class-setup-wizard-constants.php';

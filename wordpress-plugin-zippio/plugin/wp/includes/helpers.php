@@ -1477,6 +1477,15 @@ function zippio_schedule_submission_retry_cron(): void {
 }
 
 /**
+ * Ensure the daily submission retention purge cron is scheduled.
+ */
+function zippio_schedule_submission_retention_purge_cron(): void {
+  if (!wp_next_scheduled(Zippio_Submission_Queue::RETENTION_CRON_HOOK)) {
+    wp_schedule_event(time(), 'daily', Zippio_Submission_Queue::RETENTION_CRON_HOOK);
+  }
+}
+
+/**
  * Ensure the ServiceM8 OAuth token refresh cron is scheduled.
  */
 function zippio_schedule_servicem8_token_refresh_cron(): void {

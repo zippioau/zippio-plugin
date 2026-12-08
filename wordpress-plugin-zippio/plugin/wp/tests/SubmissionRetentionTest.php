@@ -129,6 +129,57 @@ final class SubmissionRetentionTest extends TestCase {
     $this->assertDirectoryExists($dir);
   }
 
+  public function test_register_schedules_daily_retention_purge_cron(): void {
+    zippio_test_reset_scheduled_events();
+
+    Zippio_Submission_Queue::register();
+
+    $purge_events = array_values(array_filter(
+      zippio_test_get_scheduled_events(),
+      static fn (array $event): bool => $event['hook'] === Zippio_Submission_Queue::RETENTION_CRON_HOOK,
+    ));
+
+    $this->assertCount(1, $purge_events);
+    $this->assertSame('daily', $purge_events[0]['recurrence']);
+  }
+
+  public function test_retention_cron_hook_runs_purge(): void {
+    $dir = zippio_create_submission_upload_dir();
+    $old_updated_at = gmdate('Y-m-d H:i:s', time() - (31 * DAY_IN_SECONDS));
+
+    zippio_test_seed_submission_job([
+      'job_id' => 'old-sent',
+      'status' => Zippio_Submission_Job_Repository::STATUS_SENT,
+      'payload' => wp_json_encode(['data' => ['submission_upload_dir' => $dir]]),
+      'updated_at' => $old_updated_at,
+    ]);
+
+    Zippio_Submission_Queue::register();
+    do_action(Zippio_Submission_Queue::RETENTION_CRON_HOOK);
+
+    $this->assertSame([], zippio_test_get_submission_jobs());
+    $this->assertDirectoryDoesNotExist($dir);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_deactivate_unschedules_retention_purge_cron(): void {
+    if (!class_exists('Zippio', false)) {
+      require_once dirname(__DIR__).'/zippio.php';
+    }
+
+    zippio_test_reset_scheduled_events();
+    zippio_schedule_submission_retention_purge_cron();
+    $this->assertNotFalse(wp_next_scheduled(Zippio_Submission_Queue::RETENTION_CRON_HOOK));
+
+    $plugin = new \Zippio();
+    $plugin->deactivate();
+
+    $this->assertFalse(wp_next_scheduled(Zippio_Submission_Queue::RETENTION_CRON_HOOK));
+  }
+
   public function test_purge_keeps_shared_upload_directory_when_another_job_references_it(): void {
     $shared_dir = zippio_create_submission_upload_dir();
     touch($shared_dir.'/shared.txt');

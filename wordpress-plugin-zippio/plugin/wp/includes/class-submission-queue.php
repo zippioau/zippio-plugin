@@ -12,6 +12,8 @@ class Zippio_Submission_Queue {
 
   public const RETRY_CRON_HOOK = 'zippio_retry_submission_jobs';
 
+  public const RETENTION_CRON_HOOK = 'zippio_purge_expired_submission_jobs';
+
   private const MAX_ATTEMPTS = 3;
 
   private const UPLOAD_REF_TTL = DAY_IN_SECONDS;
@@ -22,9 +24,11 @@ class Zippio_Submission_Queue {
   public static function register(): void {
     add_action(self::CRON_HOOK, [self::class, 'process_submission'], 10, 1);
     add_action(self::RETRY_CRON_HOOK, [self::class, 'process_due_jobs']);
+    add_action(self::RETENTION_CRON_HOOK, [self::class, 'purge_expired_submission_jobs']);
     add_action('admin_init', [self::class, 'maybe_process_due_jobs_disabled_cron'], 20);
     add_filter('cron_request', [self::class, 'filter_cron_request_loopback'], 10, 1);
     zippio_schedule_submission_retry_cron();
+    zippio_schedule_submission_retention_purge_cron();
   }
 
   /**

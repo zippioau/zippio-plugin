@@ -519,6 +519,11 @@ class Zippio {
       wp_unschedule_event($retry_timestamp, Zippio_Submission_Queue::RETRY_CRON_HOOK);
     }
 
+    $purge_timestamp = wp_next_scheduled(Zippio_Submission_Queue::RETENTION_CRON_HOOK);
+    if ($purge_timestamp !== false) {
+      wp_unschedule_event($purge_timestamp, Zippio_Submission_Queue::RETENTION_CRON_HOOK);
+    }
+
     Zippio_ServiceM8_Token_Refresher::unschedule_refresh();
 
     flush_rewrite_rules();
