@@ -32,6 +32,24 @@ if (isset($_GET['retry_error']) && $_GET['retry_error'] === '1') {
   echo '</p></div>';
 }
 
+if (isset($_GET['deleted']) && is_numeric($_GET['deleted']) && (int) $_GET['deleted'] >= 0) {
+  $deleted = (int) $_GET['deleted'];
+  echo '<div class="notice notice-success"><p>';
+  echo esc_html(
+    sprintf(
+      /* translators: %d: number of submission jobs removed */
+      _n(
+        'Removed %d submission job for that visitor.',
+        'Removed %d submission jobs for that visitor.',
+        $deleted,
+        'zippio',
+      ),
+      $deleted,
+    ),
+  );
+  echo '</p></div>';
+}
+
 ?>
 
 <div class="wrap zippio-admin">
@@ -55,6 +73,23 @@ if (isset($_GET['retry_error']) && $_GET['retry_error'] === '1') {
     );
     ?>
   </p>
+
+  <h2><?php echo esc_html__('Visitor data', 'zippio'); ?></h2>
+  <p><?php echo esc_html__('Export or permanently delete every stored submission job that contains a visitor email in the form data.', 'zippio'); ?></p>
+  <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin-bottom:8px;">
+    <?php wp_nonce_field(Zippio_Submission_Delivery_Admin::ADMIN_POST_EXPORT_BY_EMAIL); ?>
+    <input type="hidden" name="action" value="<?php echo esc_attr(Zippio_Submission_Delivery_Admin::ADMIN_POST_EXPORT_BY_EMAIL); ?>" />
+    <label for="zippio-visitor-email-export"><?php echo esc_html__('Visitor email', 'zippio'); ?></label>
+    <input type="email" class="regular-text" id="zippio-visitor-email-export" name="email" required />
+    <?php submit_button(__('Export', 'zippio'), 'secondary', 'submit', false); ?>
+  </form>
+  <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+    <?php wp_nonce_field(Zippio_Submission_Delivery_Admin::ADMIN_POST_DELETE_BY_EMAIL); ?>
+    <input type="hidden" name="action" value="<?php echo esc_attr(Zippio_Submission_Delivery_Admin::ADMIN_POST_DELETE_BY_EMAIL); ?>" />
+    <label for="zippio-visitor-email-delete"><?php echo esc_html__('Visitor email', 'zippio'); ?></label>
+    <input type="email" class="regular-text" id="zippio-visitor-email-delete" name="email" required />
+    <?php submit_button(__('Delete', 'zippio'), 'delete', 'submit', false); ?>
+  </form>
 
   <?php if ($failed_jobs === []) : ?>
     <p><?php echo esc_html__('No failed deliveries right now.', 'zippio'); ?></p>

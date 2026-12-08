@@ -231,6 +231,38 @@ class Zippio_Submission_Job_Repository {
     return is_array($rows) ? $rows : [];
   }
 
+  /**
+   * @return array<int, array<string, mixed>>
+   */
+  public function find_by_visitor_email(string $email): array {
+    $email = sanitize_email($email);
+    if ($email === '') {
+      return [];
+    }
+
+    global $wpdb;
+
+    $table = $this->get_table();
+    $rows = $wpdb->get_results("SELECT * FROM $table", ARRAY_A);
+    if (!is_array($rows)) {
+      return [];
+    }
+
+    $matches = [];
+    foreach ($rows as $row) {
+      if (!is_array($row)) {
+        continue;
+      }
+
+      $payload = (string) ($row['payload'] ?? '');
+      if ($this->payload_data_contains_visitor_email($payload, $email)) {
+        $matches[] = $row;
+      }
+    }
+
+    return $matches;
+  }
+
   public function submission_upload_dir_is_referenced(string $dir): bool {
     if ($dir === '') {
       return false;
@@ -261,6 +293,41 @@ class Zippio_Submission_Job_Repository {
 
       $candidate = $data['submission_upload_dir'] ?? '';
       if (is_string($candidate) && $candidate === $dir) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private function payload_data_contains_visitor_email(string $encoded_payload, string $email): bool {
+    if ($encoded_payload === '' || $email === '') {
+      return false;
+    }
+
+    $payload = json_decode($encoded_payload, true);
+    if (!is_array($payload)) {
+      return false;
+    }
+
+    $data = $payload['data'] ?? null;
+    if (!is_array($data)) {
+      return false;
+    }
+
+    return $this->data_array_contains_matching_email_leaf($data, $email);
+  }
+
+  /**
+   * @param array<mixed> $data
+   */
+  private function data_array_contains_matching_email_leaf(array $data, string $email): bool {
+    foreach ($data as $value) {
+      if (is_string($value) && strcasecmp($value, $email) === 0) {
+        return true;
+      }
+
+      if (is_array($value) && $this->data_array_contains_matching_email_leaf($value, $email)) {
         return true;
       }
     }
