@@ -90,6 +90,22 @@ final class DBUpgraderTest extends TestCase {
     $this->assertCount(5, zippio_test_get_dbdelta_calls());
   }
 
+  public function test_versions_to_run_from_zero_to_one(): void {
+    $this->assertSame([1], \Zippio_DB_Upgrader::versions_to_run(0, 1));
+  }
+
+  public function test_versions_to_run_when_already_at_target(): void {
+    $this->assertSame([], \Zippio_DB_Upgrader::versions_to_run(1, 1));
+  }
+
+  public function test_versions_to_run_when_target_is_ahead_of_installed(): void {
+    $this->assertSame([2], \Zippio_DB_Upgrader::versions_to_run(1, 2));
+  }
+
+  public function test_versions_to_run_when_installed_exceeds_target(): void {
+    $this->assertSame([], \Zippio_DB_Upgrader::versions_to_run(7, 1));
+  }
+
   public function test_register_defers_upgrade_until_plugins_loaded(): void {
     \Zippio_DB_Upgrader::register();
 
