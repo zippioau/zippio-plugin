@@ -17,6 +17,7 @@ class ServiceM8SyncTest extends TestCase {
   private const ATTACHMENT_UUID = '33333333-3333-3333-3333-333333333333';
   private const UPLOAD_UUID = '44444444-4444-4444-4444-444444444444';
   private const NEW_CLIENT_UUID = '55555555-5555-5555-5555-555555555555';
+  private const BOOKING_STAFF_UUID = '66666666-6666-6666-6666-666666666666';
   /**
    * @return array<string, mixed>
    */
@@ -700,6 +701,147 @@ class ServiceM8SyncTest extends TestCase {
     $sync = new Zippio_ServiceM8_Sync($client);
 
     $this->assertFalse($sync->sync($this->sample_data(), $this->sample_form()));
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  private function sample_booking_form(): array {
+    $form = $this->sample_form();
+    $form['fields'] = [
+      ['type' => 'date', 'variable' => 'preferred_date', 'label' => 'Preferred Date'],
+      ['type' => 'time', 'variable' => 'preferred_time', 'label' => 'Preferred Time', 'options' => []],
+    ];
+    $form['servicem8']['enabled'] = true;
+    $form['servicem8']['staff_uuid'] = self::BOOKING_STAFF_UUID;
+    $form['servicem8']['job_date'] = '[preferred_date]';
+    $form['servicem8']['job_time'] = '[preferred_time]';
+
+    return $form;
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  private function sample_booking_data(): array {
+    $data = $this->sample_data();
+    $data['preferred_date'] = '15/03/2024';
+    $data['preferred_time'] = '09:30:00';
+
+    return $data;
+  }
+
+  public function test_booking_sync_job_payload_omits_timed_date(): void {
+    zippio_test_configure_active_license();
+    zippio_test_set_option('timezone_string', 'Pacific/Auckland');
+
+    $job_payloads = [];
+
+    $client = $this->getMockBuilder(Zippio_ServiceM8_Api_Client::class)
+      ->disableOriginalConstructor()
+      ->onlyMethods(['is_authenticated', 'request', 'build_client_search_filter', 'extract_record_uuid'])
+      ->getMock();
+
+    $client->method('is_authenticated')->willReturn(true);
+    $client->method('build_client_search_filter')->willReturn("name eq 'Jane Doe'");
+    $client->method('extract_record_uuid')->willReturn(self::RECORD_UUID);
+    $client->method('request')->willReturnCallback(
+      static function (string $method, string $endpoint, $body = null) use (&$job_payloads) {
+        if ($method === 'POST' && $endpoint === 'job.json' && is_array($body)) {
+          $job_payloads[] = $body;
+        }
+
+        return [
+          'response' => ['headers' => ['x-record-uuid' => self::RECORD_UUID]],
+          'code' => 200,
+          'body' => '',
+        ];
+      }
+    );
+
+    $sync = new Zippio_ServiceM8_Sync($client);
+    $this->assertTrue($sync->sync($this->sample_booking_data(), $this->sample_booking_form()));
+
+    $this->assertCount(1, $job_payloads);
+    $this->assertArrayNotHasKey('date', $job_payloads[0]);
+  }
+
+  public function test_booking_sync_activity_includes_schedule(): void {
+    zippio_test_configure_active_license();
+    zippio_test_set_option('timezone_string', 'Pacific/Auckland');
+
+    $activity_payloads = [];
+
+    $client = $this->getMockBuilder(Zippio_ServiceM8_Api_Client::class)
+      ->disableOriginalConstructor()
+      ->onlyMethods(['is_authenticated', 'request', 'build_client_search_filter', 'extract_record_uuid'])
+      ->getMock();
+
+    $client->method('is_authenticated')->willReturn(true);
+    $client->method('build_client_search_filter')->willReturn("name eq 'Jane Doe'");
+    $client->method('extract_record_uuid')->willReturn(self::RECORD_UUID);
+    $client->method('request')->willReturnCallback(
+      static function (string $method, string $endpoint, $body = null) use (&$activity_payloads) {
+        if ($method === 'POST' && $endpoint === 'jobactivity.json' && is_array($body)) {
+          $activity_payloads[] = $body;
+        }
+
+        return [
+          'response' => ['headers' => ['x-record-uuid' => self::RECORD_UUID]],
+          'code' => 200,
+          'body' => '',
+        ];
+      }
+    );
+
+    $sync = new Zippio_ServiceM8_Sync($client);
+    $this->assertTrue($sync->sync($this->sample_booking_data(), $this->sample_booking_form()));
+
+    $this->assertCount(1, $activity_payloads);
+    $this->assertSame(1, $activity_payloads[0]['activity_was_scheduled']);
+    $this->assertSame(self::BOOKING_STAFF_UUID, $activity_payloads[0]['staff_uuid']);
+    $this->assertArrayHasKey('start_date', $activity_payloads[0]);
+    $this->assertArrayHasKey('end_date', $activity_payloads[0]);
+    $this->assertSame('2024-03-15 09:30:00', $activity_payloads[0]['start_date']);
+  }
+
+  public function test_booking_sync_fails_when_activity_create_fails(): void {
+    zippio_test_configure_active_license();
+
+    $client = $this->getMockBuilder(Zippio_ServiceM8_Api_Client::class)
+      ->disableOriginalConstructor()
+      ->onlyMethods(['is_authenticated', 'request', 'build_client_search_filter', 'extract_record_uuid'])
+      ->getMock();
+
+    $client->method('is_authenticated')->willReturn(true);
+    $client->method('build_client_search_filter')->willReturn("name eq 'Jane Doe'");
+    $client->method('extract_record_uuid')->willReturn(self::RECORD_UUID);
+    $client->method('request')->willReturnCallback(
+      static function (string $method, string $endpoint) {
+        if (str_starts_with($endpoint, 'company.json') && $method === 'GET') {
+          return [
+            'response' => ['headers' => []],
+            'code' => 200,
+            'body' => wp_json_encode([['uuid' => self::CLIENT_UUID]]) ?? '[]',
+          ];
+        }
+
+        if ($endpoint === 'jobactivity.json' && $method === 'POST') {
+          return false;
+        }
+
+        return [
+          'response' => ['headers' => ['x-record-uuid' => self::RECORD_UUID]],
+          'code' => 200,
+          'body' => '',
+        ];
+      }
+    );
+
+    $sync = new Zippio_ServiceM8_Sync($client);
+
+    $this->assertFalse($sync->sync($this->sample_booking_data(), $this->sample_booking_form()));
+    $this->assertSame('create_job_activity', Zippio_ServiceM8_Sync::get_last_failure_step());
   }
 
   public function test_sync_returns_false_when_job_create_request_fails(): void {
