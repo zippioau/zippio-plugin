@@ -389,7 +389,7 @@ final class FreemiusBootstrapTest extends TestCase {
   public function test_main_plugin_file_constants_are_defined(): void {
     zippio_test_load_main_plugin_file();
 
-    $this->assertSame('1.0.10', ZIPPIO_VERSION);
+    $this->assertSame('1.0.6', ZIPPIO_VERSION);
     $this->assertStringEndsWith('/', ZIPPIO_PLUGIN_DIR);
     $this->assertStringContainsString('/wp-content/plugins/wp/', ZIPPIO_PLUGIN_URL);
     $this->assertStringEndsWith('zippio.php', ZIPPIO_PLUGIN_FILE);

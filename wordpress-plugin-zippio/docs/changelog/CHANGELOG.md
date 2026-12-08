@@ -1,35 +1,22 @@
 # Changelog
 
-Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.10).
-
-## 1.0.10
-
-- Time picker options are sorted when a form is saved in the admin editor.
-- Bug fixes.
-
-## 1.0.9
-
-- Form appearance: stronger shortcode styles, live preview with working date/time pickers, and extended input styling.
-- Calendar controls tied to brand color, including day background and text colors; time picker format and masked options with clearer 12-hour editing.
-
-## 1.0.8
-
-- Form appearance editor: container styles in General; field styling split across Labels, Inputs, and Buttons; spacing and width/height controls; presets align with CSS variables on the public form.
-
-## 1.0.7
-
-- Phone field with country selector (aligned with address autocomplete), public Inputmask formatting, and server-side validation.
-- Failed deliveries: admin notices, a failures screen, and requeue actions when email or ServiceM8 jobs exhaust retries.
-- Custom Zippio logo in the WordPress admin menu.
+Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.6).
 
 ## 1.0.6
 
 - ServiceM8 appointment booking: public calendar, minimum-notice and closed-slot rules, slot holds with overlap checks against diary blocking intervals, and automatic hold release when jobs complete.
-- Form appearance: expanded preset themes, brand color and “Match my website” palette chips, Styles tab refinements, and copying setup-wizard appearance into global defaults.
+- Form appearance: expanded preset themes, brand color and “Match my website” palette chips, Styles tab refinements, and copying setup-wizard appearance into global defaults; appearance editor with container styles, Labels/Inputs/Buttons tabs, spacing and sizing controls; stronger shortcode styles and live preview with working date/time pickers.
+- Calendar appearance controls tied to brand color, including day background and text colors; time picker format, masked options, sorted options on save, and clearer 12-hour editing.
+- Phone field with country selector (aligned with address autocomplete), public Inputmask formatting, and server-side validation.
+- Failed deliveries: admin notices, a failures screen, and requeue actions when email or ServiceM8 jobs exhaust retries.
+- Custom Zippio logo in the WordPress admin menu.
+- Public forms: accessibility labels, keyboard-operable custom selects and time widget, validation announcements, and a no-JavaScript fallback; rate limiting on public slot-list requests.
+- Submission queue: retention purge for finished jobs, daily cron cleanup, and uninstall data removal via Freemius `after_uninstall` (no root `uninstall.php`, per Freemius deployment requirements).
 - Optional paid professional-install checkout link on the setup wizard, ServiceM8 connection errors, and admin notices (baked into the Freemius release ZIP when configured).
 - ServiceM8 integration is OAuth 2 only; legacy API key storage and related migrations removed.
 - Setup wizard reports platform version failures when WordPress, PHP, or other minimums are not met.
 - Freemius WordPress.org compliance gatekeeper included in release builds.
+- Fresh-install activation only (no in-plugin database upgrade path for prior releases).
 
 ## 1.0.5
 
@@ -51,4 +38,3 @@ Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.10).
 - ServiceM8 OAuth 2 connect flow via hosted proxy; async form submission with delivery job queue and retries.
 - Server-side address autocomplete proxy (no browser-exposed API keys).
 - Freemius licensing, copy-shortcode controls, and form editor UX improvements.
-
