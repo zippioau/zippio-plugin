@@ -2041,45 +2041,31 @@ function zippio_log_error(
   ?int $http_status = null,
   ?string $correlation_id = null
 ): void {
+  if (!empty($GLOBALS['zippio_test_suppress_log_errors'])) {
+    return;
+  }
+
+  $correlation_id ??= zippio_generate_correlation_id();
+  $prefix = 'Zippio ['.$context.']';
+  $line = $http_status !== null
+    ? $prefix.': HTTP '.$http_status.' (ID: '.$correlation_id.')'
+    : $prefix.': ID: '.$correlation_id;
+
+  if (defined('WP_DEBUG') && WP_DEBUG) {
+    $line .= ' '.zippio_format_log_detail($detail);
+  }
+
   if (!empty($GLOBALS['zippio_test_capture_log_errors'])) {
     $GLOBALS['zippio_test_captured_logs'][] = [
       'context' => $context,
       'detail' => is_string($detail) ? $detail : zippio_format_log_detail($detail),
+      'line' => $line,
     ];
 
     return;
   }
 
-  if (!empty($GLOBALS['zippio_test_suppress_log_errors'])) {
-    return;
-  }
-
-  $prefix = 'Zippio ['.$context.']';
-
-  if ($correlation_id !== null) {
-    $suffix = $http_status !== null
-      ? 'HTTP '.$http_status.' (ID: '.$correlation_id.')'
-      : 'ID: '.$correlation_id;
-    error_log($prefix.': '.$suffix);
-
-    return;
-  }
-
-  if (defined('WP_DEBUG') && WP_DEBUG) {
-    $message = $prefix.': '.zippio_format_log_detail($detail);
-    if ($http_status !== null) {
-      $message .= ' (HTTP '.$http_status.')';
-    }
-    error_log($message);
-    return;
-  }
-
-  if ($http_status !== null) {
-    error_log($prefix.': HTTP '.$http_status);
-    return;
-  }
-
-  error_log($prefix.': error');
+  error_log($line);
 }
 
 /**
