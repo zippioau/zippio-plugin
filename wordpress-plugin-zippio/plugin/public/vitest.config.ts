@@ -9,5 +9,6 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    setupFiles: [fileURLToPath(new URL('./src/__tests__/setup.ts', import.meta.url))],
   },
 });
