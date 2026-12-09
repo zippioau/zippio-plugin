@@ -14,7 +14,7 @@ COMPAT_COMPOSE="$ROOT_DIR/docker-compose.compat.yml"
 
 chmod +x "$RUNNER" "$METADATA"
 
-assert_file_contains "$COMPOSE" 'image: wordpress:7\.1-php8\.2-apache' \
+assert_file_contains "$COMPOSE" 'image: wordpress:7\.2-php8\.2-apache' \
 	'daily WordPress image stays pinned'
 assert_file_not_contains "$COMPOSE" 'WORDPRESS_IMAGE' \
 	'daily compose file does not take its image from the environment'
@@ -28,29 +28,29 @@ assert_success 'release metadata matches the matrix' "$METADATA"
 assert_output_contains 'floor fresh wordpress:6\.7\.2-php8\.2-apache wordpress:cli-php8\.2' \
 	'plan lists the floor images' \
 	"$RUNNER" plan
-assert_output_contains 'tested fresh wordpress:7\.1-php8\.2-apache wordpress:cli-php8\.2' \
+assert_output_contains 'tested fresh wordpress:7\.2-php8\.2-apache wordpress:cli-php8\.2' \
 	'plan lists the tested images' \
 	"$RUNNER" plan
-assert_output_contains 'upgrade upgrade wordpress:7\.1-php8\.2-apache wordpress:cli-php8\.2' \
+assert_output_contains 'upgrade upgrade wordpress:7\.2-php8\.2-apache wordpress:cli-php8\.2' \
 	'plan lists the upgrade target' \
 	"$RUNNER" plan
 assert_output_contains 'from wordpress:6\.7\.2-php8\.2-apache' \
 	'plan lists the upgrade source' \
 	"$RUNNER" plan
-assert_output_contains 'php-next fresh wordpress:7\.1-php8\.6-apache wordpress:cli-php8\.6' \
+assert_output_contains 'php-next fresh wordpress:7\.2-php8\.6-apache wordpress:cli-php8\.6' \
 	'plan lists php-next images' \
 	"$RUNNER" plan
 
-assert_output_equals "$(printf 'wordpress:7.1-php8.2-apache\nwordpress:cli-php8.2')" \
+assert_output_equals "$(printf 'wordpress:7.2-php8.2-apache\nwordpress:cli-php8.2')" \
 	'images prints the official tags' \
-	"$RUNNER" images 7.1 8.2
+	"$RUNNER" images 7.2 8.2
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp "$ROOT_DIR/plugin/wp/zippio.php" "$tmp/zippio.php"
 cp "$ROOT_DIR/plugin/wp/readme.txt" "$tmp/readme.txt"
 cp "$MATRIX" "$tmp/matrix.txt"
-sed -i 's/Tested up to:      7.1/Tested up to:      9.9/' "$tmp/zippio.php"
+sed -i 's/Tested up to:      7.2/Tested up to:      9.9/' "$tmp/zippio.php"
 
 assert_failure 'header Tested up to must match readme.txt' \
 	ZIPPIO_METADATA_PLUGIN_FILE="$tmp/zippio.php" \
@@ -58,7 +58,7 @@ assert_failure 'header Tested up to must match readme.txt' \
 	ZIPPIO_METADATA_MATRIX_FILE="$tmp/matrix.txt" \
 	"$METADATA"
 
-sed -i 's/^tested     7.1        8.2/tested     9.9        8.2/' "$tmp/matrix.txt"
+sed -i 's/^tested     7.2        8.2/tested     9.9        8.2/' "$tmp/matrix.txt"
 cp "$ROOT_DIR/plugin/wp/zippio.php" "$tmp/zippio.php"
 
 assert_failure 'matrix tested row must match Tested up to' \
@@ -68,7 +68,7 @@ assert_failure 'matrix tested row must match Tested up to' \
 	"$METADATA"
 
 cp "$MATRIX" "$tmp/matrix.txt"
-sed -i 's/^php-next   7.1/php-next   6.7.2/' "$tmp/matrix.txt"
+sed -i 's/^php-next   7.2/php-next   6.7.2/' "$tmp/matrix.txt"
 cp "$ROOT_DIR/plugin/wp/zippio.php" "$tmp/zippio.php"
 cp "$ROOT_DIR/plugin/wp/readme.txt" "$tmp/readme.txt"
 
@@ -79,7 +79,7 @@ assert_failure 'php-next must use dev WordPress' \
 	"$METADATA"
 
 cp "$MATRIX" "$tmp/matrix.txt"
-printf 'php-8.7    7.1        8.7  fresh    -\n' >> "$tmp/matrix.txt"
+printf 'php-8.7    7.2        8.7  fresh    -\n' >> "$tmp/matrix.txt"
 
 assert_failure 'extra PHP rows are rejected' \
 	ZIPPIO_METADATA_PLUGIN_FILE="$tmp/zippio.php" \

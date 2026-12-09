@@ -4,7 +4,7 @@
  * Description:       A plugin to create forms that send data to email and CRM systems
  * Version:           1.0.6
  * Requires at least: 6.7.2
- * Tested up to:      7.1
+ * Tested up to:      7.2
  * Requires PHP:      8.2
  * Author:            Justin Butler
  * Author URI:        mailto:justinjbutler@hotmail.com

@@ -246,7 +246,7 @@ final class SetupWizardPlatformTest extends TestCase {
       'minimum patch versions' => [$minimums['wordpress'], $minimums['php']],
       'php patch' => [$minimums['wordpress'], $minimums['php'].'.0'],
       'php newer patch' => [$minimums['wordpress'], $minimums['php'].'.12'],
-      'newer pair' => ['7.1', '8.6.0'],
+      'newer pair' => ['7.2', '8.6.0'],
     ];
   }
 

@@ -7,7 +7,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    image: ${WORDPRESS_IMAGE:-wordpress:7.1-php8.2-apache}
+    image: ${WORDPRESS_IMAGE:-wordpress:7.2-php8.2-apache}
     ports:
       - '127.0.0.1:${ZIPPIO_COMPAT_PORT:-8010}:80'
     volumes:

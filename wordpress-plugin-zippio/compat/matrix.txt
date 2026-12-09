@@ -1,5 +1,5 @@
 # Compatibility corners for `make plugin-wp-compat`.
-# Daily development WordPress is pinned in docker-compose.yml (currently 7.1).
+# Daily development WordPress is pinned in docker-compose.yml (currently 7.2).
 #
 # label     wordpress  php  mode     from_wordpress
 # floor     — oldest WordPress + minimum PHP (Requires at least / Requires PHP)
@@ -10,6 +10,6 @@
 # Do not add extra PHP rows — raise php-next only. After it passes, you may bump Requires PHP
 # to that version and set php-next to the following PHP release.
 floor      6.7.2      8.2  fresh    -
-tested     7.1        8.2  fresh    -
-upgrade    7.1        8.2  upgrade  6.7.2
-php-next   7.1        8.6  fresh    -
+tested     7.2        8.2  fresh    -
+upgrade    7.2        8.2  upgrade  6.7.2
+php-next   7.2        8.6  fresh    -

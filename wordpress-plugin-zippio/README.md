@@ -105,13 +105,13 @@ make plugin-wp-compat      # WordPress/PHP corner smoke (separate Docker project
 make plugin-wp-compat-cell CELL=floor
 ```
 
-`make ci` runs on the host PHP against WordPress stubs. It does not boot WordPress. Compatibility with a real core and PHP is `make plugin-wp-compat`, which reads [`compat/matrix.txt`](compat/matrix.txt) and starts project `zippio-compat` on `127.0.0.1:8010`. The daily stack (`wordpress:7.1-php8.2-apache`) is left running.
+`make ci` runs on the host PHP against WordPress stubs. It does not boot WordPress. Compatibility with a real core and PHP is `make plugin-wp-compat`, which reads [`compat/matrix.txt`](compat/matrix.txt) and starts project `zippio-compat` on `127.0.0.1:8010`. The daily stack (`wordpress:7.2-php8.2-apache`) is left running.
 
-The matrix corners are the oldest promised WordPress and PHP (`floor`), `Tested up to` on minimum PHP (`tested` — same WordPress as `docker-compose.yml`, currently **7.1**), an in-place core upgrade from the floor (`upgrade`), and one **`php-next`** row for the newest PHP you smoke-test on that dev WordPress (currently **8.6** — bump only this cell when 8.7+ appears; do not add separate `php-8.x` lines). `make plugin-wp-check-metadata` enforces `floor`/`tested` against the plugin header and validates `php-next`.
+The matrix corners are the oldest promised WordPress and PHP (`floor`), `Tested up to` on minimum PHP (`tested` — same WordPress as `docker-compose.yml`, currently **7.2**), an in-place core upgrade from the floor (`upgrade`), and one **`php-next`** row for the newest PHP you smoke-test on that dev WordPress (currently **8.6** — bump only this cell when 8.7+ appears; do not add separate `php-8.x` lines). `make plugin-wp-check-metadata` enforces `floor`/`tested` against the plugin header and validates `php-next`.
 
-Example: `make plugin-wp-compat-cell CELL=php-next` runs WordPress **7.1** on the `php-next` PHP without changing `Requires PHP: 8.2`.
+Example: `make plugin-wp-compat-cell CELL=php-next` runs WordPress **7.2** on the `php-next` PHP without changing `Requires PHP: 8.2`.
 
-When a new WordPress minor is stable, add a `fresh` row for it and run that cell. Move the `tested` row, `Tested up to` in `plugin/wp/zippio.php`, and `readme.txt` together only after the cell passes. Raise `Requires at least` / `Requires PHP` only when older client sites are no longer supported; the setup wizard blocks anything below those minimums. Patch releases stay on the existing minor (`7.1`, not `7.1.5`). A failed cell is left up for inspection; `make plugin-wp-compat-down` removes it.
+When a new WordPress minor is stable, add a `fresh` row for it and run that cell. Move the `tested` row, `Tested up to` in `plugin/wp/zippio.php`, and `readme.txt` together only after the cell passes. Raise `Requires at least` / `Requires PHP` only when older client sites are no longer supported; the setup wizard blocks anything below those minimums. Patch releases stay on the existing minor (`7.2`, not `7.2.1`). A failed cell is left up for inspection; `make plugin-wp-compat-down` removes it.
 
 ### Schema codegen
 
