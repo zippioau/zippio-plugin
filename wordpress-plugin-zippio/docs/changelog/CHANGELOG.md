@@ -1,6 +1,10 @@
 # Changelog
 
-Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.6).
+Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.7).
+
+## 1.0.7
+
+- Tested up to WordPress 7.2.
 
 ## 1.0.6
 
