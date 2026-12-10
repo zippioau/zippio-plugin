@@ -11,8 +11,8 @@
     "type-check": "vue-tsc --build --force",
     "lint": "eslint . --fix",
     "format": "prettier --write src/",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "NODE_OPTIONS='--localstorage-file=/tmp/vitest-localstorage' vitest run",
+    "test:watch": "NODE_OPTIONS='--localstorage-file=/tmp/vitest-localstorage' vitest"
   },
   "dependencies": {
     "@jamescoyle/vue-icon": "^0.1.2",
