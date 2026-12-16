@@ -180,6 +180,29 @@ function register_setting(string $option_group, string $option_name, array $args
   ];
 }
 
+/** @var list<array{setting: string, code: string, message: string, type: string}> */
+$GLOBALS['zippio_test_settings_errors'] = [];
+
+function zippio_test_reset_settings_errors(): void {
+  $GLOBALS['zippio_test_settings_errors'] = [];
+}
+
+/**
+ * @return list<array{setting: string, code: string, message: string, type: string}>
+ */
+function zippio_test_get_settings_errors(): array {
+  return $GLOBALS['zippio_test_settings_errors'] ?? [];
+}
+
+function add_settings_error(string $setting, string $code, string $message, string $type = 'error'): void {
+  $GLOBALS['zippio_test_settings_errors'][] = [
+    'setting' => $setting,
+    'code' => $code,
+    'message' => $message,
+    'type' => $type,
+  ];
+}
+
 function wp_remote_post(string $url, array $args = []): array|WP_Error {
   $request = [
     'url' => $url,
@@ -541,11 +564,20 @@ function sanitize_textarea_field(string $str): string {
 
 function sanitize_email(string $email): string {
   $email = trim($email);
-  if (!is_email($email)) {
+  if (preg_match('/[\r\n]/', $email)) {
     return '';
   }
+  if (is_email($email)) {
+    return $email;
+  }
 
-  return $email;
+  // WordPress strips disallowed characters, then re-validates.
+  $stripped = preg_replace('/[^a-zA-Z0-9@._+-]/', '', $email) ?? '';
+  if ($stripped !== '' && is_email($stripped)) {
+    return $stripped;
+  }
+
+  return '';
 }
 
 function sanitize_hex_color(string $color): ?string {

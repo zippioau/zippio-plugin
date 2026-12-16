@@ -15,12 +15,14 @@ final class SettingsSanitizerTest extends TestCase {
     \Zippio_License::invalidate_cache();
     zippio_test_reset_options();
     zippio_test_reset_fs_stub();
+    zippio_test_reset_settings_errors();
   }
 
   protected function tearDown(): void {
     \Zippio_License::invalidate_cache();
     zippio_test_reset_options();
     zippio_test_reset_fs_stub();
+    zippio_test_reset_settings_errors();
     parent::tearDown();
   }
 
@@ -46,6 +48,9 @@ final class SettingsSanitizerTest extends TestCase {
     ]);
 
     $this->assertSame('kept@example.com', $result['to']);
+    $errors = zippio_test_get_settings_errors();
+    $this->assertCount(1, $errors);
+    $this->assertSame('zippio_invalid_recipient_to', $errors[0]['code']);
   }
 
   public function test_sanitize_email_settings_sanitizes_addresses_and_boolean_flags(): void {

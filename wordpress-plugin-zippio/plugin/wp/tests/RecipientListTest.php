@@ -60,6 +60,17 @@ final class RecipientListTest extends TestCase {
     $this->assertTrue(zippio_recipient_list_is_strictly_valid('a@example.com, b@example.com'));
   }
 
+  public function test_recipient_list_is_strictly_valid_rejects_sanitized_rewrite(): void {
+    $this->assertFalse(zippio_recipient_list_is_strictly_valid('foo bar@example.com'));
+  }
+
+  public function test_parse_recipient_list_skips_segments_that_would_be_rewritten(): void {
+    $this->assertSame(
+      ['good@example.com'],
+      zippio_parse_recipient_list('good@example.com, foo bar@example.com')
+    );
+  }
+
   public function test_resolve_admin_recipient_emails_uses_form_override(): void {
     $form = ['email' => ['to' => 'form@example.com']];
     $global = ['to' => 'global@example.com'];

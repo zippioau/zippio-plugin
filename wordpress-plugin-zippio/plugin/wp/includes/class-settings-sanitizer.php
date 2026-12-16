@@ -32,6 +32,12 @@ class Zippio_Settings_Sanitizer {
     if (array_key_exists('to', $input)) {
       $raw_to = (string) $input['to'];
       if (!zippio_recipient_list_is_strictly_valid($raw_to)) {
+        add_settings_error(
+          'zippio_email_settings',
+          'zippio_invalid_recipient_to',
+          __('One or more recipient addresses are invalid. Previous value kept.', 'zippio'),
+          'error'
+        );
         if (is_string($existing['to'] ?? null)) {
           $sanitized['to'] = $existing['to'];
         }

@@ -66,6 +66,23 @@ function zippio_sanitize_email_integration(array $data): array {
 /**
  * @return string[] Valid, normalized addresses (may be empty).
  */
+function zippio_sanitize_recipient_literal(string $part): ?string {
+  if ($part === '') {
+    return null;
+  }
+
+  $sanitized = Zippio_Template_Sanitizer::sanitize_recipient($part);
+  if ($sanitized === null) {
+    return null;
+  }
+
+  if (strcasecmp($sanitized, $part) !== 0) {
+    return null;
+  }
+
+  return $sanitized;
+}
+
 function zippio_parse_recipient_list(string $raw): array {
   $parts = array_map('trim', explode(',', $raw));
   $valid = [];
@@ -73,7 +90,7 @@ function zippio_parse_recipient_list(string $raw): array {
     if ($part === '') {
       continue;
     }
-    $sanitized = Zippio_Template_Sanitizer::sanitize_recipient($part);
+    $sanitized = zippio_sanitize_recipient_literal($part);
     if ($sanitized !== null) {
       $valid[] = $sanitized;
     }
@@ -111,7 +128,7 @@ function zippio_recipient_list_is_strictly_valid(string $raw): bool {
     if ($part === '') {
       continue;
     }
-    if (Zippio_Template_Sanitizer::sanitize_recipient($part) === null) {
+    if (zippio_sanitize_recipient_literal($part) === null) {
       return false;
     }
   }
