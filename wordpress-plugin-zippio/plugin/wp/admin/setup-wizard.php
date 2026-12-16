@@ -49,9 +49,14 @@ if ($validation_error) {
 $wizard_platform_failures = Zippio_Setup_Wizard::platform_failures();
 $wizard_platform_blocked = $wizard_platform_failures !== [];
 $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
+$wizard_settings_api_errors = zippio_admin_settings_has_errors();
+$wizard_settings_saved_success = isset($_GET['settings-updated'])
+  && $_GET['settings-updated'] === 'true'
+  && !$wizard_settings_api_errors;
 $wizard_show_step_notice = $validation_error
+  || $wizard_settings_api_errors
   || (isset($_GET['error']) && in_array($_GET['error'], ['1', 'validation'], true))
-  || (isset($_GET['settings-updated']) && $_GET['settings-updated'] === 'true')
+  || $wizard_settings_saved_success
   || (isset($_GET['saved']) && $_GET['saved'] === '1')
   || (
     $wizard_step_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_COMPLETION
@@ -85,13 +90,14 @@ $wizard_show_step_notice = $validation_error
     </div>
     <?php if ($wizard_show_step_notice) : ?>
       <div class="zippio-setup-wizard__step-notices">
+        <?php settings_errors(); ?>
         <?php if ($validation_error) : ?>
           <div class="notice notice-error inline"><p><?php echo esc_html($validation_error); ?></p></div>
         <?php elseif (isset($_GET['error']) && $_GET['error'] === '1') : ?>
           <div class="notice notice-error inline"><p><?php esc_html_e('Error saving form. Please try again.', 'zippio'); ?></p></div>
         <?php elseif (isset($_GET['error']) && $_GET['error'] === 'validation') : ?>
           <div class="notice notice-error inline"><p><?php esc_html_e('Form validation failed. Please review your field settings and try again.', 'zippio'); ?></p></div>
-        <?php elseif (isset($_GET['settings-updated']) && $_GET['settings-updated'] === 'true') : ?>
+        <?php elseif ($wizard_settings_saved_success) : ?>
           <div class="notice notice-success inline"><p><?php esc_html_e('Settings saved.', 'zippio'); ?></p></div>
         <?php elseif (isset($_GET['saved']) && $_GET['saved'] === '1') : ?>
           <div class="notice notice-success inline"><p><?php esc_html_e('Form saved.', 'zippio'); ?></p></div>

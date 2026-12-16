@@ -203,6 +203,21 @@ function add_settings_error(string $setting, string $code, string $message, stri
   ];
 }
 
+/**
+ * @return list<array{setting: string, code: string, message: string, type: string}>
+ */
+function get_settings_errors(string $setting = ''): array {
+  $errors = $GLOBALS['zippio_test_settings_errors'] ?? [];
+  if ($setting === '') {
+    return $errors;
+  }
+
+  return array_values(array_filter(
+    $errors,
+    static fn(array $error): bool => ($error['setting'] ?? '') === $setting,
+  ));
+}
+
 function wp_remote_post(string $url, array $args = []): array|WP_Error {
   $request = [
     'url' => $url,

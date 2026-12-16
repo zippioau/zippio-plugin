@@ -622,6 +622,44 @@ function zippio_format_servicem8_scope_summary(string $scope): string {
 }
 
 /**
+ * Whether the settings API error queue contains entries of the given type.
+ */
+function zippio_admin_settings_has_errors(string $type = 'error'): bool {
+  foreach (get_settings_errors() as $error) {
+    if (!is_array($error)) {
+      continue;
+    }
+    $entry_type = is_string($error['type'] ?? null) ? $error['type'] : 'error';
+    if ($type === '' || $entry_type === $type) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Render settings API errors and a save-success notice on Zippio options pages.
+ */
+function zippio_render_admin_settings_api_notices(): void {
+  if (!current_user_can('manage_options')) {
+    return;
+  }
+
+  settings_errors();
+
+  // phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only redirect query args.
+  if (
+    isset($_GET['settings-updated'])
+    && $_GET['settings-updated'] === 'true'
+    && !zippio_admin_settings_has_errors()
+  ) {
+    echo '<div class="notice notice-success"><p>'.esc_html__('Settings saved!', 'zippio').'</p></div>';
+  }
+  // phpcs:enable
+}
+
+/**
  * Render ServiceM8 OAuth handoff and connect-flow notices on the settings page.
  */
 function zippio_render_servicem8_oauth_notice(): void {

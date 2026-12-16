@@ -222,9 +222,7 @@ class Zippio_Admin_Menu {
   public function render_settings_page(): void {
     Zippio_Admin_Access::enforce_page_access(require_core_access: false);
 
-    if (isset($_GET['settings-updated']) && $_GET['settings-updated'] === 'true') {
-      echo '<div class="notice notice-success"><p>Settings saved!</p></div>';
-    }
+    zippio_render_admin_settings_api_notices();
 
     zippio_render_servicem8_oauth_notice();
 
