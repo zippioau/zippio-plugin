@@ -63,6 +63,83 @@ function zippio_sanitize_email_integration(array $data): array {
 }
 
 /**
+ * @return string[] Valid, normalized addresses (may be empty).
+ */
+function zippio_parse_recipient_list(string $raw): array {
+  $parts = array_map('trim', explode(',', $raw));
+  $valid = [];
+  foreach ($parts as $part) {
+    if ($part === '') {
+      continue;
+    }
+    $sanitized = Zippio_Template_Sanitizer::sanitize_recipient($part);
+    if ($sanitized !== null) {
+      $valid[] = $sanitized;
+    }
+  }
+
+  return $valid;
+}
+
+/** Store as comma-separated unique list (case-insensitive dedupe) for options/JSON. */
+function zippio_normalize_recipient_list_string(string $raw): string {
+  $valid = zippio_parse_recipient_list($raw);
+  $seen = [];
+  $unique = [];
+  foreach ($valid as $email) {
+    $key = strtolower($email);
+    if (isset($seen[$key])) {
+      continue;
+    }
+    $seen[$key] = true;
+    $unique[] = $email;
+  }
+
+  return implode(', ', $unique);
+}
+
+/**
+ * Whether a raw comma-separated list is acceptable on save (empty is allowed).
+ */
+function zippio_recipient_list_is_strictly_valid(string $raw): bool {
+  if (trim($raw) === '') {
+    return true;
+  }
+
+  foreach (array_map('trim', explode(',', $raw)) as $part) {
+    if ($part === '') {
+      continue;
+    }
+    if (Zippio_Template_Sanitizer::sanitize_recipient($part) === null) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * @param array<string, mixed> $form
+ * @param array<string, mixed> $email_settings Global `zippio_email_settings`.
+ * @return string[] Resolved admin To addresses for send/save checks.
+ */
+function zippio_resolve_admin_recipient_emails(array $form, array $email_settings): array {
+  $form_to = is_string($form['email']['to'] ?? null) ? $form['email']['to'] : '';
+  $parsed = zippio_parse_recipient_list($form_to);
+  if ($parsed !== []) {
+    return $parsed;
+  }
+
+  $global = is_string($email_settings['to'] ?? null) ? (string) $email_settings['to'] : '';
+  $parsed = zippio_parse_recipient_list($global);
+  if ($parsed !== []) {
+    return $parsed;
+  }
+
+  return zippio_parse_recipient_list((string) get_option('admin_email'));
+}
+
+/**
  * @param mixed $value
  */
 function zippio_sanitize_servicem8_uuid($value): string {
