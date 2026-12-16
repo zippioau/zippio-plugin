@@ -21,6 +21,33 @@ final class FormIntegrationSanitizerTest extends TestCase {
     $this->assertTrue($result['enabled']);
     $this->assertSame('alert(1)', $result['subject']);
     $this->assertSame('', $result['message']);
+    $this->assertSame('', $result['to']);
+  }
+
+  public function test_sanitize_email_integration_normalizes_recipient_to_list(): void {
+    $result = zippio_sanitize_email_integration([
+      'to' => 'b@example.com, a@example.com , b@example.com',
+    ]);
+
+    $this->assertSame('b@example.com, a@example.com', $result['to']);
+  }
+
+  public function test_wizard_preservation_includes_email_to_when_email_tab_inactive(): void {
+    ob_start();
+    zippio_render_wizard_form_preservation_fields([
+      'name' => 'Form',
+      'fields' => [],
+      'email' => [
+        'enabled' => true,
+        'subject' => 'Subject',
+        'message' => 'Message',
+        'to' => 'form@example.com',
+      ],
+    ], 'customer_email');
+    $html = (string) ob_get_clean();
+
+    $this->assertStringContainsString('name="email[to]"', $html);
+    $this->assertStringContainsString('form@example.com', $html);
   }
 
   public function test_sanitize_servicem8_integration_strips_markup_and_invalid_uuid(): void {

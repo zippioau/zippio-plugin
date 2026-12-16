@@ -52,13 +52,14 @@ function zippio_sanitize_integration_enabled($value): bool {
 
 /**
  * @param array<string, mixed> $data
- * @return array{enabled: bool, subject: string, message: string}
+ * @return array{enabled: bool, subject: string, message: string, to: string}
  */
 function zippio_sanitize_email_integration(array $data): array {
   return [
     'enabled' => zippio_sanitize_integration_enabled($data['enabled'] ?? false),
     'subject' => sanitize_text_field((string) ($data['subject'] ?? '')),
     'message' => sanitize_textarea_field((string) ($data['message'] ?? '')),
+    'to' => zippio_normalize_recipient_list_string((string) ($data['to'] ?? '')),
   ];
 }
 
@@ -1042,6 +1043,14 @@ function zippio_render_wizard_form_preservation_fields(
       esc_attr($integration_key),
       esc_attr((string) ($integration['message'] ?? '')),
     );
+
+    if ($integration_key === 'email') {
+      printf(
+        '<input type="hidden" name="%1$s[to]" value="%2$s" />',
+        esc_attr($integration_key),
+        esc_attr((string) ($integration['to'] ?? '')),
+      );
+    }
   }
 
   $servicem8 = is_array($formData['servicem8'] ?? null) ? $formData['servicem8'] : [];

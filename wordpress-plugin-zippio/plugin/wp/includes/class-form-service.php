@@ -28,6 +28,30 @@ class Zippio_Form_Service {
             $form_id
           );
         }
+
+        if ($key === 'email' && !empty($data['enabled'])) {
+          $to_raw = (string) ($raw_data['to'] ?? '');
+          if ($to_raw !== '' && !zippio_recipient_list_is_strictly_valid($to_raw)) {
+            $this->redirect_with_validation_error(
+              'Email notification has an invalid recipient address.',
+              $error_page,
+              $form_id
+            );
+          }
+
+          $email_settings = get_option('zippio_email_settings', []);
+          if (!is_array($email_settings)) {
+            $email_settings = [];
+          }
+
+          if (zippio_resolve_admin_recipient_emails(['email' => $data], $email_settings) === []) {
+            $this->redirect_with_validation_error(
+              'Email notification requires at least one valid recipient when enabled.',
+              $error_page,
+              $form_id
+            );
+          }
+        }
       }
 
       $integrations[$key] = wp_json_encode($data);

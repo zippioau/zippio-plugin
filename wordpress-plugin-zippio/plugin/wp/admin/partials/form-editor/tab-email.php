@@ -6,6 +6,16 @@ if (!isset($formData) || !is_array($formData)) {
   $formData = zippio_get_form_editor_data(isset($form) ? $form : null);
 }
 
+$global_email_settings = get_option('zippio_email_settings', []);
+if (!is_array($global_email_settings)) {
+  $global_email_settings = [];
+}
+$global_recipient_defaults = zippio_parse_recipient_list((string) ($global_email_settings['to'] ?? ''));
+if ($global_recipient_defaults === []) {
+  $global_recipient_defaults = zippio_parse_recipient_list((string) get_option('admin_email'));
+}
+$global_recipient_label = implode(', ', $global_recipient_defaults);
+
 ?>
 <!-- Email Tab Content -->
 <div class="js-tab-content<?php echo empty($wizard_embed_tab) ? ' zippio-hidden' : ''; ?>" data-tab="email">
@@ -39,6 +49,21 @@ if (!isset($formData) || !is_array($formData)) {
         </div>
 
         <table class="form-table zippio-form-table">
+          <tr>
+            <th scope="row" class="zippio-form-table__label">
+              <label for="email_to"><?php echo esc_html__('Recipient email(s)', 'zippio'); ?></label>
+            </th>
+            <td class="zippio-form-table__cell">
+              <input type="text" id="email_to" name="email[to]" value="<?php echo isset($formData['email']['to']) ? esc_attr((string) $formData['email']['to']) : ''; ?>" class="regular-text" placeholder="<?php echo esc_attr__('one@example.com, two@example.com', 'zippio'); ?>" />
+              <?php if ($global_recipient_label !== ''): ?>
+                <p class="description"><?php echo esc_html(sprintf(
+                  /* translators: %s: comma-separated global default recipient addresses */
+                  __('Leave blank to use the global default: %s', 'zippio'),
+                  $global_recipient_label
+                )); ?></p>
+              <?php endif; ?>
+            </td>
+          </tr>
           <tr>
             <th scope="row" class="zippio-form-table__label">
               <label for="email_subject">Subject</label>

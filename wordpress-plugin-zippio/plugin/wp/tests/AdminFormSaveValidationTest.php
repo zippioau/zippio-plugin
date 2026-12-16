@@ -38,6 +38,7 @@ final class AdminFormSaveValidationTest extends TestCase {
   }
 
   private function seed_valid_form_post(): void {
+    zippio_test_set_option('admin_email', 'admin@example.com');
     $_POST['name'] = 'Contact Form';
     $_POST['fields'] = wp_json_encode([
       [
@@ -144,6 +145,56 @@ final class AdminFormSaveValidationTest extends TestCase {
     $this->assertTrue($email['enabled']);
     $this->assertSame('Submission from [name]', $email['subject']);
     $this->assertSame('Hello [name]', $email['message']);
+  }
+
+  public function test_prepare_form_record_rejects_email_enabled_with_invalid_recipient_list(): void {
+    $this->seed_valid_form_post();
+    $_POST['email'] = [
+      'enabled' => '1',
+      'subject' => 'Submission',
+      'message' => 'Hello',
+      'to' => 'valid@example.com, not-an-email',
+    ];
+    $_POST['customer_email'] = ['enabled' => '0'];
+
+    $this->expect_validation_redirect(
+      fn (): array => $this->invoke_prepare_form_record(),
+      'Email notification has an invalid recipient address.',
+    );
+  }
+
+  public function test_prepare_form_record_rejects_email_enabled_without_resolved_recipients(): void {
+    $this->seed_valid_form_post();
+    zippio_test_set_option('admin_email', 'not-valid');
+    zippio_test_set_option('zippio_email_settings', ['to' => '']);
+    $_POST['email'] = [
+      'enabled' => '1',
+      'subject' => 'Submission',
+      'message' => 'Hello',
+      'to' => '',
+    ];
+    $_POST['customer_email'] = ['enabled' => '0'];
+
+    $this->expect_validation_redirect(
+      fn (): array => $this->invoke_prepare_form_record(),
+      'Email notification requires at least one valid recipient when enabled.',
+    );
+  }
+
+  public function test_prepare_form_record_persists_form_recipient_override(): void {
+    $this->seed_valid_form_post();
+    $_POST['email'] = [
+      'enabled' => '1',
+      'subject' => 'Submission',
+      'message' => 'Hello',
+      'to' => 'override@example.com',
+    ];
+    $_POST['customer_email'] = ['enabled' => '0'];
+
+    $record = $this->invoke_prepare_form_record();
+    $email = json_decode($record['email'], true);
+    $this->assertIsArray($email);
+    $this->assertSame('override@example.com', $email['to']);
   }
 
   public function test_prepare_form_record_allows_disabled_email_without_subject_or_message(): void {
