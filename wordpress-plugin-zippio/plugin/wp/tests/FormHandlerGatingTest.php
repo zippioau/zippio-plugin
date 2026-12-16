@@ -31,6 +31,7 @@ final class FormHandlerGatingTest extends TestCase {
     zippio_test_reset_password_counter();
     zippio_test_reset_uploaded_files();
     zippio_test_reset_submission_job_insert_fails();
+    zippio_test_reset_spawn_cron_calls();
 
     $GLOBALS['zippio_test_current_user_can'] = true;
     $GLOBALS['zippio_test_verify_nonce'] = true;
@@ -65,6 +66,7 @@ final class FormHandlerGatingTest extends TestCase {
     zippio_test_reset_wp_mail();
     zippio_test_reset_actions();
     zippio_test_reset_submission_job_insert_fails();
+    zippio_test_reset_spawn_cron_calls();
 
     unset(
       $GLOBALS['zippio_test_current_user_can'],
@@ -318,6 +320,10 @@ final class FormHandlerGatingTest extends TestCase {
     ));
     $this->assertCount(1, $cron_events);
     $this->assertSame([(string) $jobs[0]['job_id']], $cron_events[0]['args']);
+
+    $this->assertSame([], zippio_test_get_spawn_cron_calls());
+    do_action('shutdown');
+    $this->assertSame([true], zippio_test_get_spawn_cron_calls());
   }
 
   public function test_handle_form_submission_returns_success_when_dispatch_fails(): void {

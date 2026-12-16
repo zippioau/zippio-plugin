@@ -2414,6 +2414,8 @@ function zippio_schedule_submission_jobs_for_async_processing(array $job_ids): v
     if (wp_next_scheduled(Zippio_Submission_Queue::CRON_HOOK, [$job_id]) === false) {
       wp_schedule_single_event(time(), Zippio_Submission_Queue::CRON_HOOK, [$job_id]);
     }
+
+    zippio_submission_schedule_shutdown_async_fallback($job_id);
   }
 }
 
