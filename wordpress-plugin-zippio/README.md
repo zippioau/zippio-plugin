@@ -65,7 +65,7 @@ After `make init`, the site is available at:
 |---------|-----|
 | WordPress | http://localhost:8000 |
 | WP Admin | http://localhost:8000/wp-admin |
-| phpMyAdmin | http://localhost:8001 |
+| phpMyAdmin | http://localhost:8001 (`make phpmyadmin` — not started by `make up`) |
 | Admin Vite dev server | http://localhost:8002 |
 | Public Vite dev server | http://localhost:8003 |
 
@@ -75,7 +75,8 @@ The WordPress admin password defaults to `WORDPRESS_ADMIN_PASSWORD` in `.env`. I
 
 ```bash
 make up              # Start Docker services
-make down            # Stop services
+make phpmyadmin      # Start phpMyAdmin only
+make down            # Stop services (including phpMyAdmin if running)
 make restart         # Restart stack
 make update-deps     # Update frontend npm deps and restart (no Composer packages)
 make plugin-wp-zip   # Build release ZIP (dist/zippio-<version>.zip)

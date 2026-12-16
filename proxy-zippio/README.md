@@ -29,7 +29,7 @@ Open the app:
 |---------|-----|
 | SPA | http://localhost:8200 |
 | API | http://api.localhost:8200 |
-| phpMyAdmin | http://127.0.0.1:8201 |
+| phpMyAdmin | http://127.0.0.1:8201 (`make phpmyadmin` — not started by `make up`) |
 
 The SPA calls same-origin `/api`. Frontend nginx proxies that prefix to Laravel, so `.env.example` sets `APP_URL=http://localhost:8200`. That host is what ServiceM8 must redirect to locally (`{APP_URL}/api/external/servicem8/oauth/callback`). `http://api.localhost:8200` is a direct Traefik route to the API and is not the default `APP_URL`.
 
@@ -42,6 +42,7 @@ Run tooling **only inside Docker** (never on the host):
 | Task | Command |
 |------|---------|
 | Start / stop | `make up` / `make down` |
+| phpMyAdmin | `make phpmyadmin` (optional; `make down` stops it too) |
 | Full reset + init | `make init` |
 | Artisan | `docker compose exec api php artisan <command>` |
 | Composer (API) | `docker compose run --rm api-php-cli composer <command>` |

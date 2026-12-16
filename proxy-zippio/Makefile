@@ -1,4 +1,6 @@
-.PHONY: ci api-test
+COMPOSE_PHPMYADMIN_PROFILE := --profile phpmyadmin
+
+.PHONY: ci api-test phpmyadmin
 
 ci: api-test frontend-npm-type-check
 
@@ -12,6 +14,8 @@ init-ci: docker-down-clear \
 	api-init frontend-init
 up: docker-up
 down: docker-down
+phpmyadmin:
+	docker-compose $(COMPOSE_PHPMYADMIN_PROFILE) up -d phpmyadmin
 restart: down up
 
 update-deps: api-composer-update frontend-npm-upgrade restart
@@ -20,14 +24,14 @@ docker-up:
 	docker-compose up -d
 
 docker-down:
-	docker-compose down --remove-orphans
+	docker-compose $(COMPOSE_PHPMYADMIN_PROFILE) down --remove-orphans
 
 docker-down-clear:
-	docker-compose down -v --remove-orphans
+	docker-compose $(COMPOSE_PHPMYADMIN_PROFILE) down -v --remove-orphans
 
 docker-remove:
-	docker-compose stop
-	docker-compose down -v --rmi all --remove-orphans
+	docker-compose $(COMPOSE_PHPMYADMIN_PROFILE) stop
+	docker-compose $(COMPOSE_PHPMYADMIN_PROFILE) down -v --rmi all --remove-orphans
 
 docker-pull:
 	docker-compose pull

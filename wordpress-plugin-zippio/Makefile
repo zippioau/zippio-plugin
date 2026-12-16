@@ -1,7 +1,8 @@
 export COMPOSE_PROJECT_NAME ?= zippio
 COMPOSE := docker-compose
+COMPOSE_PHPMYADMIN_PROFILE := --profile phpmyadmin
 
-.PHONY: init init-ci up down restart update-deps \
+.PHONY: init init-ci up down phpmyadmin restart update-deps \
 	docker-up docker-down docker-down-clear docker-remove docker-pull docker-build \
 	plugin-wp-init plugin-wp-composer-install plugin-wp-composer-update plugin-wp-freemius-update plugin-wp-test plugin-wp-test-ensure-assets plugin-wp-test-post plugin-wp-gate-test plugin-wp-zip plugin-wp-verify-release-assets \
 	plugin-schema-codegen \
@@ -23,6 +24,8 @@ init-ci: docker-down-clear \
 	wordpress-fix-permissions
 up: docker-up
 down: docker-down
+phpmyadmin:
+	$(COMPOSE) $(COMPOSE_PHPMYADMIN_PROFILE) up -d phpmyadmin
 restart: down up
 
 update-deps: plugin-wp-composer-update plugin-admin-npm-upgrade plugin-public-npm-upgrade restart
@@ -32,14 +35,14 @@ docker-up:
 	./scripts/fix-bind-mount-permissions.sh
 
 docker-down:
-	$(COMPOSE) down --remove-orphans
+	$(COMPOSE) $(COMPOSE_PHPMYADMIN_PROFILE) down --remove-orphans
 
 docker-down-clear:
-	$(COMPOSE) down -v --remove-orphans
+	$(COMPOSE) $(COMPOSE_PHPMYADMIN_PROFILE) down -v --remove-orphans
 
 docker-remove:
-	$(COMPOSE) stop
-	$(COMPOSE) down -v --rmi all --remove-orphans
+	$(COMPOSE) $(COMPOSE_PHPMYADMIN_PROFILE) stop
+	$(COMPOSE) $(COMPOSE_PHPMYADMIN_PROFILE) down -v --rmi all --remove-orphans
 
 docker-pull:
 	$(COMPOSE) pull
@@ -236,7 +239,7 @@ ci: lint plugin-admin-npm-test plugin-public-npm-test plugin-wp-test
 
 wordpress-clear:
 	@echo "Removing WordPress data volume (DB volume is preserved)..."
-	-$(COMPOSE) down --remove-orphans
+	-$(COMPOSE) $(COMPOSE_PHPMYADMIN_PROFILE) down --remove-orphans
 	@for vol in $$(docker volume ls -q --filter label=com.docker.compose.project=$(COMPOSE_PROJECT_NAME) --filter label=com.docker.compose.volume=wordpress); do \
 		echo "Removing volume $$vol..."; \
 		docker volume rm -f $$vol || true; \

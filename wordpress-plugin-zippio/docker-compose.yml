@@ -157,6 +157,8 @@ services:
       start_period: 10s
 
   phpmyadmin:
+    profiles:
+      - phpmyadmin
     depends_on:
       - db
     image: phpmyadmin/phpmyadmin:latest
