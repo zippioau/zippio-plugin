@@ -22,6 +22,22 @@ final class MailSenderTest extends TestCase {
     parent::tearDown();
   }
 
+  public function test_send_templated_mail_passes_comma_separated_to_unchanged(): void {
+    $sender = new Zippio_Mail_Sender();
+    $to = 'one@example.com, two@example.com';
+
+    $this->assertTrue($sender->send_templated_mail(
+      $to,
+      'Subject',
+      'Body',
+      [],
+      [],
+      [],
+    ));
+
+    $this->assertSame($to, zippio_test_get_wp_mail_calls()[0]['to']);
+  }
+
   public function test_send_templated_mail_substitutes_placeholders_and_from_header(): void {
     $sender = new Zippio_Mail_Sender();
     $settings = [

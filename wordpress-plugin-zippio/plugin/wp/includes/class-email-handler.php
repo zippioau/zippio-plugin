@@ -7,9 +7,15 @@ defined('ABSPATH') || exit;
 class Zippio_Email_Handler implements Zippio_Delivery_Channel {
   public function send_data(array $data, array $form): bool {
     $email_settings = get_option('zippio_email_settings', []);
-    $to = isset($email_settings['to']) && is_string($email_settings['to']) && $email_settings['to'] !== ''
-      ? $email_settings['to']
-      : (string) get_option('admin_email');
+    if (!is_array($email_settings)) {
+      $email_settings = [];
+    }
+
+    $resolved = zippio_resolve_admin_recipient_emails($form, $email_settings);
+    $to = implode(', ', $resolved);
+    if ($to === '') {
+      $to = (string) get_option('admin_email');
+    }
 
     $mail_sender = new Zippio_Mail_Sender();
 
