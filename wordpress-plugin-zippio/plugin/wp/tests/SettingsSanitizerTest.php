@@ -28,6 +28,26 @@ final class SettingsSanitizerTest extends TestCase {
     $this->assertSame([], Zippio_Settings_Sanitizer::sanitize_email_settings('invalid'));
   }
 
+  public function test_sanitize_email_settings_normalizes_multi_address_to_list(): void {
+    $result = Zippio_Settings_Sanitizer::sanitize_email_settings([
+      'to' => 'b@example.com , a@example.com, b@example.com',
+    ]);
+
+    $this->assertSame('b@example.com, a@example.com', $result['to']);
+  }
+
+  public function test_sanitize_email_settings_preserves_existing_to_when_list_has_invalid_segment(): void {
+    zippio_test_set_option('zippio_email_settings', [
+      'to' => 'kept@example.com',
+    ]);
+
+    $result = Zippio_Settings_Sanitizer::sanitize_email_settings([
+      'to' => 'valid@example.com, not-valid',
+    ]);
+
+    $this->assertSame('kept@example.com', $result['to']);
+  }
+
   public function test_sanitize_email_settings_sanitizes_addresses_and_boolean_flags(): void {
     $result = Zippio_Settings_Sanitizer::sanitize_email_settings([
       'from' => ' sender@example.com ',

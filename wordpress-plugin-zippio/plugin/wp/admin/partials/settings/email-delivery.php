@@ -28,9 +28,10 @@ $email_fields_disabled = Zippio_License::requires_license_activation() ? 'disabl
         </td>
       </tr>
       <tr>
-        <th scope="row">Recipient Email</th>
+        <th scope="row"><?php echo esc_html__('Recipient email(s)', 'zippio'); ?></th>
         <td>
-          <input type="email" name="zippio_email_settings[to]" value="<?php echo esc_attr($email_settings['to'] ?? get_option('admin_email')); ?>" class="regular-text" <?php echo $email_fields_disabled; ?> />
+          <input type="text" name="zippio_email_settings[to]" value="<?php echo esc_attr($email_settings['to'] ?? get_option('admin_email')); ?>" class="regular-text" placeholder="<?php echo esc_attr__('one@example.com, two@example.com', 'zippio'); ?>" <?php echo $email_fields_disabled; ?> />
+          <p class="description"><?php echo esc_html__('Comma-separated admin notification addresses.', 'zippio'); ?></p>
         </td>
       </tr>
       <tr>

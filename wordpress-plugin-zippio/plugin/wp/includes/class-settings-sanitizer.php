@@ -30,7 +30,14 @@ class Zippio_Settings_Sanitizer {
     }
 
     if (array_key_exists('to', $input)) {
-      $sanitized['to'] = sanitize_email((string) $input['to']);
+      $raw_to = (string) $input['to'];
+      if (!zippio_recipient_list_is_strictly_valid($raw_to)) {
+        if (is_string($existing['to'] ?? null)) {
+          $sanitized['to'] = $existing['to'];
+        }
+      } else {
+        $sanitized['to'] = zippio_normalize_recipient_list_string($raw_to);
+      }
     }
 
     if (array_key_exists('use_smtp', $input)) {
