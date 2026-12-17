@@ -18,7 +18,6 @@ Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-s
 == Changelog ==
 
 = 1.0.7 =
-* Admin notification email: comma-separated Recipient email(s) in global Settings → Email and optional per-form override on the Email tab (empty uses the global list). Multiple To addresses are supported; save validation rejects invalid lists when email sending is enabled.
 * Tested up to WordPress 7.2.
 
 = 1.0.6 =
