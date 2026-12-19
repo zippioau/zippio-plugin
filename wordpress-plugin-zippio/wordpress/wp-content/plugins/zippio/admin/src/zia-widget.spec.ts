@@ -78,6 +78,65 @@ describe('Zia widget', () => {
     expect(sources).not.toMatch(/style\.css/);
   });
 
+  it('posts error_text from visible Zippio admin notices on plugin chat send', async () => {
+    document.body.innerHTML = `
+      <div class="wrap zippio-admin">
+        <div class="notice notice-error inline"><p>SMTP authentication failed.</p></div>
+      </div>
+    `;
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Try port 587 with TLS.' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(baseConfig);
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    const input = document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!;
+    input.value = 'Email step failed';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(init.body).toBeInstanceOf(FormData);
+    const formData = init.body as FormData;
+    expect(formData.get('error_text')).toBe('SMTP authentication failed.');
+  });
+
+  it('posts an empty error_text when no admin error is visible', async () => {
+    document.body.innerHTML = '<div class="wrap zippio-admin"></div>';
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Hi' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(baseConfig);
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Hello';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect((init.body as FormData).get('error_text')).toBe('');
+  });
+
   it('posts chat to admin-ajax and never calls Anthropic', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

@@ -1,3 +1,4 @@
+import { readVisibleZippioAdminErrorText } from './plugin-admin-error-text';
 import type { ZiaScreenshotPayload } from './screenshot';
 import type { ZiaChatTurn, ZiaPluginConfig } from './types';
 
@@ -14,6 +15,7 @@ export async function sendPluginMessage(
   body.append('nonce', config.nonce);
   body.append('message', message);
   body.append('history', JSON.stringify(history.slice(-historyLimit)));
+  body.append('error_text', readVisibleZippioAdminErrorText());
   if (screenshot !== null) {
     const bytes = Uint8Array.from(atob(screenshot.data), (char) => char.charCodeAt(0));
     const blob = new Blob([bytes], { type: screenshot.media_type });
