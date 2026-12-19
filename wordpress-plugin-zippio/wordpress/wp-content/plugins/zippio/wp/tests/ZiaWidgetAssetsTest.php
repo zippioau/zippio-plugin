@@ -87,4 +87,75 @@ final class ZiaWidgetAssetsTest extends TestCase {
       $this->assertStringNotContainsString('zia-widget', $handle);
     }
   }
+
+  public function test_resolve_vite_manifest_entry_prefers_src_main_ts(): void {
+    $manifest = [
+      'src/main.ts' => ['file' => 'js/main.js', 'isEntry' => true],
+      'other.ts' => ['file' => 'js/other.js', 'isEntry' => true],
+    ];
+
+    $resolved = zippio_resolve_vite_manifest_entry($manifest);
+    $this->assertNotNull($resolved);
+    $this->assertSame('src/main.ts', $resolved['key']);
+    $this->assertSame('js/main.js', $resolved['entry']['file']);
+  }
+
+  public function test_resolve_vite_manifest_entry_falls_back_to_single_is_entry(): void {
+    $manifest = [
+      '../common/zia-widget/src/main.ts' => [
+        'file' => 'js/main.js',
+        'isEntry' => true,
+        'css' => ['css/main.css'],
+      ],
+    ];
+
+    $resolved = zippio_resolve_vite_manifest_entry($manifest);
+    $this->assertNotNull($resolved);
+    $this->assertSame('../common/zia-widget/src/main.ts', $resolved['key']);
+  }
+
+  public function test_theme_zia_widget_manifest_supports_production_enqueue(): void {
+    $manifest_path = dirname(__DIR__, 4).'/themes/zippio/assets/zia-widget/manifest.json';
+    if (!is_readable($manifest_path)) {
+      $this->markTestSkipped('Theme Zia widget bundle missing; run make plugin-assets-build.');
+    }
+
+    $manifest = json_decode((string) file_get_contents($manifest_path), true);
+    $this->assertIsArray($manifest);
+
+    $resolved = zippio_resolve_vite_manifest_entry($manifest);
+    $this->assertNotNull($resolved);
+    $this->assertIsString($resolved['entry']['file'] ?? null);
+
+    $base_dir = dirname($manifest_path);
+    $this->assertFileExists($base_dir.'/'.$resolved['entry']['file']);
+
+    if (!empty($resolved['entry']['css']) && is_array($resolved['entry']['css'])) {
+      foreach ($resolved['entry']['css'] as $css_file) {
+        $this->assertIsString($css_file);
+        $this->assertFileExists($base_dir.'/'.$css_file);
+      }
+    }
+  }
+
+  public function test_built_theme_zia_widget_bundle_uses_relative_photo_path(): void {
+    $manifest_path = dirname(__DIR__, 4).'/themes/zippio/assets/zia-widget/manifest.json';
+    if (!is_readable($manifest_path)) {
+      $this->markTestSkipped('Theme Zia widget bundle missing; run make plugin-assets-build.');
+    }
+
+    $manifest = json_decode((string) file_get_contents($manifest_path), true);
+    $this->assertIsArray($manifest);
+    $resolved = zippio_resolve_vite_manifest_entry($manifest);
+    $this->assertNotNull($resolved);
+
+    $js_path = dirname($manifest_path).'/'.$resolved['entry']['file'];
+    $this->assertFileExists($js_path);
+    $js = (string) file_get_contents($js_path);
+    $this->assertStringNotContainsString('"/assets/jazzy', $js);
+    $this->assertStringContainsString('assets/jazzy', $js);
+    $this->assertStringContainsString('zippio-zia-composer__attach', $js);
+    $this->assertStringContainsString('zippio-zia-waitlist', $js);
+    $this->assertStringContainsString('zippio-zia-quote', $js);
+  }
 }

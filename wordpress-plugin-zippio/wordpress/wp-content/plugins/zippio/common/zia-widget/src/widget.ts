@@ -8,6 +8,12 @@ import type { ZiaChatTurn, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 
 const AFTER_SETUP_INTRO_STORAGE_KEY = 'zippio_zia_after_setup_intro_v1';
 
+function swallowStorageError(error: unknown): void {
+  if (error instanceof DOMException && error.name.length > 0) {
+    return;
+  }
+}
+
 function isComposerEnabled(config: ZiaWidgetConfig): boolean {
   return config.mode === 'website' || config.licensed;
 }
@@ -205,7 +211,8 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       if (window.localStorage.getItem(AFTER_SETUP_INTRO_STORAGE_KEY) === '1') {
         return;
       }
-    } catch {
+    } catch (storageReadError) {
+      swallowStorageError(storageReadError);
       return;
     }
 
@@ -215,8 +222,8 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
     try {
       window.localStorage.setItem(AFTER_SETUP_INTRO_STORAGE_KEY, '1');
-    } catch {
-      // ignore
+    } catch (storageWriteError) {
+      swallowStorageError(storageWriteError);
     }
 
     window.setTimeout(() => {

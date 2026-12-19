@@ -1,5 +1,5 @@
 #!/bin/sh
-# Verify compiled admin/public assets exist before packaging a production ZIP.
+# Verify compiled admin/public/zia-widget assets exist before packaging a production ZIP.
 
 set -eu
 
@@ -24,7 +24,21 @@ verify_context() {
       fwrite(STDERR, "Invalid manifest for {$context}: {$manifest_path}\n");
       exit(1);
     }
-    $entry = $manifest["src/main.ts"] ?? null;
+  $entry = $manifest["src/main.ts"] ?? null;
+  if (!is_array($entry)) {
+    $entries = [];
+    foreach ($manifest as $key => $item) {
+      if (!is_string($key) || !is_array($item)) {
+        continue;
+      }
+      if (!empty($item["isEntry"])) {
+        $entries[] = $item;
+      }
+    }
+    if (count($entries) === 1) {
+      $entry = $entries[0];
+    }
+  }
     if (!is_array($entry) || empty($entry["file"]) || !is_string($entry["file"])) {
       fwrite(STDERR, "Manifest entry src/main.ts missing JS file for {$context}: {$manifest_path}\n");
       exit(1);
@@ -47,12 +61,31 @@ verify_context() {
         }
       }
     }
+    if ($context === "zia-widget") {
+      $photo_path = null;
+      foreach ($manifest as $item) {
+        if (!is_array($item) || empty($item["file"]) || !is_string($item["file"])) {
+          continue;
+        }
+        if (str_ends_with($item["file"], ".webp")) {
+          $candidate = dirname($manifest_path) . "/" . $item["file"];
+          if (is_file($candidate)) {
+            $photo_path = $candidate;
+            break;
+          }
+        }
+      }
+      if ($photo_path === null) {
+        fwrite(STDERR, "Compiled photo asset missing for zia-widget: {$manifest_path}\n");
+        exit(1);
+      }
+    }
   ' "$context" "$manifest_path"
 }
 
 errors=0
 
-for context in admin public; do
+for context in admin public zia-widget; do
   if ! verify_context "$context"; then
     errors=$((errors + 1))
   fi
@@ -62,4 +95,4 @@ if [ "$errors" -gt 0 ]; then
   exit 1
 fi
 
-printf 'Compiled admin and public assets are present.\n'
+printf 'Compiled admin, public, and zia-widget assets are present.\n'

@@ -1,15 +1,15 @@
 {
-  "../common/zia-widget/src/assets/jazzy.webp": {
+  "src/assets/jazzy.webp": {
     "file": "assets/jazzy-BSodCoAP.webp",
-    "src": "../common/zia-widget/src/assets/jazzy.webp"
+    "src": "src/assets/jazzy.webp"
   },
-  "../common/zia-widget/src/main.ts": {
-    "file": "js/main-CkxCvlIM.js",
+  "src/main.ts": {
+    "file": "js/main-Bgtw2BOR.js",
     "name": "main",
-    "src": "../common/zia-widget/src/main.ts",
+    "src": "src/main.ts",
     "isEntry": true,
     "css": [
-      "css/main-DSf2Xk4f.css"
+      "css/main-DpAa1VI4.css"
     ],
     "assets": [
       "assets/jazzy-BSodCoAP.webp"

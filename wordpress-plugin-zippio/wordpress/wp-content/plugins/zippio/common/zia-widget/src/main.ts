@@ -83,7 +83,10 @@ async function bootWebsiteWidget(): Promise<void> {
     }
     const root = mountZiaWidget(config);
     wireSiteCheckTriggers(root);
-  } catch {
+  } catch (bootError) {
+    if (bootError instanceof Error) {
+      return;
+    }
     return;
   }
 }

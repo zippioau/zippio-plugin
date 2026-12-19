@@ -219,13 +219,13 @@ class Zippio_Asset_Loader {
       return;
     }
 
-    $entry_key = 'src/main.ts';
-    if (!isset($manifest[$entry_key]) || !is_array($manifest[$entry_key])) {
-      error_log('Zippio: entry '.$entry_key.' not found in Zia widget manifest at '.$manifest_path);
+    $resolved = zippio_resolve_vite_manifest_entry($manifest);
+    if ($resolved === null) {
+      error_log('Zippio: could not resolve Zia widget manifest entry at '.$manifest_path);
       return;
     }
 
-    $entry = $manifest[$entry_key];
+    $entry = $resolved['entry'];
     $base_url = ZIPPIO_PLUGIN_URL.'assets/zia-widget/';
 
     $this->enqueue_manifest_styles('zia-widget', 'zippio-zia-widget');
@@ -498,13 +498,13 @@ class Zippio_Asset_Loader {
       return false;
     }
 
-    $entry_key = 'src/main.ts';
-    if (!isset($manifest[$entry_key]) || !is_array($manifest[$entry_key])) {
-      error_log('Zippio: entry '.$entry_key.' not found in manifest at '.$manifest_path);
+    $resolved = zippio_resolve_vite_manifest_entry($manifest);
+    if ($resolved === null) {
+      error_log('Zippio: could not resolve manifest entry at '.$manifest_path);
       return false;
     }
 
-    $entry = $manifest[$entry_key];
+    $entry = $resolved['entry'];
     $base_url = ZIPPIO_PLUGIN_URL.'assets/'.$context.'/';
 
     if (empty($entry['css']) || !is_array($entry['css'])) {
@@ -559,13 +559,13 @@ class Zippio_Asset_Loader {
       return;
     }
 
-    $entry_key = 'src/main.ts';
-    if (!isset($manifest[$entry_key]) || !is_array($manifest[$entry_key])) {
-      error_log('Zippio: entry '.$entry_key.' not found in manifest at '.$manifest_path);
+    $resolved = zippio_resolve_vite_manifest_entry($manifest);
+    if ($resolved === null) {
+      error_log('Zippio: could not resolve manifest entry at '.$manifest_path);
       return;
     }
 
-    $entry = $manifest[$entry_key];
+    $entry = $resolved['entry'];
     $base_url = ZIPPIO_PLUGIN_URL.'assets/'.$context.'/';
 
     $this->enqueue_manifest_styles($context, 'zippio-'.$context);

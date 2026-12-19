@@ -41,12 +41,16 @@ function zippio_enqueue_theme_zia_widget(): void {
 		return;
 	}
 
-	$entry_key = 'src/main.ts';
-	if ( ! isset( $manifest[ $entry_key ] ) || ! is_array( $manifest[ $entry_key ] ) ) {
+	if ( ! function_exists( 'zippio_resolve_vite_manifest_entry' ) ) {
+		require_once dirname( __DIR__, 3 ) . '/plugins/zippio/wp/includes/helpers.php';
+	}
+
+	$resolved = zippio_resolve_vite_manifest_entry( $manifest );
+	if ( $resolved === null ) {
 		return;
 	}
 
-	$entry    = $manifest[ $entry_key ];
+	$entry = $resolved['entry'];
 	$base_uri = get_theme_file_uri( 'assets/zia-widget/' );
 	$version  = ZIPPIO_THEME_VERSION;
 

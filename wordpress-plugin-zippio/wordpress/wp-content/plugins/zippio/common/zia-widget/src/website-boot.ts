@@ -47,7 +47,10 @@ export function getOrCreateVisitorId(): string {
     const created = crypto.randomUUID();
     window.localStorage.setItem(VISITOR_STORAGE_KEY, created);
     return created;
-  } catch {
+  } catch (storageError) {
+    if (storageError instanceof DOMException) {
+      return crypto.randomUUID();
+    }
     return crypto.randomUUID();
   }
 }

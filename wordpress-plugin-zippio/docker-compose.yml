@@ -38,6 +38,7 @@ services:
     working_dir: /plugin/admin
     volumes:
       - ./wordpress/wp-content/plugins/zippio:/plugin
+      - ./wordpress/wp-content/themes/zippio:/themes/zippio:ro
 
   plugin-public-node:
     build:

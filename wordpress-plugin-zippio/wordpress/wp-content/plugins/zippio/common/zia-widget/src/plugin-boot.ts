@@ -30,7 +30,10 @@ export async function sendPluginMessage(
   let payload: unknown;
   try {
     payload = await response.json();
-  } catch {
+  } catch (parseError) {
+    if (parseError instanceof Error) {
+      throw new Error(config.labels.errorGeneric);
+    }
     throw new Error(config.labels.errorGeneric);
   }
 

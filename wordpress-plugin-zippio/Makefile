@@ -162,13 +162,12 @@ plugin-zia-widget-npm-build:
 	docker-compose run --rm \
 		-v ./$(PLUGIN_WP_DIR):/wp \
 		-e NODE_ENV=production \
-		-e VITE_BUILD_OUT_DIR=/wp/assets/zia-widget \
+		-e VITE_BUILD_OUT_DIR=../../wp/assets/zia-widget \
 		plugin-admin-node-cli npm run build-zia-widget
 
 THEME_ZIA_WIDGET_DIR := wordpress/wp-content/themes/zippio/assets/zia-widget
 
-plugin-zia-widget-copy-theme: plugin-zia-widget-npm-build
-	rsync -a --delete $(PLUGIN_WP_DIR)/assets/zia-widget/ $(THEME_ZIA_WIDGET_DIR)/
+plugin-zia-widget-copy-theme: plugin-zia-widget-npm-build plugin-zia-widget-sync-theme
 
 plugin-admin-npm-build-only:
 	docker-compose run --rm plugin-admin-node-cli npm run build-only
@@ -199,7 +198,10 @@ plugin-public-npm-build-only:
 plugin-public-npm-test:
 	docker-compose run --rm plugin-public-node-cli npm run test
 
-plugin-assets-build: plugin-schema-codegen plugin-admin-npm-build plugin-zia-widget-npm-build plugin-public-npm-build
+plugin-zia-widget-sync-theme:
+	rsync -a --delete $(PLUGIN_WP_DIR)/assets/zia-widget/ $(THEME_ZIA_WIDGET_DIR)/
+
+plugin-assets-build: plugin-schema-codegen plugin-admin-npm-build plugin-zia-widget-npm-build plugin-public-npm-build plugin-zia-widget-sync-theme
 
 plugin-wp-verify-release-assets:
 	@chmod +x scripts/verify-plugin-release-assets.sh

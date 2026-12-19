@@ -44,6 +44,42 @@ function zippio_localize_script(string $handle, string $object_name, array $data
 }
 
 /**
+ * Resolve the Vite manifest entry for a widget/admin bundle.
+ *
+ * @param array<string, mixed> $manifest
+ *
+ * @return array{key: string, entry: array<string, mixed>}|null
+ */
+function zippio_resolve_vite_manifest_entry(array $manifest): ?array {
+  if (isset($manifest['src/main.ts']) && is_array($manifest['src/main.ts'])) {
+    return [
+      'key' => 'src/main.ts',
+      'entry' => $manifest['src/main.ts'],
+    ];
+  }
+
+  $entries = [];
+  foreach ($manifest as $key => $item) {
+    if (!is_string($key) || !is_array($item)) {
+      continue;
+    }
+
+    if (!empty($item['isEntry'])) {
+      $entries[] = [
+        'key' => $key,
+        'entry' => $item,
+      ];
+    }
+  }
+
+  if (count($entries) === 1) {
+    return $entries[0];
+  }
+
+  return null;
+}
+
+/**
  * @param mixed $value
  */
 function zippio_sanitize_integration_enabled($value): bool {
