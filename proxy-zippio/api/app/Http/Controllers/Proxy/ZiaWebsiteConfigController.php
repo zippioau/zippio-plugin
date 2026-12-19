@@ -16,7 +16,11 @@ class ZiaWebsiteConfigController extends Controller
     ZiaWebsiteVisitorTokenService $visitorTokenService,
   ): JsonResponse {
     $settings = $settingsService->current();
-    $visitorId = $visitorTokenService->issueVisitorId($request->query('visitor_id'));
+    $visitorId = $visitorTokenService->resolveVisitorIdForConfig(
+      $request->query('visitor_id'),
+      $request->query('visitor_token'),
+      (string) $request->ip(),
+    );
 
     return response()->json([
       'visitor_id' => $visitorId,

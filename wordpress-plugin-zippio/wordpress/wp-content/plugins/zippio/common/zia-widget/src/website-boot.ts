@@ -64,8 +64,20 @@ export function getOrCreateVisitorId(): string {
 
 export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<WebsitePublicConfig> {
   const visitorHint = getOrCreateVisitorId();
+  let visitorTokenHint = '';
+  try {
+    visitorTokenHint = window.localStorage.getItem(VISITOR_TOKEN_STORAGE_KEY) ?? '';
+  } catch (storageReadError) {
+    if (!isDomStorageError(storageReadError)) {
+      throw storageReadError;
+    }
+  }
+
   const configUrl = new URL(`${proxyBaseUrl.replace(/\/$/, '')}/website-config`);
   configUrl.searchParams.set('visitor_id', visitorHint);
+  if (visitorTokenHint !== '') {
+    configUrl.searchParams.set('visitor_token', visitorTokenHint);
+  }
   const response = await fetch(configUrl.toString(), {
     method: 'GET',
     headers: { Accept: 'application/json' },

@@ -7,6 +7,7 @@ use App\Services\FreemiusPlanPriceCache;
 use App\Services\ZiaMessageCapService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 describe('ZiaWebsiteChat public proxy', function () {
   beforeEach(function () {
@@ -149,6 +150,57 @@ describe('ZiaWebsiteChat public proxy', function () {
 
     expect(ZiaChatLog::query()->where('visitor_id', $rotatedVisitorId)->count())->toBe(0)
       ->and(ZiaChatLog::query()->where('visitor_id', $originalVisitorId)->count())->toBe(1);
+  });
+
+  it('reuses the same visitor id for website-config from one IP without a valid token', function () {
+    $first = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->getJson(proxyZiaWebsiteConfigPath().'?visitor_id='.Str::uuid()->toString());
+
+    $first->assertOk();
+    $visitorId = $first->json('visitor_id');
+
+    $second = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->getJson(proxyZiaWebsiteConfigPath().'?visitor_id='.Str::uuid()->toString());
+
+    $second->assertOk()
+      ->assertJsonPath('visitor_id', $visitorId);
+  });
+
+  it('does not bypass the visitor cap via a fresh website-config UUID hint', function () {
+    configureZiaSettings(['website_daily_cap' => 1]);
+    fakeWebsiteClaude();
+
+    $config = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->getJson(proxyZiaWebsiteConfigPath());
+
+    $config->assertOk();
+
+    $visitorId = (string) $config->json('visitor_id');
+    $visitorToken = (string) $config->json('visitor_token');
+
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), [
+        'visitor_id' => $visitorId,
+        'visitor_token' => $visitorToken,
+        'message' => 'First message',
+        'history' => [],
+      ])
+      ->assertOk();
+
+    $rotated = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->getJson(proxyZiaWebsiteConfigPath().'?visitor_id='.Str::uuid()->toString());
+
+    $rotated->assertOk()
+      ->assertJsonPath('visitor_id', $visitorId);
+
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), [
+        'visitor_id' => (string) $rotated->json('visitor_id'),
+        'visitor_token' => (string) $rotated->json('visitor_token'),
+        'message' => 'Second message',
+        'history' => [],
+      ])
+      ->assertStatus(429);
   });
 
   it('enforces the per-IP daily cap before calling Claude', function () {
