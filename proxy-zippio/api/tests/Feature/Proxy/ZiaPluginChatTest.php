@@ -1,0 +1,265 @@
+<?php
+
+use App\Models\ZiaChatLog;
+use App\Models\ZiaKnowledgePack;
+use App\Models\ZiaSetting;
+use App\Services\FreemiusPlanPriceCache;
+use App\Services\ZiaMessageCapService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+
+describe('ZiaChat plugin proxy', function () {
+  beforeEach(function () {
+    configureZippioInstallAuthForFeatureTests();
+    configureZiaSettings();
+    fakeFreemiusApiForInstall();
+
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => '1.0.8',
+      'body' => 'Knowledge pack for plugin 1.0.8',
+      'is_fallback' => false,
+    ]);
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => null,
+      'body' => 'Fallback marketing pack',
+      'is_fallback' => true,
+    ]);
+  });
+
+  function basePluginChatPayload(array $overrides = []): array
+  {
+    return array_merge([
+      'message' => 'How do I connect ServiceM8?',
+      'plugin_version' => '1.0.8',
+      'cap_mode' => 'setup',
+      'context' => [
+        'wizard_step' => 8,
+        'wizard_status' => 'in_progress',
+        'wordpress_version' => '6.7.2',
+        'php_version' => '8.2.0',
+        'error_text' => '',
+      ],
+      'history' => [],
+    ], $overrides);
+  }
+
+  function fakeClaudeReply(string $text = 'Try the Connect ServiceM8 step next.'): void
+  {
+    Http::fake(function ($request) use ($text) {
+      $url = $request->url();
+
+      if (str_contains($url, 'api.freemius.com')) {
+        return freemiusHttpFakeHandler()($request);
+      }
+
+      if (str_contains($url, 'api.anthropic.com')) {
+        return Http::response([
+          'content' => [
+            ['type' => 'text', 'text' => $text],
+          ],
+        ], 200);
+      }
+
+      return Http::response('not found', 404);
+    });
+  }
+
+  it('requires install authentication', function () {
+    $payload = basePluginChatPayload();
+
+    $response = $this->postJson(proxyZiaPluginChatPath(), $payload);
+
+    $response->assertUnauthorized();
+  });
+
+  it('returns a Claude reply and logs a redacted transcript', function () {
+    Cache::put(FreemiusPlanPriceCache::CACHE_KEY, [
+      'monthly' => 29.0,
+      'yearly' => 290.0,
+      'currency' => 'aud',
+      'fetched_at' => now()->toIso8601String(),
+    ], now()->addDay());
+
+    fakeClaudeReply('Check the ServiceM8 step in your wizard.');
+
+    $payload = basePluginChatPayload([
+      'message' => 'My password=Secret99 please help',
+    ]);
+
+    $response = $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    );
+
+    $response->assertOk()
+      ->assertJsonPath('reply', 'Check the ServiceM8 step in your wizard.')
+      ->assertJsonPath('model_id', ZiaSetting::DEFAULT_CLAUDE_MODEL_ID);
+
+    Http::assertSent(function ($request) {
+      if (! str_contains($request->url(), 'api.anthropic.com')) {
+        return false;
+      }
+
+      $body = $request->data();
+      $systemText = json_encode($body['system'] ?? []);
+
+      return ($body['model'] ?? null) === ZiaSetting::DEFAULT_CLAUDE_MODEL_ID
+        && str_contains((string) $systemText, 'Knowledge pack for plugin 1.0.8')
+        && str_contains((string) $systemText, 'Monthly: AUD 29');
+    });
+
+    $log = ZiaChatLog::query()->first();
+    expect($log)->not->toBeNull()
+      ->and($log->cap_bucket)->toBe(ZiaMessageCapService::BUCKET_PLUGIN_SETUP)
+      ->and($log->transcript['user_message'])->toBe('My password=[REDACTED] please help')
+      ->and($log->transcript['assistant_reply'])->toBe('Check the ServiceM8 step in your wizard.');
+  });
+
+  it('uses the saved Claude model id on the next request', function () {
+    configureZiaSettings(['claude_model_id' => 'claude-test-model-v9']);
+    fakeClaudeReply('OK');
+
+    $payload = basePluginChatPayload();
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )->assertOk();
+
+    Http::assertSent(function ($request) {
+      return str_contains($request->url(), 'api.anthropic.com')
+        && ($request->data()['model'] ?? null) === 'claude-test-model-v9';
+    });
+  });
+
+  it('selects the pack for a rolled-back plugin version', function () {
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => '1.0.5',
+      'body' => 'Older pack for rollback test',
+      'is_fallback' => false,
+    ]);
+
+    fakeClaudeReply('Rollback pack reply');
+
+    $payload = basePluginChatPayload(['plugin_version' => '1.0.5']);
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )->assertOk();
+
+    Http::assertSent(function ($request) {
+      if (! str_contains($request->url(), 'api.anthropic.com')) {
+        return false;
+      }
+
+      return str_contains(json_encode($request->data()['system'] ?? []), 'Older pack for rollback test');
+    });
+  });
+
+  it('returns an operator-facing error and does not call Claude when the key is missing', function () {
+    $settings = ZiaSetting::current();
+    $settings->claude_api_key = null;
+    $settings->save();
+
+    $payload = basePluginChatPayload();
+
+    $response = $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    );
+
+    $response->assertStatus(503)
+      ->assertJsonFragment(['message' => 'Claude API is not configured. Add an API key in Zia settings on the proxy.']);
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
+  });
+});
+
+describe('ZiaCap plugin daily limits', function () {
+  beforeEach(function () {
+    configureZippioInstallAuthForFeatureTests();
+    configureZiaSettings(['plugin_setup_daily_cap' => 2, 'plugin_post_setup_daily_cap' => 1]);
+    fakeFreemiusApiForInstall();
+
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => '1.0.8',
+      'body' => 'Cap test pack',
+      'is_fallback' => false,
+    ]);
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => null,
+      'body' => 'Fallback',
+      'is_fallback' => true,
+    ]);
+  });
+
+  it('refuses setup chat when the per-licence daily setup cap is reached', function () {
+    Http::fake(function ($request) {
+      if (str_contains($request->url(), 'api.freemius.com')) {
+        return freemiusHttpFakeHandler()($request);
+      }
+
+      if (str_contains($request->url(), 'api.anthropic.com')) {
+        return Http::response([
+          'content' => [['type' => 'text', 'text' => 'Hi']],
+        ], 200);
+      }
+
+      return Http::response('not found', 404);
+    });
+
+    $payload = [
+      'message' => 'Hello',
+      'plugin_version' => '1.0.8',
+      'cap_mode' => 'setup',
+    ];
+
+    $this->postJson(proxyZiaPluginChatPath(), $payload, ziaPluginChatAuthHeaders($payload))->assertOk();
+    $this->postJson(proxyZiaPluginChatPath(), $payload, ziaPluginChatAuthHeaders($payload))->assertOk();
+
+    $response = $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    );
+
+    $response->assertStatus(429);
+  });
+
+  it('applies the post-setup cap separately from setup', function () {
+    Http::fake(function ($request) {
+      if (str_contains($request->url(), 'api.freemius.com')) {
+        return freemiusHttpFakeHandler()($request);
+      }
+
+      if (str_contains($request->url(), 'api.anthropic.com')) {
+        return Http::response([
+          'content' => [['type' => 'text', 'text' => 'Hi']],
+        ], 200);
+      }
+
+      return Http::response('not found', 404);
+    });
+
+    $payload = [
+      'message' => 'Need help',
+      'plugin_version' => '1.0.8',
+      'cap_mode' => 'post_setup',
+    ];
+
+    $this->postJson(proxyZiaPluginChatPath(), $payload, ziaPluginChatAuthHeaders($payload))->assertOk();
+
+    $response = $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    );
+
+    $response->assertStatus(429);
+  });
+});

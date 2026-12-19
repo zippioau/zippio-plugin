@@ -65,6 +65,10 @@ class AuthenticateZippioInstall
       return $matches[1];
     }
 
+    if (preg_match('#^proxy/zia/(.+)$#', $path, $matches) === 1) {
+      return 'zia/'.$matches[1];
+    }
+
     if (preg_match('#^servicem8/oauth/(.+)$#', $path, $matches) === 1) {
       return 'oauth/'.$matches[1];
     }

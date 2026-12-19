@@ -89,6 +89,22 @@ function proxyGooglePath(string $path): string
   return '/'.$prefix.'/proxy/google/'.ltrim($path, '/');
 }
 
+function proxyZiaPluginChatPath(): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/proxy/zia/plugin-chat';
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ * @return array<string, string>
+ */
+function ziaPluginChatAuthHeaders(array $payload): array
+{
+  return zippioInstallAuthHeaders('POST', 'zia/plugin-chat', $payload);
+}
+
 function servicem8OAuthPath(string $path): string
 {
   $prefix = trim((string) config('external.route_prefix'), '/');
