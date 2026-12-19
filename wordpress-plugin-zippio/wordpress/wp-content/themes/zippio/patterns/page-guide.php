@@ -106,15 +106,15 @@
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
-<li>Customer email (the confirmation your customer gets)</li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
 <li>Email delivery</li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
 <li>Form email notifications (the email you get)</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>Customer email (the confirmation your customer gets)</li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
