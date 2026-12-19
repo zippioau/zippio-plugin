@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ServiceM8SettingController;
 use App\Http\Controllers\Api\ProxyAlertSettingController;
 use App\Http\Controllers\Api\SmtpSettingController;
 use App\Http\Controllers\Api\ZiaKnowledgePackController;
+use App\Http\Controllers\Api\ZiaServiceM8ConnectionController;
 use App\Http\Controllers\Api\ZiaSettingController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Resources\UserResource;
@@ -70,4 +71,8 @@ Route::middleware('auth:api')->group(function () {
   Route::get('zia-knowledge-packs', [ZiaKnowledgePackController::class, 'index']);
   Route::post('zia-knowledge-packs', [ZiaKnowledgePackController::class, 'store']);
   Route::put('zia-knowledge-packs/{zia_knowledge_pack}', [ZiaKnowledgePackController::class, 'update']);
+
+  Route::get('zia-servicem8-connection', [ZiaServiceM8ConnectionController::class, 'show']);
+  Route::post('zia-servicem8-connection/connect', [ZiaServiceM8ConnectionController::class, 'connect']);
+  Route::delete('zia-servicem8-connection', [ZiaServiceM8ConnectionController::class, 'destroy']);
 });

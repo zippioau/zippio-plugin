@@ -17,7 +17,7 @@ class ServiceM8TokenExchangeService
   /**
    * @return array<string, mixed>|null
    */
-  public function exchangeAuthorizationCode(string $code): ?array
+  public function exchangeAuthorizationCode(string $code, ?string $redirectUri = null): ?array
   {
     $this->oauthGuard->assertEnabled();
 
@@ -28,7 +28,7 @@ class ServiceM8TokenExchangeService
       'client_id' => (string) $settings->app_id,
       'client_secret' => (string) $settings->client_secret,
       'code' => $code,
-      'redirect_uri' => $settings->publicRedirectUri(),
+      'redirect_uri' => $redirectUri ?? $settings->publicRedirectUri(),
     ]));
   }
 
