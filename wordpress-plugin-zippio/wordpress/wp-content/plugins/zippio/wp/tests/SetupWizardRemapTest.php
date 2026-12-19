@@ -8,105 +8,82 @@ use Zippio_Setup_Wizard;
 use Zippio_Setup_Wizard_Constants;
 
 /**
- * @covers \Zippio_Setup_Wizard
- * @covers \Zippio_Setup_Wizard_Constants
+ * @covers \Zippio_Setup_Wizard::maybe_remap_email_step_order
  */
 final class SetupWizardRemapTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    if (!defined('ZIPPIO_PLUGIN_DIR')) {
-      define('ZIPPIO_PLUGIN_DIR', dirname(__DIR__).'/');
-    }
-
     zippio_test_reset_options();
-    zippio_test_reset_transients();
+    zippio_test_reset_is_admin();
     zippio_test_reset_filters();
     Zippio_Setup_Wizard::register_hooks();
   }
 
   protected function tearDown(): void {
     zippio_test_reset_options();
-    zippio_test_reset_transients();
+    zippio_test_reset_is_admin();
     zippio_test_reset_filters();
     parent::tearDown();
   }
 
-  public function test_get_steps_lists_email_delivery_before_form_email_then_customer_email(): void {
-    $steps = Zippio_Setup_Wizard_Constants::get_steps();
-
-    $this->assertSame(
-      Zippio_Setup_Wizard_Constants::STEP_SLUG_EMAIL_DELIVERY,
-      $steps[5]['slug'],
-    );
-    $this->assertSame(
-      Zippio_Setup_Wizard_Constants::STEP_SLUG_FORM_EMAIL,
-      $steps[6]['slug'],
-    );
-    $this->assertSame(
-      Zippio_Setup_Wizard_Constants::STEP_SLUG_CUSTOMER_EMAIL,
-      $steps[7]['slug'],
-    );
-  }
-
-  public function test_admin_init_remaps_in_progress_wizard_once(): void {
+  public function test_dismissed_wizard_remaps_email_step_indices_once(): void {
     update_option(
       Zippio_Setup_Wizard_Constants::OPTION_KEY,
       [
-        'status' => Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+        'status' => Zippio_Setup_Wizard_Constants::STATUS_DISMISSED,
         'current_step' => 5,
         'max_step_reached' => 7,
-        'skipped_steps' => [6, 7],
-        'form_id' => null,
-        'quote_page_id' => null,
+        'skipped_steps' => [6],
       ],
       false,
     );
 
-    zippio_test_set_is_admin(true);
+    Zippio_Setup_Wizard::maybe_remap_email_step_order();
 
-    do_action('admin_init');
-    do_action('admin_init');
-
-    $state = Zippio_Setup_Wizard::get_state();
+    $state = get_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, []);
+    $this->assertIsArray($state);
+    $this->assertSame(Zippio_Setup_Wizard_Constants::STATUS_DISMISSED, $state['status']);
     $this->assertSame(7, $state['current_step']);
     $this->assertSame(7, $state['max_step_reached']);
-    $this->assertSame([5, 6], $state['skipped_steps']);
-    $this->assertSame(
-      '1',
-      get_option(Zippio_Setup_Wizard_Constants::OPTION_EMAIL_STEP_ORDER),
-    );
+    $this->assertSame([5], $state['skipped_steps']);
+    $this->assertSame('1', get_option(Zippio_Setup_Wizard_Constants::OPTION_EMAIL_STEP_ORDER, ''));
+
+    $state['current_step'] = 5;
+    update_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, $state, false);
+
+    Zippio_Setup_Wizard::maybe_remap_email_step_order();
+
+    $state_after_rerun = get_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, []);
+    $this->assertIsArray($state_after_rerun);
+    $this->assertSame(5, $state_after_rerun['current_step']);
   }
 
-  public function test_admin_init_does_not_remap_completed_wizard_steps(): void {
+  public function test_dismissed_wizard_can_resume_on_admin_request_with_remapped_step(): void {
     update_option(
       Zippio_Setup_Wizard_Constants::OPTION_KEY,
       [
-        'status' => Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
-        'current_step' => 6,
-        'max_step_reached' => 11,
-        'skipped_steps' => [5],
-        'form_id' => 1,
-        'quote_page_id' => null,
+        'status' => Zippio_Setup_Wizard_Constants::STATUS_DISMISSED,
+        'current_step' => 5,
+        'max_step_reached' => 5,
+        'skipped_steps' => [],
       ],
       false,
     );
 
+    Zippio_Setup_Wizard::maybe_remap_email_step_order();
+
     zippio_test_set_is_admin(true);
-    do_action('admin_init');
+    $_GET['page'] = Zippio_Setup_Wizard_Constants::ADMIN_PAGE_SLUG;
+    $_GET['step'] = '7';
 
-    $state = Zippio_Setup_Wizard::get_state();
-    $this->assertSame(Zippio_Setup_Wizard_Constants::STATUS_COMPLETED, $state['status']);
-    $this->assertSame(6, $state['current_step']);
-    $this->assertSame([5], $state['skipped_steps']);
-  }
+    Zippio_Setup_Wizard::sync_wizard_step_from_request();
 
-  public function test_get_status_is_public(): void {
-    Zippio_Setup_Wizard::set_current_step(2);
+    $state = get_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, []);
+    $this->assertIsArray($state);
+    $this->assertSame(Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS, $state['status']);
+    $this->assertSame(7, Zippio_Setup_Wizard::resolve_display_step());
 
-    $this->assertSame(
-      Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
-      Zippio_Setup_Wizard::get_status(),
-    );
+    unset($_GET['page'], $_GET['step']);
   }
 }

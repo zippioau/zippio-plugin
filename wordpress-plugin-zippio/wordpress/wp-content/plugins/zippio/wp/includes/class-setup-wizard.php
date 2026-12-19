@@ -862,6 +862,7 @@ final class Zippio_Setup_Wizard {
       [
         Zippio_Setup_Wizard_Constants::STATUS_PENDING,
         Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+        Zippio_Setup_Wizard_Constants::STATUS_DISMISSED,
       ],
       true,
     );
