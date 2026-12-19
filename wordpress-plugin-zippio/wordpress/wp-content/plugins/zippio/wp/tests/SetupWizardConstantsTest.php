@@ -36,6 +36,13 @@ final class SetupWizardConstantsTest extends TestCase {
     $this->assertSame('dismissed', Zippio_Setup_Wizard_Constants::STATUS_DISMISSED);
   }
 
+  public function test_get_steps_progress_labels_omit_optional_mark(): void {
+    foreach (Zippio_Setup_Wizard_Constants::get_steps() as $definition) {
+      $this->assertArrayNotHasKey('optional', $definition);
+      $this->assertStringNotContainsStringIgnoringCase('optional', $definition['label']);
+    }
+  }
+
   public function test_get_steps_has_eleven_indexed_entries_with_slug_and_label(): void {
     $steps = Zippio_Setup_Wizard_Constants::get_steps();
 

@@ -7,6 +7,8 @@ Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` 
 - Zia AI setup assistant: hosted-proxy chat widget in admin during setup and after completion (Need help?), with screenshot attach and licence gate.
 - Setup wizard email steps reordered to Email delivery, Form email notifications, then Customer email; in-progress wizard step remap on upgrade.
 - Marketing theme bundles the Zia website widget for site checks, waitlist interest, and website quote requests.
+- Website Zia chat, waitlist, and quote use a server-issued visitor token; public handoffs match ServiceM8 companies by email and merge badges instead of trusting business name alone.
+- Plugin chat prompt prices prefer the Freemius plan-price cache with stale fallback when the API is unavailable.
 
 ## 1.0.7
 

@@ -274,3 +274,73 @@ describe('ZiaCap plugin daily limits', function () {
       ->assertJsonPath('support_url', 'mailto:support@zippio.com.au');
   });
 });
+
+describe('Zia plugin chat install auth', function () {
+  beforeEach(function () {
+    configureZippioInstallAuthForFeatureTests();
+    configureZiaSettings();
+  });
+
+  function pluginChatPayloadForAuth(): array
+  {
+    return [
+      'message' => 'Hello',
+      'plugin_version' => '1.0.8',
+      'cap_mode' => 'setup',
+      'history' => [],
+    ];
+  }
+
+  it('rejects plugin chat with an invalid install signature', function () {
+    fakeFreemiusApiForInstall();
+
+    $payload = pluginChatPayloadForAuth();
+    $headers = ziaPluginChatAuthHeaders($payload);
+    $headers['X-Zippio-Signature'] = str_repeat('0', 64);
+
+    $this->postJson(proxyZiaPluginChatPath(), $payload, $headers)
+      ->assertUnauthorized()
+      ->assertJson(['message' => 'Unauthorized']);
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
+  });
+
+  it('rejects plugin chat when the install licence is inactive', function () {
+    Cache::flush();
+
+    $inactiveLicense = [
+      'id' => '99',
+      'is_cancelled' => true,
+      'expiration' => null,
+    ];
+
+    Http::fake(function ($request) use ($inactiveLicense) {
+      $url = $request->url();
+      if (! str_contains($url, 'api.freemius.com')) {
+        return Http::response('not found', 404);
+      }
+
+      if (str_contains($url, '/installs/12345.json')) {
+        return Http::response(freemiusInstallPayloadForFeature(), 200);
+      }
+
+      if (str_contains($url, 'licenses.json')) {
+        return Http::response(['licenses' => [$inactiveLicense]], 200);
+      }
+
+      return Http::response('not found', 404);
+    });
+
+    $payload = pluginChatPayloadForAuth();
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )
+      ->assertForbidden()
+      ->assertJson(['message' => 'License required']);
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
+  });
+});

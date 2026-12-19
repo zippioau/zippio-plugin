@@ -287,6 +287,24 @@ final class ZiaChatTest extends TestCase {
     $this->assertArrayNotHasKey('claude_api_key', $payload);
   }
 
+  public function test_validated_screenshot_rejects_file_over_five_mb(): void {
+    $path = sys_get_temp_dir().'/zia-chat-oversize-'.uniqid('', true).'.png';
+    file_put_contents($path, "\x89PNG\r\n\x1a\n".str_repeat('a', 5_242_880));
+    zippio_test_register_uploaded_file($path);
+
+    $result = \Zippio_Zia_Chat::validated_screenshot([
+      'error' => UPLOAD_ERR_OK,
+      'tmp_name' => $path,
+      'size' => strlen(file_get_contents($path)),
+    ]);
+
+    $this->assertInstanceOf(\WP_Error::class, $result);
+    $this->assertSame('screenshot_invalid', $result->get_error_code());
+
+    @unlink($path);
+    zippio_test_reset_uploaded_files();
+  }
+
   public function test_validated_screenshot_rejects_invalid_type(): void {
     $path = sys_get_temp_dir().'/zia-chat-invalid-'.uniqid('', true).'.bin';
     file_put_contents($path, 'not-an-image');
