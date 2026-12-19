@@ -116,6 +116,17 @@ const routes: RouteRecordRaw[] = [
       permissions: ['proxy_alert_settings.show'],
     },
   },
+  {
+    path: '/settings/zia',
+    name: 'zia-settings',
+    component: () => import('@/views/settings/ZiaSettings.vue'),
+    meta: {
+      layout: 'main',
+      auth: true,
+      roles: ['superadmin', 'admin'],
+      permissions: ['zia_settings.show'],
+    },
+  },
 
   // 404
   {

@@ -1,0 +1,447 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input, InputPasswordToggle, InputRoot } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
+import ziaSettingsService from '@/services/zia-settings.service';
+import type {
+  UpdateZiaSettingsPayload,
+  ZiaKnowledgePack,
+  ZiaServiceM8Connection,
+  ZiaSettings,
+  ZiaSettingsFormSubmit,
+} from '@/types/zia-settings.types';
+import { getApiErrorMessage } from '@/utils/error.utils';
+
+const props = withDefaults(defineProps<{
+  initialSettings?: ZiaSettings | null;
+  initialPacks?: ZiaKnowledgePack[];
+  initialServiceM8?: ZiaServiceM8Connection | null;
+  errorMessage?: string | null;
+  isSubmitting?: boolean;
+}>(), {
+  initialSettings: null,
+  initialPacks: () => [],
+  initialServiceM8: null,
+  errorMessage: null,
+  isSubmitting: false,
+});
+
+const emit = defineEmits<{
+  (e: 'submit', value: ZiaSettingsFormSubmit): void;
+  (e: 'packs-updated'): void;
+  (e: 'servicem8-updated'): void;
+}>();
+
+const showClaudeKey = ref(false);
+const packs = ref<ZiaKnowledgePack[]>([...props.initialPacks]);
+const serviceM8 = ref<ZiaServiceM8Connection | null>(props.initialServiceM8);
+const packBusyId = ref<number | null>(null);
+const packError = ref<string | null>(null);
+const serviceM8Busy = ref(false);
+const serviceM8Error = ref<string | null>(null);
+
+const linesToList = (value: string) => value
+  .split('\n')
+  .map((line) => line.trim())
+  .filter((line) => line.length > 0);
+
+const listToLines = (value: string[] | undefined) => (value ?? []).join('\n');
+
+const formSchema = toTypedSchema(z.object({
+  claude_api_key: z.string().optional(),
+  claude_model_id: z.string().min(1),
+  website_daily_cap: z.coerce.number().int().min(1),
+  plugin_setup_daily_cap: z.coerce.number().int().min(1),
+  plugin_post_setup_daily_cap: z.coerce.number().int().min(1),
+  support_email: z.string().email(),
+  install_email: z.string().email(),
+  waitlist_email: z.string().email(),
+  website_quote_recipients: z.string(),
+  marketing_cors_origins: z.string(),
+}));
+
+const buildInitialValues = (data: ZiaSettings | null) => ({
+  claude_api_key: '',
+  claude_model_id: data?.claude_model_id ?? '',
+  website_daily_cap: data?.website_daily_cap ?? 20,
+  plugin_setup_daily_cap: data?.plugin_setup_daily_cap ?? 30,
+  plugin_post_setup_daily_cap: data?.plugin_post_setup_daily_cap ?? 5,
+  support_email: data?.support_email ?? '',
+  install_email: data?.install_email ?? '',
+  waitlist_email: data?.waitlist_email ?? '',
+  website_quote_recipients: listToLines(data?.website_quote_recipients),
+  marketing_cors_origins: listToLines(data?.marketing_cors_origins),
+});
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: formSchema,
+  initialValues: buildInitialValues(props.initialSettings),
+});
+
+watch(() => props.initialSettings, (data) => {
+  showClaudeKey.value = false;
+  resetForm({ values: buildInitialValues(data) });
+});
+
+watch(() => props.initialPacks, (value) => {
+  packs.value = [...value];
+});
+
+watch(() => props.initialServiceM8, (value) => {
+  serviceM8.value = value;
+});
+
+const hasClaudeKey = computed(() => props.initialSettings?.has_claude_api_key === true);
+
+const onSubmit = handleSubmit((values) => {
+  const payload: UpdateZiaSettingsPayload = {
+    claude_model_id: values.claude_model_id,
+    website_daily_cap: values.website_daily_cap,
+    plugin_setup_daily_cap: values.plugin_setup_daily_cap,
+    plugin_post_setup_daily_cap: values.plugin_post_setup_daily_cap,
+    support_email: values.support_email,
+    install_email: values.install_email,
+    waitlist_email: values.waitlist_email,
+    website_quote_recipients: linesToList(values.website_quote_recipients),
+    marketing_cors_origins: linesToList(values.marketing_cors_origins),
+  };
+
+  if (values.claude_api_key && values.claude_api_key.trim() !== '') {
+    payload.claude_api_key = values.claude_api_key.trim();
+  }
+
+  emit('submit', { payload });
+});
+
+const savePack = async (pack: ZiaKnowledgePack) => {
+  packBusyId.value = pack.id;
+  packError.value = null;
+  try {
+  await ziaSettingsService.updateKnowledgePack(pack.id, {
+    body: pack.body,
+    is_fallback: pack.is_fallback,
+    plugin_version: pack.is_fallback ? null : pack.plugin_version,
+  });
+    emit('packs-updated');
+  } catch (error) {
+    packError.value = getApiErrorMessage(error, 'Failed to save knowledge pack');
+  } finally {
+    packBusyId.value = null;
+  }
+};
+
+const addVersionedPack = async () => {
+  packError.value = null;
+  try {
+    await ziaSettingsService.createKnowledgePack({
+      plugin_version: '1.0.0',
+      body: '',
+    });
+    emit('packs-updated');
+  } catch (error) {
+    packError.value = getApiErrorMessage(error, 'Failed to create knowledge pack');
+  }
+};
+
+const markFallback = async (pack: ZiaKnowledgePack) => {
+  pack.is_fallback = true;
+  await savePack(pack);
+};
+
+const connectServiceM8 = async () => {
+  serviceM8Busy.value = true;
+  serviceM8Error.value = null;
+  try {
+    const returnUrl = `${window.location.origin}/settings/zia`;
+    const { authorize_url: authorizeUrl } = await ziaSettingsService.beginServiceM8Connect(returnUrl);
+    window.location.assign(authorizeUrl);
+  } catch (error) {
+    serviceM8Error.value = getApiErrorMessage(error, 'Failed to start ServiceM8 connect');
+    serviceM8Busy.value = false;
+  }
+};
+
+const disconnectServiceM8 = async () => {
+  serviceM8Busy.value = true;
+  serviceM8Error.value = null;
+  try {
+    serviceM8.value = await ziaSettingsService.disconnectServiceM8();
+    emit('servicem8-updated');
+  } catch (error) {
+    serviceM8Error.value = getApiErrorMessage(error, 'Failed to disconnect ServiceM8');
+  } finally {
+    serviceM8Busy.value = false;
+  }
+};
+</script>
+
+<template>
+  <form class="zia-settings-form" @submit="onSubmit">
+    <p v-if="errorMessage" class="zia-settings-form__error">{{ errorMessage }}</p>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Claude</CardTitle>
+      </CardHeader>
+      <CardContent class="zia-settings-form__grid">
+        <FormField v-slot="{ componentField }" name="claude_model_id">
+          <FormItem>
+            <FormLabel>Model ID</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="claude_api_key">
+          <FormItem>
+            <FormLabel>API key</FormLabel>
+            <FormControl>
+              <InputRoot>
+                <Input
+                  v-bind="componentField"
+                  :type="showClaudeKey ? 'text' : 'password'"
+                  :placeholder="hasClaudeKey ? 'Key saved — enter to replace' : 'Enter Claude API key'"
+                />
+                <InputPasswordToggle v-model="showClaudeKey" />
+              </InputRoot>
+            </FormControl>
+            <p v-if="hasClaudeKey" class="zia-settings-form__hint">A key is stored. Leave blank to keep it.</p>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Daily caps</CardTitle>
+      </CardHeader>
+      <CardContent class="zia-settings-form__grid">
+        <FormField v-slot="{ componentField }" name="website_daily_cap">
+          <FormItem>
+            <FormLabel>Website (per visitor)</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="number" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="plugin_setup_daily_cap">
+          <FormItem>
+            <FormLabel>Plugin setup (per licence)</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="number" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="plugin_post_setup_daily_cap">
+          <FormItem>
+            <FormLabel>Plugin after setup (per licence)</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="number" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Destination emails</CardTitle>
+      </CardHeader>
+      <CardContent class="zia-settings-form__grid">
+        <FormField v-slot="{ componentField }" name="support_email">
+          <FormItem>
+            <FormLabel>Support</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="email" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="install_email">
+          <FormItem>
+            <FormLabel>Install</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="email" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="waitlist_email">
+          <FormItem>
+            <FormLabel>Waitlist</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="email" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="website_quote_recipients">
+          <FormItem class="zia-settings-form__full">
+            <FormLabel>Website quote recipients (one per line)</FormLabel>
+            <FormControl>
+              <textarea v-bind="componentField" class="zia-settings-form__textarea" rows="3" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="marketing_cors_origins">
+          <FormItem class="zia-settings-form__full">
+            <FormLabel>Marketing CORS origins (one per line)</FormLabel>
+            <FormControl>
+              <textarea v-bind="componentField" class="zia-settings-form__textarea" rows="3" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Zippio ServiceM8</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p v-if="serviceM8Error" class="zia-settings-form__error">{{ serviceM8Error }}</p>
+        <p v-if="serviceM8?.connected" class="zia-settings-form__hint">
+          Connected
+          <span v-if="serviceM8.expires_at">(token expires {{ serviceM8.expires_at }})</span>
+        </p>
+        <p v-else class="zia-settings-form__hint">Not connected</p>
+        <div class="zia-settings-form__actions">
+          <Button
+            v-if="!serviceM8?.connected"
+            type="button"
+            :disabled="serviceM8Busy"
+            @click="connectServiceM8"
+          >
+            <Spinner v-if="serviceM8Busy" class="zia-settings-form__btn-spinner" />
+            Connect ServiceM8
+          </Button>
+          <Button
+            v-else
+            type="button"
+            variant="secondary-outline"
+            :disabled="serviceM8Busy"
+            @click="disconnectServiceM8"
+          >
+            Disconnect
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Knowledge packs</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p v-if="packError" class="zia-settings-form__error">{{ packError }}</p>
+        <div v-for="pack in packs" :key="pack.id" class="zia-settings-form__pack">
+          <div class="zia-settings-form__pack-meta">
+            <span v-if="pack.is_fallback">Fallback pack</span>
+            <span v-else>Version {{ pack.plugin_version }}</span>
+            <Button
+              v-if="!pack.is_fallback"
+              type="button"
+              variant="secondary-outline"
+              :disabled="packBusyId === pack.id"
+              @click="markFallback(pack)"
+            >
+              Use as fallback
+            </Button>
+          </div>
+          <textarea v-model="pack.body" class="zia-settings-form__textarea" rows="8" />
+          <Button
+            type="button"
+            :disabled="packBusyId === pack.id"
+            @click="savePack(pack)"
+          >
+            Save pack
+          </Button>
+        </div>
+        <Button type="button" variant="secondary-outline" @click="addVersionedPack">Add version pack</Button>
+      </CardContent>
+    </Card>
+
+    <div class="zia-settings-form__actions">
+      <Button type="submit" :disabled="isSubmitting">
+        <Spinner v-if="isSubmitting" class="zia-settings-form__btn-spinner" />
+        Save settings
+      </Button>
+    </div>
+  </form>
+</template>
+
+<style scoped>
+.zia-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+}
+
+.zia-settings-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: calc(var(--spacing) * 4);
+}
+
+.zia-settings-form__full {
+  grid-column: 1 / -1;
+}
+
+.zia-settings-form__textarea {
+  width: 100%;
+  min-height: 4rem;
+  padding: calc(var(--spacing) * 2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.zia-settings-form__pack {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+.zia-settings-form__pack-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  font-weight: 600;
+}
+
+.zia-settings-form__actions {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+}
+
+.zia-settings-form__error {
+  color: var(--destructive);
+}
+
+.zia-settings-form__hint {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.zia-settings-form__btn-spinner {
+  width: 1rem;
+  height: 1rem;
+  margin-right: calc(var(--spacing) * 2);
+}
+</style>
