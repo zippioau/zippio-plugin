@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+defined('ABSPATH') || exit;
+
+/**
+ * Admin-ajax bridge from the Zia widget to the hosted proxy chat API.
+ */
+class Zippio_Zia_Chat {
+  public const AJAX_ACTION = 'zippio_zia_chat';
+
+  public const NONCE_ACTION = 'zippio_zia_chat';
+
+  private const PROXY_HTTP_PATH = '/plugin-chat';
+
+  private const PROXY_AUTH_PATH = 'zia/plugin-chat';
+
+  public function __construct() {
+    add_action('wp_ajax_'.self::AJAX_ACTION, [$this, 'handle_chat']);
+  }
+
+  public function handle_chat(): void {
+    if (!Zippio_Admin_Access::user_can_manage()) {
+      wp_send_json_error(['code' => 'forbidden'], 403);
+    }
+
+    $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    if ($nonce === '' || !wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+      wp_send_json_error(['code' => 'forbidden'], 403);
+    }
+
+    if (!Zippio_License::is_subscription_active()) {
+      wp_send_json_error(['code' => 'license_required'], 403);
+    }
+
+    $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
+    if ($message === '') {
+      wp_send_json_error(['code' => 'message_required', 'message' => __('Message is required.', 'zippio')], 400);
+    }
+
+    $error_text = isset($_POST['error_text']) ? sanitize_textarea_field(wp_unslash($_POST['error_text'])) : '';
+
+    $history = self::parse_history_from_request();
+
+    $result = self::send($message, self::build_live_context($error_text), $history);
+    if (is_wp_error($result)) {
+      $status = (int) ($result->get_error_data('status') ?? 502);
+      if ($status < 400 || $status > 599) {
+        $status = 502;
+      }
+
+      wp_send_json_error(
+        [
+          'code' => $result->get_error_code(),
+          'message' => $result->get_error_message(),
+        ],
+        $status,
+      );
+    }
+
+    wp_send_json_success($result);
+  }
+
+  /**
+   * @param  list<array{role: string, content: string}>  $history
+   * @return array{reply: string, model_id?: string}|WP_Error
+   */
+  public static function send(string $message, array $context, array $history = []): array|WP_Error {
+    $base_url = self::resolve_proxy_base_url();
+    if ($base_url === '') {
+      return new WP_Error(
+        'zippio_zia_proxy_unconfigured',
+        __('Zia chat is not available yet.', 'zippio'),
+        ['status' => 503],
+      );
+    }
+
+    $payload = [
+      'message' => $message,
+      'plugin_version' => defined('ZIPPIO_VERSION') ? ZIPPIO_VERSION : '',
+      'cap_mode' => self::resolve_cap_mode(),
+      'context' => $context,
+      'history' => $history,
+    ];
+
+    $raw_body = wp_json_encode($payload);
+    if (!is_string($raw_body)) {
+      return new WP_Error(
+        'zippio_zia_encode_failed',
+        __('Zia is temporarily unavailable. Please try again later.', 'zippio'),
+        ['status' => 502],
+      );
+    }
+
+    $headers = self::build_proxy_request_headers(self::PROXY_AUTH_PATH, $raw_body);
+    if (is_wp_error($headers)) {
+      $status = 403;
+      if ($headers->get_error_code() === 'zippio_zia_proxy_unconfigured') {
+        $status = 503;
+      }
+
+      return new WP_Error($headers->get_error_code(), $headers->get_error_message(), ['status' => $status]);
+    }
+
+    $url = rtrim($base_url, '/').self::PROXY_HTTP_PATH;
+
+    $response = wp_remote_post($url, [
+      'timeout' => 60,
+      'headers' => $headers,
+      'body' => $raw_body,
+    ]);
+
+    if (is_wp_error($response)) {
+      zippio_log_error('zia_chat', $response->get_error_message());
+
+      return new WP_Error(
+        'zippio_zia_proxy_error',
+        __('Zia is temporarily unavailable. Please try again later.', 'zippio'),
+        ['status' => 502],
+      );
+    }
+
+    $status_code = (int) wp_remote_retrieve_response_code($response);
+    $body = wp_remote_retrieve_body($response);
+    $decoded = json_decode($body, true);
+
+    if (!is_array($decoded)) {
+      return new WP_Error(
+        'zippio_zia_invalid_response',
+        __('Zia is temporarily unavailable. Please try again later.', 'zippio'),
+        ['status' => 502],
+      );
+    }
+
+    if ($status_code >= 200 && $status_code < 300) {
+      $reply = isset($decoded['reply']) ? sanitize_text_field((string) $decoded['reply']) : '';
+      if ($reply === '') {
+        return new WP_Error(
+          'zippio_zia_invalid_response',
+          __('Zia is temporarily unavailable. Please try again later.', 'zippio'),
+          ['status' => 502],
+        );
+      }
+
+      $result = ['reply' => $reply];
+      if (isset($decoded['model_id']) && is_string($decoded['model_id'])) {
+        $result['model_id'] = sanitize_text_field($decoded['model_id']);
+      }
+
+      return $result;
+    }
+
+    $message_text = isset($decoded['message']) && is_string($decoded['message'])
+      ? $decoded['message']
+      : __('Zia is temporarily unavailable. Please try again later.', 'zippio');
+
+    return new WP_Error(
+      'zippio_zia_proxy_error',
+      $message_text,
+      ['status' => $status_code >= 400 && $status_code < 600 ? $status_code : 502],
+    );
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  public static function build_live_context(string $error_text = ''): array {
+    return [
+      'wizard_step' => Zippio_Setup_Wizard::get_current_step(),
+      'wizard_status' => Zippio_Setup_Wizard::get_status(),
+      'wordpress_version' => function_exists('get_bloginfo') ? (string) get_bloginfo('version') : '',
+      'php_version' => PHP_VERSION,
+      'error_text' => $error_text,
+    ];
+  }
+
+  public static function resolve_cap_mode(): string {
+    return 'setup';
+  }
+
+  public static function resolve_proxy_base_url(): string {
+    if (defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL') && ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL !== '') {
+      $base = rtrim((string) ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL, '/');
+      if (str_ends_with($base, '/servicem8')) {
+        return (string) preg_replace('#/servicem8$#', '/proxy/zia', $base);
+      }
+
+      return $base.'/proxy/zia';
+    }
+
+    if (defined('ZIPPIO_PLACES_PROXY_URL') && ZIPPIO_PLACES_PROXY_URL !== '') {
+      $base = rtrim((string) ZIPPIO_PLACES_PROXY_URL, '/');
+      if (str_ends_with($base, '/proxy/google')) {
+        return (string) preg_replace('#/proxy/google$#', '/proxy/zia', $base);
+      }
+
+      return $base.'/proxy/zia';
+    }
+
+    return '';
+  }
+
+  /**
+   * @return list<array{role: string, content: string}>
+   */
+  public static function parse_history_from_request(): array {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_chat.
+    if (!isset($_POST['history']) || !is_string($_POST['history'])) {
+      return [];
+    }
+
+    $decoded = json_decode(wp_unslash($_POST['history']), true);
+    if (!is_array($decoded)) {
+      return [];
+    }
+
+    $history = [];
+    foreach ($decoded as $turn) {
+      if (!is_array($turn)) {
+        continue;
+      }
+
+      $role = isset($turn['role']) ? sanitize_key((string) $turn['role']) : '';
+      $content = isset($turn['content']) ? sanitize_textarea_field((string) $turn['content']) : '';
+      if (!in_array($role, ['user', 'assistant'], true) || $content === '') {
+        continue;
+      }
+
+      $history[] = [
+        'role' => $role,
+        'content' => $content,
+      ];
+    }
+
+    return $history;
+  }
+
+  /**
+   * @return array<string, string>|WP_Error
+   */
+  private static function build_proxy_request_headers(string $auth_path, string $raw_body): array|WP_Error {
+    $base = [
+      'Accept' => 'application/json',
+      'Content-Type' => 'application/json',
+    ];
+
+    $auth_headers = Zippio_Proxy_Install_Auth::build_request_headers('POST', $auth_path, $raw_body);
+    if (is_wp_error($auth_headers)) {
+      return $auth_headers;
+    }
+
+    return array_merge($base, $auth_headers);
+  }
+}

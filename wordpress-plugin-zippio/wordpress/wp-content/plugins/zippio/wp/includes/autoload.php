@@ -65,6 +65,7 @@ if (!function_exists('zippio_class_map')) {
       'Zippio_Slot_Overlap' => 'integrations/servicem8/class-slot-overlap.php',
       'Zippio_Setup_Wizard' => 'class-setup-wizard.php',
       'Zippio_Setup_Wizard_Constants' => 'class-setup-wizard-constants.php',
+      'Zippio_Zia_Chat' => 'class-zia-chat.php',
       'Zippio_Settings_Sanitizer' => 'class-settings-sanitizer.php',
       'Zippio_Shortcode' => 'class-shortcode.php',
       'Zippio_Slot_Hold_Repository' => 'repositories/class-slot-hold-repository.php',

@@ -16,5 +16,6 @@ class Zippio_Admin {
     new Zippio_ServiceM8_Admin_Notices();
     new Zippio_Submission_Delivery_Admin();
     new Zippio_Submission_Delivery_Admin_Notices();
+    new Zippio_Zia_Chat();
   }
 }
