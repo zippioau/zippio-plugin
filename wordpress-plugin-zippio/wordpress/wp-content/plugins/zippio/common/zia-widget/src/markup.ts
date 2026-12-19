@@ -21,6 +21,15 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
       <div class="zippio-zia-transcript" role="log" aria-live="polite"></div>
       <p class="zippio-zia-license-notice${licenseHiddenClass}"${licenseHidden}></p>
       <div class="zippio-zia-composer">
+        <input
+          type="file"
+          class="zippio-zia-composer__file"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+        />
+        <button type="button" class="zippio-zia-composer__attach" data-licensed="${licensed ? 'true' : 'false'}" ${licensed ? '' : 'disabled'} aria-label="${escapeAttr(config.labels.attachScreenshot)}">
+          ${escapeHtml(config.labels.attachScreenshot)}
+        </button>
         <textarea
           class="zippio-zia-composer__input"
           rows="2"

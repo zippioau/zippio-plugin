@@ -1,5 +1,6 @@
 import { createZiaWidgetMarkup } from './markup';
 import { sendPluginMessage } from './plugin-boot';
+import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
 import { sendWebsiteMessage } from './website-boot';
 import type { ZiaChatTurn, ZiaWidgetConfig } from './types';
 
@@ -40,14 +41,17 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const transcript = root.querySelector<HTMLElement>('.zippio-zia-transcript');
   const input = root.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input');
   const send = root.querySelector<HTMLButtonElement>('.zippio-zia-composer__send');
+  const attach = root.querySelector<HTMLButtonElement>('.zippio-zia-composer__attach');
+  const fileInput = root.querySelector<HTMLInputElement>('.zippio-zia-composer__file');
   const licenseNotice = root.querySelector<HTMLElement>('.zippio-zia-license-notice');
 
-  if (!launcher || !panel || !close || !transcript || !input || !send || !licenseNotice) {
+  if (!launcher || !panel || !close || !transcript || !input || !send || !attach || !fileInput || !licenseNotice) {
     return;
   }
 
   const history: ZiaChatTurn[] = [];
   let sending = false;
+  let pendingScreenshot: ZiaScreenshotPayload | null = null;
 
   if (config.mode === 'plugin' && !config.licensed) {
     licenseNotice.textContent = config.labels.licenseRequired;
@@ -95,13 +99,43 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     transcript.scrollTop = transcript.scrollHeight;
   };
 
+  attach.addEventListener('click', () => {
+    if (!isComposerEnabled(config) || sending) {
+      return;
+    }
+
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0] ?? null;
+    fileInput.value = '';
+    if (file === null) {
+      return;
+    }
+
+    void (async () => {
+      try {
+        pendingScreenshot = await readScreenshotFile(file);
+        attach.setAttribute('data-attached', 'true');
+        attach.title = config.labels.screenshotAttached;
+      } catch {
+        pendingScreenshot = null;
+        attach.removeAttribute('data-attached');
+        attach.title = '';
+        appendMessage('assistant', config.labels.screenshotInvalid);
+      }
+    })();
+  });
+
   const submit = async (): Promise<void> => {
     if (!isComposerEnabled(config) || sending) {
       return;
     }
 
     const text = input.value.trim();
-    if (text === '') {
+    const screenshot = pendingScreenshot;
+    if (text === '' && screenshot === null) {
       return;
     }
 
@@ -109,16 +143,21 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     send.disabled = true;
     send.textContent = config.labels.sending;
     input.disabled = true;
+    attach.disabled = true;
 
-    appendMessage('user', text);
-    history.push({ role: 'user', content: text });
+    const userLine = text !== '' ? text : config.labels.screenshotAttached;
+    appendMessage('user', screenshot !== null && text !== '' ? `${text} (${config.labels.screenshotAttached})` : userLine);
+    history.push({ role: 'user', content: userLine });
     input.value = '';
+    pendingScreenshot = null;
+    attach.removeAttribute('data-attached');
+    attach.title = '';
 
     try {
       const reply =
         config.mode === 'website'
-          ? await sendWebsiteMessage(config, text, history.slice(0, -1))
-          : await sendPluginMessage(config, text, history.slice(0, -1));
+          ? await sendWebsiteMessage(config, text, history.slice(0, -1), screenshot)
+          : await sendPluginMessage(config, text, history.slice(0, -1), screenshot);
       appendMessage('assistant', reply);
       history.push({ role: 'assistant', content: reply });
     } catch (error) {
@@ -128,6 +167,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       sending = false;
       send.disabled = false;
       send.textContent = config.labels.send;
+      attach.disabled = !isComposerEnabled(config);
       input.disabled = false;
       input.focus();
     }

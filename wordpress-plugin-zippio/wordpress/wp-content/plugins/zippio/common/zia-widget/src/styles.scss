@@ -133,8 +133,29 @@
 
 .zippio-zia-composer {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 0 14px 12px;
+}
+
+.zippio-zia-composer__attach {
+  border: 1px solid var(--zippio-zia-border);
+  border-radius: 12px;
+  background: #111827;
+  color: var(--zippio-zia-muted);
+  font-size: 12px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.zippio-zia-composer__attach[data-attached='true'] {
+  color: var(--zippio-zia-lime);
+  border-color: rgba(163, 230, 53, 0.5);
+}
+
+.zippio-zia-composer__attach:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .zippio-zia-composer__input {
@@ -161,6 +182,7 @@
 }
 
 .zippio-zia-composer__send:disabled,
+.zippio-zia-composer__attach:disabled,
 .zippio-zia-composer__input:disabled {
   opacity: 0.55;
   cursor: not-allowed;

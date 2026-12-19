@@ -26,6 +26,7 @@ class ZiaChatService
    *   cap_mode: string,
    *   context?: array<string, mixed>,
    *   history?: list<array{role: string, content: string}>,
+   *   screenshot?: array{media_type: string, data: string},
    * }  $validated
    * @return array{reply: string, model_id: string}
    */
@@ -45,7 +46,10 @@ class ZiaChatService
     $context = $validated['context'] ?? [];
 
     $systemBlocks = $this->buildSystemBlocks($pack->body, $prices, $context);
-    $messages = $this->buildConversationMessages($validated['history'] ?? [], $validated['message']);
+    $screenshot = $this->normalizeScreenshot($validated['screenshot'] ?? null);
+    $userMessage = $this->normalizeUserMessage($validated['message'] ?? null, $screenshot !== null);
+
+    $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshot);
 
     $modelId = (string) $settings->claude_model_id;
     $reply = $this->callClaude($settings, $modelId, $systemBlocks, $messages);
@@ -56,10 +60,11 @@ class ZiaChatService
       pluginVersion: $validated['plugin_version'],
       packId: (int) $pack->id,
       modelId: $modelId,
-      userMessage: $validated['message'],
+      userMessage: $userMessage,
       history: $validated['history'] ?? [],
       assistantReply: $reply,
       context: $context,
+      screenshotAttached: $screenshot !== null,
     );
 
     return [
@@ -73,6 +78,7 @@ class ZiaChatService
    *   visitor_id: string,
    *   message: string,
    *   history?: list<array{role: string, content: string}>,
+   *   screenshot?: array{media_type: string, data: string},
    * }  $validated
    * @return array{reply: string, model_id: string}
    */
@@ -90,7 +96,10 @@ class ZiaChatService
     $prices = $this->priceCache->resolveForPrompt();
 
     $systemBlocks = $this->buildSystemBlocks($pack->body, $prices, []);
-    $messages = $this->buildConversationMessages($validated['history'] ?? [], $validated['message']);
+    $screenshot = $this->normalizeScreenshot($validated['screenshot'] ?? null);
+    $userMessage = $this->normalizeUserMessage($validated['message'] ?? null, $screenshot !== null);
+
+    $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshot);
 
     $modelId = (string) $settings->claude_model_id;
     $reply = $this->callClaude($settings, $modelId, $systemBlocks, $messages);
@@ -99,9 +108,10 @@ class ZiaChatService
       visitorId: $validated['visitor_id'],
       packId: (int) $pack->id,
       modelId: $modelId,
-      userMessage: $validated['message'],
+      userMessage: $userMessage,
       history: $validated['history'] ?? [],
       assistantReply: $reply,
+      screenshotAttached: $screenshot !== null,
     );
 
     return [
@@ -202,9 +212,10 @@ TEXT;
 
   /**
    * @param  list<array{role: string, content: string}>  $history
-   * @return list<array{role: string, content: string}>
+   * @param  array{media_type: string, data: string}|null  $screenshot
+   * @return list<array<string, mixed>>
    */
-  private function buildConversationMessages(array $history, string $message): array
+  private function buildConversationMessages(array $history, string $message, ?array $screenshot = null): array
   {
     $maxTurns = (int) config('zia.max_history_turns', 20);
     $trimmed = array_slice($history, max(0, count($history) - $maxTurns));
@@ -226,15 +237,78 @@ TEXT;
 
     $messages[] = [
       'role' => 'user',
-      'content' => $message,
+      'content' => $this->buildUserTurnContent($message, $screenshot),
     ];
 
     return $messages;
   }
 
   /**
+   * @param  array{media_type: string, data: string}|null  $screenshot
+   * @return string|list<array<string, mixed>>
+   */
+  private function buildUserTurnContent(string $message, ?array $screenshot)
+  {
+    if ($screenshot === null) {
+      return $message;
+    }
+
+    $blocks = [
+      [
+        'type' => 'image',
+        'source' => [
+          'type' => 'base64',
+          'media_type' => $screenshot['media_type'],
+          'data' => $screenshot['data'],
+        ],
+      ],
+    ];
+
+    if ($message !== '') {
+      $blocks[] = [
+        'type' => 'text',
+        'text' => $message,
+      ];
+    }
+
+    return $blocks;
+  }
+
+  /**
+   * @param  mixed  $screenshot
+   * @return array{media_type: string, data: string}|null
+   */
+  private function normalizeScreenshot(mixed $screenshot): ?array
+  {
+    if (! is_array($screenshot)) {
+      return null;
+    }
+
+    $mediaType = $screenshot['media_type'] ?? null;
+    $data = $screenshot['data'] ?? null;
+
+    if (! is_string($mediaType) || ! is_string($data) || $data === '') {
+      return null;
+    }
+
+    return [
+      'media_type' => $mediaType,
+      'data' => $data,
+    ];
+  }
+
+  private function normalizeUserMessage(mixed $message, bool $hasScreenshot): string
+  {
+    if (! is_string($message)) {
+      return $hasScreenshot ? '' : '';
+    }
+
+    return trim($message);
+  }
+
+  /**
    * @param  list<array<string, mixed>>  $systemBlocks
-   * @param  list<array{role: string, content: string}>  $messages
+   * @param  list<array<string, mixed>>  $messages
    */
   private function callClaude(ZiaSetting $settings, string $modelId, array $systemBlocks, array $messages): string
   {
@@ -290,6 +364,7 @@ TEXT;
     array $history,
     string $assistantReply,
     array $context,
+    bool $screenshotAttached = false,
   ): void {
     $bucket = $capMode === 'post_setup'
       ? ZiaMessageCapService::BUCKET_PLUGIN_POST_SETUP
@@ -300,6 +375,7 @@ TEXT;
       'user_message' => $userMessage,
       'assistant_reply' => $assistantReply,
       'context' => $context,
+      'screenshot_attached' => $screenshotAttached,
     ]);
 
     ZiaChatLog::query()->create([
@@ -323,11 +399,13 @@ TEXT;
     string $userMessage,
     array $history,
     string $assistantReply,
+    bool $screenshotAttached = false,
   ): void {
     $transcript = $this->redactor->redact([
       'history' => $history,
       'user_message' => $userMessage,
       'assistant_reply' => $assistantReply,
+      'screenshot_attached' => $screenshotAttached,
     ]);
 
     ZiaChatLog::query()->create([

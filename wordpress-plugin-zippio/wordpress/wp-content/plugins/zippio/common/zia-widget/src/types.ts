@@ -9,6 +9,9 @@ export type ZiaWidgetLabels = {
   launcher: string;
   aiLabel: string;
   composerPlaceholder: string;
+  attachScreenshot: string;
+  screenshotAttached: string;
+  screenshotInvalid: string;
   send: string;
   install: string;
   support: string;

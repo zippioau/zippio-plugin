@@ -35,7 +35,19 @@ class Zippio_Zia_Chat {
     }
 
     $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
-    if ($message === '') {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
+    $screenshot = self::validated_screenshot($_FILES['screenshot'] ?? null);
+    if (is_wp_error($screenshot)) {
+      wp_send_json_error(
+        [
+          'code' => $screenshot->get_error_code(),
+          'message' => $screenshot->get_error_message(),
+        ],
+        400,
+      );
+    }
+
+    if ($message === '' && $screenshot === null) {
       wp_send_json_error(['code' => 'message_required', 'message' => __('Message is required.', 'zippio')], 400);
     }
 
@@ -43,7 +55,7 @@ class Zippio_Zia_Chat {
 
     $history = self::parse_history_from_request();
 
-    $result = self::send($message, self::build_live_context($error_text), $history);
+    $result = self::send($message, self::build_live_context($error_text), $history, $screenshot);
     if (is_wp_error($result)) {
       $status = (int) ($result->get_error_data('status') ?? 502);
       if ($status < 400 || $status > 599) {
@@ -64,9 +76,10 @@ class Zippio_Zia_Chat {
 
   /**
    * @param  list<array{role: string, content: string}>  $history
+   * @param  array{media_type: string, data: string}|null  $screenshot
    * @return array{reply: string, model_id?: string}|WP_Error
    */
-  public static function send(string $message, array $context, array $history = []): array|WP_Error {
+  public static function send(string $message, array $context, array $history = [], ?array $screenshot = null): array|WP_Error {
     $base_url = self::resolve_proxy_base_url();
     if ($base_url === '') {
       return new WP_Error(
@@ -83,6 +96,10 @@ class Zippio_Zia_Chat {
       'context' => $context,
       'history' => $history,
     ];
+
+    if ($screenshot !== null) {
+      $payload['screenshot'] = $screenshot;
+    }
 
     $raw_body = wp_json_encode($payload);
     if (!is_string($raw_body)) {
@@ -204,6 +221,71 @@ class Zippio_Zia_Chat {
   /**
    * @return list<array{role: string, content: string}>
    */
+  /**
+   * @param  array<string, mixed>|null  $file_field
+   * @return array{media_type: string, data: string}|WP_Error|null
+   */
+  public static function validated_screenshot(?array $file_field): array|WP_Error|null {
+    if ($file_field === null || !is_array($file_field)) {
+      return null;
+    }
+
+    $error = isset($file_field['error']) ? (int) $file_field['error'] : UPLOAD_ERR_NO_FILE;
+    if ($error === UPLOAD_ERR_NO_FILE) {
+      return null;
+    }
+
+    if ($error !== UPLOAD_ERR_OK) {
+      return null;
+    }
+
+    $tmp_name = isset($file_field['tmp_name']) ? (string) $file_field['tmp_name'] : '';
+    if ($tmp_name === '' || !zippio_is_uploaded_file($tmp_name)) {
+      return null;
+    }
+
+    $invalid = new WP_Error(
+      'screenshot_invalid',
+      __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'),
+    );
+
+    $size = isset($file_field['size']) ? (int) $file_field['size'] : 0;
+    if ($size < 1 || $size > 5_242_880) {
+      return $invalid;
+    }
+
+    $binary = file_get_contents($tmp_name);
+    if (!is_string($binary) || $binary === '') {
+      return $invalid;
+    }
+
+    $media_type = self::detect_screenshot_media_type($binary);
+    if ($media_type === null) {
+      return $invalid;
+    }
+
+    return [
+      'media_type' => $media_type,
+      'data' => base64_encode($binary),
+    ];
+  }
+
+  private static function detect_screenshot_media_type(string $binary): ?string {
+    if (str_starts_with($binary, "\x89PNG\r\n\x1a\n")) {
+      return 'image/png';
+    }
+
+    if (str_starts_with($binary, "\xFF\xD8\xFF")) {
+      return 'image/jpeg';
+    }
+
+    if (strlen($binary) >= 12 && substr($binary, 0, 4) === 'RIFF' && substr($binary, 8, 4) === 'WEBP') {
+      return 'image/webp';
+    }
+
+    return null;
+  }
+
   public static function parse_history_from_request(): array {
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_chat.
     if (!isset($_POST['history']) || !is_string($_POST['history'])) {

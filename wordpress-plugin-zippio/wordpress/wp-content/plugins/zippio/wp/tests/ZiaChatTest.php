@@ -17,6 +17,7 @@ final class ZiaChatTest extends TestCase {
 
     zippio_test_reset_remote_post();
     zippio_test_reset_json_responses();
+    zippio_test_reset_uploaded_files();
     zippio_test_reset_options();
     zippio_test_reset_filters();
     \Zippio_Proxy_Install_Auth::reset_test_state();
@@ -35,6 +36,7 @@ final class ZiaChatTest extends TestCase {
   protected function tearDown(): void {
     zippio_test_reset_remote_post();
     zippio_test_reset_json_responses();
+    zippio_test_reset_uploaded_files();
     \Zippio_Proxy_Install_Auth::reset_test_state();
     zippio_test_reset_fs_stub();
     zippio_test_reset_user_capabilities();
@@ -169,5 +171,65 @@ final class ZiaChatTest extends TestCase {
     $this->assertSame(PHP_VERSION, $payload['context']['php_version']);
     $this->assertSame('SMTP failed', $payload['context']['error_text']);
     $this->assertArrayNotHasKey('claude_api_key', $payload);
+  }
+
+  public function test_validated_screenshot_rejects_invalid_type(): void {
+    $path = sys_get_temp_dir().'/zia-chat-invalid-'.uniqid('', true).'.bin';
+    file_put_contents($path, 'not-an-image');
+    zippio_test_register_uploaded_file($path);
+
+    $result = \Zippio_Zia_Chat::validated_screenshot([
+      'error' => UPLOAD_ERR_OK,
+      'tmp_name' => $path,
+      'size' => 12,
+    ]);
+
+    $this->assertInstanceOf(\WP_Error::class, $result);
+    $this->assertSame('screenshot_invalid', $result->get_error_code());
+
+    @unlink($path);
+    zippio_test_reset_uploaded_files();
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_send_forwards_valid_png_screenshot_in_proxy_json(): void {
+    if (!defined('ZIPPIO_VERSION')) {
+      define('ZIPPIO_VERSION', '1.0.8');
+    }
+    if (!defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL')) {
+      define('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL', 'https://proxy.example.com/api/external/servicem8');
+    }
+
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
+    $this->assertIsString($png);
+
+    $path = sys_get_temp_dir().'/zia-chat-screenshot-'.uniqid('', true).'.png';
+    file_put_contents($path, $png);
+    zippio_test_register_uploaded_file($path);
+
+    $screenshot = \Zippio_Zia_Chat::validated_screenshot([
+      'error' => UPLOAD_ERR_OK,
+      'tmp_name' => $path,
+      'size' => strlen($png),
+    ]);
+    $this->assertIsArray($screenshot);
+
+    zippio_test_configure_proxy_install_auth('https://crm.example.com');
+    zippio_test_set_remote_post_response(['reply' => 'Thanks for the screenshot.']);
+
+    $result = \Zippio_Zia_Chat::send('See attached', \Zippio_Zia_Chat::build_live_context(), [], $screenshot);
+    $this->assertSame('Thanks for the screenshot.', $result['reply']);
+
+    $request = zippio_test_get_last_remote_post();
+    $payload = json_decode($request['args']['body'], true);
+    $this->assertSame('image/png', $payload['screenshot']['media_type']);
+    $this->assertIsString($payload['screenshot']['data']);
+    $this->assertNotSame('', $payload['screenshot']['data']);
+
+    @unlink($path);
+    zippio_test_reset_uploaded_files();
   }
 }

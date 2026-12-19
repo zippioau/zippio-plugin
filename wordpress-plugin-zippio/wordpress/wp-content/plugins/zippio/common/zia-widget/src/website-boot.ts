@@ -1,3 +1,4 @@
+import type { ZiaScreenshotPayload } from './screenshot';
 import type { ZiaChatTurn, ZiaWebsiteConfig, ZiaWidgetLabels } from './types';
 
 const VISITOR_STORAGE_KEY = 'zippio_zia_visitor_id';
@@ -6,6 +7,9 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   launcher: 'Chat with Zia',
   aiLabel: 'Zia · AI',
   composerPlaceholder: 'Type your message…',
+  attachScreenshot: 'Attach screenshot',
+  screenshotAttached: 'Screenshot attached',
+  screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
   send: 'Send',
   install: 'Install',
   support: 'Support',
@@ -75,29 +79,35 @@ export async function sendWebsiteMessage(
   config: ZiaWebsiteConfig,
   message: string,
   history: ZiaChatTurn[],
+  screenshot: ZiaScreenshotPayload | null = null,
 ): Promise<string> {
   const url = `${config.proxyBaseUrl}/website-chat`;
+  const requestBody: Record<string, unknown> = {
+    visitor_id: config.visitorId,
+    message,
+    history,
+  };
+  if (screenshot !== null) {
+    requestBody.screenshot = screenshot;
+  }
+
   const response = await fetch(url, {
     method: 'POST',
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      visitor_id: config.visitorId,
-      message,
-      history,
-    }),
+    body: JSON.stringify(requestBody),
   });
 
-  const payload = (await response.json()) as { reply?: string; message?: string };
+  const responseBody = (await response.json()) as { reply?: string; message?: string };
 
   if (!response.ok) {
-    const text = typeof payload.message === 'string' ? payload.message : config.labels.errorGeneric;
+    const text = typeof responseBody.message === 'string' ? responseBody.message : config.labels.errorGeneric;
     throw new Error(text);
   }
 
-  const reply = typeof payload.reply === 'string' ? payload.reply : '';
+  const reply = typeof responseBody.reply === 'string' ? responseBody.reply : '';
   if (reply === '') {
     throw new Error(config.labels.errorGeneric);
   }
