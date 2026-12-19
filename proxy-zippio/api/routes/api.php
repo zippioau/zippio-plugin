@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\GoogleApiSettingController;
 use App\Http\Controllers\Api\ServiceM8SettingController;
 use App\Http\Controllers\Api\ProxyAlertSettingController;
 use App\Http\Controllers\Api\SmtpSettingController;
+use App\Http\Controllers\Api\ZiaSettingController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Route;
@@ -61,4 +62,7 @@ Route::middleware('auth:api')->group(function () {
   Route::get('proxy-alert-settings', [ProxyAlertSettingController::class, 'show']);
   Route::put('proxy-alert-settings', [ProxyAlertSettingController::class, 'update']);
   Route::post('proxy-alert-settings/test', [ProxyAlertSettingController::class, 'testAlert']);
+
+  Route::get('zia-settings', [ZiaSettingController::class, 'show']);
+  Route::put('zia-settings', [ZiaSettingController::class, 'update']);
 });

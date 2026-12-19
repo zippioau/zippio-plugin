@@ -6,11 +6,13 @@ use App\Models\GoogleApiSetting;
 use App\Models\ServiceM8Setting;
 use App\Models\ProxyAlertSetting;
 use App\Models\SmtpSetting;
+use App\Models\ZiaSetting;
 use App\Models\User;
 use App\Policies\GoogleApiSettingPolicy;
 use App\Policies\ServiceM8SettingPolicy;
 use App\Policies\ProxyAlertSettingPolicy;
 use App\Policies\SmtpSettingPolicy;
+use App\Policies\ZiaSettingPolicy;
 use App\Policies\UserPolicy;
 use App\Services\SmtpMailConfigService;
 use App\Services\UserProvisioningService;
@@ -40,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
     Gate::policy(ServiceM8Setting::class, ServiceM8SettingPolicy::class);
     Gate::policy(SmtpSetting::class, SmtpSettingPolicy::class);
     Gate::policy(ProxyAlertSetting::class, ProxyAlertSettingPolicy::class);
+    Gate::policy(ZiaSetting::class, ZiaSettingPolicy::class);
 
     Passport::tokensExpireIn(CarbonInterval::minutes(15));
     Passport::refreshTokensExpireIn(CarbonInterval::days(7));

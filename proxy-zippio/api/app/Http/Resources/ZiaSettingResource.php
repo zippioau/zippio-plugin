@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\ZiaSetting;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ZiaSettingResource extends JsonResource
+{
+  public function toArray(Request $request): array
+  {
+    /** @var ZiaSetting $settings */
+    $settings = $this->resource;
+
+    return [
+      'id' => $settings->id,
+      'has_claude_api_key' => $settings->hasClaudeApiKey(),
+      'claude_model_id' => $settings->claude_model_id,
+      'website_daily_cap' => $settings->website_daily_cap,
+      'plugin_setup_daily_cap' => $settings->plugin_setup_daily_cap,
+      'plugin_post_setup_daily_cap' => $settings->plugin_post_setup_daily_cap,
+      'support_email' => $settings->support_email,
+      'install_email' => $settings->install_email,
+      'waitlist_email' => $settings->waitlist_email,
+      'website_quote_recipients' => $settings->website_quote_recipients ?? [],
+      'marketing_cors_origins' => $settings->marketing_cors_origins ?? [],
+      'updated_at' => $settings->updated_at?->toIso8601String(),
+    ];
+  }
+}

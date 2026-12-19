@@ -3,6 +3,7 @@
 use App\Models\GoogleApiSetting;
 use App\Models\ServiceM8Setting;
 use App\Models\SmtpSetting;
+use App\Models\ZiaSetting;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -146,6 +147,31 @@ function configureServiceM8Settings(array $attributes = []): ServiceM8Setting
   ];
 
   $settings = ServiceM8Setting::current();
+  $settings->fill(array_merge($defaults, $attributes));
+  $settings->save();
+
+  return $settings->fresh();
+}
+
+function configureZiaSettings(array $attributes = []): ZiaSetting
+{
+  $defaults = [
+    'claude_api_key' => 'zia-claude-api-key-value',
+    'claude_model_id' => ZiaSetting::DEFAULT_CLAUDE_MODEL_ID,
+    'website_daily_cap' => 20,
+    'plugin_setup_daily_cap' => 30,
+    'plugin_post_setup_daily_cap' => 5,
+    'support_email' => 'info@zippio.com.au',
+    'install_email' => 'info@zippio.com.au',
+    'waitlist_email' => 'info@zippio.com.au',
+    'website_quote_recipients' => [
+      'info@zippio.com.au',
+      'info@tradeseo.com.au',
+    ],
+    'marketing_cors_origins' => ['https://zippio.com.au'],
+  ];
+
+  $settings = ZiaSetting::current();
   $settings->fill(array_merge($defaults, $attributes));
   $settings->save();
 
