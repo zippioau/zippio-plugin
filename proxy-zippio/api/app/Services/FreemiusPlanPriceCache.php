@@ -9,6 +9,8 @@ class FreemiusPlanPriceCache
 {
   public const CACHE_KEY = 'zia.freemius.plan_prices';
 
+  public const STALE_CACHE_KEY = 'zia.freemius.plan_prices_stale';
+
   public function __construct(
     private readonly FreemiusApiClient $freemiusApiClient,
   ) {}
@@ -18,16 +20,22 @@ class FreemiusPlanPriceCache
    */
   public function resolveForPrompt(): array
   {
+    $cached = $this->readCache();
+
+    if ($cached !== null) {
+      return array_merge($cached, ['source' => 'cache']);
+    }
+
     $fresh = $this->refreshFromApi();
 
     if ($fresh !== null) {
       return array_merge($fresh, ['source' => 'live']);
     }
 
-    $cached = $this->readCache();
+    $stale = $this->readStaleCache();
 
-    if ($cached !== null) {
-      return array_merge($cached, ['source' => 'cache']);
+    if ($stale !== null) {
+      return array_merge($stale, ['source' => 'cache']);
     }
 
     return [
@@ -123,6 +131,7 @@ class FreemiusPlanPriceCache
   private function writeCache(array $payload): void
   {
     Cache::put(self::CACHE_KEY, $payload, now()->addDays(30));
+    Cache::forever(self::STALE_CACHE_KEY, $payload);
   }
 
   /**
@@ -131,6 +140,16 @@ class FreemiusPlanPriceCache
   private function readCache(): ?array
   {
     $cached = Cache::get(self::CACHE_KEY);
+
+    return is_array($cached) ? $cached : null;
+  }
+
+  /**
+   * @return array{monthly: ?float, yearly: ?float, currency: ?string, fetched_at: string}|null
+   */
+  private function readStaleCache(): ?array
+  {
+    $cached = Cache::get(self::STALE_CACHE_KEY);
 
     return is_array($cached) ? $cached : null;
   }

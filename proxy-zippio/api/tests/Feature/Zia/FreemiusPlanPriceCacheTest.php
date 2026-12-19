@@ -44,15 +44,43 @@ describe('Freemius plan price cache', function () {
     $cached = Cache::get(FreemiusPlanPriceCache::CACHE_KEY);
     expect($cached)->toBeArray()
       ->and($cached['monthly'])->toBe(29.0);
+
+    expect(Cache::get(FreemiusPlanPriceCache::STALE_CACHE_KEY))->toMatchArray($cached);
   });
 
-  it('returns the last cached prices when Freemius is down', function () {
+  it('serves a warm cache without calling Freemius', function () {
     Cache::put(FreemiusPlanPriceCache::CACHE_KEY, [
       'monthly' => 25.0,
       'yearly' => 250.0,
       'currency' => 'usd',
-      'fetched_at' => now()->subDay()->toIso8601String(),
+      'fetched_at' => now()->subHour()->toIso8601String(),
     ], now()->addDay());
+
+    Http::fake([
+      'api.freemius.com/*' => Http::response('error', 503),
+    ]);
+
+    $cache = app(FreemiusPlanPriceCache::class);
+    $prices = $cache->resolveForPrompt();
+
+    expect($prices)->toMatchArray([
+      'monthly' => 25.0,
+      'yearly' => 250.0,
+      'currency' => 'usd',
+      'source' => 'cache',
+    ]);
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.freemius.com'));
+  });
+
+  it('returns the last cached prices when Freemius is down', function () {
+    Cache::forget(FreemiusPlanPriceCache::CACHE_KEY);
+    Cache::forever(FreemiusPlanPriceCache::STALE_CACHE_KEY, [
+      'monthly' => 25.0,
+      'yearly' => 250.0,
+      'currency' => 'usd',
+      'fetched_at' => now()->subDays(40)->toIso8601String(),
+    ]);
 
     Http::fake([
       'api.freemius.com/v1/products/37299/plans.json' => Http::response('error', 503),
