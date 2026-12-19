@@ -12,6 +12,7 @@ final class Zippio_Setup_Wizard {
   private const PENDING_REDIRECT_TTL = DAY_IN_SECONDS;
 
   public static function register_hooks(): void {
+    add_action('admin_init', [self::class, 'maybe_remap_email_step_order'], 4);
     add_action('admin_init', [self::class, 'maybe_redirect_pending_activation'], 5);
     add_filter('wp_redirect', [self::class, 'filter_redirect_after_settings_save'], 10, 1);
     add_action(
@@ -838,8 +839,66 @@ final class Zippio_Setup_Wizard {
     update_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, $state, false);
   }
 
-  private static function get_status(): string {
+  public static function get_status(): string {
     return self::get_state()['status'];
+  }
+
+  /**
+   * One-time remap after email steps 5–7 were reordered (old 5→7, 6→5, 7→6).
+   */
+  public static function maybe_remap_email_step_order(): void {
+    if (get_option(Zippio_Setup_Wizard_Constants::OPTION_EMAIL_STEP_ORDER, '') !== '') {
+      return;
+    }
+
+    $raw = get_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, []);
+    if (!is_array($raw)) {
+      $raw = [];
+    }
+
+    $status = (string) ($raw['status'] ?? Zippio_Setup_Wizard_Constants::STATUS_PENDING);
+    $should_remap_indices = in_array(
+      $status,
+      [
+        Zippio_Setup_Wizard_Constants::STATUS_PENDING,
+        Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+      ],
+      true,
+    );
+
+    if ($should_remap_indices) {
+      $patch = [];
+
+      if (array_key_exists('current_step', $raw)) {
+        $patch['current_step'] = self::remap_legacy_email_step_index((int) $raw['current_step']);
+      }
+
+      if (array_key_exists('max_step_reached', $raw)) {
+        $patch['max_step_reached'] = self::remap_legacy_email_step_index((int) $raw['max_step_reached']);
+      }
+
+      if (isset($raw['skipped_steps']) && is_array($raw['skipped_steps'])) {
+        $patch['skipped_steps'] = array_values(array_map(
+          static fn (mixed $step): int => self::remap_legacy_email_step_index((int) $step),
+          $raw['skipped_steps'],
+        ));
+      }
+
+      if ($patch !== []) {
+        self::save_state($patch);
+      }
+    }
+
+    update_option(Zippio_Setup_Wizard_Constants::OPTION_EMAIL_STEP_ORDER, '1', false);
+  }
+
+  private static function remap_legacy_email_step_index(int $step): int {
+    return match ($step) {
+      5 => 7,
+      6 => 5,
+      7 => 6,
+      default => $step,
+    };
   }
 
   private static function ensure_default_state(): void {

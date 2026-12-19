@@ -279,7 +279,7 @@ final class SetupWizardTest extends TestCase {
   }
 
   public function test_get_step_script_inits_for_email_delivery_step(): void {
-    $inits = Zippio_Setup_Wizard::get_step_script_inits(6);
+    $inits = Zippio_Setup_Wizard::get_step_script_inits(5);
 
     $this->assertSame(['initSmtpSettings', 'initSettingsPage'], $inits);
   }

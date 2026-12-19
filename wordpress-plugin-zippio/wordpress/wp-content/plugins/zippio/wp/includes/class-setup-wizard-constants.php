@@ -10,6 +10,9 @@ defined('ABSPATH') || exit;
 final class Zippio_Setup_Wizard_Constants {
   public const OPTION_KEY = 'zippio_setup_wizard';
 
+  /** Set after one-time email-step index remap (see Zippio_Setup_Wizard::maybe_remap_email_step_order). */
+  public const OPTION_EMAIL_STEP_ORDER = 'zippio_setup_wizard_email_step_order';
+
   /** Set on activation; consumed once on admin_init to redirect eligible admins. */
   public const TRANSIENT_PENDING_REDIRECT = 'zippio_setup_wizard_pending_redirect';
 
@@ -109,16 +112,16 @@ final class Zippio_Setup_Wizard_Constants {
         'label' => __('Google reCAPTCHA', 'zippio'),
       ],
       5 => [
-        'slug' => self::STEP_SLUG_CUSTOMER_EMAIL,
-        'label' => __('Customer email', 'zippio'),
-      ],
-      6 => [
         'slug' => self::STEP_SLUG_EMAIL_DELIVERY,
         'label' => __('Email delivery', 'zippio'),
       ],
-      7 => [
+      6 => [
         'slug' => self::STEP_SLUG_FORM_EMAIL,
         'label' => __('Form email notifications', 'zippio'),
+      ],
+      7 => [
+        'slug' => self::STEP_SLUG_CUSTOMER_EMAIL,
+        'label' => __('Customer email', 'zippio'),
       ],
       8 => [
         'slug' => self::STEP_SLUG_SERVICEM8_CONNECT,
