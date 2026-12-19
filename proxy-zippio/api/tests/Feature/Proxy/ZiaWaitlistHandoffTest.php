@@ -262,6 +262,63 @@ describe('Zia waitlist handoff', function () {
     });
   });
 
+  it('logs ServiceM8 failure when waitlist badge merge fails', function () {
+    Notification::fake();
+    Log::spy();
+
+    Http::fake(function ($request) {
+      $url = $request->url();
+      $apiBase = ziaWaitlistServiceM8ApiBase();
+      if (! str_starts_with($url, $apiBase)) {
+        return Http::response('not found', 404);
+      }
+
+      $path = str_replace($apiBase, '', $url);
+      $method = $request->method();
+      $decoded = urldecode($path);
+
+      if ($method === 'GET' && str_starts_with($path, 'company.json')) {
+        if (str_contains($decoded, "email eq 'alex@example.test'")) {
+          return Http::response([
+            ['uuid' => 'company-by-email', 'badges' => json_encode(['badge-keep-uuid'], JSON_THROW_ON_ERROR)],
+          ], 200);
+        }
+
+        if (str_contains($decoded, "uuid eq 'company-by-email'")) {
+          return Http::response([
+            ['uuid' => 'company-by-email', 'badges' => json_encode(['badge-keep-uuid'], JSON_THROW_ON_ERROR)],
+          ], 200);
+        }
+      }
+
+      if ($method === 'GET' && str_starts_with($path, 'badge.json')) {
+        return Http::response([
+          ['uuid' => 'badge-waitlist-uuid', 'name' => 'Zia waitlist'],
+        ], 200);
+      }
+
+      if ($method === 'POST' && $path === 'company.json') {
+        return Http::response('badge update failed', 500);
+      }
+
+      if ($method === 'POST' && $path === 'note.json') {
+        return Http::response('', 200);
+      }
+
+      return Http::response('unexpected', 500);
+    });
+
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteWaitlistPath(), websiteWaitlistPayload())
+      ->assertOk();
+
+    Notification::assertSentOnDemand(ZiaWaitlistInterestNotification::class);
+    Http::assertNotSent(fn ($request) => $request->method() === 'POST' && str_contains($request->url(), 'note.json'));
+    Log::shouldHaveReceived('error')->withArgs(function ($message) {
+      return $message === 'zia_waitlist_servicem8_failed';
+    });
+  });
+
   it('merges waitlist badge onto an existing company matched by email', function () {
     Notification::fake();
 

@@ -106,10 +106,13 @@ class ZiaHandoffService
     }
 
     $companyUuid = $this->resolvePublicLeadCompanyUuid($details, $companyName);
-    $this->operatorServiceM8->applyBadgesToCompany($companyUuid, [$badgeUuid]);
 
     if ($companyUuid === '') {
       throw new \RuntimeException('Unable to create or find ServiceM8 company.');
+    }
+
+    if (! $this->operatorServiceM8->applyBadgesToCompany($companyUuid, [$badgeUuid])) {
+      throw new \RuntimeException('Unable to apply ServiceM8 waitlist badge.');
     }
 
     $note = implode("\n", [
