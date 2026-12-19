@@ -250,7 +250,7 @@ ci-gate: plugin-wp-check-metadata plugin-wp-gate-test
 
 ci-gate-full: ci-gate eslint-docker plugin-admin-npm-test plugin-public-npm-test
 
-ci: lint plugin-admin-npm-test plugin-public-npm-test plugin-wp-test
+ci: lint plugin-wp-test-ensure-assets plugin-admin-npm-test plugin-public-npm-test plugin-wp-test
 
 wordpress-clear:
 	@echo "Removing WordPress data volume (DB volume is preserved)..."

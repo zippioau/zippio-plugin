@@ -215,4 +215,32 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->assertStringContainsString('zippio-zia-waitlist', $js);
     $this->assertStringContainsString('zippio-zia-quote', $js);
   }
+
+  public function test_zia_widget_compiled_manifest_restored_after_test_stub_reset(): void {
+    $manifest_path = ZIPPIO_PLUGIN_DIR.'assets/zia-widget/manifest.json';
+    $snapshot = $GLOBALS['zippio_test_compiled_asset_manifest_snapshots']['zia-widget'] ?? null;
+    if (!is_string($snapshot) || $snapshot === '') {
+      $this->markTestSkipped('Compiled zia-widget manifest missing; run make plugin-assets-build.');
+    }
+
+    if (str_contains($snapshot, 'main-test.js')) {
+      $this->markTestSkipped('Compiled zia-widget manifest snapshot looks like a test stub.');
+    }
+
+    zippio_test_seed_asset_manifest('zia-widget', true);
+    $this->assertStringContainsString('main-test.js', (string) file_get_contents($manifest_path));
+
+    zippio_test_reset_asset_manifests();
+
+    $this->assertFileExists($manifest_path);
+    $this->assertSame($snapshot, (string) file_get_contents($manifest_path));
+    $this->assertStringNotContainsString('main-test.js', $snapshot);
+
+    $manifest = json_decode($snapshot, true);
+    $this->assertIsArray($manifest);
+    $resolved = zippio_resolve_vite_manifest_entry($manifest);
+    $this->assertNotNull($resolved);
+    $js_path = dirname($manifest_path).'/'.$resolved['entry']['file'];
+    $this->assertFileExists($js_path);
+  }
 }

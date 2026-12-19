@@ -1226,7 +1226,7 @@ $GLOBALS['zippio_test_asset_manifest_paths'] = [];
 $GLOBALS['zippio_test_compiled_asset_manifest_snapshots'] = [];
 
 function zippio_test_snapshot_compiled_asset_manifests(string $plugin_dir): void {
-  foreach (['admin', 'public'] as $context) {
+  foreach (['admin', 'public', 'zia-widget'] as $context) {
     $manifest_path = rtrim($plugin_dir, '/').'/assets/'.$context.'/manifest.json';
     if (is_readable($manifest_path)) {
       $GLOBALS['zippio_test_compiled_asset_manifest_snapshots'][$context] = (string) file_get_contents($manifest_path);
@@ -1242,7 +1242,7 @@ function zippio_test_write_plugin_asset_file(string $path, string $content): voi
 function zippio_test_fix_compiled_asset_manifest_permissions(string $plugin_dir): void {
   $plugin_dir = rtrim($plugin_dir, '/');
 
-  foreach (['admin', 'public'] as $context) {
+  foreach (['admin', 'public', 'zia-widget'] as $context) {
     $manifest_path = $plugin_dir.'/assets/'.$context.'/manifest.json';
     if (is_file($manifest_path)) {
       @chmod($manifest_path, 0644);
