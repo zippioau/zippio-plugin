@@ -193,7 +193,41 @@ class Zippio_Zia_Chat {
   }
 
   public static function resolve_cap_mode(): string {
-    return 'setup';
+    return self::is_after_setup_qualified() ? 'post_setup' : 'setup';
+  }
+
+  public static function resolve_shell_mode(): string {
+    return self::is_after_setup_qualified() ? 'after_setup' : 'setup';
+  }
+
+  public static function is_after_setup_qualified(): bool {
+    if (!class_exists('Zippio_Setup_Wizard', false)) {
+      return false;
+    }
+
+    if (Zippio_Setup_Wizard::get_status() !== Zippio_Setup_Wizard_Constants::STATUS_COMPLETED) {
+      return false;
+    }
+
+    return zippio_submission_job_repository()->has_sent_job_of_type(
+      Zippio_Submission_Job_Repository::TYPE_SERVICEM8,
+    );
+  }
+
+  /**
+   * @return array{congratulations: string, waitlist_mention: string}
+   */
+  public static function after_setup_intro_copy(): array {
+    return [
+      'congratulations' => __(
+        'You did it — your Zippio setup is complete and your test enquiry reached ServiceM8.',
+        'zippio',
+      ),
+      'waitlist_mention' => __(
+        'If you would like help answering calls down the track, we are working on an AI receptionist. Ask me any time about joining the waitlist.',
+        'zippio',
+      ),
+    ];
   }
 
   public static function resolve_proxy_base_url(): string {

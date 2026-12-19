@@ -18,7 +18,15 @@ export type ZiaWidgetLabels = {
   licenseRequired: string;
   sending: string;
   errorGeneric: string;
+  needHelp: string;
 };
+
+export type ZiaAfterSetupIntroCopy = {
+  congratulations: string;
+  waitlist_mention: string;
+};
+
+export type ZiaPluginShellMode = 'setup' | 'after_setup';
 
 export type ZiaPluginConfig = {
   mode: 'plugin';
@@ -27,6 +35,8 @@ export type ZiaPluginConfig = {
   ajaxAction: string;
   nonce: string;
   licensed: boolean;
+  shellMode: ZiaPluginShellMode;
+  afterSetupIntro: ZiaAfterSetupIntroCopy;
   installUrl: string;
   supportUrl: string;
   labels: ZiaWidgetLabels;

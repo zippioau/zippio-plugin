@@ -16,6 +16,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   licenseRequired: '',
   sending: 'Sending…',
   errorGeneric: 'Something went wrong. Try again.',
+  needHelp: 'Need help?',
 };
 
 type WebsitePublicConfig = {

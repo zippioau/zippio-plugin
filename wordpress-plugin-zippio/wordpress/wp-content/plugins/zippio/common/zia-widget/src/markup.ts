@@ -9,6 +9,9 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
     <button type="button" class="zippio-zia-launcher" aria-expanded="false" aria-controls="zippio-zia-panel">
       ${escapeHtml(config.labels.launcher)}
     </button>
+    <button type="button" class="zippio-zia-need-help zippio-zia-need-help--hidden" hidden>
+      ${escapeHtml(config.labels.needHelp)}
+    </button>
     <section id="zippio-zia-panel" class="zippio-zia-panel zippio-zia-panel--hidden" aria-label="Zia chat" hidden>
       <header class="zippio-zia-panel__header">
         <img class="zippio-zia-panel__photo" src="${escapeAttr(config.photoUrl)}" alt="" width="40" height="40" decoding="async" />

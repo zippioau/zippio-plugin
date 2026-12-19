@@ -16,6 +16,11 @@ declare global {
       installUrl?: string;
       supportUrl?: string;
       labels?: Partial<ZiaWidgetLabels>;
+      shellMode?: 'setup' | 'after_setup';
+      afterSetupIntro?: {
+        congratulations?: string;
+        waitlist_mention?: string;
+      };
     };
   }
 }
@@ -43,6 +48,11 @@ function bootPluginWidget(): void {
     ajaxAction: partial.ajaxAction ?? '',
     nonce: partial.nonce ?? '',
     licensed: partial.licensed === true,
+    shellMode: partial.shellMode === 'after_setup' ? 'after_setup' : 'setup',
+    afterSetupIntro: {
+      congratulations: partial.afterSetupIntro?.congratulations ?? '',
+      waitlist_mention: partial.afterSetupIntro?.waitlist_mention ?? '',
+    },
     installUrl: partial.installUrl ?? '',
     supportUrl: partial.supportUrl ?? '',
     labels,

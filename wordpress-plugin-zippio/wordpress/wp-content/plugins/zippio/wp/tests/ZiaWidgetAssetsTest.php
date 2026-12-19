@@ -55,13 +55,13 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->assertTrue(\Zippio_Asset_Loader::should_enqueue_zia_admin_widget());
   }
 
-  public function test_should_not_enqueue_zia_admin_widget_when_setup_is_completed(): void {
+  public function test_should_enqueue_zia_admin_widget_when_setup_is_completed(): void {
     zippio_test_set_option('zippio_setup_wizard', [
       'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
       'current_step' => 11,
     ]);
 
-    $this->assertFalse(\Zippio_Asset_Loader::should_enqueue_zia_admin_widget());
+    $this->assertTrue(\Zippio_Asset_Loader::should_enqueue_zia_admin_widget());
   }
 
   public function test_enqueue_admin_enqueues_zia_widget_on_zippio_pages_during_setup(): void {

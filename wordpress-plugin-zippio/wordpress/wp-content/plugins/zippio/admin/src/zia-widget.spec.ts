@@ -20,6 +20,11 @@ describe('Zia widget', () => {
     ajaxAction: 'zippio_zia_chat',
     nonce: 'test-nonce',
     licensed: true,
+    shellMode: 'setup',
+    afterSetupIntro: {
+      congratulations: 'Setup complete.',
+      waitlist_mention: 'Ask about the receptionist waitlist any time.',
+    },
     installUrl: 'https://zippio.com.au/install',
     supportUrl: 'mailto:info@zippio.com.au',
     labels: {
@@ -35,6 +40,7 @@ describe('Zia widget', () => {
       licenseRequired: 'Activate your licence to chat with Zia.',
       sending: 'Sending…',
       errorGeneric: 'Something went wrong. Try again.',
+      needHelp: 'Need help?',
     },
   };
 
@@ -86,6 +92,26 @@ describe('Zia widget', () => {
     expect(init.body).toBeInstanceOf(FormData);
     expect(String(init.body)).not.toMatch(/anthropic/i);
     expect(fetchMock.mock.calls.every(([calledUrl]) => !String(calledUrl).includes('anthropic.com'))).toBe(true);
+  });
+
+  it('collapses to Need help? after setup and replays the intro once', async () => {
+    window.localStorage.removeItem('zippio_zia_after_setup_intro_v1');
+
+    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup' });
+
+    const launcher = document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!;
+    const needHelp = document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!;
+    expect(launcher.hidden).toBe(true);
+    expect(needHelp.hidden).toBe(false);
+
+    await vi.waitFor(() => {
+      expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(2);
+    });
+
+    needHelp.click();
+    const panel = document.querySelector<HTMLElement>('.zippio-zia-panel')!;
+    expect(panel.hidden).toBe(false);
+    expect(window.localStorage.getItem('zippio_zia_after_setup_intro_v1')).toBe('1');
   });
 
   it('blocks send when the site is not licensed', async () => {

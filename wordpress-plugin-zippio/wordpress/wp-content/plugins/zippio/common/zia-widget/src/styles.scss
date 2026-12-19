@@ -11,6 +11,21 @@
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
+.zippio-zia-launcher--hidden,
+.zippio-zia-need-help--hidden {
+  display: none;
+}
+
+.zippio-zia-need-help {
+  border: 1px solid var(--zippio-zia-border);
+  border-radius: 999px;
+  background: #111827;
+  color: var(--zippio-zia-text);
+  padding: 10px 16px;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
 .zippio-zia-launcher {
   border: 1px solid var(--zippio-zia-border);
   border-radius: 999px;

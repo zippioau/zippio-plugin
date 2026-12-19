@@ -140,9 +140,7 @@ class Zippio_Asset_Loader {
       return false;
     }
 
-    $status = Zippio_Setup_Wizard::get_status();
-
-    return $status !== Zippio_Setup_Wizard_Constants::STATUS_COMPLETED;
+    return true;
   }
 
   private function localize_zia_widget_scripts(): void {
@@ -156,11 +154,17 @@ class Zippio_Asset_Loader {
 
     $support_url = (string) apply_filters('zippio_zia_support_url', 'mailto:info@zippio.com.au');
 
+    $after_setup_intro = class_exists('Zippio_Zia_Chat', false)
+      ? Zippio_Zia_Chat::after_setup_intro_copy()
+      : ['congratulations' => '', 'waitlist_mention' => ''];
+
     zippio_localize_script('zippio-zia-widget', 'zippioZia', [
       'ajaxUrl' => admin_url('admin-ajax.php'),
       'ajaxAction' => 'zippio_zia_chat',
       'nonce' => wp_create_nonce('zippio_zia_chat'),
       'licensed' => Zippio_License::is_subscription_active(),
+      'shellMode' => class_exists('Zippio_Zia_Chat', false) ? Zippio_Zia_Chat::resolve_shell_mode() : 'setup',
+      'afterSetupIntro' => $after_setup_intro,
       'installUrl' => $install_url,
       'supportUrl' => $support_url,
       'labels' => [
@@ -176,6 +180,7 @@ class Zippio_Asset_Loader {
         'licenseRequired' => __('Activate your licence to chat with Zia.', 'zippio'),
         'sending' => __('Sending…', 'zippio'),
         'errorGeneric' => __('Something went wrong. Try again.', 'zippio'),
+        'needHelp' => __('Need help?', 'zippio'),
       ],
     ]);
   }

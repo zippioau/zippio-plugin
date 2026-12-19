@@ -116,6 +116,16 @@ class Zippio_Submission_Job_Repository {
     return is_array($rows) ? $rows : [];
   }
 
+  public function has_sent_job_of_type(string $type): bool {
+    foreach ($this->find_by_status(self::STATUS_SENT, 50) as $row) {
+      if (($row['type'] ?? '') === $type) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   public function count_by_status(string $status): int {
     global $wpdb;
 

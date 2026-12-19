@@ -2,7 +2,9 @@ import { createZiaWidgetMarkup } from './markup';
 import { sendPluginMessage } from './plugin-boot';
 import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
 import { sendWebsiteMessage } from './website-boot';
-import type { ZiaChatTurn, ZiaWidgetConfig } from './types';
+import type { ZiaChatTurn, ZiaPluginConfig, ZiaWidgetConfig } from './types';
+
+const AFTER_SETUP_INTRO_STORAGE_KEY = 'zippio_zia_after_setup_intro_v1';
 
 function isComposerEnabled(config: ZiaWidgetConfig): boolean {
   return config.mode === 'website' || config.licensed;
@@ -43,9 +45,10 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const send = root.querySelector<HTMLButtonElement>('.zippio-zia-composer__send');
   const attach = root.querySelector<HTMLButtonElement>('.zippio-zia-composer__attach');
   const fileInput = root.querySelector<HTMLInputElement>('.zippio-zia-composer__file');
+  const needHelp = root.querySelector<HTMLButtonElement>('.zippio-zia-need-help');
   const licenseNotice = root.querySelector<HTMLElement>('.zippio-zia-license-notice');
 
-  if (!launcher || !panel || !close || !transcript || !input || !send || !attach || !fileInput || !licenseNotice) {
+  if (!launcher || !panel || !close || !transcript || !input || !send || !attach || !fileInput || !needHelp || !licenseNotice) {
     return;
   }
 
@@ -68,12 +71,41 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
   };
 
+  const afterSetupMode = config.mode === 'plugin' && config.shellMode === 'after_setup';
+
+  const setCollapsedAfterSetupChrome = (): void => {
+    launcher.hidden = true;
+    launcher.classList.add('zippio-zia-launcher--hidden');
+    needHelp.hidden = false;
+    needHelp.classList.remove('zippio-zia-need-help--hidden');
+  };
+
+  const setSetupChrome = (): void => {
+    launcher.hidden = false;
+    launcher.classList.remove('zippio-zia-launcher--hidden');
+    needHelp.hidden = true;
+    needHelp.classList.add('zippio-zia-need-help--hidden');
+  };
+
+  if (afterSetupMode) {
+    setCollapsedAfterSetupChrome();
+  } else {
+    setSetupChrome();
+  }
+
   launcher.addEventListener('click', () => {
     setOpen(panel.hidden);
   });
 
+  needHelp.addEventListener('click', () => {
+    setOpen(true);
+  });
+
   close.addEventListener('click', () => {
     setOpen(false);
+    if (afterSetupMode) {
+      setCollapsedAfterSetupChrome();
+    }
   });
 
   const appendMessage = (role: ZiaChatTurn['role'], content: string): void => {
@@ -98,6 +130,39 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     transcript.append(item);
     transcript.scrollTop = transcript.scrollHeight;
   };
+
+  const maybeShowAfterSetupIntro = (pluginConfig: ZiaPluginConfig): void => {
+    if (!afterSetupMode) {
+      return;
+    }
+
+    try {
+      if (window.localStorage.getItem(AFTER_SETUP_INTRO_STORAGE_KEY) === '1') {
+        return;
+      }
+    } catch {
+      return;
+    }
+
+    setOpen(true);
+    appendMessage('assistant', pluginConfig.afterSetupIntro.congratulations);
+    appendMessage('assistant', pluginConfig.afterSetupIntro.waitlist_mention);
+
+    try {
+      window.localStorage.setItem(AFTER_SETUP_INTRO_STORAGE_KEY, '1');
+    } catch {
+      // ignore
+    }
+
+    window.setTimeout(() => {
+      setOpen(false);
+      setCollapsedAfterSetupChrome();
+    }, 100);
+  };
+
+  if (config.mode === 'plugin') {
+    maybeShowAfterSetupIntro(config);
+  }
 
   attach.addEventListener('click', () => {
     if (!isComposerEnabled(config) || sending) {
