@@ -14,6 +14,7 @@ class ZiaWebsiteChatRequest extends ApiFormRequest
 
     return [
       'visitor_id' => ['required', 'string', 'uuid'],
+      'visitor_token' => ['required', 'string', 'min:32', 'max:128'],
       'message' => ['required_without:screenshot', 'nullable', 'string', 'max:'.$maxMessage],
       'screenshot' => ['sometimes', 'nullable', 'array'],
       'screenshot.media_type' => ['required_with:screenshot', 'string', 'in:'.implode(',', ZiaScreenshot::ALLOWED_MEDIA_TYPES)],

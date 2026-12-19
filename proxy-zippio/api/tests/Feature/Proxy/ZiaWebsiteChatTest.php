@@ -50,8 +50,11 @@ describe('ZiaWebsiteChat public proxy', function () {
 
   function baseWebsiteChatPayload(array $overrides = []): array
   {
+    $visitorId = '550e8400-e29b-41d4-a716-446655440000';
+
     return array_merge([
-      'visitor_id' => '550e8400-e29b-41d4-a716-446655440000',
+      'visitor_id' => $visitorId,
+      'visitor_token' => ziaWebsiteVisitorToken($visitorId),
       'message' => 'Will Zippio work on my site?',
       'history' => [],
     ], $overrides);
@@ -110,6 +113,63 @@ describe('ZiaWebsiteChat public proxy', function () {
 
     $response->assertStatus(429);
   });
+
+  it('rejects website chat without a valid visitor token', function () {
+    Http::fake();
+
+    $payload = baseWebsiteChatPayload([
+      'visitor_token' => str_repeat('a', 64),
+    ]);
+
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), $payload)
+      ->assertForbidden();
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
+  });
+
+  it('does not reset the visitor cap when the client mints a new UUID locally', function () {
+    configureZiaSettings(['website_daily_cap' => 1]);
+    fakeWebsiteClaude();
+
+    $originalVisitorId = '550e8400-e29b-41d4-a716-446655440000';
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), baseWebsiteChatPayload())
+      ->assertOk();
+
+    $rotatedVisitorId = '660e8400-e29b-41d4-a716-446655440001';
+    $payload = baseWebsiteChatPayload([
+      'visitor_id' => $rotatedVisitorId,
+      'visitor_token' => ziaWebsiteVisitorToken($originalVisitorId),
+    ]);
+
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), $payload)
+      ->assertForbidden();
+
+    expect(ZiaChatLog::query()->where('visitor_id', $rotatedVisitorId)->count())->toBe(0)
+      ->and(ZiaChatLog::query()->where('visitor_id', $originalVisitorId)->count())->toBe(1);
+  });
+
+  it('enforces the per-IP daily cap before calling Claude', function () {
+    config(['zia.website_ip_daily_cap' => 1]);
+    fakeWebsiteClaude();
+
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), baseWebsiteChatPayload())
+      ->assertOk();
+
+    $secondVisitor = '770e8400-e29b-41d4-a716-446655440002';
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(
+        proxyZiaWebsiteChatPath(),
+        baseWebsiteChatPayload([
+          'visitor_id' => $secondVisitor,
+          'visitor_token' => ziaWebsiteVisitorToken($secondVisitor),
+        ]),
+      )
+      ->assertStatus(429);
+  });
 });
 
 describe('ZiaCors marketing origins', function () {
@@ -131,6 +191,7 @@ describe('ZiaCors marketing origins', function () {
     $response = $this->withHeader('Origin', 'https://evil.example')
       ->postJson(proxyZiaWebsiteChatPath(), [
         'visitor_id' => '550e8400-e29b-41d4-a716-446655440000',
+        'visitor_token' => ziaWebsiteVisitorToken('550e8400-e29b-41d4-a716-446655440000'),
         'message' => 'Hello',
       ]);
 

@@ -10,4 +10,6 @@ return [
   'waitlist_badge_name' => 'Zia waitlist',
   'website_quote_badge_name' => 'Website quote',
   'seed_plugin_version' => env('ZIA_SEED_PLUGIN_VERSION', '1.0.8'),
+  'website_visitor_token_secret' => env('ZIA_WEBSITE_VISITOR_TOKEN_SECRET'),
+  'website_ip_daily_cap' => (int) env('ZIA_WEBSITE_IP_DAILY_CAP', 60),
 ];

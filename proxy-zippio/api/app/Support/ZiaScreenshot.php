@@ -8,6 +8,9 @@ class ZiaScreenshot
 {
   public const MAX_BYTES = 5_242_880;
 
+  /** Base64 length for a full 5 MB payload (ceil(MAX_BYTES / 3) * 4). */
+  public const MAX_BASE64_LENGTH = 6_990_508;
+
   /** @var list<string> */
   public const ALLOWED_MEDIA_TYPES = [
     'image/jpeg',
@@ -29,6 +32,8 @@ class ZiaScreenshot
         'screenshot' => ['Screenshot must include a media type and base64 data.'],
       ]);
     }
+
+    self::assertBase64PayloadWithinSize($data);
 
     return self::validateBinary($mediaType, self::decodeBase64($data));
   }
@@ -61,6 +66,15 @@ class ZiaScreenshot
       'media_type' => $declaredMediaType,
       'data' => base64_encode($binary),
     ];
+  }
+
+  public static function assertBase64PayloadWithinSize(string $data): void
+  {
+    if (strlen($data) > self::MAX_BASE64_LENGTH) {
+      throw ValidationException::withMessages([
+        'screenshot' => ['Screenshot must be 5 MB or smaller.'],
+      ]);
+    }
   }
 
   public static function decodeBase64(string $data): string

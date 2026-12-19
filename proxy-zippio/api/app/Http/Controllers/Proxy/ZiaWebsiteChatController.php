@@ -8,17 +8,20 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Proxy\ZiaWebsiteChatRequest;
 use App\Services\ZiaChatService;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class ZiaWebsiteChatController extends Controller
 {
   public function store(ZiaWebsiteChatRequest $request, ZiaChatService $chatService): JsonResponse
   {
     try {
-      $result = $chatService->websiteChat($request->validated());
+      $result = $chatService->websiteChat($request->validated(), $request->ip() ?? '');
     } catch (ZiaChatNotConfiguredException $exception) {
       return response()->json(['message' => $exception->getMessage()], 503);
     } catch (ZiaDailyCapExceededException $exception) {
       return response()->json(['message' => $exception->getMessage()], 429);
+    } catch (AccessDeniedHttpException $exception) {
+      return response()->json(['message' => $exception->getMessage()], 403);
     } catch (\RuntimeException $exception) {
       return response()->json(['message' => $exception->getMessage()], 502);
     }

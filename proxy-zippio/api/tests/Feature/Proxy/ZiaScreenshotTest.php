@@ -134,8 +134,10 @@ describe('ZiaScreenshot validation and Claude image turn', function () {
     ]);
     fakeClaudeForScreenshot();
 
+    $visitorId = '550e8400-e29b-41d4-a716-446655440000';
     $payload = [
-      'visitor_id' => '550e8400-e29b-41d4-a716-446655440000',
+      'visitor_id' => $visitorId,
+      'visitor_token' => ziaWebsiteVisitorToken($visitorId),
       'message' => 'Can you read this?',
       'history' => [],
       'screenshot' => [
@@ -164,6 +166,30 @@ describe('ZiaScreenshot validation and Claude image turn', function () {
       $payload,
       ziaPluginChatAuthHeaders($payload),
     )->assertStatus(422);
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
+  });
+
+  it('rejects oversize website screenshot base64 before decoding the payload', function () {
+    configureZiaSettings([
+      'marketing_cors_origins' => ['https://zippio.com.au'],
+    ]);
+    Http::fake();
+
+    $visitorId = '550e8400-e29b-41d4-a716-446655440000';
+    $payload = [
+      'visitor_id' => $visitorId,
+      'visitor_token' => ziaWebsiteVisitorToken($visitorId),
+      'message' => 'Huge shot',
+      'screenshot' => [
+        'media_type' => 'image/png',
+        'data' => str_repeat('A', ZiaScreenshot::MAX_BASE64_LENGTH + 1),
+      ],
+    ];
+
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), $payload)
+      ->assertStatus(422);
 
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
   });

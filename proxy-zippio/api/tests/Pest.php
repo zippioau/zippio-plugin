@@ -117,6 +117,11 @@ function proxyZiaWebsiteConfigPath(): string
   return '/'.$prefix.'/proxy/zia/website-config';
 }
 
+function ziaWebsiteVisitorToken(string $visitorId): string
+{
+  return app(\App\Services\ZiaWebsiteVisitorTokenService::class)->issueToken($visitorId);
+}
+
 function proxyZiaWebsiteWaitlistPath(): string
 {
   $prefix = trim((string) config('external.route_prefix'), '/');

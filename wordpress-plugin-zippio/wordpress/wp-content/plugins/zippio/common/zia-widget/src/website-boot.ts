@@ -2,6 +2,7 @@ import type { ZiaScreenshotPayload } from './screenshot';
 import type { ZiaChatTurn, ZiaWebsiteConfig, ZiaWidgetLabels } from './types';
 
 const VISITOR_STORAGE_KEY = 'zippio_zia_visitor_id';
+const VISITOR_TOKEN_STORAGE_KEY = 'zippio_zia_visitor_token';
 
 export const defaultWebsiteLabels: ZiaWidgetLabels = {
   launcher: 'Chat with Zia',
@@ -33,6 +34,8 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
 };
 
 type WebsitePublicConfig = {
+  visitor_id: string;
+  visitor_token: string;
   support_url: string;
   install_url: string;
 };
@@ -56,8 +59,10 @@ export function getOrCreateVisitorId(): string {
 }
 
 export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<WebsitePublicConfig> {
-  const url = `${proxyBaseUrl.replace(/\/$/, '')}/website-config`;
-  const response = await fetch(url, {
+  const visitorHint = getOrCreateVisitorId();
+  const configUrl = new URL(`${proxyBaseUrl.replace(/\/$/, '')}/website-config`);
+  configUrl.searchParams.set('visitor_id', visitorHint);
+  const response = await fetch(configUrl.toString(), {
     method: 'GET',
     headers: { Accept: 'application/json' },
   });
@@ -67,7 +72,21 @@ export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<We
   }
 
   const payload = (await response.json()) as Partial<WebsitePublicConfig>;
+  const visitorId = typeof payload.visitor_id === 'string' && payload.visitor_id !== '' ? payload.visitor_id : visitorHint;
+  const visitorToken = typeof payload.visitor_token === 'string' ? payload.visitor_token : '';
+
+  try {
+    window.localStorage.setItem(VISITOR_STORAGE_KEY, visitorId);
+    if (visitorToken !== '') {
+      window.localStorage.setItem(VISITOR_TOKEN_STORAGE_KEY, visitorToken);
+    }
+  } catch {
+    // Ignore storage errors; chat will fail without a token.
+  }
+
   return {
+    visitor_id: visitorId,
+    visitor_token: visitorToken,
     support_url: typeof payload.support_url === 'string' ? payload.support_url : 'mailto:info@zippio.com.au',
     install_url: typeof payload.install_url === 'string' ? payload.install_url : 'mailto:info@zippio.com.au',
   };
@@ -84,7 +103,8 @@ export async function buildWebsiteWidgetConfig(
     mode: 'website',
     photoUrl,
     proxyBaseUrl: proxyBaseUrl.replace(/\/$/, ''),
-    visitorId: getOrCreateVisitorId(),
+    visitorId: remote.visitor_id,
+    visitorToken: remote.visitor_token,
     licensed: true,
     installUrl: remote.install_url,
     supportUrl: remote.support_url,
@@ -101,6 +121,7 @@ export async function sendWebsiteMessage(
   const url = `${config.proxyBaseUrl}/website-chat`;
   const requestBody: Record<string, unknown> = {
     visitor_id: config.visitorId,
+    visitor_token: config.visitorToken,
     message,
     history,
   };

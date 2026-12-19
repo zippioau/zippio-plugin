@@ -61,6 +61,7 @@ export type ZiaWebsiteConfig = {
   photoUrl: string;
   proxyBaseUrl: string;
   visitorId: string;
+  visitorToken: string;
   licensed: true;
   installUrl: string;
   supportUrl: string;

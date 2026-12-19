@@ -4,15 +4,23 @@ namespace App\Http\Controllers\Proxy;
 
 use App\Http\Controllers\Controller;
 use App\Services\ZiaSettingsService;
+use App\Services\ZiaWebsiteVisitorTokenService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ZiaWebsiteConfigController extends Controller
 {
-  public function show(ZiaSettingsService $settingsService): JsonResponse
-  {
+  public function show(
+    Request $request,
+    ZiaSettingsService $settingsService,
+    ZiaWebsiteVisitorTokenService $visitorTokenService,
+  ): JsonResponse {
     $settings = $settingsService->current();
+    $visitorId = $visitorTokenService->issueVisitorId($request->query('visitor_id'));
 
     return response()->json([
+      'visitor_id' => $visitorId,
+      'visitor_token' => $visitorTokenService->issueToken($visitorId),
       'support_url' => $this->mailtoUrl($settings->support_email),
       'install_url' => $this->mailtoUrl($settings->install_email),
     ]);

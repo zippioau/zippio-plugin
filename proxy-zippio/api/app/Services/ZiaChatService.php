@@ -17,6 +17,7 @@ class ZiaChatService
     private readonly FreemiusPlanPriceCache $priceCache,
     private readonly ZiaMessageCapService $capService,
     private readonly ZiaChatLogRedactor $redactor,
+    private readonly ZiaWebsiteVisitorTokenService $visitorTokenService,
   ) {}
 
   /**
@@ -76,13 +77,14 @@ class ZiaChatService
   /**
    * @param  array{
    *   visitor_id: string,
+   *   visitor_token: string,
    *   message: string,
    *   history?: list<array{role: string, content: string}>,
    *   screenshot?: array{media_type: string, data: string},
    * }  $validated
    * @return array{reply: string, model_id: string}
    */
-  public function websiteChat(array $validated): array
+  public function websiteChat(array $validated, string $clientIp = ''): array
   {
     $settings = $this->settingsService->current();
 
@@ -90,7 +92,13 @@ class ZiaChatService
       throw new ZiaChatNotConfiguredException;
     }
 
-    $this->capService->assertWebsiteVisitorDailyCap($validated['visitor_id'], $settings);
+    $this->visitorTokenService->assertValid(
+      $validated['visitor_id'],
+      $validated['visitor_token'],
+    );
+
+    $this->capService->reserveWebsiteIpDailyCap($clientIp);
+    $this->capService->reserveWebsiteVisitorDailyCap($validated['visitor_id'], $settings);
 
     $pack = $this->packSelector->packForWebsite();
     $prices = $this->priceCache->resolveForPrompt();
@@ -102,7 +110,15 @@ class ZiaChatService
     $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshot);
 
     $modelId = (string) $settings->claude_model_id;
-    $reply = $this->callClaude($settings, $modelId, $systemBlocks, $messages);
+
+    try {
+      $reply = $this->callClaude($settings, $modelId, $systemBlocks, $messages);
+    } catch (\Throwable $exception) {
+      $this->capService->releaseWebsiteVisitorDailyCap($validated['visitor_id']);
+      $this->capService->releaseWebsiteIpDailyCap($clientIp);
+
+      throw $exception;
+    }
 
     $this->writeWebsiteLog(
       visitorId: $validated['visitor_id'],
