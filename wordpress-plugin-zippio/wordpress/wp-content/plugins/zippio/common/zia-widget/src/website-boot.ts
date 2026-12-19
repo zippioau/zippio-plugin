@@ -4,6 +4,10 @@ import type { ZiaChatTurn, ZiaWebsiteConfig, ZiaWidgetLabels } from './types';
 const VISITOR_STORAGE_KEY = 'zippio_zia_visitor_id';
 const VISITOR_TOKEN_STORAGE_KEY = 'zippio_zia_visitor_token';
 
+function isDomStorageError(error: unknown): error is DOMException {
+  return error instanceof DOMException;
+}
+
 export const defaultWebsiteLabels: ZiaWidgetLabels = {
   launcher: 'Chat with Zia',
   aiLabel: 'Zia · AI',
@@ -80,8 +84,10 @@ export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<We
     if (visitorToken !== '') {
       window.localStorage.setItem(VISITOR_TOKEN_STORAGE_KEY, visitorToken);
     }
-  } catch {
-    // Ignore storage errors; chat will fail without a token.
+  } catch (storageWriteError) {
+    if (!isDomStorageError(storageWriteError)) {
+      throw storageWriteError;
+    }
   }
 
   return {

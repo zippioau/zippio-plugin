@@ -91,6 +91,93 @@ final class ZiaChatTest extends TestCase {
     );
   }
 
+  public function test_handle_waitlist_returns_403_when_user_cannot_manage(): void {
+    $_POST = [
+      'nonce' => wp_create_nonce(\Zippio_Zia_Chat::NONCE_ACTION),
+      'permission' => '1',
+      'name' => 'Alex',
+      'business' => 'Alex Co',
+      'email' => 'alex@example.test',
+      'phone' => '0400 000 000',
+      'website' => 'https://example.test',
+    ];
+    zippio_test_set_user_capability('manage_options', false);
+
+    $chat = new \Zippio_Zia_Chat();
+
+    try {
+      $chat->handle_waitlist();
+      $this->fail('Expected wp_send_json_error');
+    } catch (\RuntimeException) {
+      // Expected from stub.
+    }
+
+    $response = zippio_test_get_last_json_response();
+    $this->assertNotNull($response);
+    $this->assertFalse($response['success']);
+    $this->assertSame(403, $response['status_code']);
+    $this->assertSame('forbidden', $response['data']['code']);
+  }
+
+  public function test_handle_waitlist_returns_403_when_nonce_is_invalid(): void {
+    $_POST = [
+      'nonce' => 'bad-nonce',
+      'permission' => '1',
+      'name' => 'Alex',
+      'business' => 'Alex Co',
+      'email' => 'alex@example.test',
+      'phone' => '0400 000 000',
+      'website' => 'https://example.test',
+    ];
+    $GLOBALS['zippio_test_verify_nonce'] = false;
+
+    $chat = new \Zippio_Zia_Chat();
+
+    try {
+      $chat->handle_waitlist();
+      $this->fail('Expected wp_send_json_error');
+    } catch (\RuntimeException) {
+      // Expected from stub.
+    }
+
+    $response = zippio_test_get_last_json_response();
+    $this->assertNotNull($response);
+    $this->assertFalse($response['success']);
+    $this->assertSame(403, $response['status_code']);
+    $this->assertSame('forbidden', $response['data']['code']);
+  }
+
+  public function test_handle_waitlist_returns_403_when_license_is_inactive(): void {
+    if (!defined('ZIPPIO_FS_ID')) {
+      define('ZIPPIO_FS_ID', 9001);
+    }
+    $_POST = [
+      'nonce' => wp_create_nonce(\Zippio_Zia_Chat::NONCE_ACTION),
+      'permission' => '1',
+      'name' => 'Alex',
+      'business' => 'Alex Co',
+      'email' => 'alex@example.test',
+      'phone' => '0400 000 000',
+      'website' => 'https://example.test',
+    ];
+    zippio_test_configure_expired_license();
+
+    $chat = new \Zippio_Zia_Chat();
+
+    try {
+      $chat->handle_waitlist();
+      $this->fail('Expected wp_send_json_error');
+    } catch (\RuntimeException) {
+      // Expected from stub.
+    }
+
+    $response = zippio_test_get_last_json_response();
+    $this->assertNotNull($response);
+    $this->assertFalse($response['success']);
+    $this->assertSame(403, $response['status_code']);
+    $this->assertSame('license_required', $response['data']['code']);
+  }
+
   public function test_handle_chat_returns_403_when_user_cannot_manage(): void {
     zippio_test_set_user_capability('manage_options', false);
 

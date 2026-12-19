@@ -58,6 +58,48 @@ class ZiaOperatorServiceM8Client
     return is_string($uuid) && $uuid !== '' ? $uuid : null;
   }
 
+  public function findCompanyUuidByEmail(string $email): ?string
+  {
+    $normalized = strtolower(trim($email));
+    if ($normalized === '') {
+      return null;
+    }
+
+    $filter = "email eq '".$this->odataEscape($normalized)."'";
+    $result = $this->request('GET', 'company.json?$filter='.rawurlencode($filter));
+    if (! $result['ok'] || ! is_array($result['data'])) {
+      return null;
+    }
+
+    $uuid = $result['data'][0]['uuid'] ?? null;
+
+    return is_string($uuid) && $uuid !== '' ? $uuid : null;
+  }
+
+  /**
+   * @return list<string>
+   */
+  public function getCompanyBadgeUuids(string $companyUuid): array
+  {
+    $filter = "uuid eq '".$this->odataEscape($companyUuid)."'";
+    $result = $this->request('GET', 'company.json?$filter='.rawurlencode($filter));
+    if (! $result['ok'] || ! is_array($result['data']) || $result['data'] === []) {
+      return [];
+    }
+
+    $badges = $result['data'][0]['badges'] ?? null;
+    if (! is_string($badges) || $badges === '') {
+      return [];
+    }
+
+    $decoded = json_decode($badges, true);
+    if (! is_array($decoded)) {
+      return [];
+    }
+
+    return array_values(array_filter($decoded, static fn ($uuid) => is_string($uuid) && $uuid !== ''));
+  }
+
   /**
    * @param  array<string, mixed>  $payload
    */
@@ -167,8 +209,11 @@ class ZiaOperatorServiceM8Client
       return true;
     }
 
+    $existing = $this->getCompanyBadgeUuids($companyUuid);
+    $merged = array_values(array_unique(array_merge($existing, $badgeUuids)));
+
     return $this->updateCompany($companyUuid, [
-      'badges' => json_encode(array_values(array_unique($badgeUuids)), JSON_THROW_ON_ERROR),
+      'badges' => json_encode($merged, JSON_THROW_ON_ERROR),
     ]);
   }
 

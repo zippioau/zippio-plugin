@@ -19,7 +19,11 @@ export async function submitWebsiteQuote(
       Accept: 'application/json',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(values),
+    body: JSON.stringify({
+      visitor_id: config.visitorId,
+      visitor_token: config.visitorToken,
+      ...values,
+    }),
   });
 
   const payload = (await response.json()) as { message?: string };

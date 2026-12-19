@@ -98,7 +98,6 @@ class ZiaHandoffService
     $companyName = $details['business'] !== '' ? $details['business'] : $details['name'];
     $badgeName = (string) config('zia.waitlist_badge_name', 'Zia waitlist');
 
-    $companyUuid = $this->operatorServiceM8->findCompanyUuidByName($companyName);
     $badgeUuid = $this->operatorServiceM8->findBadgeUuidByName($badgeName)
       ?? $this->operatorServiceM8->createBadge($badgeName);
 
@@ -106,17 +105,10 @@ class ZiaHandoffService
       throw new \RuntimeException('Unable to resolve ServiceM8 waitlist badge.');
     }
 
-    if ($companyUuid === null) {
-      $companyUuid = $this->operatorServiceM8->createCompany([
-        'name' => $companyName,
-        'website' => $details['website'],
-        'badges' => json_encode([$badgeUuid], JSON_THROW_ON_ERROR),
-      ]);
-    } else {
-      $this->operatorServiceM8->applyBadgesToCompany($companyUuid, [$badgeUuid]);
-    }
+    $companyUuid = $this->resolvePublicLeadCompanyUuid($details, $companyName);
+    $this->operatorServiceM8->applyBadgesToCompany($companyUuid, [$badgeUuid]);
 
-    if ($companyUuid === null) {
+    if ($companyUuid === '') {
       throw new \RuntimeException('Unable to create or find ServiceM8 company.');
     }
 
@@ -143,7 +135,6 @@ class ZiaHandoffService
     $companyName = $details['business'] !== '' ? $details['business'] : $details['name'];
     $badgeName = (string) config('zia.website_quote_badge_name', 'Website quote');
 
-    $companyUuid = $this->operatorServiceM8->findCompanyUuidByName($companyName);
     $badgeUuid = $this->operatorServiceM8->findBadgeUuidByName($badgeName)
       ?? $this->operatorServiceM8->createBadge($badgeName);
 
@@ -151,14 +142,9 @@ class ZiaHandoffService
       throw new \RuntimeException('Unable to resolve ServiceM8 website quote badge.');
     }
 
-    if ($companyUuid === null) {
-      $companyUuid = $this->operatorServiceM8->createCompany([
-        'name' => $companyName,
-        'website' => $details['website'],
-      ]);
-    }
+    $companyUuid = $this->resolvePublicLeadCompanyUuid($details, $companyName);
 
-    if ($companyUuid === null) {
+    if ($companyUuid === '') {
       throw new \RuntimeException('Unable to create or find ServiceM8 company.');
     }
 
@@ -182,5 +168,32 @@ class ZiaHandoffService
     if ($jobUuid === null) {
       throw new \RuntimeException('Unable to create ServiceM8 job.');
     }
+  }
+
+  /**
+   * @param  array{name: string, business: string, email: string, phone: string, website: string}  $details
+   */
+  private function resolvePublicLeadCompanyUuid(array $details, string $companyName): string
+  {
+    $email = strtolower(trim($details['email']));
+    $existingUuid = $email !== '' ? $this->operatorServiceM8->findCompanyUuidByEmail($email) : null;
+    if (is_string($existingUuid) && $existingUuid !== '') {
+      return $existingUuid;
+    }
+
+    $createPayload = [
+      'name' => $companyName,
+      'website' => $details['website'],
+    ];
+    if ($email !== '') {
+      $createPayload['email'] = $email;
+    }
+
+    $created = $this->operatorServiceM8->createCompany($createPayload);
+    if (! is_string($created) || $created === '') {
+      throw new \RuntimeException('Unable to create ServiceM8 company.');
+    }
+
+    return $created;
   }
 }

@@ -54,6 +54,8 @@ export async function submitWebsiteWaitlist(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
+      visitor_id: config.visitorId,
+      visitor_token: config.visitorToken,
       permission: values.permission,
       name: values.name,
       business: values.business,
