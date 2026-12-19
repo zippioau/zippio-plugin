@@ -19,7 +19,9 @@ Route::prefix('proxy/zia')
     Route::get('website-config', [ZiaWebsiteConfigController::class, 'show']);
     Route::post('website-chat', [ZiaWebsiteChatController::class, 'store']);
     Route::post('website-waitlist', [ZiaHandoffController::class, 'storeWebsiteWaitlist']);
+    Route::post('website-quote', [ZiaHandoffController::class, 'storeWebsiteQuote']);
     Route::options('website-config', static fn () => response('', 204));
     Route::options('website-chat', static fn () => response('', 204));
     Route::options('website-waitlist', static fn () => response('', 204));
+    Route::options('website-quote', static fn () => response('', 204));
   });

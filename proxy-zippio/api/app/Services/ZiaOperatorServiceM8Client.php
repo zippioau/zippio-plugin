@@ -124,6 +124,29 @@ class ZiaOperatorServiceM8Client
     return $uuid;
   }
 
+  /**
+   * @param  array<string, mixed>  $payload
+   */
+  public function createJob(array $payload): ?string
+  {
+    $uuid = isset($payload['uuid']) && is_string($payload['uuid'])
+      ? $payload['uuid']
+      : (string) Str::uuid();
+
+    $body = array_merge(['uuid' => $uuid], $payload);
+    $result = $this->request('POST', 'job.json', $body);
+    if (! $result['ok']) {
+      return null;
+    }
+
+    $headerUuid = $result['headers']['x-record-uuid'][0] ?? null;
+    if (is_string($headerUuid) && $headerUuid !== '') {
+      return $headerUuid;
+    }
+
+    return $uuid;
+  }
+
   public function createNote(string $relatedObjectUuid, string $note): bool
   {
     $result = $this->request('POST', 'note.json', [

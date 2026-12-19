@@ -26,6 +26,10 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   waitlistWebsite: 'Website',
   waitlistSubmit: 'Send my details',
   waitlistCancel: 'Cancel',
+  websiteQuoteYes: 'Yes, quote my website',
+  quoteCurrentWebsite: 'Current website address',
+  quoteSubmit: 'Request quote',
+  quoteCancel: 'Cancel',
 };
 
 type WebsitePublicConfig = {

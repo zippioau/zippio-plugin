@@ -124,6 +124,13 @@ function proxyZiaPluginWaitlistPath(): string
   return '/'.$prefix.'/proxy/zia/plugin-waitlist';
 }
 
+function proxyZiaWebsiteQuotePath(): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/proxy/zia/website-quote';
+}
+
 /**
  * @param  array<string, mixed>  $payload
  * @return array<string, string>

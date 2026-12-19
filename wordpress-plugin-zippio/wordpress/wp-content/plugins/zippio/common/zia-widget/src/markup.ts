@@ -75,7 +75,34 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
           <button type="submit" class="zippio-zia-waitlist__submit">${escapeHtml(config.labels.waitlistSubmit)}</button>
         </div>
       </form>
+      <form class="zippio-zia-quote zippio-zia-quote--hidden" hidden>
+        <label class="zippio-zia-quote__field">
+          <span>${escapeHtml(config.labels.waitlistName)}</span>
+          <input type="text" class="zippio-zia-quote__name" required autocomplete="name" />
+        </label>
+        <label class="zippio-zia-quote__field">
+          <span>${escapeHtml(config.labels.waitlistBusiness)}</span>
+          <input type="text" class="zippio-zia-quote__business" required autocomplete="organization" />
+        </label>
+        <label class="zippio-zia-quote__field">
+          <span>${escapeHtml(config.labels.waitlistEmail)}</span>
+          <input type="email" class="zippio-zia-quote__email" required autocomplete="email" />
+        </label>
+        <label class="zippio-zia-quote__field">
+          <span>${escapeHtml(config.labels.waitlistPhone)}</span>
+          <input type="tel" class="zippio-zia-quote__phone" required autocomplete="tel" />
+        </label>
+        <label class="zippio-zia-quote__field">
+          <span>${escapeHtml(config.labels.quoteCurrentWebsite)}</span>
+          <input type="url" class="zippio-zia-quote__website" required />
+        </label>
+        <div class="zippio-zia-quote__buttons">
+          <button type="button" class="zippio-zia-quote__cancel">${escapeHtml(config.labels.quoteCancel)}</button>
+          <button type="submit" class="zippio-zia-quote__submit">${escapeHtml(config.labels.quoteSubmit)}</button>
+        </div>
+      </form>
       <footer class="zippio-zia-actions">
+        <button type="button" class="zippio-zia-actions__quote zippio-zia-actions__quote--hidden" hidden>${escapeHtml(config.labels.websiteQuoteYes)}</button>
         <button type="button" class="zippio-zia-actions__register">${escapeHtml(config.labels.registerInterest)}</button>
         <a class="zippio-zia-actions__install" href="${escapeAttr(config.installUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.labels.install)}</a>
         <a class="zippio-zia-actions__support" href="${escapeAttr(config.supportUrl)}">${escapeHtml(config.labels.support)}</a>

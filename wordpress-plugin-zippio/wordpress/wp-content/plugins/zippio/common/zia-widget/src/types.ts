@@ -28,6 +28,10 @@ export type ZiaWidgetLabels = {
   waitlistWebsite: string;
   waitlistSubmit: string;
   waitlistCancel: string;
+  websiteQuoteYes: string;
+  quoteCurrentWebsite: string;
+  quoteSubmit: string;
+  quoteCancel: string;
 };
 
 export type ZiaAfterSetupIntroCopy = {

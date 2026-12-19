@@ -2,6 +2,7 @@ import { createZiaWidgetMarkup } from './markup';
 import { sendPluginMessage } from './plugin-boot';
 import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
 import { sendWebsiteMessage } from './website-boot';
+import { submitWebsiteQuote } from './quote-handoff';
 import { submitPluginWaitlist, submitWebsiteWaitlist } from './waitlist-handoff';
 import type { ZiaChatTurn, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 
@@ -60,6 +61,15 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const waitlistSubmit = root.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__submit');
   const composer = root.querySelector<HTMLElement>('.zippio-zia-composer');
   const actionsFooter = root.querySelector<HTMLElement>('.zippio-zia-actions');
+  const quoteForm = root.querySelector<HTMLFormElement>('.zippio-zia-quote');
+  const quoteYes = root.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote');
+  const quoteName = root.querySelector<HTMLInputElement>('.zippio-zia-quote__name');
+  const quoteBusiness = root.querySelector<HTMLInputElement>('.zippio-zia-quote__business');
+  const quoteEmail = root.querySelector<HTMLInputElement>('.zippio-zia-quote__email');
+  const quotePhone = root.querySelector<HTMLInputElement>('.zippio-zia-quote__phone');
+  const quoteWebsite = root.querySelector<HTMLInputElement>('.zippio-zia-quote__website');
+  const quoteCancel = root.querySelector<HTMLButtonElement>('.zippio-zia-quote__cancel');
+  const quoteSubmit = root.querySelector<HTMLButtonElement>('.zippio-zia-quote__submit');
 
   if (
     !launcher ||
@@ -83,7 +93,16 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     !waitlistCancel ||
     !waitlistSubmit ||
     !composer ||
-    !actionsFooter
+    !actionsFooter ||
+    !quoteForm ||
+    !quoteYes ||
+    !quoteName ||
+    !quoteBusiness ||
+    !quoteEmail ||
+    !quotePhone ||
+    !quoteWebsite ||
+    !quoteCancel ||
+    !quoteSubmit
   ) {
     return;
   }
@@ -91,6 +110,11 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const waitlistEnabled = config.mode === 'website' || config.licensed;
   if (!waitlistEnabled) {
     registerInterest.hidden = true;
+  }
+
+  if (config.mode === 'website') {
+    quoteYes.hidden = false;
+    quoteYes.classList.remove('zippio-zia-actions__quote--hidden');
   }
 
   const history: ZiaChatTurn[] = [];
@@ -290,11 +314,14 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     }
   });
 
-  const setWaitlistOpen = (open: boolean): void => {
-    waitlistForm.classList.toggle('zippio-zia-waitlist--hidden', !open);
-    waitlistForm.hidden = !open;
-    composer.hidden = open;
-    actionsFooter.hidden = open;
+  const setHandoffPanelsOpen = (waitlistOpen: boolean, quoteOpen: boolean): void => {
+    waitlistForm.classList.toggle('zippio-zia-waitlist--hidden', !waitlistOpen);
+    waitlistForm.hidden = !waitlistOpen;
+    quoteForm.classList.toggle('zippio-zia-quote--hidden', !quoteOpen);
+    quoteForm.hidden = !quoteOpen;
+    const panelOpen = waitlistOpen || quoteOpen;
+    composer.hidden = panelOpen;
+    actionsFooter.hidden = panelOpen;
   };
 
   registerInterest.addEventListener('click', () => {
@@ -302,11 +329,23 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       return;
     }
     setOpen(true);
-    setWaitlistOpen(true);
+    setHandoffPanelsOpen(true, false);
+  });
+
+  quoteYes.addEventListener('click', () => {
+    if (config.mode !== 'website' || sending) {
+      return;
+    }
+    setOpen(true);
+    setHandoffPanelsOpen(false, true);
   });
 
   waitlistCancel.addEventListener('click', () => {
-    setWaitlistOpen(false);
+    setHandoffPanelsOpen(false, false);
+  });
+
+  quoteCancel.addEventListener('click', () => {
+    setHandoffPanelsOpen(false, false);
   });
 
   waitlistForm.addEventListener('submit', (event) => {
@@ -335,7 +374,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
             : await submitPluginWaitlist(config, values);
 
         waitlistForm.reset();
-        setWaitlistOpen(false);
+        setHandoffPanelsOpen(false, false);
         appendMessage('assistant', message);
       } catch (error) {
         const message = error instanceof Error ? error.message : config.labels.errorGeneric;
@@ -343,6 +382,39 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       } finally {
         sending = false;
         waitlistSubmit.disabled = false;
+      }
+    })();
+  });
+
+  quoteForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (config.mode !== 'website' || sending) {
+      return;
+    }
+
+    void (async () => {
+      sending = true;
+      quoteSubmit.disabled = true;
+
+      try {
+        const values = {
+          name: quoteName.value.trim(),
+          business: quoteBusiness.value.trim(),
+          email: quoteEmail.value.trim(),
+          phone: quotePhone.value.trim(),
+          website: quoteWebsite.value.trim(),
+        };
+
+        const message = await submitWebsiteQuote(config, values);
+        quoteForm.reset();
+        setHandoffPanelsOpen(false, false);
+        appendMessage('assistant', message);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : config.labels.errorGeneric;
+        appendMessage('assistant', message);
+      } finally {
+        sending = false;
+        quoteSubmit.disabled = false;
       }
     })();
   });
