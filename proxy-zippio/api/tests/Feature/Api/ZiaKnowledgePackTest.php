@@ -1,7 +1,29 @@
 <?php
 
 use App\Models\ZiaKnowledgePack;
+use Database\Seeders\ZiaKnowledgePackSeeder;
 use App\Services\ZiaKnowledgePackSelector;
+
+describe('Zia knowledge pack seed data', function () {
+  it('seeds fallback and current plugin version packs with live wizard copy', function () {
+    $this->seed(ZiaKnowledgePackSeeder::class);
+
+    $fallback = ZiaKnowledgePack::query()->where('is_fallback', true)->first();
+    $versionPack = ZiaKnowledgePack::query()->where('plugin_version', '1.0.7')->first();
+
+    expect($fallback)->not->toBeNull()
+      ->and($versionPack)->not->toBeNull();
+
+    $body = (string) $versionPack->body;
+    expect($body)->toContain('Email delivery')
+      ->and($body)->toContain('Form email notifications')
+      ->and($body)->toContain('Customer email')
+      ->and($body)->toContain('6.7.2')
+      ->and($body)->toContain('8.2')
+      ->and($body)->toContain('screenshot')
+      ->and($body)->not->toMatch('/\\$\\d+/');
+  });
+});
 
 describe('Zia knowledge packs admin API', function () {
   beforeEach(function () {
