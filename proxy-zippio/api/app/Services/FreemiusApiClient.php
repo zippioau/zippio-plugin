@@ -33,6 +33,22 @@ class FreemiusApiClient
    * @param  array<string, mixed>|null  $install  Prior install payload (may include license_id)
    * @return array<string, mixed>|null
    */
+  /**
+   * @return list<array<string, mixed>>|null
+   */
+  public function getProductPlans(int $productId): ?array
+  {
+    $payload = $this->get("/products/{$productId}/plans");
+
+    if ($payload === null) {
+      return null;
+    }
+
+    $plans = $payload['plans'] ?? null;
+
+    return is_array($plans) ? $plans : null;
+  }
+
   public function getInstallLicense(
     int $productId,
     int $installId,
