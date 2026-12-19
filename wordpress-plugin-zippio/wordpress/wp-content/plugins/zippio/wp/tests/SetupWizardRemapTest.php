@@ -32,7 +32,50 @@ final class SetupWizardRemapTest extends TestCase {
       Zippio_Setup_Wizard_Constants::OPTION_KEY,
       [
         'status' => Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+        'current_step' => 7,
+        'max_step_reached' => 7,
+        'skipped_steps' => [5, 6, 7],
+      ],
+      false,
+    );
+
+    Zippio_Setup_Wizard::maybe_remap_email_step_order();
+
+    $state = get_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, []);
+    $this->assertIsArray($state);
+    $this->assertSame(Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS, $state['status']);
+    $this->assertSame(6, $state['current_step']);
+    $this->assertSame(6, $state['max_step_reached']);
+    $this->assertSame([7, 5, 6], $state['skipped_steps']);
+    $this->assertSame('1', get_option(Zippio_Setup_Wizard_Constants::OPTION_EMAIL_STEP_ORDER, ''));
+
+    update_option(
+      Zippio_Setup_Wizard_Constants::OPTION_KEY,
+      [
+        'status' => Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
         'current_step' => 5,
+        'max_step_reached' => 6,
+        'skipped_steps' => [6],
+      ],
+      false,
+    );
+    update_option(Zippio_Setup_Wizard_Constants::OPTION_EMAIL_STEP_ORDER, '', false);
+
+    Zippio_Setup_Wizard::maybe_remap_email_step_order();
+
+    $state_after_second_pass = get_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, []);
+    $this->assertIsArray($state_after_second_pass);
+    $this->assertSame(7, $state_after_second_pass['current_step']);
+    $this->assertSame(7, $state_after_second_pass['max_step_reached']);
+    $this->assertSame([5], $state_after_second_pass['skipped_steps']);
+  }
+
+  public function test_completed_wizard_email_step_indices_are_not_remapped(): void {
+    update_option(
+      Zippio_Setup_Wizard_Constants::OPTION_KEY,
+      [
+        'status' => Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
+        'current_step' => 7,
         'max_step_reached' => 7,
         'skipped_steps' => [6],
       ],
@@ -43,10 +86,10 @@ final class SetupWizardRemapTest extends TestCase {
 
     $state = get_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, []);
     $this->assertIsArray($state);
-    $this->assertSame(Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS, $state['status']);
+    $this->assertSame(Zippio_Setup_Wizard_Constants::STATUS_COMPLETED, $state['status']);
     $this->assertSame(7, $state['current_step']);
     $this->assertSame(7, $state['max_step_reached']);
-    $this->assertSame([5], $state['skipped_steps']);
+    $this->assertSame([6], $state['skipped_steps']);
     $this->assertSame('1', get_option(Zippio_Setup_Wizard_Constants::OPTION_EMAIL_STEP_ORDER, ''));
   }
 
