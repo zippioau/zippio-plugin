@@ -19,6 +19,7 @@ class RolesAndPermissionsSeeder extends Seeder
       'smtp_settings' => ['show', 'update'],
       'proxy_alert_settings' => ['show', 'update'],
       'zia_settings' => ['show', 'update'],
+      'zia_knowledge_packs' => ['show', 'create', 'update'],
     ];
 
     foreach ($guards as $guard) {

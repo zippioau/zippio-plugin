@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\GoogleApiSettingController;
 use App\Http\Controllers\Api\ServiceM8SettingController;
 use App\Http\Controllers\Api\ProxyAlertSettingController;
 use App\Http\Controllers\Api\SmtpSettingController;
+use App\Http\Controllers\Api\ZiaKnowledgePackController;
 use App\Http\Controllers\Api\ZiaSettingController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Resources\UserResource;
@@ -65,4 +66,8 @@ Route::middleware('auth:api')->group(function () {
 
   Route::get('zia-settings', [ZiaSettingController::class, 'show']);
   Route::put('zia-settings', [ZiaSettingController::class, 'update']);
+
+  Route::get('zia-knowledge-packs', [ZiaKnowledgePackController::class, 'index']);
+  Route::post('zia-knowledge-packs', [ZiaKnowledgePackController::class, 'store']);
+  Route::put('zia-knowledge-packs/{zia_knowledge_pack}', [ZiaKnowledgePackController::class, 'update']);
 });
