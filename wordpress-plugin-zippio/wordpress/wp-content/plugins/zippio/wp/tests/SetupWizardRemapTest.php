@@ -27,6 +27,29 @@ final class SetupWizardRemapTest extends TestCase {
     parent::tearDown();
   }
 
+  public function test_in_progress_wizard_remaps_email_step_indices_once(): void {
+    update_option(
+      Zippio_Setup_Wizard_Constants::OPTION_KEY,
+      [
+        'status' => Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+        'current_step' => 5,
+        'max_step_reached' => 7,
+        'skipped_steps' => [6],
+      ],
+      false,
+    );
+
+    Zippio_Setup_Wizard::maybe_remap_email_step_order();
+
+    $state = get_option(Zippio_Setup_Wizard_Constants::OPTION_KEY, []);
+    $this->assertIsArray($state);
+    $this->assertSame(Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS, $state['status']);
+    $this->assertSame(7, $state['current_step']);
+    $this->assertSame(7, $state['max_step_reached']);
+    $this->assertSame([5], $state['skipped_steps']);
+    $this->assertSame('1', get_option(Zippio_Setup_Wizard_Constants::OPTION_EMAIL_STEP_ORDER, ''));
+  }
+
   public function test_dismissed_wizard_remaps_email_step_indices_once(): void {
     update_option(
       Zippio_Setup_Wizard_Constants::OPTION_KEY,

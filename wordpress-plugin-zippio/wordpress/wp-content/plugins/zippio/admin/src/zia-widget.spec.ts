@@ -190,6 +190,9 @@ describe('Zia widget', () => {
     expect(needHelp.hidden).toBe(false);
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.hidden).toBe(true);
     expect(window.localStorage.getItem('zippio_zia_after_setup_intro_v1')).toBe('1');
+
+    needHelp.click();
+    expect(panel.hidden).toBe(false);
   });
 
   it('blocks send when the site is not licensed', async () => {
