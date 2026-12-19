@@ -9,7 +9,7 @@ describe('Zia knowledge pack seed data', function () {
     $this->seed(ZiaKnowledgePackSeeder::class);
 
     $fallback = ZiaKnowledgePack::query()->where('is_fallback', true)->first();
-    $versionPack = ZiaKnowledgePack::query()->where('plugin_version', '1.0.7')->first();
+    $versionPack = ZiaKnowledgePack::query()->where('plugin_version', '1.0.8')->first();
 
     expect($fallback)->not->toBeNull()
       ->and($versionPack)->not->toBeNull();

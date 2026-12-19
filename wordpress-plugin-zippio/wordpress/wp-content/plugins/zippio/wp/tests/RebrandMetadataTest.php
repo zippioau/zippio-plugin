@@ -15,7 +15,7 @@ final class RebrandMetadataTest extends TestCase {
   }
 
   private function repo_root(): string {
-    return dirname($this->plugin_root(), 2);
+    return dirname($this->plugin_root(), 1);
   }
 
   public function test_plugin_header_uses_zippio_and_preserves_zippio_text_domain(): void {

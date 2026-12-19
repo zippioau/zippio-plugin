@@ -1,6 +1,12 @@
 # Changelog
 
-Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` (stable tag 1.0.7).
+Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` (stable tag 1.0.8).
+
+## 1.0.8
+
+- Zia AI setup assistant: hosted-proxy chat widget in admin during setup and after completion (Need help?), with screenshot attach and licence gate.
+- Setup wizard email steps reordered to Email delivery, Form email notifications, then Customer email; in-progress wizard step remap on upgrade.
+- Marketing theme bundles the Zia website widget for site checks, waitlist interest, and website quote requests.
 
 ## 1.0.7
 

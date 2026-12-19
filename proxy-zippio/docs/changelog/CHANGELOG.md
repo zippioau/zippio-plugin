@@ -1,5 +1,13 @@
 # Changelog
 
+## Zia AI setup assistant (Stage 1)
+
+- Operator settings for Claude model, API key, daily caps, destination emails, marketing CORS origins, and Zippio ServiceM8 OAuth.
+- Versioned knowledge packs with seeded fallback and plugin-version copy; Freemius live prices injected at chat time.
+- Plugin and public website chat routes with install auth, visitor caps, redacted chat logs, and 90-day purge.
+- Waitlist and website-quote hand-offs (email plus operator ServiceM8 writes).
+- Admin SPA: Zia settings, knowledge packs, ServiceM8 connect, and recent chat log viewer.
+
 ## Proxy error alerts
 
 Operators can configure proxy failure email alerts from **Settings → Proxy alerts** in the admin SPA.

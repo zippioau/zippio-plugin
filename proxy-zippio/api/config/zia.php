@@ -9,5 +9,5 @@ return [
   'servicem8_api_base' => env('ZIA_SERVICEM8_API_BASE', 'https://api.servicem8.com/api_1.0/'),
   'waitlist_badge_name' => 'Zia waitlist',
   'website_quote_badge_name' => 'Website quote',
-  'seed_plugin_version' => env('ZIA_SEED_PLUGIN_VERSION', '1.0.7'),
+  'seed_plugin_version' => env('ZIA_SEED_PLUGIN_VERSION', '1.0.8'),
 ];
