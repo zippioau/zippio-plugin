@@ -127,7 +127,121 @@ class Zippio_Asset_Loader {
 
       $this->enqueue_context_assets('admin', ['jquery', 'jquery-ui-sortable']);
       $this->localize_admin_scripts($hook);
+
+      if (self::should_enqueue_zia_admin_widget()) {
+        $this->enqueue_zia_widget_assets();
+        $this->localize_zia_widget_scripts();
+      }
     }
+  }
+
+  public static function should_enqueue_zia_admin_widget(): bool {
+    if (!class_exists('Zippio_Setup_Wizard_Constants', false)) {
+      return false;
+    }
+
+    $status = Zippio_Setup_Wizard::get_status();
+
+    return $status !== Zippio_Setup_Wizard_Constants::STATUS_COMPLETED;
+  }
+
+  private function localize_zia_widget_scripts(): void {
+    if (!wp_script_is('zippio-zia-widget', 'enqueued')) {
+      return;
+    }
+
+    $install_url = class_exists('Zippio_Setup_Wizard', false)
+      ? Zippio_Setup_Wizard::install_checkout_url_for_notice()
+      : '';
+
+    $support_url = (string) apply_filters('zippio_zia_support_url', 'mailto:info@zippio.com.au');
+
+    zippio_localize_script('zippio-zia-widget', 'zippioZia', [
+      'ajaxUrl' => admin_url('admin-ajax.php'),
+      'ajaxAction' => 'zippio_zia_chat',
+      'nonce' => wp_create_nonce('zippio_zia_chat'),
+      'licensed' => Zippio_License::is_subscription_active(),
+      'installUrl' => $install_url,
+      'supportUrl' => $support_url,
+      'labels' => [
+        'launcher' => __('Chat with Zia', 'zippio'),
+        'aiLabel' => __('Zia · AI', 'zippio'),
+        'composerPlaceholder' => __('Type your message…', 'zippio'),
+        'send' => __('Send', 'zippio'),
+        'install' => __('Install', 'zippio'),
+        'support' => __('Support', 'zippio'),
+        'licenseRequired' => __('Activate your licence to chat with Zia.', 'zippio'),
+        'sending' => __('Sending…', 'zippio'),
+        'errorGeneric' => __('Something went wrong. Try again.', 'zippio'),
+      ],
+    ]);
+  }
+
+  private function enqueue_zia_widget_assets(): void {
+    if ($this->should_enqueue_vite_dev_assets('zia-widget')) {
+      $this->enqueue_zia_widget_dev_assets();
+
+      return;
+    }
+
+    $this->enqueue_zia_widget_production_assets();
+  }
+
+  private function enqueue_zia_widget_production_assets(): void {
+    $manifest_path = ZIPPIO_PLUGIN_DIR.'assets/zia-widget/manifest.json';
+
+    if (!is_readable($manifest_path)) {
+      error_log('Zippio: Zia widget manifest not found at '.$manifest_path.'. Run make plugin-assets-build.');
+      return;
+    }
+
+    $manifest = json_decode((string) file_get_contents($manifest_path), true);
+    if (!is_array($manifest)) {
+      error_log('Zippio: invalid Zia widget manifest at '.$manifest_path);
+      return;
+    }
+
+    $entry_key = 'src/main.ts';
+    if (!isset($manifest[$entry_key]) || !is_array($manifest[$entry_key])) {
+      error_log('Zippio: entry '.$entry_key.' not found in Zia widget manifest at '.$manifest_path);
+      return;
+    }
+
+    $entry = $manifest[$entry_key];
+    $base_url = ZIPPIO_PLUGIN_URL.'assets/zia-widget/';
+
+    $this->enqueue_manifest_styles('zia-widget', 'zippio-zia-widget');
+
+    if (empty($entry['file']) || !is_string($entry['file'])) {
+      error_log('Zippio: missing Zia widget JS file in manifest at '.$manifest_path);
+      return;
+    }
+
+    $script_handle = 'zippio-zia-widget';
+    wp_enqueue_script(
+      $script_handle,
+      $base_url.$entry['file'],
+      [],
+      ZIPPIO_VERSION,
+      true
+    );
+    $this->module_script_handles[] = $script_handle;
+  }
+
+  private function enqueue_zia_widget_dev_assets(): void {
+    $base_url = $this->get_vite_dev_base_url('zia-widget');
+    if ($base_url === '') {
+      return;
+    }
+
+    $vite_client_handle = 'zippio-vite-client-zia-widget';
+    $script_handle = 'zippio-zia-widget';
+
+    wp_enqueue_script($vite_client_handle, $base_url.'/@vite/client', [], null, true);
+    wp_enqueue_script($script_handle, $base_url.'/src/main.ts', [], null, true);
+
+    $this->module_script_handles[] = $vite_client_handle;
+    $this->module_script_handles[] = $script_handle;
   }
 
   private function localize_admin_scripts(string $hook): void {
@@ -317,6 +431,7 @@ class Zippio_Asset_Loader {
     return match ($context) {
       'admin' => 'http://localhost:8002',
       'public' => 'http://localhost:8003',
+      'zia-widget' => 'http://localhost:8004',
       default => '',
     };
   }

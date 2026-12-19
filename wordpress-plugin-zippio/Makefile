@@ -106,7 +106,7 @@ plugin-wp-test: plugin-schema-codegen plugin-wp-test-ensure-assets
 
 # PHPUnit stubs rewrite bind-mounted plugin/wp/assets manifests; restore Docker readability.
 plugin-wp-test-post:
-	@chmod a+r $(PLUGIN_WP_DIR)/assets/admin/manifest.json $(PLUGIN_WP_DIR)/assets/public/manifest.json 2>/dev/null || true
+	@chmod a+r $(PLUGIN_WP_DIR)/assets/admin/manifest.json $(PLUGIN_WP_DIR)/assets/public/manifest.json $(PLUGIN_WP_DIR)/assets/zia-widget/manifest.json 2>/dev/null || true
 	@./scripts/fix-bind-mount-permissions.sh
 
 PLUGIN_WP_GATE_PHPUNIT_FILTER ?= SetupWizardPlatform|SetupWizardActions|SetupWizardTest|AdminFormController
@@ -158,6 +158,13 @@ plugin-admin-npm-build:
 		-e VITE_BUILD_OUT_DIR=/wp/assets/admin \
 		plugin-admin-node-cli npm run build-only
 
+plugin-zia-widget-npm-build:
+	docker-compose run --rm \
+		-v ./$(PLUGIN_WP_DIR):/wp \
+		-e NODE_ENV=production \
+		-e VITE_BUILD_OUT_DIR=/wp/assets/zia-widget \
+		plugin-admin-node-cli npm run build-zia-widget
+
 plugin-admin-npm-build-only:
 	docker-compose run --rm plugin-admin-node-cli npm run build-only
 
@@ -187,7 +194,7 @@ plugin-public-npm-build-only:
 plugin-public-npm-test:
 	docker-compose run --rm plugin-public-node-cli npm run test
 
-plugin-assets-build: plugin-schema-codegen plugin-admin-npm-build plugin-public-npm-build
+plugin-assets-build: plugin-schema-codegen plugin-admin-npm-build plugin-zia-widget-npm-build plugin-public-npm-build
 
 plugin-wp-verify-release-assets:
 	@chmod +x scripts/verify-plugin-release-assets.sh

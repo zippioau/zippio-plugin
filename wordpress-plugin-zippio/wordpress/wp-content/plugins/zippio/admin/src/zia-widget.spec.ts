@@ -1,0 +1,105 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createZiaWidgetRoot, mountZiaWidget } from '../../common/zia-widget/src/widget';
+import type { ZiaPluginConfig } from '../../common/zia-widget/src/types';
+
+const ziaWidgetDir = join(dirname(fileURLToPath(import.meta.url)), '../../common/zia-widget/src');
+
+function readZiaWidgetSources(): string {
+  const files = ['widget.ts', 'markup.ts', 'styles.scss', 'plugin-boot.ts', 'main.ts'];
+  return files.map((file) => readFileSync(join(ziaWidgetDir, file), 'utf8')).join('\n');
+}
+
+describe('Zia widget', () => {
+  const baseConfig: ZiaPluginConfig = {
+    mode: 'plugin',
+    photoUrl: 'https://example.com/wp-content/plugins/zippio/wp/assets/zia-widget/assets/jazzy-abc.webp',
+    ajaxUrl: '/wp-admin/admin-ajax.php',
+    ajaxAction: 'zippio_zia_chat',
+    nonce: 'test-nonce',
+    licensed: true,
+    installUrl: 'https://zippio.com.au/install',
+    supportUrl: 'mailto:info@zippio.com.au',
+    labels: {
+      launcher: 'Chat with Zia',
+      aiLabel: 'Zia · AI',
+      composerPlaceholder: 'Type your message…',
+      send: 'Send',
+      install: 'Install',
+      support: 'Support',
+      licenseRequired: 'Activate your licence to chat with Zia.',
+      sending: 'Sending…',
+      errorGeneric: 'Something went wrong. Try again.',
+    },
+  };
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+  });
+
+  it('uses zippio-zia-* classes and avoids theme classes such as z-call', () => {
+    const root = createZiaWidgetRoot(baseConfig);
+    expect(root.className).toContain('zippio-zia-root');
+    expect(root.outerHTML).not.toMatch(/\bz-call\b/);
+    expect(root.outerHTML).toMatch(/zippio-zia-/);
+  });
+
+  it('does not reference theme CSS or theme image URLs in widget sources', () => {
+    const sources = readZiaWidgetSources();
+    expect(sources).not.toMatch(/themes\/zippio/);
+    expect(sources).not.toMatch(/get_theme_file_uri/);
+    expect(sources).not.toMatch(/\bz-call\b/);
+    expect(sources).not.toMatch(/style\.css/);
+  });
+
+  it('posts chat to admin-ajax and never calls Anthropic', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Gday, step one is…' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(baseConfig);
+    const launcher = document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!;
+    launcher.click();
+
+    const input = document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!;
+    input.value = 'Where do I start?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain('admin-ajax.php');
+    expect(init.method).toBe('POST');
+    expect(init.body).toBeInstanceOf(FormData);
+    expect(String(init.body)).not.toMatch(/anthropic/i);
+    expect(fetchMock.mock.calls.every(([calledUrl]) => !String(calledUrl).includes('anthropic.com'))).toBe(true);
+  });
+
+  it('blocks send when the site is not licensed', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, licensed: false });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    const input = document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!;
+    expect(input.disabled).toBe(true);
+    input.value = 'Hello';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

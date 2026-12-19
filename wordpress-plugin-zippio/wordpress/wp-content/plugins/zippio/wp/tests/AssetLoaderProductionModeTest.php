@@ -34,6 +34,11 @@ final class AssetLoaderProductionModeTest extends TestCase {
     \Zippio_Asset_Loader::reset_enqueue_state();
     zippio_test_seed_asset_manifest('public');
     zippio_test_seed_asset_manifest('admin');
+    zippio_test_seed_asset_manifest('zia-widget', true);
+    zippio_test_set_option('zippio_setup_wizard', [
+      'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
+      'current_step' => 11,
+    ]);
 
     $this->loader = new \Zippio_Asset_Loader();
   }

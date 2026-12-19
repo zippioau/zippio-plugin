@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build-only": "vite build",
+    "build-zia-widget": "vite build --config vite.zia-widget.config.ts",
     "preview": "vite preview",
     "lint": "eslint src --ext .ts",
     "test": "vitest run"

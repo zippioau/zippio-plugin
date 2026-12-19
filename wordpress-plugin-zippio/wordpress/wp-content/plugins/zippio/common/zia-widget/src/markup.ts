@@ -1,0 +1,53 @@
+import type { ZiaWidgetConfig } from './types';
+
+export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
+  const licenseHidden = config.licensed ? ' hidden' : '';
+  const licenseHiddenClass = config.licensed ? ' zippio-zia-license-notice--hidden' : '';
+
+  return `
+    <button type="button" class="zippio-zia-launcher" aria-expanded="false" aria-controls="zippio-zia-panel">
+      ${escapeHtml(config.labels.launcher)}
+    </button>
+    <section id="zippio-zia-panel" class="zippio-zia-panel zippio-zia-panel--hidden" aria-label="Zia chat" hidden>
+      <header class="zippio-zia-panel__header">
+        <img class="zippio-zia-panel__photo" src="${escapeAttr(config.photoUrl)}" alt="" width="40" height="40" decoding="async" />
+        <div class="zippio-zia-panel__title">
+          <span class="zippio-zia-panel__name">Zia</span>
+          <span class="zippio-zia-panel__ai-label">${escapeHtml(config.labels.aiLabel)}</span>
+        </div>
+        <button type="button" class="zippio-zia-panel__close" aria-label="Close chat">×</button>
+      </header>
+      <div class="zippio-zia-transcript" role="log" aria-live="polite"></div>
+      <p class="zippio-zia-license-notice${licenseHiddenClass}"${licenseHidden}></p>
+      <div class="zippio-zia-composer">
+        <textarea
+          class="zippio-zia-composer__input"
+          rows="2"
+          placeholder="${escapeAttr(config.labels.composerPlaceholder)}"
+          aria-label="${escapeAttr(config.labels.composerPlaceholder)}"
+          data-licensed="${config.licensed ? 'true' : 'false'}"
+          ${config.licensed ? '' : 'disabled'}
+        ></textarea>
+        <button type="button" class="zippio-zia-composer__send" data-licensed="${config.licensed ? 'true' : 'false'}" ${config.licensed ? '' : 'disabled'}>
+          ${escapeHtml(config.labels.send)}
+        </button>
+      </div>
+      <footer class="zippio-zia-actions">
+        <a class="zippio-zia-actions__install" href="${escapeAttr(config.installUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.labels.install)}</a>
+        <a class="zippio-zia-actions__support" href="${escapeAttr(config.supportUrl)}">${escapeHtml(config.labels.support)}</a>
+      </footer>
+    </section>
+  `;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function escapeAttr(value: string): string {
+  return escapeHtml(value);
+}

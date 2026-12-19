@@ -1,0 +1,32 @@
+export type ZiaChatRole = 'user' | 'assistant';
+
+export type ZiaChatTurn = {
+  role: ZiaChatRole;
+  content: string;
+};
+
+export type ZiaWidgetLabels = {
+  launcher: string;
+  aiLabel: string;
+  composerPlaceholder: string;
+  send: string;
+  install: string;
+  support: string;
+  licenseRequired: string;
+  sending: string;
+  errorGeneric: string;
+};
+
+export type ZiaPluginConfig = {
+  mode: 'plugin';
+  photoUrl: string;
+  ajaxUrl: string;
+  ajaxAction: string;
+  nonce: string;
+  licensed: boolean;
+  installUrl: string;
+  supportUrl: string;
+  labels: ZiaWidgetLabels;
+};
+
+export type ZiaWidgetConfig = ZiaPluginConfig;

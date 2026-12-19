@@ -1,5 +1,10 @@
 /// <reference types="vite/client" />
 
+declare module '*.webp' {
+  const url: string;
+  export default url;
+}
+
 interface WpEditorSettings {
   tinymce?: Record<string, unknown>;
   quicktags?: boolean;
