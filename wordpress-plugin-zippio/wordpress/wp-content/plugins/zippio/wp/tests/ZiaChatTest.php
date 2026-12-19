@@ -78,6 +78,27 @@ final class ZiaChatTest extends TestCase {
       self::PROXY_ZIA_BASE.'/plugin-config',
       $request['url'],
     );
+    $this->assertSame('GET', $request['args']['method'] ?? '');
+
+    $sent = $request['args']['headers'] ?? [];
+    $timestamp = (int) ($sent['X-Zippio-Timestamp'] ?? 0);
+    $get_signed = \Zippio_Proxy_Install_Auth::build_request_headers(
+      'GET',
+      'zia/plugin-config',
+      '',
+      $timestamp,
+    );
+    $this->assertIsArray($get_signed);
+    $this->assertSame($get_signed['X-Zippio-Signature'], $sent['X-Zippio-Signature'] ?? '');
+
+    $post_signed = \Zippio_Proxy_Install_Auth::build_request_headers(
+      'POST',
+      'zia/plugin-config',
+      '',
+      $timestamp,
+    );
+    $this->assertIsArray($post_signed);
+    $this->assertNotSame($post_signed['X-Zippio-Signature'], $sent['X-Zippio-Signature'] ?? '');
   }
 
   public function test_resolve_proxy_base_url_prefers_servicem8_oauth_constant(): void {

@@ -155,7 +155,7 @@ class Zippio_Zia_Chat {
       );
     }
 
-    $headers = self::build_proxy_request_headers(self::PROXY_WAITLIST_AUTH_PATH, $raw_body);
+    $headers = self::build_proxy_request_headers('POST', self::PROXY_WAITLIST_AUTH_PATH, $raw_body);
     if (is_wp_error($headers)) {
       $status = 403;
       if ($headers->get_error_code() === 'zippio_zia_proxy_unconfigured') {
@@ -254,7 +254,7 @@ class Zippio_Zia_Chat {
       );
     }
 
-    $headers = self::build_proxy_request_headers(self::PROXY_AUTH_PATH, $raw_body);
+    $headers = self::build_proxy_request_headers('POST', self::PROXY_AUTH_PATH, $raw_body);
     if (is_wp_error($headers)) {
       $status = 403;
       if ($headers->get_error_code() === 'zippio_zia_proxy_unconfigured') {
@@ -559,13 +559,17 @@ class Zippio_Zia_Chat {
   /**
    * @return array<string, string>|WP_Error
    */
-  private static function build_proxy_request_headers(string $auth_path, string $raw_body): array|WP_Error {
+  private static function build_proxy_request_headers(
+    string $method,
+    string $auth_path,
+    string $raw_body = '',
+  ): array|WP_Error {
     $base = [
       'Accept' => 'application/json',
       'Content-Type' => 'application/json',
     ];
 
-    $auth_headers = Zippio_Proxy_Install_Auth::build_request_headers('POST', $auth_path, $raw_body);
+    $auth_headers = Zippio_Proxy_Install_Auth::build_request_headers($method, $auth_path, $raw_body);
     if (is_wp_error($auth_headers)) {
       return $auth_headers;
     }
