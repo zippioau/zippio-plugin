@@ -11,6 +11,7 @@ import { Spinner } from '@/components/ui/spinner';
 import ziaSettingsService from '@/services/zia-settings.service';
 import type {
   UpdateZiaSettingsPayload,
+  ZiaChatLog,
   ZiaKnowledgePack,
   ZiaServiceM8Connection,
   ZiaSettings,
@@ -22,12 +23,14 @@ const props = withDefaults(defineProps<{
   initialSettings?: ZiaSettings | null;
   initialPacks?: ZiaKnowledgePack[];
   initialServiceM8?: ZiaServiceM8Connection | null;
+  initialChatLogs?: ZiaChatLog[];
   errorMessage?: string | null;
   isSubmitting?: boolean;
 }>(), {
   initialSettings: null,
   initialPacks: () => [],
   initialServiceM8: null,
+  initialChatLogs: () => [],
   errorMessage: null,
   isSubmitting: false,
 });
@@ -45,6 +48,13 @@ const packBusyId = ref<number | null>(null);
 const packError = ref<string | null>(null);
 const serviceM8Busy = ref(false);
 const serviceM8Error = ref<string | null>(null);
+const chatLogs = ref<ZiaChatLog[]>([...props.initialChatLogs]);
+
+watch(() => props.initialChatLogs, (value) => {
+  chatLogs.value = [...value];
+});
+
+const formatChatLogTranscript = (log: ZiaChatLog) => JSON.stringify(log.transcript, null, 2);
 
 const linesToList = (value: string) => value
   .split('\n')
@@ -375,6 +385,23 @@ const disconnectServiceM8 = async () => {
       </CardContent>
     </Card>
 
+    <Card>
+      <CardHeader>
+        <CardTitle>Recent chat logs</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p v-if="chatLogs.length === 0" class="zia-settings-form__hint">No chat logs yet.</p>
+        <div v-for="log in chatLogs" :key="log.id" class="zia-settings-form__chat-log">
+          <p class="zia-settings-form__chat-log-meta">
+            <strong>{{ log.channel }}</strong>
+            <span v-if="log.created_at"> · {{ log.created_at }}</span>
+            <span v-if="log.plugin_version"> · v{{ log.plugin_version }}</span>
+          </p>
+          <pre class="zia-settings-form__chat-log-transcript">{{ formatChatLogTranscript(log) }}</pre>
+        </div>
+      </CardContent>
+    </Card>
+
     <div class="zia-settings-form__actions">
       <Button type="submit" :disabled="isSubmitting">
         <Spinner v-if="isSubmitting" class="zia-settings-form__btn-spinner" />
@@ -443,5 +470,28 @@ const disconnectServiceM8 = async () => {
   width: 1rem;
   height: 1rem;
   margin-right: calc(var(--spacing) * 2);
+}
+
+.zia-settings-form__chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+.zia-settings-form__chat-log-meta {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.zia-settings-form__chat-log-transcript {
+  margin: 0;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  font-size: 0.75rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
 }
 </style>

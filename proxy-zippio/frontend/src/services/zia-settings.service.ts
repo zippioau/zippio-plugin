@@ -4,6 +4,7 @@ import type {
   CreateZiaKnowledgePackPayload,
   UpdateZiaKnowledgePackPayload,
   UpdateZiaSettingsPayload,
+  ZiaChatLog,
   ZiaKnowledgePack,
   ZiaServiceM8Connection,
   ZiaSettings,
@@ -17,6 +18,11 @@ const ziaSettingsService = {
 
   async updateSettings(payload: UpdateZiaSettingsPayload): Promise<ZiaSettings> {
     const response = await api.put<ApiResponse<ZiaSettings>>('/zia-settings', payload);
+    return response.data.data;
+  },
+
+  async listChatLogs(): Promise<ZiaChatLog[]> {
+    const response = await api.get<ApiResponse<ZiaChatLog[]>>('/zia-chat-logs');
     return response.data.data;
   },
 

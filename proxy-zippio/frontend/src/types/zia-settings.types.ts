@@ -55,3 +55,18 @@ export type ZiaServiceM8Connection = {
 export type ZiaSettingsFormSubmit = {
   payload: UpdateZiaSettingsPayload;
 };
+
+export type ZiaChatLogTranscript = Record<string, unknown>;
+
+export type ZiaChatLog = {
+  id: number;
+  channel: string;
+  install_id?: number | null;
+  visitor_id?: string | null;
+  cap_bucket?: string | null;
+  plugin_version?: string | null;
+  model_id?: string | null;
+  knowledge_pack_id?: number | null;
+  transcript: ZiaChatLogTranscript;
+  created_at?: string | null;
+};

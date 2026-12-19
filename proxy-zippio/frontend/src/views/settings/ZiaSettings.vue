@@ -5,6 +5,7 @@ import { Spinner } from '@/components/ui/spinner';
 import ziaSettingsService from '@/services/zia-settings.service';
 import { useRootStore } from '@/stores/root';
 import type {
+  ZiaChatLog,
   ZiaKnowledgePack,
   ZiaServiceM8Connection,
   ZiaSettings,
@@ -17,6 +18,7 @@ const rootStore = useRootStore();
 const settings = ref<ZiaSettings | null>(null);
 const packs = ref<ZiaKnowledgePack[]>([]);
 const serviceM8 = ref<ZiaServiceM8Connection | null>(null);
+const chatLogs = ref<ZiaChatLog[]>([]);
 const isLoading = ref(true);
 const isSubmitting = ref(false);
 const errorMessage = ref<string | null>(null);
@@ -25,14 +27,16 @@ const loadAll = async () => {
   isLoading.value = true;
   errorMessage.value = null;
   try {
-    const [settingsData, packsData, serviceM8Data] = await Promise.all([
+    const [settingsData, packsData, serviceM8Data, chatLogsData] = await Promise.all([
       ziaSettingsService.getSettings(),
       ziaSettingsService.listKnowledgePacks(),
       ziaSettingsService.getServiceM8Connection(),
+      ziaSettingsService.listChatLogs(),
     ]);
     settings.value = settingsData;
     packs.value = packsData;
     serviceM8.value = serviceM8Data;
+    chatLogs.value = chatLogsData;
   } catch (error) {
     errorMessage.value = getApiErrorMessage(error, 'Failed to load Zia settings');
   } finally {
@@ -78,6 +82,7 @@ const onSubmit = async ({ payload }: ZiaSettingsFormSubmit) => {
       :initial-settings="settings"
       :initial-packs="packs"
       :initial-service-m8="serviceM8"
+      :initial-chat-logs="chatLogs"
       :is-submitting="isSubmitting"
       :error-message="errorMessage"
       @submit="onSubmit"
