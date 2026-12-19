@@ -105,6 +105,7 @@ describe('Zia settings admin API', function () {
       ->and($settings->website_quote_recipients)->toBe([
         'info@zippio.com.au',
         'info@tradeseo.com.au',
-      ]);
+      ])
+      ->and($settings->marketing_cors_origins)->toBe(ZiaSetting::DEFAULT_MARKETING_CORS_ORIGINS);
   });
 });

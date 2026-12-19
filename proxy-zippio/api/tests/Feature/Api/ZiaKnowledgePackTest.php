@@ -14,14 +14,24 @@ describe('Zia knowledge pack seed data', function () {
     expect($fallback)->not->toBeNull()
       ->and($versionPack)->not->toBeNull();
 
-    $body = (string) $versionPack->body;
-    expect($body)->toContain('Email delivery')
-      ->and($body)->toContain('Form email notifications')
-      ->and($body)->toContain('Customer email')
-      ->and($body)->toContain('6.7.2')
-      ->and($body)->toContain('8.2')
-      ->and($body)->toContain('screenshot')
-      ->and($body)->not->toMatch('/\\$\\d+/');
+    $versionBody = (string) $versionPack->body;
+    expect($versionBody)->toContain('Email delivery')
+      ->and($versionBody)->toContain('Form email notifications')
+      ->and($versionBody)->toContain('Customer email')
+      ->and($versionBody)->toContain('6.7.2')
+      ->and($versionBody)->toContain('8.2')
+      ->and($versionBody)->toContain('screenshot')
+      ->and($versionBody)->not->toMatch('/\\$\\d+/');
+
+    $fallbackBody = (string) $fallback->body;
+    $emailDeliveryPos = strpos($fallbackBody, 'Email delivery');
+    $formNotificationsPos = strpos($fallbackBody, 'Form email notifications');
+    $customerEmailPos = strpos($fallbackBody, 'Customer email');
+    expect($emailDeliveryPos)->not->toBeFalse()
+      ->and($formNotificationsPos)->not->toBeFalse()
+      ->and($customerEmailPos)->not->toBeFalse()
+      ->and($emailDeliveryPos)->toBeLessThan($formNotificationsPos)
+      ->and($formNotificationsPos)->toBeLessThan($customerEmailPos);
   });
 });
 

@@ -8,6 +8,13 @@ class ZiaSetting extends Model
 {
   public const DEFAULT_CLAUDE_MODEL_ID = 'claude-3-5-haiku-20241022';
 
+  /** @var list<string> */
+  public const DEFAULT_MARKETING_CORS_ORIGINS = [
+    'http://localhost:8000',
+    'https://zippio.com.au',
+    'https://www.zippio.com.au',
+  ];
+
   protected $table = 'zia_settings';
 
   protected $fillable = [
@@ -49,7 +56,7 @@ class ZiaSetting extends Model
         'info@zippio.com.au',
         'info@tradeseo.com.au',
       ],
-      'marketing_cors_origins' => [],
+      'marketing_cors_origins' => self::DEFAULT_MARKETING_CORS_ORIGINS,
     ]);
   }
 

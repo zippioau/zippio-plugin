@@ -243,7 +243,7 @@ function configureZiaSettings(array $attributes = []): ZiaSetting
       'info@zippio.com.au',
       'info@tradeseo.com.au',
     ],
-    'marketing_cors_origins' => ['https://zippio.com.au'],
+    'marketing_cors_origins' => ZiaSetting::DEFAULT_MARKETING_CORS_ORIGINS,
   ];
 
   $settings = ZiaSetting::current();
