@@ -16,6 +16,8 @@ final class ZiaChatTest extends TestCase {
     require_once dirname(__DIR__).'/includes/class-zia-chat.php';
 
     zippio_test_reset_remote_post();
+    zippio_test_reset_remote_request();
+    zippio_test_reset_transients();
     zippio_test_reset_json_responses();
     zippio_test_reset_uploaded_files();
     zippio_test_reset_options();
@@ -35,6 +37,8 @@ final class ZiaChatTest extends TestCase {
 
   protected function tearDown(): void {
     zippio_test_reset_remote_post();
+    zippio_test_reset_remote_request();
+    zippio_test_reset_transients();
     zippio_test_reset_json_responses();
     zippio_test_reset_uploaded_files();
     \Zippio_Proxy_Install_Auth::reset_test_state();
@@ -53,6 +57,29 @@ final class ZiaChatTest extends TestCase {
    * @runInSeparateProcess
    * @preserveGlobalState disabled
    */
+  public function test_resolve_support_url_fetches_from_proxy_config(): void {
+    if (!defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL')) {
+      define('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL', 'https://proxy.example.com/api/external/servicem8');
+    }
+
+    $GLOBALS['zippio_test_home_url'] = 'https://crm.example.com';
+    zippio_test_configure_proxy_install_auth('https://crm.example.com');
+    zippio_test_set_remote_request_response([
+      'body' => wp_json_encode(['support_url' => 'mailto:support@zippio.com.au']),
+      'response' => ['code' => 200],
+      'headers' => [],
+    ]);
+
+    $this->assertSame('mailto:support@zippio.com.au', \Zippio_Zia_Chat::resolve_support_url());
+
+    $request = zippio_test_get_last_remote_request();
+    $this->assertNotNull($request);
+    $this->assertSame(
+      self::PROXY_ZIA_BASE.'/plugin-config',
+      $request['url'],
+    );
+  }
+
   public function test_resolve_proxy_base_url_prefers_servicem8_oauth_constant(): void {
     if (!defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL')) {
       define('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL', 'https://proxy.example.com/api/external/servicem8');

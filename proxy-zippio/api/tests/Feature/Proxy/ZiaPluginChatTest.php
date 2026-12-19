@@ -262,4 +262,15 @@ describe('ZiaCap plugin daily limits', function () {
 
     $response->assertStatus(429);
   });
+
+  it('exposes plugin widget support url from Zia settings', function () {
+    configureZiaSettings([
+      'support_email' => 'support@zippio.com.au',
+    ]);
+
+    $response = $this->getJson(proxyZiaPluginConfigPath(), ziaPluginConfigAuthHeaders());
+
+    $response->assertOk()
+      ->assertJsonPath('support_url', 'mailto:support@zippio.com.au');
+  });
 });

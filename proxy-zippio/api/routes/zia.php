@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Proxy\ZiaHandoffController;
 use App\Http\Controllers\Proxy\ZiaPluginChatController;
+use App\Http\Controllers\Proxy\ZiaPluginConfigController;
 use App\Http\Controllers\Proxy\ZiaWebsiteChatController;
 use App\Http\Controllers\Proxy\ZiaWebsiteConfigController;
 use Illuminate\Support\Facades\Route;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('proxy/zia')
   ->middleware(['proxy.zippio_install', 'throttle:proxy-tenant'])
   ->group(function () {
+    Route::get('plugin-config', [ZiaPluginConfigController::class, 'show']);
     Route::post('plugin-chat', [ZiaPluginChatController::class, 'store']);
     Route::post('plugin-waitlist', [ZiaHandoffController::class, 'storePluginWaitlist']);
   });

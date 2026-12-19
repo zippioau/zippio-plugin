@@ -15,6 +15,11 @@ final class ZiaWidgetAssetsTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
 
+    zippio_test_reset_remote_request();
+    zippio_test_reset_remote_post();
+    zippio_test_reset_transients();
+    \Zippio_Proxy_Install_Auth::reset_test_state();
+
     if (!defined('ZIPPIO_VERSION')) {
       define('ZIPPIO_VERSION', '1.0.0');
     }
@@ -47,6 +52,9 @@ final class ZiaWidgetAssetsTest extends TestCase {
     zippio_test_reset_fs_stub();
     zippio_test_reset_options();
     zippio_test_reset_enqueued_assets();
+    zippio_test_reset_remote_request();
+    zippio_test_reset_remote_post();
+    \Zippio_Proxy_Install_Auth::reset_test_state();
     \Zippio_Asset_Loader::reset_enqueue_state();
     parent::tearDown();
   }
@@ -74,6 +82,55 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->assertArrayHasKey('zippio-zia-widget', $localized);
     $this->assertArrayHasKey('zippioZia', $localized['zippio-zia-widget']);
     $this->assertSame('zippio_zia_chat', $localized['zippio-zia-widget']['zippioZia']['ajaxAction']);
+  }
+
+  public function test_enqueue_admin_localizes_proxy_backed_support_url(): void {
+    if (defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL')) {
+      $this->markTestSkipped('Proxy base URL constant already defined.');
+    }
+
+    $GLOBALS['zippio_test_home_url'] = 'https://crm.example.com';
+    zippio_test_define_servicem8_proxy_for_tests('https://proxy.example.com/api/external/servicem8');
+
+    zippio_test_set_remote_request_response([
+      'body' => wp_json_encode(['support_url' => 'mailto:support@zippio.com.au']),
+      'response' => ['code' => 200],
+      'headers' => [],
+    ]);
+
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertSame(
+      'mailto:support@zippio.com.au',
+      $localized['zippio-zia-widget']['zippioZia']['supportUrl'],
+    );
+
+    $request = zippio_test_get_last_remote_request();
+    $this->assertNotNull($request);
+    $this->assertSame(
+      'https://proxy.example.com/api/external/proxy/zia/plugin-config',
+      $request['url'],
+    );
+    $this->assertSame('GET', $request['args']['method'] ?? 'GET');
+  }
+
+  public function test_enqueue_admin_falls_back_when_proxy_support_url_is_unavailable(): void {
+    if (defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL')) {
+      $this->markTestSkipped('Proxy base URL constant already defined.');
+    }
+
+    $GLOBALS['zippio_test_home_url'] = 'https://crm.example.com';
+    zippio_test_define_servicem8_proxy_for_tests('https://proxy.example.com/api/external/servicem8');
+    zippio_test_set_remote_request_response(new \WP_Error('http_request_failed', 'offline'));
+
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertSame(
+      'mailto:info@zippio.com.au',
+      $localized['zippio-zia-widget']['zippioZia']['supportUrl'],
+    );
   }
 
   public function test_enqueue_public_does_not_enqueue_zia_widget_assets(): void {

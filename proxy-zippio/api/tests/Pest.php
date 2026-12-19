@@ -96,6 +96,13 @@ function proxyZiaPluginChatPath(): string
   return '/'.$prefix.'/proxy/zia/plugin-chat';
 }
 
+function proxyZiaPluginConfigPath(): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/proxy/zia/plugin-config';
+}
+
 function proxyZiaWebsiteChatPath(): string
 {
   $prefix = trim((string) config('external.route_prefix'), '/');
@@ -138,6 +145,14 @@ function proxyZiaWebsiteQuotePath(): string
 function ziaPluginChatAuthHeaders(array $payload): array
 {
   return zippioInstallAuthHeaders('POST', 'zia/plugin-chat', $payload);
+}
+
+/**
+ * @return array<string, string>
+ */
+function ziaPluginConfigAuthHeaders(): array
+{
+  return zippioInstallAuthHeaders('GET', 'zia/plugin-config', []);
 }
 
 /**

@@ -22,6 +22,14 @@ class Zippio_Zia_Chat {
 
   private const PROXY_WAITLIST_AUTH_PATH = 'zia/plugin-waitlist';
 
+  private const PROXY_CONFIG_HTTP_PATH = '/plugin-config';
+
+  private const PROXY_CONFIG_AUTH_PATH = 'zia/plugin-config';
+
+  private const DEFAULT_SUPPORT_URL = 'mailto:info@zippio.com.au';
+
+  private const SUPPORT_URL_TRANSIENT = 'zippio_zia_support_url';
+
   public function __construct() {
     add_action('wp_ajax_'.self::AJAX_ACTION, [$this, 'handle_chat']);
     add_action('wp_ajax_'.self::WAITLIST_AJAX_ACTION, [$this, 'handle_waitlist']);
@@ -364,6 +372,66 @@ class Zippio_Zia_Chat {
         'zippio',
       ),
     ];
+  }
+
+  public static function resolve_support_url(): string {
+    $fetched = self::fetch_support_url_from_proxy();
+    if ($fetched !== null) {
+      return $fetched;
+    }
+
+    return self::DEFAULT_SUPPORT_URL;
+  }
+
+  private static function fetch_support_url_from_proxy(): ?string {
+    $cached = get_transient(self::SUPPORT_URL_TRANSIENT);
+    if (is_string($cached) && $cached !== '') {
+      return $cached;
+    }
+
+    $base_url = self::resolve_proxy_base_url();
+    if ($base_url === '') {
+      return null;
+    }
+
+    $headers = self::build_proxy_request_headers('GET', self::PROXY_CONFIG_AUTH_PATH, '');
+    if (is_wp_error($headers)) {
+      return null;
+    }
+
+    $url = rtrim($base_url, '/').self::PROXY_CONFIG_HTTP_PATH;
+
+    $response = wp_remote_request($url, [
+      'method' => 'GET',
+      'timeout' => 15,
+      'headers' => $headers,
+    ]);
+
+    if (is_wp_error($response)) {
+      zippio_log_error('zia_support_url', $response->get_error_message());
+
+      return null;
+    }
+
+    $status_code = (int) wp_remote_retrieve_response_code($response);
+    if ($status_code < 200 || $status_code >= 300) {
+      return null;
+    }
+
+    $body = wp_remote_retrieve_body($response);
+    $decoded = json_decode($body, true);
+    if (!is_array($decoded)) {
+      return null;
+    }
+
+    $support_url = isset($decoded['support_url']) ? sanitize_text_field((string) $decoded['support_url']) : '';
+    if ($support_url === '' || !str_starts_with($support_url, 'mailto:')) {
+      return null;
+    }
+
+    set_transient(self::SUPPORT_URL_TRANSIENT, $support_url, 5 * MINUTE_IN_SECONDS);
+
+    return $support_url;
   }
 
   public static function resolve_proxy_base_url(): string {
