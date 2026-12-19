@@ -1,9 +1,9 @@
 /dist/
 /docs-dev/
 /graphify-out/
-/plugin/wp/assets/
-/plugin/wp/tests/.phpunit.cache/
-/plugin/wp/tests/bin/
+/wordpress/wp-content/plugins/zippio/wp/assets/
+/wordpress/wp-content/plugins/zippio/wp/tests/.phpunit.cache/
+/wordpress/wp-content/plugins/zippio/wp/tests/bin/
 /tools/**/vendor/
 /TODO.md
 .env*

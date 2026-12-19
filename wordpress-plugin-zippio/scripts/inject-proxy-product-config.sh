@@ -5,7 +5,7 @@ set -eu
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 ENV_FILE=${1:-"$ROOT_DIR/.env"}
-TARGET_FILE=${2:-"$ROOT_DIR/plugin/wp/includes/proxy-product-config.php"}
+TARGET_FILE=${2:-"$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp/includes/proxy-product-config.php"}
 
 fail() {
   printf '%s\n' "$1" >&2

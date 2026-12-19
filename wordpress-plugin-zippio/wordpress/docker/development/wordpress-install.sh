@@ -13,26 +13,20 @@ wp plugin delete hello
 wp plugin delete akismet
 wp plugin install classic-editor --activate
 
-# Activate dev theme before Zippio: first activation runs flush_rewrite_rules and WP-CLI
-# can silently skip a theme switch in the following command (second attempt would work).
-wp theme activate starter
+wp theme activate zippio
 
 wp plugin activate zippio
 
-if ! wp theme is-active starter 2>/dev/null; then
-  wp theme activate starter
+if ! wp theme is-active zippio 2>/dev/null; then
+  wp theme activate zippio
 fi
 
-wp theme list --field=name | grep -v '^starter$' | xargs -r wp theme delete || true
+wp theme list --field=name | grep -v '^zippio$' | xargs -r wp theme delete || true
 
-wp post list --post_type=post,page --format=ids | xargs -r wp post delete --force
+# Drop WordPress default sample content only; the Zippio theme provisions its own pages on activation.
+wp post list --post_type=post --name=hello-world --format=ids | xargs -r wp post delete --force || true
+wp post list --post_type=page --name=sample-page --format=ids | xargs -r wp post delete --force || true
 
-FRONT_PAGE_ID=$(wp post create --post_type=page --post_title="Main page" --post_status=publish --porcelain)
-BLOG_PAGE_ID=$(wp post create --post_type=page --post_title="Blog" --post_status=publish --porcelain)
-wp option update show_on_front 'page'
-wp option update page_on_front "$FRONT_PAGE_ID"
-wp option update page_for_posts "$BLOG_PAGE_ID"
+wp rewrite structure '/%postname%/' --hard
 
-wp menu create "Main menu"
-wp menu location assign "Main menu" main-menu
-wp menu item add-post "Main menu" "$BLOG_PAGE_ID"
+wp option update show_on_front 'posts'

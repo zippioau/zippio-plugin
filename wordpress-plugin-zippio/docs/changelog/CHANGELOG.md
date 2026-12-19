@@ -1,6 +1,6 @@
 # Changelog
 
-Source of the same notes as `plugin/wp/readme.txt` (stable tag 1.0.7).
+Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` (stable tag 1.0.7).
 
 ## 1.0.7
 

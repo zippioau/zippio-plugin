@@ -28,13 +28,15 @@ A WordPress plugin for building custom forms that deliver submissions to email a
 
 ```
 wordpress-plugin-zippio/
-├── plugin/
-│   ├── wp/          # WordPress plugin (PHP hooks, repositories, integrations)
-│   ├── admin/       # Admin form builder (Vite + TypeScript)
-│   ├── public/      # Frontend form renderer (Vite + TypeScript)
-│   └── schema/      # Shared field-type schema (codegen → PHP constants)
-├── theme/wp/        # Minimal starter theme for local development
-├── wordpress/       # Docker install scripts and dev tooling
+├── wordpress/
+│   ├── docker/development/     # WP-CLI install scripts
+│   └── wp-content/
+│       ├── plugins/zippio/
+│       │   ├── wp/       # WordPress plugin (mounted into the container)
+│       │   ├── admin/    # Admin form builder (Vite + TypeScript)
+│       │   ├── public/   # Frontend form renderer (Vite + TypeScript)
+│       │   └── schema/   # Shared field-type schema (codegen → PHP constants)
+│       └── themes/zippio/        # Zippio block theme (local dev site skin)
 ├── docs/              # Application documentation (changelog)
 ├── scripts/         # Release verification and Docker helper scripts
 ├── .env             # Local environment variables (passwords, API keys, config)
@@ -91,7 +93,7 @@ Frontend npm scripts and WP-CLI run inside Docker. PHPUnit (`make plugin-wp-test
 `ZIPPIO_DEV_ASSETS=true` (the docker-compose default) loads scripts from the Vite dev servers on ports 8002 (admin) and 8003 (public) even after a production asset build. With that flag off, `make plugin-assets-build` selects the compiled `manifest.json`; if no manifest exists, `WORDPRESS_ENV=development` uses Vite. For production builds:
 
 ```bash
-make plugin-assets-build   # Build admin + public assets into plugin/wp/assets/
+make plugin-assets-build   # Build admin + public assets into wordpress/wp-content/plugins/zippio/wp/assets/
 ```
 
 ### PHP tests and linting
@@ -112,11 +114,11 @@ The matrix corners are the oldest promised WordPress and PHP (`floor`), `Tested 
 
 Example: `make plugin-wp-compat-cell CELL=php-next` runs WordPress **7.2** on the `php-next` PHP without changing `Requires PHP: 8.2`.
 
-When a new WordPress minor is stable, add a `fresh` row for it and run that cell. Move the `tested` row, `Tested up to` in `plugin/wp/zippio.php`, and `readme.txt` together only after the cell passes. Raise `Requires at least` / `Requires PHP` only when older client sites are no longer supported; the setup wizard blocks anything below those minimums. Patch releases stay on the existing minor (`7.2`, not `7.2.1`). A failed cell is left up for inspection; `make plugin-wp-compat-down` removes it.
+When a new WordPress minor is stable, add a `fresh` row for it and run that cell. Move the `tested` row, `Tested up to` in `wordpress/wp-content/plugins/zippio/wp/zippio.php`, and `readme.txt` together only after the cell passes. Raise `Requires at least` / `Requires PHP` only when older client sites are no longer supported; the setup wizard blocks anything below those minimums. Patch releases stay on the existing minor (`7.2`, not `7.2.1`). A failed cell is left up for inspection; `make plugin-wp-compat-down` removes it.
 
 ### Schema codegen
 
-Field types are defined once in `plugin/schema/field-types.json` and generated into PHP:
+Field types are defined once in `wordpress/wp-content/plugins/zippio/schema/field-types.json` and generated into PHP:
 
 ```bash
 make plugin-schema-codegen

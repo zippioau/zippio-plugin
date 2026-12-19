@@ -4,7 +4,7 @@
 set -eu
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-PLUGIN_DIR="$ROOT_DIR/plugin/wp"
+PLUGIN_DIR="$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp"
 
 verify_context() {
   context=$1

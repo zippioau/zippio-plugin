@@ -47,8 +47,8 @@ assert_output_equals "$(printf 'wordpress:7.2-php8.2-apache\nwordpress:cli-php8.
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-cp "$ROOT_DIR/plugin/wp/zippio.php" "$tmp/zippio.php"
-cp "$ROOT_DIR/plugin/wp/readme.txt" "$tmp/readme.txt"
+cp "$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp/zippio.php" "$tmp/zippio.php"
+cp "$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp/readme.txt" "$tmp/readme.txt"
 cp "$MATRIX" "$tmp/matrix.txt"
 sed -i 's/Tested up to:      7.2/Tested up to:      9.9/' "$tmp/zippio.php"
 
@@ -59,7 +59,7 @@ assert_failure 'header Tested up to must match readme.txt' \
 	"$METADATA"
 
 sed -i 's/^tested     7.2        8.2/tested     9.9        8.2/' "$tmp/matrix.txt"
-cp "$ROOT_DIR/plugin/wp/zippio.php" "$tmp/zippio.php"
+cp "$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp/zippio.php" "$tmp/zippio.php"
 
 assert_failure 'matrix tested row must match Tested up to' \
 	ZIPPIO_METADATA_PLUGIN_FILE="$tmp/zippio.php" \
@@ -69,8 +69,8 @@ assert_failure 'matrix tested row must match Tested up to' \
 
 cp "$MATRIX" "$tmp/matrix.txt"
 sed -i 's/^php-next   7.2/php-next   6.7.2/' "$tmp/matrix.txt"
-cp "$ROOT_DIR/plugin/wp/zippio.php" "$tmp/zippio.php"
-cp "$ROOT_DIR/plugin/wp/readme.txt" "$tmp/readme.txt"
+cp "$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp/zippio.php" "$tmp/zippio.php"
+cp "$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp/readme.txt" "$tmp/readme.txt"
 
 assert_failure 'php-next must use dev WordPress' \
 	ZIPPIO_METADATA_PLUGIN_FILE="$tmp/zippio.php" \

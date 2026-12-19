@@ -15,17 +15,17 @@ From the repository root:
 make plugin-wp-test
 ```
 
-This downloads `tests/bin/phpunit.phar` on first run (if missing), ensures compiled admin/public assets exist (runs `make plugin-assets-build` via Docker when manifests are missing), and executes the suite. When Docker is running, `plugin-wp-test-post` resets bind-mount permissions so `www-data` can read `plugin/wp/assets/*/manifest.json` after tests (same fix as `make wordpress-fix-permissions`).
+This downloads `tests/bin/phpunit.phar` on first run (if missing), ensures compiled admin/public assets exist (runs `make plugin-assets-build` via Docker when manifests are missing), and executes the suite. When Docker is running, `plugin-wp-test-post` resets bind-mount permissions so `www-data` can read `wordpress/wp-content/plugins/zippio/wp/assets/*/manifest.json` after tests (same fix as `make wordpress-fix-permissions`).
 
 ## Run tests manually
 
 ```bash
 # Download PHPUnit phar (first time only)
-mkdir -p plugin/wp/tests/bin
-curl -LsSf https://phar.phpunit.de/phpunit-10.5.phar -o plugin/wp/tests/bin/phpunit.phar
+mkdir -p wordpress/wp-content/plugins/zippio/wp/tests/bin
+curl -LsSf https://phar.phpunit.de/phpunit-10.5.phar -o wordpress/wp-content/plugins/zippio/wp/tests/bin/phpunit.phar
 
-# Run from plugin/wp/tests
-cd plugin/wp/tests
+# Run from wordpress/wp-content/plugins/zippio/wp/tests
+cd wordpress/wp-content/plugins/zippio/wp/tests
 php bin/phpunit.phar -c phpunit.xml.dist
 
 # Or if phpunit is installed globally

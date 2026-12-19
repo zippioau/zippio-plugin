@@ -1,0 +1,87 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.8/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": true,
+		"useRootPaddingAwareAlignments": true,
+		"layout": { "contentSize": "1200px", "wideSize": "1200px" },
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"palette": [
+				{ "slug": "ink", "name": "Ink", "color": "#111827" },
+				{ "slug": "ink-2", "name": "Ink 2", "color": "#1F2937" },
+				{ "slug": "night", "name": "Night", "color": "#0B1120" },
+				{ "slug": "lime", "name": "Lime", "color": "#A3E635" },
+				{ "slug": "lime-soft", "name": "Lime soft", "color": "#F7FEE7" },
+				{ "slug": "forest", "name": "Forest", "color": "#14532D" },
+				{ "slug": "green", "name": "Green", "color": "#16A34A" },
+				{ "slug": "paper", "name": "Paper", "color": "#F4F4F5" },
+				{ "slug": "white", "name": "White", "color": "#FFFFFF" },
+				{ "slug": "muted", "name": "Muted", "color": "#52525B" },
+				{ "slug": "muted-dark", "name": "Muted on dark", "color": "#D4D4D8" }
+			]
+		},
+		"spacing": {
+			"units": [ "px", "rem", "%", "vw" ],
+			"spacingSizes": [
+				{ "slug": "20", "name": "XS", "size": "8px" },
+				{ "slug": "30", "name": "S", "size": "16px" },
+				{ "slug": "40", "name": "M", "size": "24px" },
+				{ "slug": "50", "name": "L", "size": "40px" },
+				{ "slug": "60", "name": "XL", "size": "clamp(56px, 8vw, 96px)" }
+			]
+		},
+		"typography": {
+			"fluid": true,
+			"defaultFontSizes": false,
+			"fontSizes": [
+				{ "slug": "small", "name": "Small", "size": "15px" },
+				{ "slug": "medium", "name": "Medium", "size": "17px" },
+				{ "slug": "large", "name": "Large", "size": "20px" },
+				{ "slug": "x-large", "name": "XL", "size": "clamp(30px, 4vw, 44px)" },
+				{ "slug": "xx-large", "name": "XXL", "size": "clamp(40px, 6vw, 68px)" }
+			],
+			"fontFamilies": [
+				{
+					"slug": "body",
+					"name": "Inter",
+					"fontFamily": "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
+					"fontFace": [ { "fontFamily": "Inter", "fontStyle": "normal", "fontWeight": "100 900", "fontDisplay": "swap", "src": [ "file:./assets/fonts/inter.woff2" ] } ]
+				},
+				{
+					"slug": "heading",
+					"name": "Space Grotesk",
+					"fontFamily": "'Space Grotesk', Inter, system-ui, sans-serif",
+					"fontFace": [ { "fontFamily": "Space Grotesk", "fontStyle": "normal", "fontWeight": "300 700", "fontDisplay": "swap", "src": [ "file:./assets/fonts/space-grotesk.woff2" ] } ]
+				}
+			]
+		}
+	},
+	"styles": {
+		"color": { "background": "var(--wp--preset--color--white)", "text": "var(--wp--preset--color--ink)" },
+		"typography": { "fontFamily": "var(--wp--preset--font-family--body)", "fontSize": "var(--wp--preset--font-size--medium)", "lineHeight": "1.6" },
+		"spacing": { "padding": { "left": "24px", "right": "24px" }, "blockGap": "24px" },
+		"elements": {
+			"link": { "color": { "text": "var(--wp--preset--color--forest)" }, ":hover": { "color": { "text": "var(--wp--preset--color--ink)" } } },
+			"heading": { "typography": { "fontFamily": "var(--wp--preset--font-family--heading)", "fontWeight": "700", "lineHeight": "1.1", "letterSpacing": "-0.03em" } },
+			"h1": { "typography": { "fontSize": "var(--wp--preset--font-size--xx-large)", "lineHeight": "1.02" } },
+			"h2": { "typography": { "fontSize": "var(--wp--preset--font-size--x-large)" } },
+			"h3": { "typography": { "fontSize": "20px", "fontFamily": "var(--wp--preset--font-family--body)", "fontWeight": "600", "letterSpacing": "0" } },
+			"button": {
+				"color": { "background": "var(--wp--preset--color--lime)", "text": "var(--wp--preset--color--ink)" },
+				"typography": { "fontWeight": "600", "fontSize": "17px" },
+				"border": { "radius": "12px" },
+				"spacing": { "padding": { "top": "16px", "bottom": "16px", "left": "28px", "right": "28px" } },
+				":hover": { "color": { "background": "#BEF264", "text": "var(--wp--preset--color--ink)" } }
+			}
+		}
+	},
+	"templateParts": [
+		{ "name": "header", "title": "Header", "area": "header" },
+		{ "name": "footer", "title": "Footer", "area": "footer" }
+	],
+	"customTemplates": [
+		{ "name": "page-wide", "title": "Full-width page (no title)", "postTypes": [ "page" ] }
+	]
+}

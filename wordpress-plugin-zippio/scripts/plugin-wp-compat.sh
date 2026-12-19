@@ -39,7 +39,7 @@ require_metadata() {
 php_lint() {
 	php_version=$1
 	printf 'PHP %s syntax check...\n' "$php_version"
-	docker run --rm -v "$ROOT_DIR/plugin/wp:/plugin:ro" -w /plugin "php:${php_version}-cli" \
+	docker run --rm -v "$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp:/plugin:ro" -w /plugin "php:${php_version}-cli" \
 		sh -c 'find . -name "*.php" -not -path "*/tests/*" -exec sh -c '\''for file; do if ! php -l "$file" >/dev/null; then php -l "$file"; exit 1; fi; done'\'' sh {} +'
 }
 
@@ -74,7 +74,7 @@ wait_http() {
 fix_mount_permissions() {
 	compose exec -T --user root wordpress chmod -R a+rX \
 		/var/www/html/wp-content/plugins/zippio \
-		/var/www/html/wp-content/themes/starter
+		/var/www/html/wp-content/themes/zippio
 	compose exec -T --user root wordpress mkdir -p /var/www/html/wp-content/uploads
 	compose exec -T --user root wordpress chown -R www-data:www-data /var/www/html/wp-content/uploads
 }
@@ -89,7 +89,7 @@ install_site() {
 			--admin_email=admin@localhost.localdomain \
 			--skip-email
 	fi
-	wp_cli theme activate starter
+	wp_cli theme activate zippio
 	wp_cli plugin activate zippio
 }
 

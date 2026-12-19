@@ -23,10 +23,10 @@ services:
 
   plugin-admin-node:
     build:
-      context: plugin/admin/docker/development/node
+      context: wordpress/wp-content/plugins/zippio/admin/docker/development/node
     working_dir: /plugin/admin
     volumes:
-      - ./plugin:/plugin
+      - ./wordpress/wp-content/plugins/zippio:/plugin
     command: sh -c "npm run dev -- --host 0.0.0.0"
     tty: true
     ports:
@@ -34,17 +34,17 @@ services:
 
   plugin-admin-node-cli:
     build:
-      context: plugin/admin/docker/development/node
+      context: wordpress/wp-content/plugins/zippio/admin/docker/development/node
     working_dir: /plugin/admin
     volumes:
-      - ./plugin:/plugin
+      - ./wordpress/wp-content/plugins/zippio:/plugin
 
   plugin-public-node:
     build:
-      context: plugin/public/docker/development/node
+      context: wordpress/wp-content/plugins/zippio/public/docker/development/node
     working_dir: /plugin/public
     volumes:
-      - ./plugin:/plugin
+      - ./wordpress/wp-content/plugins/zippio:/plugin
     command: sh -c "npm run dev -- --host 0.0.0.0"
     tty: true
     ports:
@@ -52,10 +52,10 @@ services:
 
   plugin-public-node-cli:
     build:
-      context: plugin/public/docker/development/node
+      context: wordpress/wp-content/plugins/zippio/public/docker/development/node
     working_dir: /plugin/public
     volumes:
-      - ./plugin:/plugin
+      - ./wordpress/wp-content/plugins/zippio:/plugin
 
   wordpress:
     depends_on:
@@ -63,8 +63,8 @@ services:
     image: wordpress:7.2-php8.2-apache
     volumes:
       - wordpress:/var/www/html
-      - ./plugin/wp:/var/www/html/wp-content/plugins/zippio
-      - ./theme/wp:/var/www/html/wp-content/themes/starter
+      - ./wordpress/wp-content/plugins/zippio/wp:/var/www/html/wp-content/plugins/zippio
+      - ./wordpress/wp-content/themes/zippio:/var/www/html/wp-content/themes/zippio
     environment:
       WORDPRESS_DB_HOST: ${DB_HOST}
       WORDPRESS_DB_USER: ${DB_USER}
@@ -111,8 +111,8 @@ services:
     user: '1000:1000'
     volumes:
       - wordpress:/var/www/html
-      - ./plugin/wp:/var/www/html/wp-content/plugins/zippio
-      - ./theme/wp:/var/www/html/wp-content/themes/starter
+      - ./wordpress/wp-content/plugins/zippio/wp:/var/www/html/wp-content/plugins/zippio
+      - ./wordpress/wp-content/themes/zippio:/var/www/html/wp-content/themes/zippio
     environment:
       WORDPRESS_DB_HOST: ${DB_HOST}
       WORDPRESS_DB_USER: ${DB_USER}

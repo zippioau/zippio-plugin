@@ -58,11 +58,12 @@ plugin-wp-composer-install:
 plugin-wp-composer-update:
 	@echo "No Composer dependencies (plugin/wp/composer.json not found)"
 
-PLUGIN_WP_DIR := plugin/wp
+PLUGIN_PKG := wordpress/wp-content/plugins/zippio
+PLUGIN_WP_DIR := $(PLUGIN_PKG)/wp
 PLUGIN_WP_SLUG := zippio
 PLUGIN_WP_DIST_DIR := dist
 PLUGIN_WP_VERSION ?= $(shell grep ZIPPIO_VERSION $(PLUGIN_WP_DIR)/zippio.php | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+" | head -1)
-PLUGIN_WP_PHPUNIT_PHAR := plugin/wp/tests/bin/phpunit.phar
+PLUGIN_WP_PHPUNIT_PHAR := $(PLUGIN_WP_DIR)/tests/bin/phpunit.phar
 PLUGIN_WP_PHPUNIT_URL := https://phar.phpunit.de/phpunit-10.5.phar
 PLUGIN_WP_PHPUNIT := $(if $(shell command -v phpunit 2>/dev/null),phpunit,php $(PLUGIN_WP_PHPUNIT_PHAR))
 
@@ -86,8 +87,8 @@ plugin-wp-freemius-update:
 	echo "Freemius SDK updated to $$VERSION"
 
 plugin-schema-codegen:
-	node plugin/schema/generate-field-types.mjs
-	node plugin/schema/generate-phone-countries.mjs
+	node $(PLUGIN_PKG)/schema/generate-field-types.mjs
+	node $(PLUGIN_PKG)/schema/generate-phone-countries.mjs
 
 # PHPUnit exercises production asset loading; compiled manifests live under plugin/wp/assets/ (gitignored).
 plugin-wp-test-ensure-assets:
@@ -95,28 +96,28 @@ plugin-wp-test-ensure-assets:
 	@./scripts/verify-plugin-release-assets.sh >/dev/null 2>&1 || $(MAKE) plugin-assets-build
 
 plugin-wp-test: plugin-schema-codegen plugin-wp-test-ensure-assets
-	@mkdir -p plugin/wp/tests/bin
+	@mkdir -p $(PLUGIN_WP_DIR)/tests/bin
 	@if ! command -v phpunit >/dev/null 2>&1 && [ ! -f $(PLUGIN_WP_PHPUNIT_PHAR) ]; then \
 		echo "Downloading PHPUnit phar..."; \
 		curl -LsSf $(PLUGIN_WP_PHPUNIT_URL) -o $(PLUGIN_WP_PHPUNIT_PHAR); \
 	fi
-	$(PLUGIN_WP_PHPUNIT) -c plugin/wp/tests/phpunit.xml.dist
+	$(PLUGIN_WP_PHPUNIT) -c $(PLUGIN_WP_DIR)/tests/phpunit.xml.dist
 	@$(MAKE) --no-print-directory plugin-wp-test-post
 
 # PHPUnit stubs rewrite bind-mounted plugin/wp/assets manifests; restore Docker readability.
 plugin-wp-test-post:
-	@chmod a+r plugin/wp/assets/admin/manifest.json plugin/wp/assets/public/manifest.json 2>/dev/null || true
+	@chmod a+r $(PLUGIN_WP_DIR)/assets/admin/manifest.json $(PLUGIN_WP_DIR)/assets/public/manifest.json 2>/dev/null || true
 	@./scripts/fix-bind-mount-permissions.sh
 
 PLUGIN_WP_GATE_PHPUNIT_FILTER ?= SetupWizardPlatform|SetupWizardActions|SetupWizardTest|AdminFormController
 
 plugin-wp-gate-test: plugin-schema-codegen
-	@mkdir -p plugin/wp/tests/bin
+	@mkdir -p $(PLUGIN_WP_DIR)/tests/bin
 	@if ! command -v phpunit >/dev/null 2>&1 && [ ! -f $(PLUGIN_WP_PHPUNIT_PHAR) ]; then \
 		echo "Downloading PHPUnit phar..."; \
 		curl -LsSf $(PLUGIN_WP_PHPUNIT_URL) -o $(PLUGIN_WP_PHPUNIT_PHAR); \
 	fi
-	$(PLUGIN_WP_PHPUNIT) -c plugin/wp/tests/phpunit.xml.dist \
+	$(PLUGIN_WP_PHPUNIT) -c $(PLUGIN_WP_DIR)/tests/phpunit.xml.dist \
 		--do-not-fail-on-warning --do-not-fail-on-deprecation \
 		--filter '$(PLUGIN_WP_GATE_PHPUNIT_FILTER)'
 
@@ -143,16 +144,16 @@ plugin-wp-zip: plugin-assets-build plugin-wp-verify-release-assets
 plugin-admin-init: plugin-admin-npm-install
 
 plugin-admin-npm-install:
-	docker run --rm -v ${PWD}/plugin/admin:/app -w /app alpine sh -c 'chown -R 1000:1000 node_modules 2>/dev/null || true'
+	docker run --rm -v ${PWD}/$(PLUGIN_PKG)/admin:/app -w /app alpine sh -c 'chown -R 1000:1000 node_modules 2>/dev/null || true'
 	docker-compose run --rm plugin-admin-node-cli npm ci
-	rm -rf plugin/admin/node_modules/.vite
+	rm -rf $(PLUGIN_PKG)/admin/node_modules/.vite
 
 plugin-admin-npm-upgrade:
 	docker-compose run --rm plugin-admin-node-cli npm update
 
 plugin-admin-npm-build:
 	docker-compose run --rm \
-		-v ./plugin/wp:/wp \
+		-v ./$(PLUGIN_WP_DIR):/wp \
 		-e NODE_ENV=production \
 		-e VITE_BUILD_OUT_DIR=/wp/assets/admin \
 		plugin-admin-node-cli npm run build-only
@@ -166,16 +167,16 @@ plugin-admin-npm-test:
 plugin-public-init: plugin-public-npm-install
 
 plugin-public-npm-install:
-	docker run --rm -v ${PWD}/plugin/public:/app -w /app alpine sh -c 'chown -R 1000:1000 node_modules 2>/dev/null || true'
+	docker run --rm -v ${PWD}/$(PLUGIN_PKG)/public:/app -w /app alpine sh -c 'chown -R 1000:1000 node_modules 2>/dev/null || true'
 	docker-compose run --rm plugin-public-node-cli npm ci
-	rm -rf plugin/public/node_modules/.vite
+	rm -rf $(PLUGIN_PKG)/public/node_modules/.vite
 
 plugin-public-npm-upgrade:
 	docker-compose run --rm plugin-public-node-cli npm update
 
 plugin-public-npm-build:
 	docker-compose run --rm \
-		-v ./plugin/wp:/wp \
+		-v ./$(PLUGIN_WP_DIR):/wp \
 		-e NODE_ENV=production \
 		-e VITE_BUILD_OUT_DIR=/wp/assets/public \
 		plugin-public-node-cli npm run build-only
@@ -203,8 +204,8 @@ phpcs:
 	$(PHPCS_BIN) --standard=phpcs.xml
 
 eslint:
-	npm --prefix plugin/admin run lint
-	npm --prefix plugin/public run lint
+	npm --prefix $(PLUGIN_PKG)/admin run lint
+	npm --prefix $(PLUGIN_PKG)/public run lint
 
 eslint-docker:
 	docker-compose run --rm plugin-admin-node-cli npm run lint
@@ -255,4 +256,4 @@ wordpress-install:
 	./scripts/wait-for-db.sh
 	docker-compose run --rm --no-deps --user root wordpress-cli chown 1000:1000 /var/www/html -R
 	./scripts/fix-bind-mount-permissions.sh
-	docker-compose run --rm --no-deps -T -v ./wordpress/docker/development/wordpress-install.sh:/tmp/wordpress-install.sh -v ./wordpress/docker/development/plugins:/tmp/plugins wordpress-cli sh -c "sh /tmp/wordpress-install.sh"
+	docker-compose run --rm --no-deps -T -v ./wordpress/docker/development/wordpress-install.sh:/tmp/wordpress-install.sh wordpress-cli sh -c "sh /tmp/wordpress-install.sh"

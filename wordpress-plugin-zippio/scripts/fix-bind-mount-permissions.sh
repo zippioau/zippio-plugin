@@ -3,8 +3,10 @@
 # wp-content/uploads must be writable by www-data for form file uploads.
 
 PLUGIN_MOUNT=/var/www/html/wp-content/plugins/zippio
-THEME_MOUNT=/var/www/html/wp-content/themes/starter
+THEME_MOUNT=/var/www/html/wp-content/themes/zippio
 UPLOADS_DIR=/var/www/html/wp-content/uploads
+PLUGIN_WP=wordpress/wp-content/plugins/zippio/wp
+THEME_DIR=wordpress/wp-content/themes/zippio
 
 if docker-compose ps --status running wordpress 2>/dev/null | grep -q wordpress; then
 	docker-compose exec -T --user root wordpress chmod -R a+rX "$PLUGIN_MOUNT" "$THEME_MOUNT"
@@ -12,5 +14,5 @@ if docker-compose ps --status running wordpress 2>/dev/null | grep -q wordpress;
 	docker-compose exec -T --user root wordpress chown -R www-data:www-data "$UPLOADS_DIR"
 	docker-compose exec -T --user root wordpress chmod -R ug+rwX "$UPLOADS_DIR"
 else
-	chmod -R a+rX plugin/wp theme/wp 2>/dev/null || true
+	chmod -R a+rX "$PLUGIN_WP" "$THEME_DIR" 2>/dev/null || true
 fi

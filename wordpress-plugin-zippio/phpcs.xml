@@ -2,7 +2,7 @@
 <ruleset name="Zippio">
   <description>Security-focused PHPCS checks for the Zippio integration layer.</description>
 
-  <file>plugin/wp/includes/integrations</file>
+  <file>wordpress/wp-content/plugins/zippio/wp/includes/integrations</file>
 
   <rule ref="WordPress.Security"/>
   <rule ref="WordPress.DB.PreparedSQL"/>

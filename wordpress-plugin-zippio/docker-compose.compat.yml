@@ -12,8 +12,8 @@ services:
       - '127.0.0.1:${ZIPPIO_COMPAT_PORT:-8010}:80'
     volumes:
       - wordpress:/var/www/html
-      - ./plugin/wp:/var/www/html/wp-content/plugins/zippio
-      - ./theme/wp:/var/www/html/wp-content/themes/starter
+      - ./wordpress/wp-content/plugins/zippio/wp:/var/www/html/wp-content/plugins/zippio
+      - ./wordpress/wp-content/themes/zippio:/var/www/html/wp-content/themes/zippio
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: zippio
@@ -32,8 +32,8 @@ services:
     image: ${WORDPRESS_CLI_IMAGE:-wordpress:cli-php8.2}
     volumes:
       - wordpress:/var/www/html
-      - ./plugin/wp:/var/www/html/wp-content/plugins/zippio
-      - ./theme/wp:/var/www/html/wp-content/themes/starter
+      - ./wordpress/wp-content/plugins/zippio/wp:/var/www/html/wp-content/plugins/zippio
+      - ./wordpress/wp-content/themes/zippio:/var/www/html/wp-content/themes/zippio
       - ./scripts/compat-smoke.php:/tmp/compat-smoke.php:ro
     environment:
       WORDPRESS_DB_HOST: db

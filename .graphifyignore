@@ -39,27 +39,25 @@ Makefile
 
 /wordpress-plugin-zippio/dist/
 
-/wordpress-plugin-zippio/plugin/admin/.npm/
-/wordpress-plugin-zippio/plugin/admin/dist/
-/wordpress-plugin-zippio/plugin/admin/docker/
-/wordpress-plugin-zippio/plugin/admin/node_modules/
-/wordpress-plugin-zippio/plugin/admin/public/
-/wordpress-plugin-zippio/plugin/admin/.ready
-/wordpress-plugin-zippio/plugin/admin/index.html
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/admin/.npm/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/admin/dist/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/admin/docker/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/admin/node_modules/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/admin/public/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/admin/.ready
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/admin/index.html
 
-/wordpress-plugin-zippio/plugin/public/.npm/
-/wordpress-plugin-zippio/plugin/public/dist/
-/wordpress-plugin-zippio/plugin/public/docker/
-/wordpress-plugin-zippio/plugin/public/node_modules/
-/wordpress-plugin-zippio/plugin/public/public/
-/wordpress-plugin-zippio/plugin/public/.ready
-/wordpress-plugin-zippio/plugin/public/index.html
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/public/.npm/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/public/dist/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/public/docker/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/public/node_modules/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/public/public/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/public/.ready
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/public/index.html
 
-/wordpress-plugin-zippio/plugin/wp/assets/
-/wordpress-plugin-zippio/plugin/wp/freemius/
-/wordpress-plugin-zippio/plugin/wp/tests/.phpunit.cache/
-/wordpress-plugin-zippio/plugin/wp/tests/bin/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/wp/assets/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/wp/freemius/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/wp/tests/.phpunit.cache/
+/wordpress-plugin-zippio/wordpress/wp-content/plugins/zippio/wp/tests/bin/
 
-/wordpress-plugin-zippio/theme/
 /wordpress-plugin-zippio/tools/
-/wordpress-plugin-zippio/wordpress/docker/development/plugins/

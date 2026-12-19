@@ -4,8 +4,8 @@
 set -eu
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-PLUGIN_FILE=${ZIPPIO_METADATA_PLUGIN_FILE:-$ROOT_DIR/plugin/wp/zippio.php}
-README_FILE=${ZIPPIO_METADATA_README_FILE:-$ROOT_DIR/plugin/wp/readme.txt}
+PLUGIN_FILE=${ZIPPIO_METADATA_PLUGIN_FILE:-$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp/zippio.php}
+README_FILE=${ZIPPIO_METADATA_README_FILE:-$ROOT_DIR/wordpress/wp-content/plugins/zippio/wp/readme.txt}
 
 extract_plugin_header() {
   field=$1
