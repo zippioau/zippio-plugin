@@ -24,6 +24,41 @@ if ( ! defined( 'ZIPPIO_ZIA_PROXY_BASE_URL' ) ) {
 }
 
 /**
+ * Resolve the primary Vite manifest entry without relying on the Zippio plugin.
+ *
+ * @param array<string, mixed> $manifest
+ * @return array{key: string, entry: array<string, mixed>}|null
+ */
+function zippio_theme_resolve_vite_manifest_entry( array $manifest ): ?array {
+	if ( isset( $manifest['src/main.ts'] ) && is_array( $manifest['src/main.ts'] ) ) {
+		return array(
+			'key'   => 'src/main.ts',
+			'entry' => $manifest['src/main.ts'],
+		);
+	}
+
+	$entries = array();
+	foreach ( $manifest as $key => $item ) {
+		if ( ! is_string( $key ) || ! is_array( $item ) ) {
+			continue;
+		}
+
+		if ( ! empty( $item['isEntry'] ) ) {
+			$entries[] = array(
+				'key'   => $key,
+				'entry' => $item,
+			);
+		}
+	}
+
+	if ( count( $entries ) === 1 ) {
+		return $entries[0];
+	}
+
+	return null;
+}
+
+/**
  * Enqueue the self-contained Zia widget bundle from the theme (not plugin URLs).
  */
 function zippio_enqueue_theme_zia_widget(): void {
@@ -41,11 +76,7 @@ function zippio_enqueue_theme_zia_widget(): void {
 		return;
 	}
 
-	if ( ! function_exists( 'zippio_resolve_vite_manifest_entry' ) ) {
-		require_once dirname( __DIR__, 3 ) . '/plugins/zippio/wp/includes/helpers.php';
-	}
-
-	$resolved = zippio_resolve_vite_manifest_entry( $manifest );
+	$resolved = zippio_theme_resolve_vite_manifest_entry( $manifest );
 	if ( $resolved === null ) {
 		return;
 	}
