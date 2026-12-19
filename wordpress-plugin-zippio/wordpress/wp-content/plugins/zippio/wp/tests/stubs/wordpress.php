@@ -2043,6 +2043,16 @@ class Zippio_Test_WPDB {
       return (string) $count;
     }
 
+    if (preg_match("/SELECT 1 FROM .* WHERE status = '([^']+)' AND type = '([^']+)' LIMIT 1/", $query, $matches)) {
+      foreach ($this->submission_jobs as $row) {
+        if (($row['status'] ?? '') === $matches[1] && ($row['type'] ?? '') === $matches[2]) {
+          return '1';
+        }
+      }
+
+      return null;
+    }
+
     return null;
   }
 

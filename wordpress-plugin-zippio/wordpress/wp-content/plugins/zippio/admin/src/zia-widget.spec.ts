@@ -122,9 +122,14 @@ describe('Zia widget', () => {
       expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(2);
     });
 
-    needHelp.click();
     const panel = document.querySelector<HTMLElement>('.zippio-zia-panel')!;
     expect(panel.hidden).toBe(false);
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-panel__close')!.click();
+
+    expect(panel.hidden).toBe(true);
+    expect(needHelp.hidden).toBe(false);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.hidden).toBe(true);
     expect(window.localStorage.getItem('zippio_zia_after_setup_intro_v1')).toBe('1');
   });
 

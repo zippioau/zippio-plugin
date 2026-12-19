@@ -61,6 +61,28 @@ final class ZiaAfterSetupTest extends TestCase {
     $this->assertSame('after_setup', \Zippio_Zia_Chat::resolve_shell_mode());
   }
 
+  public function test_has_sent_job_of_type_finds_servicem8_beyond_latest_sent_window(): void {
+    for ($index = 0; $index < 55; ++$index) {
+      zippio_test_seed_submission_job([
+        'type' => \Zippio_Submission_Job_Repository::TYPE_EMAIL_ADMIN,
+        'status' => \Zippio_Submission_Job_Repository::STATUS_SENT,
+        'created_at' => gmdate('Y-m-d H:i:s', 1_700_000_000 + $index),
+      ]);
+    }
+
+    zippio_test_seed_submission_job([
+      'type' => \Zippio_Submission_Job_Repository::TYPE_SERVICEM8,
+      'status' => \Zippio_Submission_Job_Repository::STATUS_SENT,
+      'created_at' => '2000-01-01 00:00:00',
+    ]);
+
+    $repository = zippio_submission_job_repository();
+
+    $this->assertTrue(
+      $repository->has_sent_job_of_type(\Zippio_Submission_Job_Repository::TYPE_SERVICEM8),
+    );
+  }
+
   public function test_should_enqueue_zia_widget_on_zippio_admin_after_setup(): void {
     zippio_test_set_option(\Zippio_Setup_Wizard_Constants::OPTION_KEY, [
       'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
