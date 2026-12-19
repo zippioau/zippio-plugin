@@ -10,14 +10,21 @@ defined('ABSPATH') || exit;
 class Zippio_Zia_Chat {
   public const AJAX_ACTION = 'zippio_zia_chat';
 
+  public const WAITLIST_AJAX_ACTION = 'zippio_zia_waitlist';
+
   public const NONCE_ACTION = 'zippio_zia_chat';
 
   private const PROXY_HTTP_PATH = '/plugin-chat';
 
   private const PROXY_AUTH_PATH = 'zia/plugin-chat';
 
+  private const PROXY_WAITLIST_HTTP_PATH = '/plugin-waitlist';
+
+  private const PROXY_WAITLIST_AUTH_PATH = 'zia/plugin-waitlist';
+
   public function __construct() {
     add_action('wp_ajax_'.self::AJAX_ACTION, [$this, 'handle_chat']);
+    add_action('wp_ajax_'.self::WAITLIST_AJAX_ACTION, [$this, 'handle_waitlist']);
   }
 
   public function handle_chat(): void {
@@ -72,6 +79,135 @@ class Zippio_Zia_Chat {
     }
 
     wp_send_json_success($result);
+  }
+
+  public function handle_waitlist(): void {
+    if (!Zippio_Admin_Access::user_can_manage()) {
+      wp_send_json_error(['code' => 'forbidden'], 403);
+    }
+
+    $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    if ($nonce === '' || !wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+      wp_send_json_error(['code' => 'forbidden'], 403);
+    }
+
+    if (!Zippio_License::is_subscription_active()) {
+      wp_send_json_error(['code' => 'license_required'], 403);
+    }
+
+    $permission = isset($_POST['permission']) ? sanitize_text_field(wp_unslash($_POST['permission'])) : '';
+    $payload = [
+      'permission' => in_array($permission, ['1', 'true', 'yes', 'on'], true),
+      'name' => isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '',
+      'business' => isset($_POST['business']) ? sanitize_text_field(wp_unslash($_POST['business'])) : '',
+      'email' => isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '',
+      'phone' => isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '',
+      'website' => isset($_POST['website']) ? esc_url_raw(wp_unslash($_POST['website'])) : '',
+    ];
+
+    $result = self::submit_waitlist($payload);
+    if (is_wp_error($result)) {
+      $status = (int) ($result->get_error_data('status') ?? 502);
+      if ($status < 400 || $status > 599) {
+        $status = 502;
+      }
+
+      wp_send_json_error(
+        [
+          'code' => $result->get_error_code(),
+          'message' => $result->get_error_message(),
+        ],
+        $status,
+      );
+    }
+
+    wp_send_json_success($result);
+  }
+
+  /**
+   * @param  array{permission: bool, name: string, business: string, email: string, phone: string, website: string}  $payload
+   * @return array{message: string}|WP_Error
+   */
+  public static function submit_waitlist(array $payload): array|WP_Error {
+    $base_url = self::resolve_proxy_base_url();
+    if ($base_url === '') {
+      return new WP_Error(
+        'zippio_zia_proxy_unconfigured',
+        __('Zia is not available yet.', 'zippio'),
+        ['status' => 503],
+      );
+    }
+
+    $raw_body = wp_json_encode($payload);
+    if (!is_string($raw_body)) {
+      return new WP_Error(
+        'zippio_zia_encode_failed',
+        __('Zia is temporarily unavailable. Please try again later.', 'zippio'),
+        ['status' => 502],
+      );
+    }
+
+    $headers = self::build_proxy_request_headers(self::PROXY_WAITLIST_AUTH_PATH, $raw_body);
+    if (is_wp_error($headers)) {
+      $status = 403;
+      if ($headers->get_error_code() === 'zippio_zia_proxy_unconfigured') {
+        $status = 503;
+      }
+
+      return new WP_Error($headers->get_error_code(), $headers->get_error_message(), ['status' => $status]);
+    }
+
+    $url = rtrim($base_url, '/').self::PROXY_WAITLIST_HTTP_PATH;
+    $response = wp_remote_post($url, [
+      'timeout' => 30,
+      'headers' => $headers,
+      'body' => $raw_body,
+    ]);
+
+    if (is_wp_error($response)) {
+      zippio_log_error('zia_waitlist', $response->get_error_message());
+
+      return new WP_Error(
+        'zippio_zia_proxy_error',
+        __('Something went wrong. Try again.', 'zippio'),
+        ['status' => 502],
+      );
+    }
+
+    $status_code = (int) wp_remote_retrieve_response_code($response);
+    $body = wp_remote_retrieve_body($response);
+    $decoded = json_decode($body, true);
+
+    if (!is_array($decoded)) {
+      return new WP_Error(
+        'zippio_zia_invalid_response',
+        __('Something went wrong. Try again.', 'zippio'),
+        ['status' => 502],
+      );
+    }
+
+    if ($status_code >= 200 && $status_code < 300) {
+      $message = isset($decoded['message']) ? sanitize_text_field((string) $decoded['message']) : '';
+      if ($message === '') {
+        return new WP_Error(
+          'zippio_zia_invalid_response',
+          __('Something went wrong. Try again.', 'zippio'),
+          ['status' => 502],
+        );
+      }
+
+      return ['message' => $message];
+    }
+
+    $message_text = isset($decoded['message']) && is_string($decoded['message'])
+      ? $decoded['message']
+      : __('Something went wrong. Try again.', 'zippio');
+
+    return new WP_Error(
+      'zippio_zia_proxy_error',
+      $message_text,
+      ['status' => $status_code >= 400 && $status_code < 600 ? $status_code : 502],
+    );
   }
 
   /**

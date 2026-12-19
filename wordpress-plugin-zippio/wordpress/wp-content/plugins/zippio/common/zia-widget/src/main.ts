@@ -46,6 +46,7 @@ function bootPluginWidget(): void {
     photoUrl: jazzyPhotoUrl,
     ajaxUrl: partial.ajaxUrl ?? '',
     ajaxAction: partial.ajaxAction ?? '',
+    waitlistAjaxAction: partial.waitlistAjaxAction ?? partial.ajaxAction ?? '',
     nonce: partial.nonce ?? '',
     licensed: partial.licensed === true,
     shellMode: partial.shellMode === 'after_setup' ? 'after_setup' : 'setup',

@@ -6,4 +6,6 @@ return [
   'max_message_length' => 4000,
   'max_history_turns' => 20,
   'claude_max_output_tokens' => 1024,
+  'servicem8_api_base' => env('ZIA_SERVICEM8_API_BASE', 'https://api.servicem8.com/api_1.0/'),
+  'waitlist_badge_name' => 'Zia waitlist',
 ];

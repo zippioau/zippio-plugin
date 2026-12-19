@@ -20,6 +20,8 @@ return [
     'manage_job_notes',
     'read_job_tags',
     'manage_job_tags',
+    'read_badges',
+    'manage_badges',
   ],
   'oauth_scopes' => [
     'read_staff',

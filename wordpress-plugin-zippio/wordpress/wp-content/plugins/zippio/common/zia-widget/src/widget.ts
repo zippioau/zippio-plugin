@@ -2,6 +2,7 @@ import { createZiaWidgetMarkup } from './markup';
 import { sendPluginMessage } from './plugin-boot';
 import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
 import { sendWebsiteMessage } from './website-boot';
+import { submitPluginWaitlist, submitWebsiteWaitlist } from './waitlist-handoff';
 import type { ZiaChatTurn, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 
 const AFTER_SETUP_INTRO_STORAGE_KEY = 'zippio_zia_after_setup_intro_v1';
@@ -47,9 +48,49 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const fileInput = root.querySelector<HTMLInputElement>('.zippio-zia-composer__file');
   const needHelp = root.querySelector<HTMLButtonElement>('.zippio-zia-need-help');
   const licenseNotice = root.querySelector<HTMLElement>('.zippio-zia-license-notice');
+  const waitlistForm = root.querySelector<HTMLFormElement>('.zippio-zia-waitlist');
+  const registerInterest = root.querySelector<HTMLButtonElement>('.zippio-zia-actions__register');
+  const waitlistPermission = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__permission-input');
+  const waitlistName = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__name');
+  const waitlistBusiness = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__business');
+  const waitlistEmail = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__email');
+  const waitlistPhone = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__phone');
+  const waitlistWebsite = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__website');
+  const waitlistCancel = root.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__cancel');
+  const waitlistSubmit = root.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__submit');
+  const composer = root.querySelector<HTMLElement>('.zippio-zia-composer');
+  const actionsFooter = root.querySelector<HTMLElement>('.zippio-zia-actions');
 
-  if (!launcher || !panel || !close || !transcript || !input || !send || !attach || !fileInput || !needHelp || !licenseNotice) {
+  if (
+    !launcher ||
+    !panel ||
+    !close ||
+    !transcript ||
+    !input ||
+    !send ||
+    !attach ||
+    !fileInput ||
+    !needHelp ||
+    !licenseNotice ||
+    !waitlistForm ||
+    !registerInterest ||
+    !waitlistPermission ||
+    !waitlistName ||
+    !waitlistBusiness ||
+    !waitlistEmail ||
+    !waitlistPhone ||
+    !waitlistWebsite ||
+    !waitlistCancel ||
+    !waitlistSubmit ||
+    !composer ||
+    !actionsFooter
+  ) {
     return;
+  }
+
+  const waitlistEnabled = config.mode === 'website' || config.licensed;
+  if (!waitlistEnabled) {
+    registerInterest.hidden = true;
   }
 
   const history: ZiaChatTurn[] = [];
@@ -247,5 +288,62 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       event.preventDefault();
       void submit();
     }
+  });
+
+  const setWaitlistOpen = (open: boolean): void => {
+    waitlistForm.classList.toggle('zippio-zia-waitlist--hidden', !open);
+    waitlistForm.hidden = !open;
+    composer.hidden = open;
+    actionsFooter.hidden = open;
+  };
+
+  registerInterest.addEventListener('click', () => {
+    if (!waitlistEnabled || sending) {
+      return;
+    }
+    setOpen(true);
+    setWaitlistOpen(true);
+  });
+
+  waitlistCancel.addEventListener('click', () => {
+    setWaitlistOpen(false);
+  });
+
+  waitlistForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!waitlistEnabled || sending) {
+      return;
+    }
+
+    void (async () => {
+      sending = true;
+      waitlistSubmit.disabled = true;
+
+      try {
+        const values = {
+          permission: waitlistPermission.checked,
+          name: waitlistName.value.trim(),
+          business: waitlistBusiness.value.trim(),
+          email: waitlistEmail.value.trim(),
+          phone: waitlistPhone.value.trim(),
+          website: waitlistWebsite.value.trim(),
+        };
+
+        const message =
+          config.mode === 'website'
+            ? await submitWebsiteWaitlist(config, values)
+            : await submitPluginWaitlist(config, values);
+
+        waitlistForm.reset();
+        setWaitlistOpen(false);
+        appendMessage('assistant', message);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : config.labels.errorGeneric;
+        appendMessage('assistant', message);
+      } finally {
+        sending = false;
+        waitlistSubmit.disabled = false;
+      }
+    })();
   });
 }

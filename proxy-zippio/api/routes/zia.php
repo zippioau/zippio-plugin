@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Proxy\ZiaHandoffController;
 use App\Http\Controllers\Proxy\ZiaPluginChatController;
 use App\Http\Controllers\Proxy\ZiaWebsiteChatController;
 use App\Http\Controllers\Proxy\ZiaWebsiteConfigController;
@@ -9,6 +10,7 @@ Route::prefix('proxy/zia')
   ->middleware(['proxy.zippio_install', 'throttle:proxy-tenant'])
   ->group(function () {
     Route::post('plugin-chat', [ZiaPluginChatController::class, 'store']);
+    Route::post('plugin-waitlist', [ZiaHandoffController::class, 'storePluginWaitlist']);
   });
 
 Route::prefix('proxy/zia')
@@ -16,6 +18,8 @@ Route::prefix('proxy/zia')
   ->group(function () {
     Route::get('website-config', [ZiaWebsiteConfigController::class, 'show']);
     Route::post('website-chat', [ZiaWebsiteChatController::class, 'store']);
+    Route::post('website-waitlist', [ZiaHandoffController::class, 'storeWebsiteWaitlist']);
     Route::options('website-config', static fn () => response('', 204));
     Route::options('website-chat', static fn () => response('', 204));
+    Route::options('website-waitlist', static fn () => response('', 204));
   });

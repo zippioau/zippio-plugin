@@ -18,6 +18,7 @@ describe('Zia widget', () => {
     photoUrl: 'https://example.com/wp-content/plugins/zippio/wp/assets/zia-widget/assets/jazzy-abc.webp',
     ajaxUrl: '/wp-admin/admin-ajax.php',
     ajaxAction: 'zippio_zia_chat',
+    waitlistAjaxAction: 'zippio_zia_waitlist',
     nonce: 'test-nonce',
     licensed: true,
     shellMode: 'setup',
@@ -41,6 +42,15 @@ describe('Zia widget', () => {
       sending: 'Sending…',
       errorGeneric: 'Something went wrong. Try again.',
       needHelp: 'Need help?',
+      registerInterest: 'Register interest',
+      waitlistPermission: 'Yes, let me know when it launches',
+      waitlistName: 'Your name',
+      waitlistBusiness: 'Business name',
+      waitlistEmail: 'Email',
+      waitlistPhone: 'Phone',
+      waitlistWebsite: 'Website',
+      waitlistSubmit: 'Send my details',
+      waitlistCancel: 'Cancel',
     },
   };
 

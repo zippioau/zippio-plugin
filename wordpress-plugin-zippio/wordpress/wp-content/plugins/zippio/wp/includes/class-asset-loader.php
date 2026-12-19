@@ -161,6 +161,7 @@ class Zippio_Asset_Loader {
     zippio_localize_script('zippio-zia-widget', 'zippioZia', [
       'ajaxUrl' => admin_url('admin-ajax.php'),
       'ajaxAction' => 'zippio_zia_chat',
+      'waitlistAjaxAction' => 'zippio_zia_waitlist',
       'nonce' => wp_create_nonce('zippio_zia_chat'),
       'licensed' => Zippio_License::is_subscription_active(),
       'shellMode' => class_exists('Zippio_Zia_Chat', false) ? Zippio_Zia_Chat::resolve_shell_mode() : 'setup',
@@ -181,6 +182,15 @@ class Zippio_Asset_Loader {
         'sending' => __('Sending…', 'zippio'),
         'errorGeneric' => __('Something went wrong. Try again.', 'zippio'),
         'needHelp' => __('Need help?', 'zippio'),
+        'registerInterest' => __('Register interest', 'zippio'),
+        'waitlistPermission' => __('Yes, let me know when it launches', 'zippio'),
+        'waitlistName' => __('Your name', 'zippio'),
+        'waitlistBusiness' => __('Business name', 'zippio'),
+        'waitlistEmail' => __('Email', 'zippio'),
+        'waitlistPhone' => __('Phone', 'zippio'),
+        'waitlistWebsite' => __('Website', 'zippio'),
+        'waitlistSubmit' => __('Send my details', 'zippio'),
+        'waitlistCancel' => __('Cancel', 'zippio'),
       ],
     ]);
   }

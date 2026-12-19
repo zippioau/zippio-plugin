@@ -19,6 +19,15 @@ export type ZiaWidgetLabels = {
   sending: string;
   errorGeneric: string;
   needHelp: string;
+  registerInterest: string;
+  waitlistPermission: string;
+  waitlistName: string;
+  waitlistBusiness: string;
+  waitlistEmail: string;
+  waitlistPhone: string;
+  waitlistWebsite: string;
+  waitlistSubmit: string;
+  waitlistCancel: string;
 };
 
 export type ZiaAfterSetupIntroCopy = {
@@ -33,6 +42,7 @@ export type ZiaPluginConfig = {
   photoUrl: string;
   ajaxUrl: string;
   ajaxAction: string;
+  waitlistAjaxAction: string;
   nonce: string;
   licensed: boolean;
   shellMode: ZiaPluginShellMode;

@@ -17,6 +17,15 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   sending: 'Sending…',
   errorGeneric: 'Something went wrong. Try again.',
   needHelp: 'Need help?',
+  registerInterest: 'Register interest',
+  waitlistPermission: 'Yes, let me know when it launches',
+  waitlistName: 'Your name',
+  waitlistBusiness: 'Business name',
+  waitlistEmail: 'Email',
+  waitlistPhone: 'Phone',
+  waitlistWebsite: 'Website',
+  waitlistSubmit: 'Send my details',
+  waitlistCancel: 'Cancel',
 };
 
 type WebsitePublicConfig = {

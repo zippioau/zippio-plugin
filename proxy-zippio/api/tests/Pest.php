@@ -110,6 +110,20 @@ function proxyZiaWebsiteConfigPath(): string
   return '/'.$prefix.'/proxy/zia/website-config';
 }
 
+function proxyZiaWebsiteWaitlistPath(): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/proxy/zia/website-waitlist';
+}
+
+function proxyZiaPluginWaitlistPath(): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/proxy/zia/plugin-waitlist';
+}
+
 /**
  * @param  array<string, mixed>  $payload
  * @return array<string, string>
@@ -117,6 +131,15 @@ function proxyZiaWebsiteConfigPath(): string
 function ziaPluginChatAuthHeaders(array $payload): array
 {
   return zippioInstallAuthHeaders('POST', 'zia/plugin-chat', $payload);
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ * @return array<string, string>
+ */
+function ziaPluginWaitlistAuthHeaders(array $payload): array
+{
+  return zippioInstallAuthHeaders('POST', 'zia/plugin-waitlist', $payload);
 }
 
 function servicem8OAuthPath(string $path): string
