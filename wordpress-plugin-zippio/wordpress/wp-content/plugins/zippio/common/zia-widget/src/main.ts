@@ -1,29 +1,98 @@
 import './styles.scss';
 import jazzyPhotoUrl from './assets/jazzy.webp';
-import { mountZiaWidget } from './widget';
-import type { ZiaPluginConfig } from './types';
+import { buildWebsiteWidgetConfig, defaultWebsiteLabels } from './website-boot';
+import { mountZiaWidget, openZiaWidgetPanel } from './widget';
+import type { ZiaPluginConfig, ZiaWidgetLabels } from './types';
 
 declare global {
   interface Window {
-    zippioZia?: Omit<ZiaPluginConfig, 'mode' | 'photoUrl'>;
+    zippioZia?: {
+      mode?: 'plugin' | 'website';
+      proxyBaseUrl?: string;
+      ajaxUrl?: string;
+      ajaxAction?: string;
+      nonce?: string;
+      licensed?: boolean;
+      installUrl?: string;
+      supportUrl?: string;
+      labels?: Partial<ZiaWidgetLabels>;
+    };
   }
 }
 
-function bootPluginWidget(): void {
-  const config = window.zippioZia;
-  if (!config) {
-    return;
-  }
-
-  mountZiaWidget({
-    mode: 'plugin',
-    photoUrl: jazzyPhotoUrl,
-    ...config,
+function wireSiteCheckTriggers(root: HTMLElement): void {
+  document.querySelectorAll<HTMLElement>('[data-zippio-zia-open]').forEach((trigger) => {
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      openZiaWidgetPanel(root);
+    });
   });
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootPluginWidget);
-} else {
+function bootPluginWidget(): void {
+  const partial = window.zippioZia;
+  if (!partial || partial.mode === 'website') {
+    return;
+  }
+
+  const labels = { ...defaultWebsiteLabels, ...(partial.labels ?? {}) };
+  const config: ZiaPluginConfig = {
+    mode: 'plugin',
+    photoUrl: jazzyPhotoUrl,
+    ajaxUrl: partial.ajaxUrl ?? '',
+    ajaxAction: partial.ajaxAction ?? '',
+    nonce: partial.nonce ?? '',
+    licensed: partial.licensed === true,
+    installUrl: partial.installUrl ?? '',
+    supportUrl: partial.supportUrl ?? '',
+    labels,
+  };
+
+  if (config.ajaxUrl === '' || config.ajaxAction === '') {
+    return;
+  }
+
+  mountZiaWidget(config);
+}
+
+async function bootWebsiteWidget(): Promise<void> {
+  const partial = window.zippioZia;
+  if (!partial || partial.mode !== 'website' || !partial.proxyBaseUrl) {
+    return;
+  }
+
+  try {
+    const config = await buildWebsiteWidgetConfig(
+      partial.proxyBaseUrl,
+      jazzyPhotoUrl,
+      partial.labels ?? {},
+    );
+    if (typeof partial.installUrl === 'string' && partial.installUrl !== '') {
+      config.installUrl = partial.installUrl;
+    }
+    const root = mountZiaWidget(config);
+    wireSiteCheckTriggers(root);
+  } catch {
+    return;
+  }
+}
+
+function boot(): void {
+  const partial = window.zippioZia;
+  if (!partial) {
+    return;
+  }
+
+  if (partial.mode === 'website') {
+    void bootWebsiteWidget();
+    return;
+  }
+
   bootPluginWidget();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
 }

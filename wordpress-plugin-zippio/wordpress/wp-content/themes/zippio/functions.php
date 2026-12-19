@@ -14,6 +14,7 @@ if ( ! defined( 'ZIPPIO_THEME_VERSION' ) ) {
 }
 
 require_once __DIR__ . '/inc/blocks.php';
+require_once __DIR__ . '/inc/zia-widget.php';
 
 /*
  * Links used across the site. Change them here.

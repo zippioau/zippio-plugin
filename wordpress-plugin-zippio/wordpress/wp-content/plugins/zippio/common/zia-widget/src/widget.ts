@@ -1,6 +1,11 @@
 import { createZiaWidgetMarkup } from './markup';
 import { sendPluginMessage } from './plugin-boot';
+import { sendWebsiteMessage } from './website-boot';
 import type { ZiaChatTurn, ZiaWidgetConfig } from './types';
+
+function isComposerEnabled(config: ZiaWidgetConfig): boolean {
+  return config.mode === 'website' || config.licensed;
+}
 
 export function createZiaWidgetRoot(config: ZiaWidgetConfig): HTMLElement {
   const root = document.createElement('div');
@@ -14,6 +19,18 @@ export function mountZiaWidget(config: ZiaWidgetConfig, target: ParentNode = doc
   const root = createZiaWidgetRoot(config);
   target.append(root);
   return root;
+}
+
+export function openZiaWidgetPanel(root: HTMLElement): void {
+  const panel = root.querySelector<HTMLElement>('.zippio-zia-panel');
+  const launcher = root.querySelector<HTMLButtonElement>('.zippio-zia-launcher');
+  if (!panel || !launcher) {
+    return;
+  }
+
+  panel.classList.remove('zippio-zia-panel--hidden');
+  panel.hidden = false;
+  launcher.setAttribute('aria-expanded', 'true');
 }
 
 function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
@@ -32,10 +49,13 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const history: ZiaChatTurn[] = [];
   let sending = false;
 
-  if (!config.licensed) {
+  if (config.mode === 'plugin' && !config.licensed) {
     licenseNotice.textContent = config.labels.licenseRequired;
     licenseNotice.hidden = false;
     licenseNotice.classList.remove('zippio-zia-license-notice--hidden');
+  } else {
+    licenseNotice.hidden = true;
+    licenseNotice.classList.add('zippio-zia-license-notice--hidden');
   }
 
   const setOpen = (open: boolean): void => {
@@ -76,7 +96,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   };
 
   const submit = async (): Promise<void> => {
-    if (!config.licensed || sending) {
+    if (!isComposerEnabled(config) || sending) {
       return;
     }
 
@@ -95,7 +115,10 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     input.value = '';
 
     try {
-      const reply = await sendPluginMessage(config, text, history.slice(0, -1));
+      const reply =
+        config.mode === 'website'
+          ? await sendWebsiteMessage(config, text, history.slice(0, -1))
+          : await sendPluginMessage(config, text, history.slice(0, -1));
       appendMessage('assistant', reply);
       history.push({ role: 'assistant', content: reply });
     } catch (error) {

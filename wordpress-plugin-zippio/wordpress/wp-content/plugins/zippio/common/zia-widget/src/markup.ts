@@ -1,8 +1,9 @@
 import type { ZiaWidgetConfig } from './types';
 
 export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
-  const licenseHidden = config.licensed ? ' hidden' : '';
-  const licenseHiddenClass = config.licensed ? ' zippio-zia-license-notice--hidden' : '';
+  const licensed = config.mode === 'website' || config.licensed;
+  const licenseHidden = licensed ? ' hidden' : '';
+  const licenseHiddenClass = licensed ? ' zippio-zia-license-notice--hidden' : '';
 
   return `
     <button type="button" class="zippio-zia-launcher" aria-expanded="false" aria-controls="zippio-zia-panel">
@@ -25,10 +26,10 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
           rows="2"
           placeholder="${escapeAttr(config.labels.composerPlaceholder)}"
           aria-label="${escapeAttr(config.labels.composerPlaceholder)}"
-          data-licensed="${config.licensed ? 'true' : 'false'}"
-          ${config.licensed ? '' : 'disabled'}
+          data-licensed="${licensed ? 'true' : 'false'}"
+          ${licensed ? '' : 'disabled'}
         ></textarea>
-        <button type="button" class="zippio-zia-composer__send" data-licensed="${config.licensed ? 'true' : 'false'}" ${config.licensed ? '' : 'disabled'}>
+        <button type="button" class="zippio-zia-composer__send" data-licensed="${licensed ? 'true' : 'false'}" ${licensed ? '' : 'disabled'}>
           ${escapeHtml(config.labels.send)}
         </button>
       </div>

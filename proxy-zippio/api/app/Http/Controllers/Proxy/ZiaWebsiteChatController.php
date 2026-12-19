@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Controllers\Proxy;
+
+use App\Exceptions\ZiaChatNotConfiguredException;
+use App\Exceptions\ZiaDailyCapExceededException;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Proxy\ZiaWebsiteChatRequest;
+use App\Services\ZiaChatService;
+use Illuminate\Http\JsonResponse;
+
+class ZiaWebsiteChatController extends Controller
+{
+  public function store(ZiaWebsiteChatRequest $request, ZiaChatService $chatService): JsonResponse
+  {
+    try {
+      $result = $chatService->websiteChat($request->validated());
+    } catch (ZiaChatNotConfiguredException $exception) {
+      return response()->json(['message' => $exception->getMessage()], 503);
+    } catch (ZiaDailyCapExceededException $exception) {
+      return response()->json(['message' => $exception->getMessage()], 429);
+    } catch (\RuntimeException $exception) {
+      return response()->json(['message' => $exception->getMessage()], 502);
+    }
+
+    return response()->json([
+      'reply' => $result['reply'],
+      'model_id' => $result['model_id'],
+    ]);
+  }
+}

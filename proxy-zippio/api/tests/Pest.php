@@ -96,6 +96,20 @@ function proxyZiaPluginChatPath(): string
   return '/'.$prefix.'/proxy/zia/plugin-chat';
 }
 
+function proxyZiaWebsiteChatPath(): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/proxy/zia/website-chat';
+}
+
+function proxyZiaWebsiteConfigPath(): string
+{
+  $prefix = trim((string) config('external.route_prefix'), '/');
+
+  return '/'.$prefix.'/proxy/zia/website-config';
+}
+
 /**
  * @param  array<string, mixed>  $payload
  * @return array<string, string>

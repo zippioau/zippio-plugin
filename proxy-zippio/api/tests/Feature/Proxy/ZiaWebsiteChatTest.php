@@ -1,0 +1,174 @@
+<?php
+
+use App\Models\ZiaChatLog;
+use App\Models\ZiaKnowledgePack;
+use App\Models\ZiaSetting;
+use App\Services\FreemiusPlanPriceCache;
+use App\Services\ZiaMessageCapService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+
+describe('ZiaWebsiteChat public proxy', function () {
+  beforeEach(function () {
+    configureZiaSettings([
+      'marketing_cors_origins' => ['https://zippio.com.au', 'http://localhost:8000'],
+    ]);
+    fakeFreemiusApiForInstall();
+
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => '1.0.8',
+      'body' => 'Versioned plugin pack',
+      'is_fallback' => false,
+    ]);
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => null,
+      'body' => 'Fallback marketing pack',
+      'is_fallback' => true,
+    ]);
+  });
+
+  function fakeWebsiteClaude(string $text = 'Website reply from Zia.'): void
+  {
+    Http::fake(function ($request) use ($text) {
+      $url = $request->url();
+
+      if (str_contains($url, 'api.freemius.com')) {
+        return freemiusHttpFakeHandler()($request);
+      }
+
+      if (str_contains($url, 'api.anthropic.com')) {
+        return Http::response([
+          'content' => [
+            ['type' => 'text', 'text' => $text],
+          ],
+        ], 200);
+      }
+
+      return Http::response('not found', 404);
+    });
+  }
+
+  function baseWebsiteChatPayload(array $overrides = []): array
+  {
+    return array_merge([
+      'visitor_id' => '550e8400-e29b-41d4-a716-446655440000',
+      'message' => 'Will Zippio work on my site?',
+      'history' => [],
+    ], $overrides);
+  }
+
+  it('returns a Claude reply and logs the website channel', function () {
+    Cache::put(FreemiusPlanPriceCache::CACHE_KEY, [
+      'monthly' => 15.0,
+      'yearly' => 149.0,
+      'currency' => 'aud',
+      'fetched_at' => now()->toIso8601String(),
+    ], now()->addDay());
+
+    fakeWebsiteClaude();
+
+    $payload = baseWebsiteChatPayload();
+
+    $response = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), $payload);
+
+    $response->assertOk()
+      ->assertJsonPath('reply', 'Website reply from Zia.')
+      ->assertHeader('Access-Control-Allow-Origin', 'https://zippio.com.au');
+
+    Http::assertSent(function ($request) {
+      if (! str_contains($request->url(), 'api.anthropic.com')) {
+        return false;
+      }
+
+      $systemText = json_encode($request->data()['system'] ?? []);
+
+      return str_contains((string) $systemText, 'Fallback marketing pack')
+        && str_contains((string) $systemText, 'Monthly: AUD 15')
+        && ! str_contains((string) $systemText, 'Versioned plugin pack');
+    });
+
+    $log = ZiaChatLog::query()->first();
+    expect($log)->not->toBeNull()
+      ->and($log->channel)->toBe(ZiaChatLog::CHANNEL_WEBSITE)
+      ->and($log->visitor_id)->toBe('550e8400-e29b-41d4-a716-446655440000')
+      ->and($log->cap_bucket)->toBe(ZiaMessageCapService::BUCKET_WEBSITE_VISITOR);
+  });
+
+  it('refuses further messages when the per-visitor daily cap is reached', function () {
+    configureZiaSettings(['website_daily_cap' => 1]);
+    fakeWebsiteClaude();
+
+    $payload = baseWebsiteChatPayload();
+
+    $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), $payload)
+      ->assertOk();
+
+    $response = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), $payload);
+
+    $response->assertStatus(429);
+  });
+});
+
+describe('ZiaCors marketing origins', function () {
+  beforeEach(function () {
+    configureZiaSettings([
+      'marketing_cors_origins' => ['https://zippio.com.au'],
+    ]);
+
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => null,
+      'body' => 'Fallback marketing pack',
+      'is_fallback' => true,
+    ]);
+  });
+
+  it('rejects disallowed Origin on chat requests', function () {
+    Http::fake();
+
+    $response = $this->withHeader('Origin', 'https://evil.example')
+      ->postJson(proxyZiaWebsiteChatPath(), [
+        'visitor_id' => '550e8400-e29b-41d4-a716-446655440000',
+        'message' => 'Hello',
+      ]);
+
+    $response->assertForbidden();
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
+  });
+
+  it('allows preflight for an allowlisted origin', function () {
+    $response = $this->call(
+      'OPTIONS',
+      proxyZiaWebsiteChatPath(),
+      [],
+      [],
+      [],
+      [
+        'HTTP_ORIGIN' => 'https://zippio.com.au',
+        'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+      ],
+    );
+
+    $response->assertNoContent()
+      ->assertHeader('Access-Control-Allow-Origin', 'https://zippio.com.au')
+      ->assertHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  });
+
+  it('exposes public widget config for allowlisted origins', function () {
+    configureZiaSettings([
+      'support_email' => 'support@zippio.com.au',
+      'install_email' => 'install@zippio.com.au',
+    ]);
+
+    $response = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->getJson(proxyZiaWebsiteConfigPath());
+
+    $response->assertOk()
+      ->assertJsonPath('support_url', 'mailto:support@zippio.com.au')
+      ->assertJsonPath('install_url', 'mailto:install@zippio.com.au')
+      ->assertHeader('Access-Control-Allow-Origin', 'https://zippio.com.au');
+  });
+});

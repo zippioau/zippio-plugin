@@ -1,0 +1,18 @@
+{
+  "../common/zia-widget/src/assets/jazzy.webp": {
+    "file": "assets/jazzy-BSodCoAP.webp",
+    "src": "../common/zia-widget/src/assets/jazzy.webp"
+  },
+  "../common/zia-widget/src/main.ts": {
+    "file": "js/main-CkxCvlIM.js",
+    "name": "main",
+    "src": "../common/zia-widget/src/main.ts",
+    "isEntry": true,
+    "css": [
+      "css/main-DSf2Xk4f.css"
+    ],
+    "assets": [
+      "assets/jazzy-BSodCoAP.webp"
+    ]
+  }
+}

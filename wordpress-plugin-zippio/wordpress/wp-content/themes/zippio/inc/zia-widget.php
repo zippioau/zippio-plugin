@@ -1,0 +1,108 @@
+<?php
+/**
+ * Marketing-site Zia widget (bundled assets under theme assets/zia-widget/).
+ *
+ * @package Zippio
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! defined( 'ZIPPIO_ZIA_PROXY_BASE_URL' ) ) {
+	$zia_proxy_env = getenv( 'ZIPPIO_ZIA_PROXY_BASE_URL' );
+	if ( ! is_string( $zia_proxy_env ) || $zia_proxy_env === '' ) {
+		$places_proxy = getenv( 'ZIPPIO_PLACES_PROXY_URL' );
+		if ( is_string( $places_proxy ) && $places_proxy !== '' ) {
+			$zia_proxy_env = preg_replace( '#/proxy/google/?$#', '/proxy/zia', rtrim( $places_proxy, '/' ) );
+		}
+	}
+	if ( ! is_string( $zia_proxy_env ) || $zia_proxy_env === '' ) {
+		$zia_proxy_env = 'http://zippio-proxy-api/api/external/proxy/zia';
+	}
+	define( 'ZIPPIO_ZIA_PROXY_BASE_URL', untrailingslashit( $zia_proxy_env ) );
+}
+
+/**
+ * Enqueue the self-contained Zia widget bundle from the theme (not plugin URLs).
+ */
+function zippio_enqueue_theme_zia_widget(): void {
+	if ( is_admin() ) {
+		return;
+	}
+
+	$manifest_path = get_theme_file_path( 'assets/zia-widget/manifest.json' );
+	if ( ! is_readable( $manifest_path ) ) {
+		return;
+	}
+
+	$manifest = json_decode( (string) file_get_contents( $manifest_path ), true );
+	if ( ! is_array( $manifest ) ) {
+		return;
+	}
+
+	$entry_key = 'src/main.ts';
+	if ( ! isset( $manifest[ $entry_key ] ) || ! is_array( $manifest[ $entry_key ] ) ) {
+		return;
+	}
+
+	$entry    = $manifest[ $entry_key ];
+	$base_uri = get_theme_file_uri( 'assets/zia-widget/' );
+	$version  = ZIPPIO_THEME_VERSION;
+
+	if ( ! empty( $entry['css'] ) && is_array( $entry['css'] ) ) {
+		foreach ( $entry['css'] as $index => $css_file ) {
+			if ( ! is_string( $css_file ) || $css_file === '' ) {
+				continue;
+			}
+			wp_enqueue_style(
+				'zippio-zia-widget-' . $index,
+				$base_uri . $css_file,
+				array(),
+				$version
+			);
+		}
+	}
+
+	if ( empty( $entry['file'] ) || ! is_string( $entry['file'] ) ) {
+		return;
+	}
+
+	$handle = 'zippio-zia-widget';
+	wp_enqueue_script( $handle, $base_uri . $entry['file'], array(), $version, true );
+	wp_script_add_data( $handle, 'type', 'module' );
+
+	wp_localize_script(
+		$handle,
+		'zippioZia',
+		array(
+			'mode'          => 'website',
+			'proxyBaseUrl'  => ZIPPIO_ZIA_PROXY_BASE_URL,
+			'installUrl'    => zippio_install_url(),
+			'labels'        => array(
+				'launcher'            => __( 'Chat with Zia', 'zippio' ),
+				'aiLabel'             => __( 'Zia · AI', 'zippio' ),
+				'composerPlaceholder' => __( 'Type your message…', 'zippio' ),
+				'send'                => __( 'Send', 'zippio' ),
+				'install'             => __( 'Install', 'zippio' ),
+				'support'             => __( 'Support', 'zippio' ),
+				'sending'             => __( 'Sending…', 'zippio' ),
+				'errorGeneric'        => __( 'Something went wrong. Try again.', 'zippio' ),
+			),
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'zippio_enqueue_theme_zia_widget' );
+
+/**
+ * Site-check entry point — opens Zia without hiding the launcher afterward.
+ */
+function zippio_render_zia_site_check_trigger(): void {
+	if ( is_admin() ) {
+		return;
+	}
+
+	$label = esc_html__( 'Will Zippio work on my website?', 'zippio' );
+	echo '<button type="button" class="zippio-zia-site-check-trigger" data-zippio-zia-open>' . $label . '</button>';
+}
+add_action( 'wp_footer', 'zippio_render_zia_site_check_trigger', 20 );

@@ -165,6 +165,11 @@ plugin-zia-widget-npm-build:
 		-e VITE_BUILD_OUT_DIR=/wp/assets/zia-widget \
 		plugin-admin-node-cli npm run build-zia-widget
 
+THEME_ZIA_WIDGET_DIR := wordpress/wp-content/themes/zippio/assets/zia-widget
+
+plugin-zia-widget-copy-theme: plugin-zia-widget-npm-build
+	rsync -a --delete $(PLUGIN_WP_DIR)/assets/zia-widget/ $(THEME_ZIA_WIDGET_DIR)/
+
 plugin-admin-npm-build-only:
 	docker-compose run --rm plugin-admin-node-cli npm run build-only
 

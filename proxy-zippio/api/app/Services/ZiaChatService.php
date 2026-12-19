@@ -69,6 +69,48 @@ class ZiaChatService
   }
 
   /**
+   * @param  array{
+   *   visitor_id: string,
+   *   message: string,
+   *   history?: list<array{role: string, content: string}>,
+   * }  $validated
+   * @return array{reply: string, model_id: string}
+   */
+  public function websiteChat(array $validated): array
+  {
+    $settings = $this->settingsService->current();
+
+    if (! $settings->hasClaudeApiKey()) {
+      throw new ZiaChatNotConfiguredException;
+    }
+
+    $this->capService->assertWebsiteVisitorDailyCap($validated['visitor_id'], $settings);
+
+    $pack = $this->packSelector->packForWebsite();
+    $prices = $this->priceCache->resolveForPrompt();
+
+    $systemBlocks = $this->buildSystemBlocks($pack->body, $prices, []);
+    $messages = $this->buildConversationMessages($validated['history'] ?? [], $validated['message']);
+
+    $modelId = (string) $settings->claude_model_id;
+    $reply = $this->callClaude($settings, $modelId, $systemBlocks, $messages);
+
+    $this->writeWebsiteLog(
+      visitorId: $validated['visitor_id'],
+      packId: (int) $pack->id,
+      modelId: $modelId,
+      userMessage: $validated['message'],
+      history: $validated['history'] ?? [],
+      assistantReply: $reply,
+    );
+
+    return [
+      'reply' => $reply,
+      'model_id' => $modelId,
+    ];
+  }
+
+  /**
    * @param  array<string, mixed>  $prices
    * @param  array<string, mixed>  $context
    * @return list<array<string, mixed>>
@@ -265,6 +307,33 @@ TEXT;
       'install_id' => $installId,
       'cap_bucket' => $bucket,
       'plugin_version' => $pluginVersion,
+      'knowledge_pack_id' => $packId,
+      'model_id' => $modelId,
+      'transcript' => is_array($transcript) ? $transcript : [],
+    ]);
+  }
+
+  /**
+   * @param  list<array{role: string, content: string}>  $history
+   */
+  private function writeWebsiteLog(
+    string $visitorId,
+    int $packId,
+    string $modelId,
+    string $userMessage,
+    array $history,
+    string $assistantReply,
+  ): void {
+    $transcript = $this->redactor->redact([
+      'history' => $history,
+      'user_message' => $userMessage,
+      'assistant_reply' => $assistantReply,
+    ]);
+
+    ZiaChatLog::query()->create([
+      'channel' => ZiaChatLog::CHANNEL_WEBSITE,
+      'visitor_id' => $visitorId,
+      'cap_bucket' => ZiaMessageCapService::BUCKET_WEBSITE_VISITOR,
       'knowledge_pack_id' => $packId,
       'model_id' => $modelId,
       'transcript' => is_array($transcript) ? $transcript : [],

@@ -29,4 +29,15 @@ export type ZiaPluginConfig = {
   labels: ZiaWidgetLabels;
 };
 
-export type ZiaWidgetConfig = ZiaPluginConfig;
+export type ZiaWebsiteConfig = {
+  mode: 'website';
+  photoUrl: string;
+  proxyBaseUrl: string;
+  visitorId: string;
+  licensed: true;
+  installUrl: string;
+  supportUrl: string;
+  labels: ZiaWidgetLabels;
+};
+
+export type ZiaWidgetConfig = ZiaPluginConfig | ZiaWebsiteConfig;
