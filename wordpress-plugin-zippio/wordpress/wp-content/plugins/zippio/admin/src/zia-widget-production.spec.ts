@@ -59,6 +59,9 @@ describe('Zia widget production bundle', () => {
     expect(js).toContain('zippio-zia-composer__attach');
     expect(js).toContain('zippio-zia-waitlist');
     expect(js).toContain('zippio-zia-quote');
+    expect(js).toContain('zippio_zia_visitor_token');
+    expect(js).toContain('visitor_token');
+    expect(js).toMatch(/searchParams\.set\([^)]*visitor_token/);
   });
 
   it('includes plugin zia-widget manifest and photo asset', () => {
@@ -81,5 +84,10 @@ describe('Zia widget production bundle', () => {
 
     expect(photo?.file).toBeTruthy();
     expect(existsSync(join(baseDir, photo!.file))).toBe(true);
+
+    const entry = manifest[entryKey!] as { file?: string };
+    const js = readFileSync(join(baseDir, entry.file!), 'utf8');
+    expect(js).toContain('zippio_zia_visitor_token');
+    expect(js).toMatch(/searchParams\.set\([^)]*visitor_token/);
   });
 });
