@@ -16,6 +16,8 @@ class ZiaSettingResource extends JsonResource
     return [
       'id' => $settings->id,
       'has_claude_api_key' => $settings->hasClaudeApiKey(),
+      'llm_api_url' => $settings->resolveLlmApiUrl(),
+      'llm_api_format' => $settings->resolveLlmApiFormat(),
       'claude_model_id' => $settings->claude_model_id,
       'website_daily_cap' => $settings->website_daily_cap,
       'plugin_setup_daily_cap' => $settings->plugin_setup_daily_cap,

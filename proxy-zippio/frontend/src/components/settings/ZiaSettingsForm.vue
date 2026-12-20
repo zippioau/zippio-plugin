@@ -7,6 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input, InputPasswordToggle, InputRoot } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import ziaSettingsService from '@/services/zia-settings.service';
 import type {
@@ -16,6 +23,10 @@ import type {
   ZiaServiceM8Connection,
   ZiaSettings,
   ZiaSettingsFormSubmit,
+} from '@/types/zia-settings.types';
+import {
+  ZIA_LLM_API_FORMAT_ANTHROPIC_MESSAGES,
+  ZIA_LLM_API_FORMAT_OPTIONS,
 } from '@/types/zia-settings.types';
 import { getApiErrorMessage } from '@/utils/error.utils';
 
@@ -63,8 +74,24 @@ const linesToList = (value: string) => value
 
 const listToLines = (value: string[] | undefined) => (value ?? []).join('\n');
 
+const httpOrHttpsUrlSchema = z.string().url().refine((value) => {
+  try {
+    const protocol = new URL(value).protocol;
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+}, { message: 'URL must use http or https' });
+
+const llmApiFormatSchema = z.enum([
+  ZIA_LLM_API_FORMAT_OPTIONS[0].value,
+  ZIA_LLM_API_FORMAT_OPTIONS[1].value,
+]);
+
 const formSchema = toTypedSchema(z.object({
   claude_api_key: z.string().optional(),
+  llm_api_format: llmApiFormatSchema,
+  llm_api_url: httpOrHttpsUrlSchema,
   claude_model_id: z.string().min(1),
   website_daily_cap: z.coerce.number().int().min(1),
   plugin_setup_daily_cap: z.coerce.number().int().min(1),
@@ -78,6 +105,8 @@ const formSchema = toTypedSchema(z.object({
 
 const buildInitialValues = (data: ZiaSettings | null) => ({
   claude_api_key: '',
+  llm_api_format: data?.llm_api_format ?? ZIA_LLM_API_FORMAT_ANTHROPIC_MESSAGES,
+  llm_api_url: data?.llm_api_url ?? '',
   claude_model_id: data?.claude_model_id ?? '',
   website_daily_cap: data?.website_daily_cap ?? 20,
   plugin_setup_daily_cap: data?.plugin_setup_daily_cap ?? 30,
@@ -89,9 +118,25 @@ const buildInitialValues = (data: ZiaSettings | null) => ({
   marketing_cors_origins: listToLines(data?.marketing_cors_origins),
 });
 
-const { handleSubmit, resetForm } = useForm({
+const { handleSubmit, resetForm, values: formValues, setFieldValue } = useForm({
   validationSchema: formSchema,
   initialValues: buildInitialValues(props.initialSettings),
+});
+
+const defaultApiUrlForFormat = (format: string) => (
+  ZIA_LLM_API_FORMAT_OPTIONS.find((option) => option.value === format)?.defaultApiUrl ?? ''
+);
+
+watch(() => formValues.llm_api_format, (format, previousFormat) => {
+  if (!format || format === previousFormat) {
+    return;
+  }
+
+  const previousDefault = previousFormat ? defaultApiUrlForFormat(previousFormat) : '';
+  const currentUrl = formValues.llm_api_url ?? '';
+  if (currentUrl === '' || currentUrl === previousDefault) {
+    setFieldValue('llm_api_url', defaultApiUrlForFormat(format));
+  }
 });
 
 watch(() => props.initialSettings, (data) => {
@@ -111,6 +156,8 @@ const hasClaudeKey = computed(() => props.initialSettings?.has_claude_api_key ==
 
 const onSubmit = handleSubmit((values) => {
   const payload: UpdateZiaSettingsPayload = {
+    llm_api_format: values.llm_api_format,
+    llm_api_url: values.llm_api_url,
     claude_model_id: values.claude_model_id,
     website_daily_cap: values.website_daily_cap,
     plugin_setup_daily_cap: values.plugin_setup_daily_cap,
@@ -197,9 +244,42 @@ const disconnectServiceM8 = async () => {
 
     <Card>
       <CardHeader>
-        <CardTitle>Claude</CardTitle>
+        <CardTitle>LLM</CardTitle>
       </CardHeader>
-      <CardContent class="zia-settings-form__grid">
+      <CardContent class="zia-settings-form__llm-row">
+        <FormField v-slot="{ componentField }" name="llm_api_format">
+          <FormItem>
+            <FormLabel>API format</FormLabel>
+            <Select v-bind="componentField">
+              <FormControl>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select API format" />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in ZIA_LLM_API_FORMAT_OPTIONS"
+                  :key="option.value"
+                  :value="option.value"
+                >
+                  {{ option.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="llm_api_url">
+          <FormItem>
+            <FormLabel>API URL</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
         <FormField v-slot="{ componentField }" name="claude_model_id">
           <FormItem>
             <FormLabel>Model ID</FormLabel>
@@ -218,7 +298,7 @@ const disconnectServiceM8 = async () => {
                 <Input
                   v-bind="componentField"
                   :type="showClaudeKey ? 'text' : 'password'"
-                  :placeholder="hasClaudeKey ? 'Key saved — enter to replace' : 'Enter Claude API key'"
+                  :placeholder="hasClaudeKey ? 'Key saved — enter to replace' : 'Enter LLM API key'"
                 />
                 <InputPasswordToggle v-model="showClaudeKey" />
               </InputRoot>
@@ -422,6 +502,13 @@ const disconnectServiceM8 = async () => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: calc(var(--spacing) * 4);
+}
+
+.zia-settings-form__llm-row {
+  display: grid;
+  grid-template-columns: minmax(11rem, 1.15fr) minmax(14rem, 2fr) minmax(9rem, 1fr) minmax(12rem, 1.1fr);
+  gap: calc(var(--spacing) * 4);
+  align-items: start;
 }
 
 .zia-settings-form__full {

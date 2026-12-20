@@ -52,10 +52,18 @@ describe('ZiaChat plugin proxy', function () {
         return freemiusHttpFakeHandler()($request);
       }
 
-      if (str_contains($url, 'api.anthropic.com')) {
+      if (str_contains($url, 'api.anthropic.com') || str_contains($url, '/v1/messages')) {
         return Http::response([
           'content' => [
             ['type' => 'text', 'text' => $text],
+          ],
+        ], 200);
+      }
+
+      if (str_contains($url, '/chat/completions')) {
+        return Http::response([
+          'choices' => [
+            ['message' => ['role' => 'assistant', 'content' => $text]],
           ],
         ], 200);
       }
@@ -131,6 +139,53 @@ describe('ZiaChat plugin proxy', function () {
     Http::assertSent(function ($request) {
       return str_contains($request->url(), 'api.anthropic.com')
         && ($request->data()['model'] ?? null) === 'claude-test-model-v9';
+    });
+  });
+
+  it('posts to the saved messages API URL from Zia settings', function () {
+    $customApiUrl = 'https://llm-proxy.example.com/v1/messages';
+    configureZiaSettings(['llm_api_url' => $customApiUrl]);
+    fakeClaudeReply('Custom endpoint reply');
+
+    $payload = basePluginChatPayload();
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )->assertOk();
+
+    Http::assertSent(fn ($request) => $request->url() === $customApiUrl);
+  });
+
+  it('uses the OpenAI-compatible driver when that API format is selected', function () {
+    $openAiUrl = 'https://api.deepseek.com/v1/chat/completions';
+    configureZiaSettings([
+      'llm_api_format' => ZiaSetting::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS,
+      'llm_api_url' => $openAiUrl,
+      'claude_model_id' => 'deepseek-chat',
+    ]);
+    fakeClaudeReply('DeepSeek reply');
+
+    $payload = basePluginChatPayload();
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )->assertOk()
+      ->assertJsonPath('reply', 'DeepSeek reply');
+
+    Http::assertSent(function ($request) use ($openAiUrl) {
+      if ($request->url() !== $openAiUrl) {
+        return false;
+      }
+
+      $messages = $request->data()['messages'] ?? [];
+
+      return is_array($messages)
+        && ($messages[0]['role'] ?? '') === 'system'
+        && $request->hasHeader('Authorization');
     });
   });
 

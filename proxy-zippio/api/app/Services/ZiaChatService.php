@@ -5,9 +5,8 @@ namespace App\Services;
 use App\Exceptions\ZiaChatNotConfiguredException;
 use App\Models\ZiaChatLog;
 use App\Models\ZiaSetting;
+use App\Services\ZiaLlm\ZiaLlmChatRouter;
 use App\Support\ZippioInstallContext;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class ZiaChatService
 {
@@ -18,6 +17,7 @@ class ZiaChatService
     private readonly ZiaMessageCapService $capService,
     private readonly ZiaChatLogRedactor $redactor,
     private readonly ZiaWebsiteVisitorTokenService $visitorTokenService,
+    private readonly ZiaLlmChatRouter $llmChatRouter,
   ) {}
 
   /**
@@ -53,7 +53,7 @@ class ZiaChatService
     $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshot);
 
     $modelId = (string) $settings->claude_model_id;
-    $reply = $this->callClaude($settings, $modelId, $systemBlocks, $messages);
+    $reply = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);
 
     $this->writePluginLog(
       installId: $install->installId,
@@ -112,7 +112,7 @@ class ZiaChatService
     $modelId = (string) $settings->claude_model_id;
 
     try {
-      $reply = $this->callClaude($settings, $modelId, $systemBlocks, $messages);
+      $reply = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);
     } catch (\Throwable $exception) {
       $this->capService->releaseWebsiteVisitorDailyCap($validated['visitor_id']);
       $this->capService->releaseWebsiteIpDailyCap($clientIp);
@@ -320,50 +320,6 @@ TEXT;
     }
 
     return trim($message);
-  }
-
-  /**
-   * @param  list<array<string, mixed>>  $systemBlocks
-   * @param  list<array<string, mixed>>  $messages
-   */
-  private function callClaude(ZiaSetting $settings, string $modelId, array $systemBlocks, array $messages): string
-  {
-    $apiKey = $settings->claude_api_key;
-    if (! is_string($apiKey) || $apiKey === '') {
-      throw new ZiaChatNotConfiguredException;
-    }
-
-    $response = Http::withHeaders([
-      'x-api-key' => $apiKey,
-      'anthropic-version' => (string) config('zia.anthropic_version'),
-      'content-type' => 'application/json',
-    ])->timeout(60)->post((string) config('zia.anthropic_api_url'), [
-      'model' => $modelId,
-      'max_tokens' => (int) config('zia.claude_max_output_tokens', 1024),
-      'system' => $systemBlocks,
-      'messages' => $messages,
-    ]);
-
-    if (! $response->successful()) {
-      Log::warning('zia_chat.claude_request_failed', [
-        'status' => $response->status(),
-      ]);
-
-      throw new \RuntimeException('Zia is temporarily unavailable. Please try again later.');
-    }
-
-    $content = $response->json('content');
-    if (! is_array($content)) {
-      throw new \RuntimeException('Zia is temporarily unavailable. Please try again later.');
-    }
-
-    foreach ($content as $block) {
-      if (is_array($block) && ($block['type'] ?? '') === 'text' && is_string($block['text'] ?? null)) {
-        return $block['text'];
-      }
-    }
-
-    throw new \RuntimeException('Zia is temporarily unavailable. Please try again later.');
   }
 
   /**

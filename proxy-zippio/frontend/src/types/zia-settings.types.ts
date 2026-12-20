@@ -1,6 +1,27 @@
+export const ZIA_LLM_API_FORMAT_ANTHROPIC_MESSAGES = 'anthropic_messages' as const;
+
+export const ZIA_LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS = 'openai_chat_completions' as const;
+
+export const ZIA_LLM_API_FORMAT_OPTIONS = [
+  {
+    value: ZIA_LLM_API_FORMAT_ANTHROPIC_MESSAGES,
+    label: 'Anthropic Messages (Claude)',
+    defaultApiUrl: 'https://api.anthropic.com/v1/messages',
+  },
+  {
+    value: ZIA_LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS,
+    label: 'OpenAI-compatible (Chat Completions)',
+    defaultApiUrl: 'https://api.openai.com/v1/chat/completions',
+  },
+] as const;
+
+export type ZiaLlmApiFormat = typeof ZIA_LLM_API_FORMAT_OPTIONS[number]['value'];
+
 export type ZiaSettings = {
   id: number;
   has_claude_api_key: boolean;
+  llm_api_url: string;
+  llm_api_format: ZiaLlmApiFormat;
   claude_model_id: string;
   website_daily_cap: number;
   plugin_setup_daily_cap: number;
@@ -15,6 +36,8 @@ export type ZiaSettings = {
 
 export type UpdateZiaSettingsPayload = {
   claude_api_key?: string | null;
+  llm_api_url?: string;
+  llm_api_format?: ZiaLlmApiFormat;
   claude_model_id?: string;
   website_daily_cap?: number;
   plugin_setup_daily_cap?: number;

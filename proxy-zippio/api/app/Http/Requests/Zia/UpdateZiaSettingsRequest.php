@@ -4,6 +4,7 @@ namespace App\Http\Requests\Zia;
 
 use App\Http\Requests\ApiFormRequest;
 use App\Models\ZiaSetting;
+use Illuminate\Validation\Rule;
 
 class UpdateZiaSettingsRequest extends ApiFormRequest
 {
@@ -16,6 +17,8 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
   {
     return [
       'claude_api_key' => ['sometimes', 'nullable', 'string', 'max:255'],
+      'llm_api_url' => ['sometimes', 'string', 'url:https,http', 'max:512'],
+      'llm_api_format' => ['sometimes', 'string', Rule::in(ZiaSetting::ALLOWED_LLM_API_FORMATS)],
       'claude_model_id' => ['sometimes', 'string', 'max:128'],
       'website_daily_cap' => ['sometimes', 'integer', 'min:1', 'max:10000'],
       'plugin_setup_daily_cap' => ['sometimes', 'integer', 'min:1', 'max:10000'],
