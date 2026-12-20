@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev-zia-widget": "vite --config vite.zia-widget.config.ts",
     "build": "tsc && vite build",
     "build-only": "vite build",
     "build-zia-widget": "vite build --config vite.zia-widget.config.ts",

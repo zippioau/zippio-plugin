@@ -32,6 +32,17 @@ services:
     ports:
       - '127.0.0.1:8002:5173'
 
+  plugin-zia-widget-node:
+    build:
+      context: wordpress/wp-content/plugins/zippio/admin/docker/development/node
+    working_dir: /plugin/admin
+    volumes:
+      - ./wordpress/wp-content/plugins/zippio:/plugin
+    command: sh -c "npm run dev-zia-widget -- --host 0.0.0.0"
+    tty: true
+    ports:
+      - '127.0.0.1:8004:5175'
+
   plugin-admin-node-cli:
     build:
       context: wordpress/wp-content/plugins/zippio/admin/docker/development/node

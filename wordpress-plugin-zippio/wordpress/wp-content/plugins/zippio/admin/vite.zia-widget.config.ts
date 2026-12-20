@@ -10,7 +10,7 @@ const widgetOutDir = join(widgetRoot, '..', '..', 'wp', 'assets', 'zia-widget');
 export default defineConfig({
   root: widgetRoot,
   base: './',
-  server: createServerConfig(5174),
+  server: createServerConfig(5175),
   esbuild: esbuildPureConfig,
   build: {
     outDir: process.env.VITE_BUILD_OUT_DIR ?? widgetOutDir,
