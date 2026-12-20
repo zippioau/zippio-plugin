@@ -96,7 +96,7 @@ const forwardedProps = useForwardProps(delegatedProps);
 
 /* Sizes */
 
-.ui-select-trigger[data-size="default"] {
+.ui-select-trigger[data-size="md"] {
   padding-left: calc(var(--spacing) * 2);
   padding-right: calc(var(--spacing) * 6);
   height: calc(var(--input-height));
