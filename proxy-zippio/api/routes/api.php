@@ -67,6 +67,7 @@ Route::middleware('auth:api')->group(function () {
 
   Route::get('zia-settings', [ZiaSettingController::class, 'show']);
   Route::put('zia-settings', [ZiaSettingController::class, 'update']);
+  Route::post('zia-settings/test-llm', [ZiaSettingController::class, 'testLlm']);
 
   Route::get('zia-chat-logs', [ZiaChatLogController::class, 'index']);
 

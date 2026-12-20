@@ -16,7 +16,9 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import ziaSettingsService from '@/services/zia-settings.service';
+import { useRootStore } from '@/stores/root';
 import type {
+  TestZiaLlmPayload,
   UpdateZiaSettingsPayload,
   ZiaChatLog,
   ZiaKnowledgePack,
@@ -52,7 +54,10 @@ const emit = defineEmits<{
   (e: 'servicem8-updated'): void;
 }>();
 
+const rootStore = useRootStore();
+
 const showLlmApiKey = ref(false);
+const llmTestBusy = ref(false);
 const packs = ref<ZiaKnowledgePack[]>([...props.initialPacks]);
 const serviceM8 = ref<ZiaServiceM8Connection | null>(props.initialServiceM8);
 const packBusyId = ref<number | null>(null);
@@ -87,6 +92,13 @@ const llmApiFormatSchema = z.enum([
   ZIA_LLM_API_FORMAT_OPTIONS[0].value,
   ZIA_LLM_API_FORMAT_OPTIONS[1].value,
 ]);
+
+const llmFieldsSchema = z.object({
+  llm_api_key: z.string().optional(),
+  llm_api_format: llmApiFormatSchema,
+  llm_api_url: httpOrHttpsUrlSchema,
+  llm_model_id: z.string().min(1),
+});
 
 const formSchema = toTypedSchema(z.object({
   llm_api_key: z.string().optional(),
@@ -227,6 +239,60 @@ const connectServiceM8 = async () => {
   }
 };
 
+const testLlmConnection = async () => {
+  const parsed = llmFieldsSchema.safeParse({
+    llm_api_key: formValues.llm_api_key,
+    llm_api_format: formValues.llm_api_format,
+    llm_api_url: formValues.llm_api_url,
+    llm_model_id: formValues.llm_model_id,
+  });
+
+  if (!parsed.success) {
+    rootStore.setNotify({ type: 'error', message: 'Fix the LLM fields before testing the connection.' });
+    return;
+  }
+
+  const payload: TestZiaLlmPayload = {
+    llm_api_format: parsed.data.llm_api_format,
+    llm_api_url: parsed.data.llm_api_url,
+    llm_model_id: parsed.data.llm_model_id,
+  };
+
+  if (
+    parsed.data.llm_api_key
+    && parsed.data.llm_api_key !== storedLlmApiKey.value
+  ) {
+    payload.llm_api_key = parsed.data.llm_api_key;
+  }
+
+  llmTestBusy.value = true;
+  try {
+    const response = await ziaSettingsService.testLlm(payload);
+    if (!response.success) {
+      rootStore.setNotify({
+        type: 'error',
+        message: response.message ?? 'LLM test failed',
+      });
+      return;
+    }
+
+    const preview = response.reply_preview
+      ? ` Model replied: ${response.reply_preview}`
+      : '';
+    rootStore.setNotify({
+      type: 'success',
+      message: `LLM connection successful.${preview}`,
+    });
+  } catch (error) {
+    rootStore.setNotify({
+      type: 'error',
+      message: getApiErrorMessage(error, 'LLM test failed'),
+    });
+  } finally {
+    llmTestBusy.value = false;
+  }
+};
+
 const disconnectServiceM8 = async () => {
   serviceM8Busy.value = true;
   serviceM8Error.value = null;
@@ -310,6 +376,17 @@ const disconnectServiceM8 = async () => {
             <FormMessage />
           </FormItem>
         </FormField>
+        <div class="zia-settings-form__actions zia-settings-form__full">
+          <Button
+            type="button"
+            variant="secondary-outline"
+            :disabled="llmTestBusy || isSubmitting"
+            @click="testLlmConnection"
+          >
+            <Spinner v-if="llmTestBusy" class="zia-settings-form__btn-spinner" />
+            Test LLM connection
+          </Button>
+        </div>
       </CardContent>
     </Card>
 

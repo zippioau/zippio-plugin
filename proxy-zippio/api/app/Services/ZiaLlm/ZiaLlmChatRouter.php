@@ -15,16 +15,28 @@ class ZiaLlmChatRouter
    * @param  list<array<string, mixed>>  $systemBlocks
    * @param  list<array<string, mixed>>  $messages
    */
-  public function complete(ZiaSetting $settings, string $modelId, array $systemBlocks, array $messages): string
-  {
+  public function complete(
+    ZiaSetting $settings,
+    string $modelId,
+    array $systemBlocks,
+    array $messages,
+    bool $forConnectionTest = false,
+  ): string {
     return match ($settings->resolveLlmApiFormat()) {
       ZiaSetting::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS => $this->openAiChatCompletions->complete(
         $settings,
         $modelId,
         $systemBlocks,
         $messages,
+        $forConnectionTest,
       ),
-      default => $this->anthropicMessages->complete($settings, $modelId, $systemBlocks, $messages),
+      default => $this->anthropicMessages->complete(
+        $settings,
+        $modelId,
+        $systemBlocks,
+        $messages,
+        $forConnectionTest,
+      ),
     };
   }
 }

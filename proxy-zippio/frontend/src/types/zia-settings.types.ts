@@ -35,6 +35,19 @@ export type ZiaSettings = {
   updated_at?: string | null;
 };
 
+export type TestZiaLlmPayload = {
+  llm_api_format: ZiaLlmApiFormat;
+  llm_api_url: string;
+  llm_model_id: string;
+  llm_api_key?: string;
+};
+
+export type TestZiaLlmResponse = {
+  success: boolean;
+  message?: string;
+  reply_preview?: string;
+};
+
 export type UpdateZiaSettingsPayload = {
   llm_api_key?: string | null;
   llm_api_url?: string;

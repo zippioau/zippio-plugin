@@ -3,7 +3,9 @@
 namespace App\Services\ZiaLlm;
 
 use App\Exceptions\ZiaChatNotConfiguredException;
+use App\Exceptions\ZiaLlmConnectionTestFailedException;
 use App\Models\ZiaSetting;
+use App\Support\ZiaLlmHttpDiagnostics;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -13,21 +15,29 @@ class OpenAiChatCompletionsChatDriver implements ZiaLlmChatDriver
    * @param  list<array<string, mixed>>  $systemBlocks
    * @param  list<array<string, mixed>>  $messages
    */
-  public function complete(ZiaSetting $settings, string $modelId, array $systemBlocks, array $messages): string
-  {
+  public function complete(
+    ZiaSetting $settings,
+    string $modelId,
+    array $systemBlocks,
+    array $messages,
+    bool $forConnectionTest = false,
+  ): string {
     $apiKey = $settings->llm_api_key;
     if (! is_string($apiKey) || $apiKey === '') {
       throw new ZiaChatNotConfiguredException;
     }
 
     $openAiMessages = $this->toOpenAiMessages($systemBlocks, $messages);
+    $maxTokens = $forConnectionTest
+      ? 16
+      : (int) config('zia.claude_max_output_tokens', 1024);
 
     $response = Http::withToken($apiKey)
       ->acceptJson()
       ->timeout(60)
       ->post($settings->resolveLlmApiUrl(), [
         'model' => $modelId,
-        'max_tokens' => (int) config('zia.claude_max_output_tokens', 1024),
+        'max_tokens' => $maxTokens,
         'messages' => $openAiMessages,
       ]);
 
@@ -36,10 +46,27 @@ class OpenAiChatCompletionsChatDriver implements ZiaLlmChatDriver
         'status' => $response->status(),
       ]);
 
+      if ($forConnectionTest) {
+        throw new ZiaLlmConnectionTestFailedException(
+          ZiaLlmHttpDiagnostics::failureMessage($response),
+        );
+      }
+
       throw new \RuntimeException('Zia is temporarily unavailable. Please try again later.');
     }
 
-    return $this->extractAssistantText($response->json('choices.0.message.content'));
+    try {
+      return $this->extractAssistantText($response->json('choices.0.message.content'));
+    } catch (\RuntimeException $exception) {
+      if ($forConnectionTest) {
+        throw new ZiaLlmConnectionTestFailedException(
+          'LLM API returned HTTP 200 but the response format was not recognized.',
+          previous: $exception,
+        );
+      }
+
+      throw $exception;
+    }
   }
 
   /**

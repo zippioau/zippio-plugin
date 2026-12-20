@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ZiaSetting;
+use Illuminate\Support\Facades\Http;
 
 describe('Zia settings admin API', function () {
   beforeEach(function () {
@@ -112,6 +113,95 @@ describe('Zia settings admin API', function () {
       ->assertJsonPath('data.website_daily_cap', 18);
 
     expect(ZiaSetting::current()->llm_api_key)->toBe('zia-llm-api-key-value');
+  });
+
+  it('requires authentication to test the LLM connection', function () {
+    $response = $this->postJson('/api/zia-settings/test-llm', [
+      'llm_api_format' => ZiaSetting::LLM_API_FORMAT_ANTHROPIC_MESSAGES,
+      'llm_api_url' => ZiaSetting::DEFAULT_ANTHROPIC_MESSAGES_API_URL,
+      'llm_model_id' => ZiaSetting::DEFAULT_LLM_MODEL_ID,
+    ]);
+
+    $response->assertUnauthorized();
+  });
+
+  it('forbids users without update permission from testing the LLM', function () {
+    $user = createApiUser(['operator']);
+    actingAsApiUser($user);
+
+    $response = $this->postJson('/api/zia-settings/test-llm', [
+      'llm_api_format' => ZiaSetting::LLM_API_FORMAT_ANTHROPIC_MESSAGES,
+      'llm_api_url' => ZiaSetting::DEFAULT_ANTHROPIC_MESSAGES_API_URL,
+      'llm_model_id' => ZiaSetting::DEFAULT_LLM_MODEL_ID,
+    ]);
+
+    $response->assertForbidden();
+  });
+
+  it('tests the anthropic LLM using stored credentials and unsaved URL values', function () {
+    $customApiUrl = 'https://proxy.example.com/v1/messages';
+
+    Http::fake([
+      $customApiUrl => Http::response([
+        'content' => [
+          ['type' => 'text', 'text' => 'OK'],
+        ],
+      ], 200),
+    ]);
+
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $response = $this->postJson('/api/zia-settings/test-llm', [
+      'llm_api_format' => ZiaSetting::LLM_API_FORMAT_ANTHROPIC_MESSAGES,
+      'llm_api_url' => $customApiUrl,
+      'llm_model_id' => 'claude-test-model',
+    ]);
+
+    $response->assertOk()
+      ->assertJsonPath('success', true)
+      ->assertJsonPath('reply_preview', 'OK');
+
+    Http::assertSent(function ($request) use ($customApiUrl) {
+      return $request->url() === $customApiUrl
+        && $request->hasHeader('x-api-key', 'zia-llm-api-key-value')
+        && ($request->data()['model'] ?? null) === 'claude-test-model';
+    });
+  });
+
+  it('returns the upstream LLM error body when the openai-compatible test fails', function () {
+    $apiUrl = 'https://api-llm.example.com/v1/chat/completions';
+
+    Http::fake([
+      $apiUrl => Http::response([
+        'error' => [
+          'message' => 'Model not found in catalog',
+        ],
+      ], 404),
+    ]);
+
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $response = $this->postJson('/api/zia-settings/test-llm', [
+      'llm_api_format' => ZiaSetting::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS,
+      'llm_api_url' => $apiUrl,
+      'llm_model_id' => 'unknown-model',
+    ]);
+
+    $response->assertUnprocessable()
+      ->assertJsonPath('success', false)
+      ->assertJsonPath('message', 'LLM API returned HTTP 404: Model not found in catalog');
+  });
+
+  it('returns a validation error when the LLM test request is missing required fields', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $response = $this->postJson('/api/zia-settings/test-llm', []);
+
+    $response->assertUnprocessable()
+      ->assertJsonValidationErrors(['llm_api_url', 'llm_api_format', 'llm_model_id']);
   });
 
   it('stores seeded defaults when settings are first created', function () {

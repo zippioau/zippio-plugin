@@ -2,6 +2,8 @@ import api from '@/services/api';
 import type { ApiResponse } from '@/types/api.types';
 import type {
   CreateZiaKnowledgePackPayload,
+  TestZiaLlmPayload,
+  TestZiaLlmResponse,
   UpdateZiaKnowledgePackPayload,
   UpdateZiaSettingsPayload,
   ZiaChatLog,
@@ -19,6 +21,11 @@ const ziaSettingsService = {
   async updateSettings(payload: UpdateZiaSettingsPayload): Promise<ZiaSettings> {
     const response = await api.put<ApiResponse<ZiaSettings>>('/zia-settings', payload);
     return response.data.data;
+  },
+
+  async testLlm(payload: TestZiaLlmPayload): Promise<TestZiaLlmResponse> {
+    const response = await api.post<TestZiaLlmResponse>('/zia-settings/test-llm', payload);
+    return response.data;
   },
 
   async listChatLogs(): Promise<ZiaChatLog[]> {
