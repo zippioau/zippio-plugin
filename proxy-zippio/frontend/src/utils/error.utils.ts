@@ -58,8 +58,10 @@ export const toApiError = (err: unknown): ApiError => {
   return new ApiError({ success: false, message: 'Unknown error occurred' });
 };
 
-export const getApiErrorMessage = (err: unknown, fallback = 'Unknown error occurred'): string =>
-  toApiError(err).message;
+export const getApiErrorMessage = (err: unknown, fallback = 'Unknown error occurred'): string => {
+  const message = toApiError(err).message;
+  return message || fallback;
+};
 
 /** Throws a normalized {@link ApiError}. Prefer over `return handleApiError(...)` in catch blocks. */
 export const handleApiError = (err: unknown): never => {

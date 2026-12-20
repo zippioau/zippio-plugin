@@ -35,7 +35,7 @@ export function useListPage() {
         start: parseDate(fromParam),
         end: parseDate(toParam),
       };
-    } catch (error: any) {
+    } catch {
       return undefined;
     }
   };
