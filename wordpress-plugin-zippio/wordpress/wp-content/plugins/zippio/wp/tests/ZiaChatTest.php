@@ -373,7 +373,7 @@ final class ZiaChatTest extends TestCase {
     zippio_test_configure_proxy_install_auth('https://crm.example.com');
     zippio_test_set_remote_post_response(['reply' => 'Thanks for the screenshot.']);
 
-    $result = \Zippio_Zia_Chat::send('See attached', \Zippio_Zia_Chat::build_live_context(), [], $screenshot);
+    $result = \Zippio_Zia_Chat::send('See attached', \Zippio_Zia_Chat::build_live_context(), [], [$screenshot]);
     $this->assertSame('Thanks for the screenshot.', $result['reply']);
 
     $request = zippio_test_get_last_remote_post();

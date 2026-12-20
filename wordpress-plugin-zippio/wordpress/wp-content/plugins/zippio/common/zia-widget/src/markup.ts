@@ -24,15 +24,6 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
       <div class="zippio-zia-transcript" role="log" aria-live="polite"></div>
       <p class="zippio-zia-license-notice${licenseHiddenClass}"${licenseHidden}></p>
       <div class="zippio-zia-composer">
-        <input
-          type="file"
-          class="zippio-zia-composer__file"
-          accept="image/jpeg,image/png,image/webp"
-          hidden
-        />
-        <button type="button" class="zippio-zia-composer__attach" data-licensed="${licensed ? 'true' : 'false'}" ${licensed ? '' : 'disabled'} aria-label="${escapeAttr(config.labels.attachScreenshot)}">
-          ${escapeHtml(config.labels.attachScreenshot)}
-        </button>
         <textarea
           class="zippio-zia-composer__input"
           rows="2"
@@ -41,9 +32,26 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
           data-licensed="${licensed ? 'true' : 'false'}"
           ${licensed ? '' : 'disabled'}
         ></textarea>
-        <button type="button" class="zippio-zia-composer__send" data-licensed="${licensed ? 'true' : 'false'}" ${licensed ? '' : 'disabled'}>
-          ${escapeHtml(config.labels.send)}
-        </button>
+        <div class="zippio-zia-composer__previews" hidden></div>
+        <div class="zippio-zia-composer__actions">
+          <input
+            type="file"
+            class="zippio-zia-composer__file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+          />
+          <button type="button" class="zippio-zia-composer__attach" data-licensed="${licensed ? 'true' : 'false'}" ${licensed ? '' : 'disabled'} aria-label="${escapeAttr(config.labels.attachScreenshot)}">
+            <svg class="zippio-zia-composer__attach-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <path d="m21 15-5-5L5 21"></path>
+            </svg>
+          </button>
+          <button type="button" class="zippio-zia-composer__send" data-licensed="${licensed ? 'true' : 'false'}" ${licensed ? '' : 'disabled'}>
+            ${escapeHtml(config.labels.send)}
+          </button>
+        </div>
       </div>
       <form class="zippio-zia-waitlist zippio-zia-waitlist--hidden" hidden>
         <label class="zippio-zia-waitlist__permission">

@@ -8,7 +8,7 @@ export async function sendPluginMessage(
   config: ZiaPluginConfig,
   message: string,
   history: ZiaChatTurn[],
-  screenshot: ZiaScreenshotPayload | null = null,
+  screenshots: ZiaScreenshotPayload[] = [],
 ): Promise<string> {
   const body = new FormData();
   body.append('action', config.ajaxAction);
@@ -16,11 +16,8 @@ export async function sendPluginMessage(
   body.append('message', message);
   body.append('history', JSON.stringify(history.slice(-historyLimit)));
   body.append('error_text', readVisibleZippioAdminErrorText());
-  if (screenshot !== null) {
-    const bytes = Uint8Array.from(atob(screenshot.data), (char) => char.charCodeAt(0));
-    const blob = new Blob([bytes], { type: screenshot.media_type });
-    const extension = screenshot.media_type === 'image/png' ? 'png' : screenshot.media_type === 'image/webp' ? 'webp' : 'jpg';
-    body.append('screenshot', blob, `screenshot.${extension}`);
+  if (screenshots.length > 0) {
+    body.append('screenshots', JSON.stringify(screenshots));
   }
 
   const response = await fetch(config.ajaxUrl, {

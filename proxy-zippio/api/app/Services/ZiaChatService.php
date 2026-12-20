@@ -47,10 +47,10 @@ class ZiaChatService
     $context = $validated['context'] ?? [];
 
     $systemBlocks = $this->buildSystemBlocks($pack->body, $prices, $context);
-    $screenshot = $this->normalizeScreenshot($validated['screenshot'] ?? null);
-    $userMessage = $this->normalizeUserMessage($validated['message'] ?? null, $screenshot !== null);
+    $screenshots = $this->normalizeScreenshots($validated);
+    $userMessage = $this->normalizeUserMessage($validated['message'] ?? null, $screenshots !== []);
 
-    $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshot);
+    $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshots);
 
     $modelId = (string) $settings->llm_model_id;
     $reply = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);
@@ -65,7 +65,7 @@ class ZiaChatService
       history: $validated['history'] ?? [],
       assistantReply: $reply,
       context: $context,
-      screenshotAttached: $screenshot !== null,
+      screenshotAttached: $screenshots !== [],
     );
 
     return [
@@ -104,10 +104,10 @@ class ZiaChatService
     $prices = $this->priceCache->resolveForPrompt();
 
     $systemBlocks = $this->buildSystemBlocks($pack->body, $prices, []);
-    $screenshot = $this->normalizeScreenshot($validated['screenshot'] ?? null);
-    $userMessage = $this->normalizeUserMessage($validated['message'] ?? null, $screenshot !== null);
+    $screenshots = $this->normalizeScreenshots($validated);
+    $userMessage = $this->normalizeUserMessage($validated['message'] ?? null, $screenshots !== []);
 
-    $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshot);
+    $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshots);
 
     $modelId = (string) $settings->llm_model_id;
 
@@ -127,7 +127,7 @@ class ZiaChatService
       userMessage: $userMessage,
       history: $validated['history'] ?? [],
       assistantReply: $reply,
-      screenshotAttached: $screenshot !== null,
+      screenshotAttached: $screenshots !== [],
     );
 
     return [
@@ -228,10 +228,10 @@ TEXT;
 
   /**
    * @param  list<array{role: string, content: string}>  $history
-   * @param  array{media_type: string, data: string}|null  $screenshot
+   * @param  list<array{media_type: string, data: string}>  $screenshots
    * @return list<array<string, mixed>>
    */
-  private function buildConversationMessages(array $history, string $message, ?array $screenshot = null): array
+  private function buildConversationMessages(array $history, string $message, array $screenshots = []): array
   {
     $maxTurns = (int) config('zia.max_history_turns', 20);
     $trimmed = array_slice($history, max(0, count($history) - $maxTurns));
@@ -253,32 +253,34 @@ TEXT;
 
     $messages[] = [
       'role' => 'user',
-      'content' => $this->buildUserTurnContent($message, $screenshot),
+      'content' => $this->buildUserTurnContent($message, $screenshots),
     ];
 
     return $messages;
   }
 
   /**
-   * @param  array{media_type: string, data: string}|null  $screenshot
+   * @param  list<array{media_type: string, data: string}>  $screenshots
    * @return string|list<array<string, mixed>>
    */
-  private function buildUserTurnContent(string $message, ?array $screenshot)
+  private function buildUserTurnContent(string $message, array $screenshots = [])
   {
-    if ($screenshot === null) {
+    if ($screenshots === []) {
       return $message;
     }
 
-    $blocks = [
-      [
+    $blocks = [];
+
+    foreach ($screenshots as $screenshot) {
+      $blocks[] = [
         'type' => 'image',
         'source' => [
           'type' => 'base64',
           'media_type' => $screenshot['media_type'],
           'data' => $screenshot['data'],
         ],
-      ],
-    ];
+      ];
+    }
 
     if ($message !== '') {
       $blocks[] = [
@@ -291,25 +293,36 @@ TEXT;
   }
 
   /**
-   * @param  mixed  $screenshot
-   * @return array{media_type: string, data: string}|null
+   * @param  array{
+   *   screenshot?: array{media_type: string, data: string}|null,
+   *   screenshots?: list<array{media_type: string, data: string}>|null,
+   * }  $validated
+   * @return list<array{media_type: string, data: string}>
    */
-  private function normalizeScreenshot(mixed $screenshot): ?array
+  private function normalizeScreenshots(array $validated): array
   {
+    $screenshots = $validated['screenshots'] ?? null;
+    if (is_array($screenshots) && $screenshots !== []) {
+      return $screenshots;
+    }
+
+    $screenshot = $validated['screenshot'] ?? null;
     if (! is_array($screenshot)) {
-      return null;
+      return [];
     }
 
     $mediaType = $screenshot['media_type'] ?? null;
     $data = $screenshot['data'] ?? null;
 
     if (! is_string($mediaType) || ! is_string($data) || $data === '') {
-      return null;
+      return [];
     }
 
     return [
-      'media_type' => $mediaType,
-      'data' => $data,
+      [
+        'media_type' => $mediaType,
+        'data' => $data,
+      ],
     ];
   }
 

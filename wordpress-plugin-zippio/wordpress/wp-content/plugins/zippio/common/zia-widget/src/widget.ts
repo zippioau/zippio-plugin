@@ -54,6 +54,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const send = root.querySelector<HTMLButtonElement>('.zippio-zia-composer__send');
   const attach = root.querySelector<HTMLButtonElement>('.zippio-zia-composer__attach');
   const fileInput = root.querySelector<HTMLInputElement>('.zippio-zia-composer__file');
+  const attachmentPreviews = root.querySelector<HTMLElement>('.zippio-zia-composer__previews');
   const needHelp = root.querySelector<HTMLButtonElement>('.zippio-zia-need-help');
   const licenseNotice = root.querySelector<HTMLElement>('.zippio-zia-license-notice');
   const waitlistForm = root.querySelector<HTMLFormElement>('.zippio-zia-waitlist');
@@ -88,6 +89,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     !send ||
     !attach ||
     !fileInput ||
+    !attachmentPreviews ||
     !needHelp ||
     !licenseNotice ||
     !waitlistForm ||
@@ -127,7 +129,66 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   const history: ZiaChatTurn[] = [];
   let sending = false;
-  let pendingScreenshot: ZiaScreenshotPayload | null = null;
+  type PendingAttachment = {
+    id: string;
+    payload: ZiaScreenshotPayload;
+    previewUrl: string;
+  };
+  let pendingAttachments: PendingAttachment[] = [];
+  let attachmentIdCounter = 0;
+
+  const clearPendingAttachments = (): void => {
+    for (const attachment of pendingAttachments) {
+      URL.revokeObjectURL(attachment.previewUrl);
+    }
+    pendingAttachments = [];
+    attachmentPreviews.replaceChildren();
+    attachmentPreviews.hidden = true;
+  };
+
+  const renderAttachmentPreviews = (): void => {
+    attachmentPreviews.replaceChildren();
+    if (pendingAttachments.length === 0) {
+      attachmentPreviews.hidden = true;
+      return;
+    }
+
+    attachmentPreviews.hidden = false;
+    for (const attachment of pendingAttachments) {
+      const item = document.createElement('figure');
+      item.className = 'zippio-zia-composer__preview';
+      item.dataset.attachmentId = attachment.id;
+
+      const image = document.createElement('img');
+      image.className = 'zippio-zia-composer__preview-img';
+      image.src = attachment.previewUrl;
+      image.alt = '';
+      image.decoding = 'async';
+      item.append(image);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'zippio-zia-composer__preview-remove';
+      remove.setAttribute('aria-label', 'Remove attachment');
+      remove.textContent = '×';
+      remove.disabled = sending;
+      remove.addEventListener('click', () => {
+        if (sending) {
+          return;
+        }
+        const index = pendingAttachments.findIndex((entry) => entry.id === attachment.id);
+        if (index === -1) {
+          return;
+        }
+        URL.revokeObjectURL(pendingAttachments[index]?.previewUrl ?? '');
+        pendingAttachments.splice(index, 1);
+        renderAttachmentPreviews();
+      });
+      item.append(remove);
+
+      attachmentPreviews.append(item);
+    }
+  };
 
   if (config.mode === 'plugin' && !config.licensed) {
     licenseNotice.textContent = config.labels.licenseRequired;
@@ -242,23 +303,28 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   });
 
   fileInput.addEventListener('change', () => {
-    const file = fileInput.files?.[0] ?? null;
+    const files = fileInput.files ? [...fileInput.files] : [];
     fileInput.value = '';
-    if (file === null) {
+    if (files.length === 0) {
       return;
     }
 
     void (async () => {
-      try {
-        pendingScreenshot = await readScreenshotFile(file);
-        attach.setAttribute('data-attached', 'true');
-        attach.title = config.labels.screenshotAttached;
-      } catch {
-        pendingScreenshot = null;
-        attach.removeAttribute('data-attached');
-        attach.title = '';
-        appendMessage('assistant', config.labels.screenshotInvalid);
+      for (const file of files) {
+        try {
+          const payload = await readScreenshotFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          attachmentIdCounter += 1;
+          pendingAttachments.push({
+            id: `attachment-${attachmentIdCounter}`,
+            payload,
+            previewUrl,
+          });
+        } catch {
+          appendMessage('assistant', config.labels.screenshotInvalid);
+        }
       }
+      renderAttachmentPreviews();
     })();
   });
 
@@ -268,8 +334,8 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     }
 
     const text = input.value.trim();
-    const screenshot = pendingScreenshot;
-    if (text === '' && screenshot === null) {
+    const screenshots = pendingAttachments.map((attachment) => attachment.payload);
+    if (text === '' && screenshots.length === 0) {
       return;
     }
 
@@ -278,20 +344,31 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     send.textContent = config.labels.sending;
     input.disabled = true;
     attach.disabled = true;
+    for (const remove of attachmentPreviews.querySelectorAll<HTMLButtonElement>('.zippio-zia-composer__preview-remove')) {
+      remove.disabled = true;
+    }
 
-    const userLine = text !== '' ? text : config.labels.screenshotAttached;
-    appendMessage('user', screenshot !== null && text !== '' ? `${text} (${config.labels.screenshotAttached})` : userLine);
+    const attachmentNote =
+      screenshots.length === 1
+        ? config.labels.screenshotAttached
+        : screenshots.length > 1
+          ? `${screenshots.length} screenshots attached`
+          : '';
+    const userLine = text !== '' ? text : attachmentNote !== '' ? attachmentNote : config.labels.screenshotAttached;
+    const displayLine =
+      text !== '' && attachmentNote !== ''
+        ? `${text} (${attachmentNote})`
+        : userLine;
+    appendMessage('user', displayLine);
     history.push({ role: 'user', content: userLine });
     input.value = '';
-    pendingScreenshot = null;
-    attach.removeAttribute('data-attached');
-    attach.title = '';
+    clearPendingAttachments();
 
     try {
       const reply =
         config.mode === 'website'
-          ? await sendWebsiteMessage(config, text, history.slice(0, -1), screenshot)
-          : await sendPluginMessage(config, text, history.slice(0, -1), screenshot);
+          ? await sendWebsiteMessage(config, text, history.slice(0, -1), screenshots)
+          : await sendPluginMessage(config, text, history.slice(0, -1), screenshots);
       appendMessage('assistant', reply);
       history.push({ role: 'assistant', content: reply });
     } catch (error) {

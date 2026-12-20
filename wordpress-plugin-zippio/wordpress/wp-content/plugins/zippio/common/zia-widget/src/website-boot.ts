@@ -134,7 +134,7 @@ export async function sendWebsiteMessage(
   config: ZiaWebsiteConfig,
   message: string,
   history: ZiaChatTurn[],
-  screenshot: ZiaScreenshotPayload | null = null,
+  screenshots: ZiaScreenshotPayload[] = [],
 ): Promise<string> {
   const url = `${config.proxyBaseUrl}/website-chat`;
   const requestBody: Record<string, unknown> = {
@@ -143,8 +143,10 @@ export async function sendWebsiteMessage(
     message,
     history,
   };
-  if (screenshot !== null) {
-    requestBody.screenshot = screenshot;
+  if (screenshots.length === 1) {
+    requestBody.screenshot = screenshots[0];
+  } else if (screenshots.length > 1) {
+    requestBody.screenshots = screenshots;
   }
 
   const response = await fetch(url, {

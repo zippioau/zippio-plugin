@@ -51,18 +51,18 @@ class Zippio_Zia_Chat {
 
     $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
-    $screenshot = self::validated_screenshot($_FILES['screenshot'] ?? null);
-    if (is_wp_error($screenshot)) {
+    $screenshots = self::parse_screenshots_from_request();
+    if (is_wp_error($screenshots)) {
       wp_send_json_error(
         [
-          'code' => $screenshot->get_error_code(),
-          'message' => $screenshot->get_error_message(),
+          'code' => $screenshots->get_error_code(),
+          'message' => $screenshots->get_error_message(),
         ],
         400,
       );
     }
 
-    if ($message === '' && $screenshot === null) {
+    if ($message === '' && $screenshots === []) {
       wp_send_json_error(['code' => 'message_required', 'message' => __('Message is required.', 'zippio')], 400);
     }
 
@@ -70,7 +70,7 @@ class Zippio_Zia_Chat {
 
     $history = self::parse_history_from_request();
 
-    $result = self::send($message, self::build_live_context($error_text), $history, $screenshot);
+    $result = self::send($message, self::build_live_context($error_text), $history, $screenshots);
     if (is_wp_error($result)) {
       $status = (int) ($result->get_error_data('status') ?? 502);
       if ($status < 400 || $status > 599) {
@@ -220,10 +220,10 @@ class Zippio_Zia_Chat {
 
   /**
    * @param  list<array{role: string, content: string}>  $history
-   * @param  array{media_type: string, data: string}|null  $screenshot
+   * @param  list<array{media_type: string, data: string}>  $screenshots
    * @return array{reply: string, model_id?: string}|WP_Error
    */
-  public static function send(string $message, array $context, array $history = [], ?array $screenshot = null): array|WP_Error {
+  public static function send(string $message, array $context, array $history = [], array $screenshots = []): array|WP_Error {
     $base_url = self::resolve_proxy_base_url();
     if ($base_url === '') {
       return new WP_Error(
@@ -241,8 +241,10 @@ class Zippio_Zia_Chat {
       'history' => $history,
     ];
 
-    if ($screenshot !== null) {
-      $payload['screenshot'] = $screenshot;
+    if (count($screenshots) === 1) {
+      $payload['screenshot'] = $screenshots[0];
+    } elseif (count($screenshots) > 1) {
+      $payload['screenshots'] = $screenshots;
     }
 
     $raw_body = wp_json_encode($payload);
@@ -457,8 +459,99 @@ class Zippio_Zia_Chat {
   }
 
   /**
-   * @return list<array{role: string, content: string}>
+   * @return list<array{media_type: string, data: string}>|WP_Error
    */
+  public static function parse_screenshots_from_request(): array|WP_Error {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_chat().
+    if (isset($_POST['screenshots'])) {
+      $raw = wp_unslash($_POST['screenshots']);
+      if (!is_string($raw) || $raw === '') {
+        return new WP_Error('screenshot_invalid', __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'));
+      }
+
+      $decoded = json_decode($raw, true);
+      if (!is_array($decoded) || $decoded === []) {
+        return new WP_Error('screenshot_invalid', __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'));
+      }
+
+      if (count($decoded) > 10) {
+        return new WP_Error('screenshot_invalid', __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'));
+      }
+
+      $validated = [];
+      foreach ($decoded as $item) {
+        if (!is_array($item)) {
+          return new WP_Error('screenshot_invalid', __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'));
+        }
+
+        $screenshot = self::validated_screenshot_payload($item);
+        if (is_wp_error($screenshot)) {
+          return $screenshot;
+        }
+
+        if ($screenshot !== null) {
+          $validated[] = $screenshot;
+        }
+      }
+
+      return $validated;
+    }
+
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_chat().
+    $file_screenshot = self::validated_screenshot($_FILES['screenshot'] ?? null);
+    if (is_wp_error($file_screenshot)) {
+      return $file_screenshot;
+    }
+
+    return $file_screenshot !== null ? [$file_screenshot] : [];
+  }
+
+  /**
+   * @param  array<string, mixed>  $payload
+   * @return array{media_type: string, data: string}|WP_Error|null
+   */
+  public static function validated_screenshot_payload(array $payload): array|WP_Error|null {
+    $media_type = isset($payload['media_type']) ? (string) $payload['media_type'] : '';
+    $data = isset($payload['data']) ? (string) $payload['data'] : '';
+
+    $invalid = new WP_Error(
+      'screenshot_invalid',
+      __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'),
+    );
+
+    if ($media_type === '' || $data === '') {
+      return $invalid;
+    }
+
+    if (!in_array($media_type, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+      return $invalid;
+    }
+
+    $normalized = preg_replace('/\s+/', '', $data);
+    if (!is_string($normalized) || $normalized === '') {
+      return $invalid;
+    }
+
+    $binary = base64_decode($normalized, true);
+    if ($binary === false || $binary === '') {
+      return $invalid;
+    }
+
+    if (strlen($binary) > 5_242_880) {
+      return $invalid;
+    }
+
+    $detected = self::detect_screenshot_media_type($binary);
+    if ($detected === null || $detected !== $media_type) {
+      return $invalid;
+    }
+
+    return [
+      'media_type' => $media_type,
+      'data' => base64_encode($binary),
+    ];
+  }
+
   /**
    * @param  array<string, mixed>|null  $file_field
    * @return array{media_type: string, data: string}|WP_Error|null
