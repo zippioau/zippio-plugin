@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-/** jsdom does not implement CSS.escape; submission uses it for safe name selectors. */
+/** jsdom may not implement CSS.escape; submission uses it for safe name selectors. */
 if (typeof globalThis.CSS === 'undefined' || typeof globalThis.CSS.escape !== 'function') {
   const cssEscape = (value: string): string => {
     const str = String(value);

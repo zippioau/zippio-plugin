@@ -28,9 +28,10 @@ phpmyadmin:
 	$(COMPOSE) $(COMPOSE_PHPMYADMIN_PROFILE) up -d phpmyadmin
 restart: down up
 
-update-deps: plugin-wp-composer-update plugin-admin-npm-upgrade plugin-public-npm-upgrade restart
+update-deps: plugin-admin-npm-upgrade plugin-public-npm-upgrade restart
 
 docker-up:
+	@docker network inspect traefik-public >/dev/null 2>&1 || docker network create traefik-public
 	$(COMPOSE) up -d
 	./scripts/fix-bind-mount-permissions.sh
 
@@ -50,13 +51,14 @@ docker-pull:
 docker-build:
 	$(COMPOSE) build --pull
 
-plugin-wp-init: plugin-wp-composer-install
+plugin-wp-init:
+	@:
 
 plugin-wp-composer-install:
-	@echo "No Composer dependencies (plugin/wp/composer.json not found)"
+	@:
 
 plugin-wp-composer-update:
-	@echo "No Composer dependencies (plugin/wp/composer.json not found)"
+	@:
 
 PLUGIN_PKG := wordpress/wp-content/plugins/zippio
 PLUGIN_WP_DIR := $(PLUGIN_PKG)/wp

@@ -33,7 +33,7 @@ export function updateFormFields(fieldsHiddenInput: HTMLInputElement | null): vo
 
     if (fieldData.type === 'editor') {
       const editorId = fieldEl.querySelector<HTMLElement>('.js-editor-container')?.dataset.editorId;
-      let content = '';
+      let content: string;
 
       if (typeof wp !== 'undefined' && wp.editor && wp.editor.getContent) {
         try {
