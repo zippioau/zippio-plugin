@@ -35,12 +35,48 @@ function resolvePhotoUrl(partial: Window['zippioZia']): string {
   return ziaPhotoUrl;
 }
 
-function wireSiteCheckTriggers(root: HTMLElement): void {
-  document.querySelectorAll<HTMLElement>('[data-zippio-zia-open]').forEach((trigger) => {
-    trigger.addEventListener('click', (event) => {
-      event.preventDefault();
-      openZiaWidgetPanel(root);
-    });
+const SITE_CHECK_TRIGGER_SELECTOR = '[data-zippio-zia-open], .zippio-zia-site-check-trigger';
+
+let websiteWidgetRoot: HTMLElement | null = null;
+let pendingSiteCheckOpen = false;
+let siteCheckDelegationInstalled = false;
+
+function openSiteCheckPanel(): void {
+  if (websiteWidgetRoot) {
+    openZiaWidgetPanel(websiteWidgetRoot);
+    pendingSiteCheckOpen = false;
+    return;
+  }
+
+  pendingSiteCheckOpen = true;
+}
+
+function registerWebsiteWidgetRoot(root: HTMLElement): void {
+  websiteWidgetRoot = root;
+  if (pendingSiteCheckOpen) {
+    openZiaWidgetPanel(root);
+    pendingSiteCheckOpen = false;
+  }
+}
+
+function installSiteCheckDelegation(): void {
+  if (siteCheckDelegationInstalled) {
+    return;
+  }
+
+  siteCheckDelegationInstalled = true;
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+
+    const trigger = event.target.closest(SITE_CHECK_TRIGGER_SELECTOR);
+    if (!trigger) {
+      return;
+    }
+
+    event.preventDefault();
+    openSiteCheckPanel();
   });
 }
 
@@ -92,7 +128,7 @@ async function bootWebsiteWidget(): Promise<void> {
       config.installUrl = partial.installUrl;
     }
     const root = mountZiaWidget(config);
-    wireSiteCheckTriggers(root);
+    registerWebsiteWidgetRoot(root);
   } catch (bootError) {
     if (bootError instanceof Error) {
       return;
@@ -108,6 +144,7 @@ function boot(): void {
   }
 
   if (partial.mode === 'website') {
+    installSiteCheckDelegation();
     void bootWebsiteWidget();
     return;
   }

@@ -24,6 +24,28 @@ if ( ! defined( 'ZIPPIO_ZIA_PROXY_BASE_URL' ) ) {
 }
 
 /**
+ * Proxy base URL exposed to the marketing-site Zia bundle (runs in the visitor browser).
+ *
+ * Docker Compose service hostnames such as zippio-proxy-api are not reachable from the browser.
+ * Local proxy-zippio exposes the API at api.localhost:8200 (see proxy-zippio README).
+ */
+function zippio_theme_zia_browser_proxy_base_url( string $configured ): string {
+	$parsed = wp_parse_url( $configured );
+	if ( ! is_array( $parsed ) ) {
+		return untrailingslashit( $configured );
+	}
+
+	$host = $parsed['host'] ?? '';
+	if ( $host !== 'zippio-proxy-api' ) {
+		return untrailingslashit( $configured );
+	}
+
+	$path = $parsed['path'] ?? '';
+
+	return untrailingslashit( 'http://api.localhost:8200' . $path );
+}
+
+/**
  * Resolve the primary Vite manifest entry without relying on the Zippio plugin.
  *
  * @param array<string, mixed> $manifest
@@ -156,10 +178,10 @@ function zippio_enqueue_theme_zia_widget(): void {
 
 	$localized = array(
 			'mode'          => 'website',
-			'proxyBaseUrl'  => ZIPPIO_ZIA_PROXY_BASE_URL,
+			'proxyBaseUrl'  => zippio_theme_zia_browser_proxy_base_url( ZIPPIO_ZIA_PROXY_BASE_URL ),
 			'installUrl'    => zippio_install_url(),
 			'labels'        => array(
-				'launcher'            => __( 'Chat with Zia', 'zippio' ),
+				'launcher'            => __( 'Will Zippio work on my website?', 'zippio' ),
 				'aiLabel'             => __( 'Zia · AI', 'zippio' ),
 				'composerPlaceholder' => __( 'Type your message…', 'zippio' ),
 				'attachScreenshot'    => __( 'Attach screenshot', 'zippio' ),
@@ -180,16 +202,3 @@ function zippio_enqueue_theme_zia_widget(): void {
 	wp_localize_script( $handle, 'zippioZia', $localized );
 }
 add_action( 'wp_enqueue_scripts', 'zippio_enqueue_theme_zia_widget' );
-
-/**
- * Site-check entry point — opens Zia without hiding the launcher afterward.
- */
-function zippio_render_zia_site_check_trigger(): void {
-	if ( is_admin() ) {
-		return;
-	}
-
-	$label = esc_html__( 'Will Zippio work on my website?', 'zippio' );
-	echo '<button type="button" class="zippio-zia-site-check-trigger" data-zippio-zia-open>' . $label . '</button>';
-}
-add_action( 'wp_footer', 'zippio_render_zia_site_check_trigger', 20 );
