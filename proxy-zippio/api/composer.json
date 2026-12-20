@@ -8,7 +8,6 @@
         "laravel/framework": "^13.0",
         "laravel/passport": "^13.0",
         "laravel/tinker": "^3.0",
-        "phpoffice/phpspreadsheet": "^5.4",
         "spatie/laravel-permission": "^6.20"
     },
     "require-dev": {
