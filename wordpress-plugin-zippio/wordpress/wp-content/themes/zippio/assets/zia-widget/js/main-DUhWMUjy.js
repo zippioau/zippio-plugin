@@ -9,8 +9,7 @@ const pe=""+new URL("../assets/zia-BSodCoAP.webp",import.meta.url).href,L="zippi
       <header class="zippio-zia-panel__header">
         <img class="zippio-zia-panel__photo" src="${v(e.photoUrl)}" alt="" width="40" height="40" decoding="async" />
         <div class="zippio-zia-panel__title">
-          <span class="zippio-zia-panel__name">Zia</span>
-          <span class="zippio-zia-panel__ai-label">${l(e.labels.aiLabel)}</span>
+          <span class="zippio-zia-panel__name">Zia AI</span>
         </div>
         <button type="button" class="zippio-zia-panel__close" aria-label="Close chat">×</button>
       </header>

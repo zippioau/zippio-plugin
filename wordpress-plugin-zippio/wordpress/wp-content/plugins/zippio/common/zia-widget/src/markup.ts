@@ -16,8 +16,7 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
       <header class="zippio-zia-panel__header">
         <img class="zippio-zia-panel__photo" src="${escapeAttr(config.photoUrl)}" alt="" width="40" height="40" decoding="async" />
         <div class="zippio-zia-panel__title">
-          <span class="zippio-zia-panel__name">Zia</span>
-          <span class="zippio-zia-panel__ai-label">${escapeHtml(config.labels.aiLabel)}</span>
+          <span class="zippio-zia-panel__name">Zia AI</span>
         </div>
         <button type="button" class="zippio-zia-panel__close" aria-label="Close chat">×</button>
       </header>
