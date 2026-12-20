@@ -246,7 +246,7 @@ const disconnectServiceM8 = async () => {
       <CardHeader>
         <CardTitle>LLM</CardTitle>
       </CardHeader>
-      <CardContent class="zia-settings-form__llm-row">
+      <CardContent class="zia-settings-form__grid">
         <FormField v-slot="{ componentField }" name="llm_api_format">
           <FormItem>
             <FormLabel>API format</FormLabel>
@@ -500,13 +500,7 @@ const disconnectServiceM8 = async () => {
 
 .zia-settings-form__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: calc(var(--spacing) * 4);
-}
-
-.zia-settings-form__llm-row {
-  display: grid;
-  grid-template-columns: minmax(11rem, 1.15fr) minmax(14rem, 2fr) minmax(9rem, 1fr) minmax(12rem, 1.1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: calc(var(--spacing) * 4);
   align-items: start;
 }
