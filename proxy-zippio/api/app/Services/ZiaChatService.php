@@ -35,7 +35,7 @@ class ZiaChatService
   {
     $settings = $this->settingsService->current();
 
-    if (! $settings->hasClaudeApiKey()) {
+    if (! $settings->hasLlmApiKey()) {
       throw new ZiaChatNotConfiguredException;
     }
 
@@ -52,7 +52,7 @@ class ZiaChatService
 
     $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshot);
 
-    $modelId = (string) $settings->claude_model_id;
+    $modelId = (string) $settings->llm_model_id;
     $reply = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);
 
     $this->writePluginLog(
@@ -88,7 +88,7 @@ class ZiaChatService
   {
     $settings = $this->settingsService->current();
 
-    if (! $settings->hasClaudeApiKey()) {
+    if (! $settings->hasLlmApiKey()) {
       throw new ZiaChatNotConfiguredException;
     }
 
@@ -109,7 +109,7 @@ class ZiaChatService
 
     $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshot);
 
-    $modelId = (string) $settings->claude_model_id;
+    $modelId = (string) $settings->llm_model_id;
 
     try {
       $reply = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);

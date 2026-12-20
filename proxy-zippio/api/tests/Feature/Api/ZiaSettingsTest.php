@@ -23,7 +23,7 @@ describe('Zia settings admin API', function () {
     $response->assertForbidden();
   });
 
-  it('returns settings for users with show permission without exposing the Claude key', function () {
+  it('returns settings for users with show permission', function () {
     $user = createApiUser(['admin']);
     actingAsApiUser($user);
 
@@ -31,10 +31,11 @@ describe('Zia settings admin API', function () {
 
     $response->assertOk()
       ->assertJsonPath('success', true)
-      ->assertJsonPath('data.has_claude_api_key', true)
+      ->assertJsonPath('data.has_llm_api_key', true)
+      ->assertJsonPath('data.llm_api_key', 'zia-llm-api-key-value')
       ->assertJsonPath('data.llm_api_url', ZiaSetting::DEFAULT_ANTHROPIC_MESSAGES_API_URL)
       ->assertJsonPath('data.llm_api_format', ZiaSetting::LLM_API_FORMAT_ANTHROPIC_MESSAGES)
-      ->assertJsonPath('data.claude_model_id', ZiaSetting::DEFAULT_CLAUDE_MODEL_ID)
+      ->assertJsonPath('data.llm_model_id', ZiaSetting::DEFAULT_LLM_MODEL_ID)
       ->assertJsonPath('data.website_daily_cap', 20)
       ->assertJsonPath('data.plugin_setup_daily_cap', 30)
       ->assertJsonPath('data.plugin_post_setup_daily_cap', 5)
@@ -43,8 +44,7 @@ describe('Zia settings admin API', function () {
       ->assertJsonPath('data.website_quote_recipients', [
         'info@zippio.com.au',
         'info@tradeseo.com.au',
-      ])
-      ->assertJsonMissingPath('data.claude_api_key');
+      ]);
   });
 
   it('rejects llm_api_url values that do not use http or https', function () {
@@ -80,7 +80,7 @@ describe('Zia settings admin API', function () {
       'website_daily_cap' => 25,
       'llm_api_format' => ZiaSetting::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS,
       'llm_api_url' => $customApiUrl,
-      'claude_model_id' => 'claude-test-model',
+      'llm_model_id' => 'claude-test-model',
     ]);
 
     $response->assertOk()
@@ -88,30 +88,30 @@ describe('Zia settings admin API', function () {
       ->assertJsonPath('data.website_daily_cap', 25)
       ->assertJsonPath('data.llm_api_url', $customApiUrl)
       ->assertJsonPath('data.llm_api_format', ZiaSetting::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS)
-      ->assertJsonPath('data.claude_model_id', 'claude-test-model')
-      ->assertJsonMissingPath('data.claude_api_key');
+      ->assertJsonPath('data.llm_model_id', 'claude-test-model')
+      ->assertJsonPath('data.llm_api_key', 'zia-llm-api-key-value');
 
     $settings = ZiaSetting::current();
     expect($settings->website_daily_cap)->toBe(25)
       ->and($settings->llm_api_url)->toBe($customApiUrl)
       ->and($settings->llm_api_format)->toBe(ZiaSetting::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS)
-      ->and($settings->claude_model_id)->toBe('claude-test-model');
+      ->and($settings->llm_model_id)->toBe('claude-test-model');
   });
 
-  it('leaves the stored Claude key unchanged when update sends an empty key', function () {
+  it('leaves the stored LLM key unchanged when update sends an empty key', function () {
     $user = createApiUser(['admin']);
     actingAsApiUser($user);
 
     $response = $this->putJson('/api/zia-settings', [
-      'claude_api_key' => '',
+      'llm_api_key' => '',
       'website_daily_cap' => 18,
     ]);
 
     $response->assertOk()
-      ->assertJsonPath('data.has_claude_api_key', true)
+      ->assertJsonPath('data.has_llm_api_key', true)
       ->assertJsonPath('data.website_daily_cap', 18);
 
-    expect(ZiaSetting::current()->claude_api_key)->toBe('zia-claude-api-key-value');
+    expect(ZiaSetting::current()->llm_api_key)->toBe('zia-llm-api-key-value');
   });
 
   it('stores seeded defaults when settings are first created', function () {
@@ -121,7 +121,7 @@ describe('Zia settings admin API', function () {
 
     expect($settings->llm_api_url)->toBe(ZiaSetting::DEFAULT_ANTHROPIC_MESSAGES_API_URL)
       ->and($settings->llm_api_format)->toBe(ZiaSetting::LLM_API_FORMAT_ANTHROPIC_MESSAGES)
-      ->and($settings->claude_model_id)->toBe(ZiaSetting::DEFAULT_CLAUDE_MODEL_ID)
+      ->and($settings->llm_model_id)->toBe(ZiaSetting::DEFAULT_LLM_MODEL_ID)
       ->and($settings->website_daily_cap)->toBe(20)
       ->and($settings->plugin_setup_daily_cap)->toBe(30)
       ->and($settings->plugin_post_setup_daily_cap)->toBe(5)

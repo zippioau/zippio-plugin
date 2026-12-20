@@ -242,10 +242,10 @@ function configureServiceM8Settings(array $attributes = []): ServiceM8Setting
 function configureZiaSettings(array $attributes = []): ZiaSetting
 {
   $defaults = [
-    'claude_api_key' => 'zia-claude-api-key-value',
+    'llm_api_key' => 'zia-llm-api-key-value',
     'llm_api_url' => ZiaSetting::DEFAULT_ANTHROPIC_MESSAGES_API_URL,
     'llm_api_format' => ZiaSetting::LLM_API_FORMAT_ANTHROPIC_MESSAGES,
-    'claude_model_id' => ZiaSetting::DEFAULT_CLAUDE_MODEL_ID,
+    'llm_model_id' => ZiaSetting::DEFAULT_LLM_MODEL_ID,
     'website_daily_cap' => 20,
     'plugin_setup_daily_cap' => 30,
     'plugin_post_setup_daily_cap' => 5,

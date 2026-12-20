@@ -19,10 +19,11 @@ export type ZiaLlmApiFormat = typeof ZIA_LLM_API_FORMAT_OPTIONS[number]['value']
 
 export type ZiaSettings = {
   id: number;
-  has_claude_api_key: boolean;
+  has_llm_api_key: boolean;
+  llm_api_key: string | null;
   llm_api_url: string;
   llm_api_format: ZiaLlmApiFormat;
-  claude_model_id: string;
+  llm_model_id: string;
   website_daily_cap: number;
   plugin_setup_daily_cap: number;
   plugin_post_setup_daily_cap: number;
@@ -35,10 +36,10 @@ export type ZiaSettings = {
 };
 
 export type UpdateZiaSettingsPayload = {
-  claude_api_key?: string | null;
+  llm_api_key?: string | null;
   llm_api_url?: string;
   llm_api_format?: ZiaLlmApiFormat;
-  claude_model_id?: string;
+  llm_model_id?: string;
   website_daily_cap?: number;
   plugin_setup_daily_cap?: number;
   plugin_post_setup_daily_cap?: number;

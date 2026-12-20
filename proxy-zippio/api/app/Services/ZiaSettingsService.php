@@ -13,7 +13,7 @@ class ZiaSettingsService
 
   public function update(array $validated): ZiaSetting
   {
-    foreach (['claude_api_key'] as $keyField) {
+    foreach (['llm_api_key'] as $keyField) {
       if (
         array_key_exists($keyField, $validated)
         && ($validated[$keyField] === '' || $validated[$keyField] === null)

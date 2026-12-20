@@ -12,7 +12,7 @@ return new class extends Migration
     Schema::table('zia_settings', function (Blueprint $table) {
       $table->string('llm_api_url', 512)
         ->default(ZiaSetting::DEFAULT_ANTHROPIC_MESSAGES_API_URL)
-        ->after('claude_api_key');
+        ->after('llm_api_key');
       $table->string('llm_api_format', 64)
         ->default(ZiaSetting::LLM_API_FORMAT_ANTHROPIC_MESSAGES)
         ->after('llm_api_url');

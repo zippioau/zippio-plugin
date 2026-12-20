@@ -15,10 +15,11 @@ class ZiaSettingResource extends JsonResource
 
     return [
       'id' => $settings->id,
-      'has_claude_api_key' => $settings->hasClaudeApiKey(),
+      'has_llm_api_key' => $settings->hasLlmApiKey(),
+      'llm_api_key' => $this->secretValue($settings->llm_api_key),
       'llm_api_url' => $settings->resolveLlmApiUrl(),
       'llm_api_format' => $settings->resolveLlmApiFormat(),
-      'claude_model_id' => $settings->claude_model_id,
+      'llm_model_id' => $settings->llm_model_id,
       'website_daily_cap' => $settings->website_daily_cap,
       'plugin_setup_daily_cap' => $settings->plugin_setup_daily_cap,
       'plugin_post_setup_daily_cap' => $settings->plugin_post_setup_daily_cap,
@@ -29,5 +30,14 @@ class ZiaSettingResource extends JsonResource
       'marketing_cors_origins' => $settings->marketing_cors_origins ?? [],
       'updated_at' => $settings->updated_at?->toIso8601String(),
     ];
+  }
+
+  private function secretValue(mixed $value): ?string
+  {
+    if (! is_string($value) || $value === '') {
+      return null;
+    }
+
+    return $value;
   }
 }

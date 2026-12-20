@@ -10,8 +10,8 @@ return new class extends Migration
   {
     Schema::create('zia_settings', function (Blueprint $table) {
       $table->id();
-      $table->text('claude_api_key')->nullable();
-      $table->string('claude_model_id');
+      $table->text('llm_api_key')->nullable();
+      $table->string('llm_model_id');
       $table->unsignedSmallInteger('website_daily_cap');
       $table->unsignedSmallInteger('plugin_setup_daily_cap');
       $table->unsignedSmallInteger('plugin_post_setup_daily_cap');

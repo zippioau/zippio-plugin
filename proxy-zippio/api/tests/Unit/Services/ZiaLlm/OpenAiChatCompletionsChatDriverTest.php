@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 describe('OpenAiChatCompletionsChatDriver', function () {
   it('maps system blocks and screenshot turns to chat completions requests', function () {
     $settings = new ZiaSetting([
-      'claude_api_key' => 'openai-test-key',
+      'llm_api_key' => 'openai-test-key',
       'llm_api_url' => 'https://api.example.com/v1/chat/completions',
       'llm_api_format' => ZiaSetting::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS,
     ]);

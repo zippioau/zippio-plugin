@@ -102,7 +102,7 @@ describe('ZiaChat plugin proxy', function () {
 
     $response->assertOk()
       ->assertJsonPath('reply', 'Check the ServiceM8 step in your wizard.')
-      ->assertJsonPath('model_id', ZiaSetting::DEFAULT_CLAUDE_MODEL_ID);
+      ->assertJsonPath('model_id', ZiaSetting::DEFAULT_LLM_MODEL_ID);
 
     Http::assertSent(function ($request) {
       if (! str_contains($request->url(), 'api.anthropic.com')) {
@@ -112,7 +112,7 @@ describe('ZiaChat plugin proxy', function () {
       $body = $request->data();
       $systemText = json_encode($body['system'] ?? []);
 
-      return ($body['model'] ?? null) === ZiaSetting::DEFAULT_CLAUDE_MODEL_ID
+      return ($body['model'] ?? null) === ZiaSetting::DEFAULT_LLM_MODEL_ID
         && str_contains((string) $systemText, 'Knowledge pack for plugin 1.0.8')
         && str_contains((string) $systemText, 'Monthly: AUD 29');
     });
@@ -125,7 +125,7 @@ describe('ZiaChat plugin proxy', function () {
   });
 
   it('uses the saved Claude model id on the next request', function () {
-    configureZiaSettings(['claude_model_id' => 'claude-test-model-v9']);
+    configureZiaSettings(['llm_model_id' => 'claude-test-model-v9']);
     fakeClaudeReply('OK');
 
     $payload = basePluginChatPayload();
@@ -163,7 +163,7 @@ describe('ZiaChat plugin proxy', function () {
     configureZiaSettings([
       'llm_api_format' => ZiaSetting::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS,
       'llm_api_url' => $openAiUrl,
-      'claude_model_id' => 'deepseek-chat',
+      'llm_model_id' => 'deepseek-chat',
     ]);
     fakeClaudeReply('DeepSeek reply');
 
@@ -217,7 +217,7 @@ describe('ZiaChat plugin proxy', function () {
 
   it('returns an operator-facing error and does not call Claude when the key is missing', function () {
     $settings = ZiaSetting::current();
-    $settings->claude_api_key = null;
+    $settings->llm_api_key = null;
     $settings->save();
 
     $payload = basePluginChatPayload();

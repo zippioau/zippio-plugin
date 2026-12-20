@@ -15,7 +15,7 @@ class AnthropicMessagesChatDriver implements ZiaLlmChatDriver
    */
   public function complete(ZiaSetting $settings, string $modelId, array $systemBlocks, array $messages): string
   {
-    $apiKey = $settings->claude_api_key;
+    $apiKey = $settings->llm_api_key;
     if (! is_string($apiKey) || $apiKey === '') {
       throw new ZiaChatNotConfiguredException;
     }

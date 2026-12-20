@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ZiaSetting extends Model
 {
-  public const DEFAULT_CLAUDE_MODEL_ID = 'claude-3-5-haiku-20241022';
+  public const DEFAULT_LLM_MODEL_ID = 'claude-3-5-haiku-20241022';
 
   public const DEFAULT_ANTHROPIC_MESSAGES_API_URL = 'https://api.anthropic.com/v1/messages';
 
@@ -32,10 +32,10 @@ class ZiaSetting extends Model
   protected $table = 'zia_settings';
 
   protected $fillable = [
-    'claude_api_key',
+    'llm_api_key',
     'llm_api_url',
     'llm_api_format',
-    'claude_model_id',
+    'llm_model_id',
     'website_daily_cap',
     'plugin_setup_daily_cap',
     'plugin_post_setup_daily_cap',
@@ -49,7 +49,7 @@ class ZiaSetting extends Model
   protected function casts(): array
   {
     return [
-      'claude_api_key' => 'encrypted',
+      'llm_api_key' => 'encrypted',
       'website_daily_cap' => 'integer',
       'plugin_setup_daily_cap' => 'integer',
       'plugin_post_setup_daily_cap' => 'integer',
@@ -63,7 +63,7 @@ class ZiaSetting extends Model
     return static::query()->firstOrCreate([], [
       'llm_api_url' => self::DEFAULT_ANTHROPIC_MESSAGES_API_URL,
       'llm_api_format' => self::LLM_API_FORMAT_ANTHROPIC_MESSAGES,
-      'claude_model_id' => self::DEFAULT_CLAUDE_MODEL_ID,
+      'llm_model_id' => self::DEFAULT_LLM_MODEL_ID,
       'website_daily_cap' => 20,
       'plugin_setup_daily_cap' => 30,
       'plugin_post_setup_daily_cap' => 5,
@@ -78,9 +78,9 @@ class ZiaSetting extends Model
     ]);
   }
 
-  public function hasClaudeApiKey(): bool
+  public function hasLlmApiKey(): bool
   {
-    return is_string($this->claude_api_key) && $this->claude_api_key !== '';
+    return is_string($this->llm_api_key) && $this->llm_api_key !== '';
   }
 
   public function resolveLlmApiFormat(): string

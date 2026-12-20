@@ -52,7 +52,7 @@ const emit = defineEmits<{
   (e: 'servicem8-updated'): void;
 }>();
 
-const showClaudeKey = ref(false);
+const showLlmApiKey = ref(false);
 const packs = ref<ZiaKnowledgePack[]>([...props.initialPacks]);
 const serviceM8 = ref<ZiaServiceM8Connection | null>(props.initialServiceM8);
 const packBusyId = ref<number | null>(null);
@@ -89,10 +89,10 @@ const llmApiFormatSchema = z.enum([
 ]);
 
 const formSchema = toTypedSchema(z.object({
-  claude_api_key: z.string().optional(),
+  llm_api_key: z.string().optional(),
   llm_api_format: llmApiFormatSchema,
   llm_api_url: httpOrHttpsUrlSchema,
-  claude_model_id: z.string().min(1),
+  llm_model_id: z.string().min(1),
   website_daily_cap: z.coerce.number().int().min(1),
   plugin_setup_daily_cap: z.coerce.number().int().min(1),
   plugin_post_setup_daily_cap: z.coerce.number().int().min(1),
@@ -103,11 +103,13 @@ const formSchema = toTypedSchema(z.object({
   marketing_cors_origins: z.string(),
 }));
 
+const storedLlmApiKey = computed(() => props.initialSettings?.llm_api_key ?? '');
+
 const buildInitialValues = (data: ZiaSettings | null) => ({
-  claude_api_key: '',
+  llm_api_key: data?.llm_api_key ?? '',
   llm_api_format: data?.llm_api_format ?? ZIA_LLM_API_FORMAT_ANTHROPIC_MESSAGES,
   llm_api_url: data?.llm_api_url ?? '',
-  claude_model_id: data?.claude_model_id ?? '',
+  llm_model_id: data?.llm_model_id ?? '',
   website_daily_cap: data?.website_daily_cap ?? 20,
   plugin_setup_daily_cap: data?.plugin_setup_daily_cap ?? 30,
   plugin_post_setup_daily_cap: data?.plugin_post_setup_daily_cap ?? 5,
@@ -140,7 +142,7 @@ watch(() => formValues.llm_api_format, (format, previousFormat) => {
 });
 
 watch(() => props.initialSettings, (data) => {
-  showClaudeKey.value = false;
+  showLlmApiKey.value = false;
   resetForm({ values: buildInitialValues(data) });
 });
 
@@ -152,13 +154,11 @@ watch(() => props.initialServiceM8, (value) => {
   serviceM8.value = value;
 });
 
-const hasClaudeKey = computed(() => props.initialSettings?.has_claude_api_key === true);
-
 const onSubmit = handleSubmit((values) => {
   const payload: UpdateZiaSettingsPayload = {
     llm_api_format: values.llm_api_format,
     llm_api_url: values.llm_api_url,
-    claude_model_id: values.claude_model_id,
+    llm_model_id: values.llm_model_id,
     website_daily_cap: values.website_daily_cap,
     plugin_setup_daily_cap: values.plugin_setup_daily_cap,
     plugin_post_setup_daily_cap: values.plugin_post_setup_daily_cap,
@@ -169,8 +169,11 @@ const onSubmit = handleSubmit((values) => {
     marketing_cors_origins: linesToList(values.marketing_cors_origins),
   };
 
-  if (values.claude_api_key && values.claude_api_key.trim() !== '') {
-    payload.claude_api_key = values.claude_api_key.trim();
+  if (
+    values.llm_api_key
+    && values.llm_api_key !== storedLlmApiKey.value
+  ) {
+    payload.llm_api_key = values.llm_api_key;
   }
 
   emit('submit', { payload });
@@ -280,7 +283,7 @@ const disconnectServiceM8 = async () => {
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="claude_model_id">
+        <FormField v-slot="{ componentField }" name="llm_model_id">
           <FormItem>
             <FormLabel>Model ID</FormLabel>
             <FormControl>
@@ -290,20 +293,20 @@ const disconnectServiceM8 = async () => {
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="claude_api_key">
+        <FormField v-slot="{ componentField }" name="llm_api_key">
           <FormItem>
             <FormLabel>API key</FormLabel>
-            <FormControl>
-              <InputRoot>
+            <InputRoot>
+              <FormControl>
                 <Input
                   v-bind="componentField"
-                  :type="showClaudeKey ? 'text' : 'password'"
-                  :placeholder="hasClaudeKey ? 'Key saved — enter to replace' : 'Enter LLM API key'"
+                  :type="showLlmApiKey ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="Enter API key"
                 />
-                <InputPasswordToggle v-model="showClaudeKey" />
-              </InputRoot>
-            </FormControl>
-            <p v-if="hasClaudeKey" class="zia-settings-form__hint">A key is stored. Leave blank to keep it.</p>
+                <InputPasswordToggle v-model="showLlmApiKey" />
+              </FormControl>
+            </InputRoot>
             <FormMessage />
           </FormItem>
         </FormField>

@@ -291,7 +291,7 @@ final class ZiaChatTest extends TestCase {
 
     $this->assertIsArray($result);
     $this->assertSame('Start with email delivery settings.', $result['reply']);
-    $this->assertArrayNotHasKey('claude_api_key', $result);
+    $this->assertArrayNotHasKey('llm_api_key', $result);
 
     $request = zippio_test_get_last_remote_post();
     $this->assertNotNull($request);
@@ -305,7 +305,7 @@ final class ZiaChatTest extends TestCase {
     $this->assertSame('6.7.2', $payload['context']['wordpress_version']);
     $this->assertSame(PHP_VERSION, $payload['context']['php_version']);
     $this->assertSame('SMTP failed', $payload['context']['error_text']);
-    $this->assertArrayNotHasKey('claude_api_key', $payload);
+    $this->assertArrayNotHasKey('llm_api_key', $payload);
   }
 
   public function test_validated_screenshot_rejects_file_over_five_mb(): void {
