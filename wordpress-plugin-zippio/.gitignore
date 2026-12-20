@@ -8,3 +8,4 @@
 /TODO.md
 .env*
 !.env*.example
+.vite
