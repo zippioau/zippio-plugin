@@ -80,6 +80,30 @@ function zippio_resolve_vite_manifest_entry(array $manifest): ?array {
 }
 
 /**
+ * Resolve a compiled WebP asset path from a Vite manifest (e.g. Zia avatar).
+ *
+ * @param array<string, mixed> $manifest
+ */
+function zippio_resolve_vite_manifest_webp_file(array $manifest): ?string {
+  foreach ($manifest as $item) {
+    if (!is_array($item)) {
+      continue;
+    }
+
+    $file = $item['file'] ?? null;
+    if (!is_string($file) || $file === '') {
+      continue;
+    }
+
+    if (str_ends_with($file, '.webp')) {
+      return $file;
+    }
+  }
+
+  return null;
+}
+
+/**
  * @param mixed $value
  */
 function zippio_sanitize_integration_enabled($value): bool {

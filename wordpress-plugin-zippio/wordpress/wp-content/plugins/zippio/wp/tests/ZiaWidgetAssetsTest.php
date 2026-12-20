@@ -84,6 +84,42 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->assertSame('zippio_zia_chat', $localized['zippio-zia-widget']['zippioZia']['ajaxAction']);
   }
 
+  public function test_enqueue_admin_localizes_absolute_zia_photo_url_in_vite_dev_mode(): void {
+    putenv('ZIPPIO_DEV_ASSETS=true');
+
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertSame(
+      'http://localhost:8004/src/assets/zia.webp',
+      $localized['zippio-zia-widget']['zippioZia']['photoUrl'] ?? null,
+    );
+
+    putenv('ZIPPIO_DEV_ASSETS');
+  }
+
+  public function test_enqueue_admin_localizes_hashed_photo_url_when_production_bundle_present(): void {
+    putenv('ZIPPIO_DEV_ASSETS=false');
+    $manifest_path = ZIPPIO_PLUGIN_DIR.'assets/zia-widget/manifest.json';
+    $snapshot = $GLOBALS['zippio_test_compiled_asset_manifest_snapshots']['zia-widget'] ?? null;
+    if (!is_string($snapshot) || $snapshot === '' || str_contains($snapshot, 'main-test.js')) {
+      $this->markTestSkipped('Compiled zia-widget manifest missing; run make plugin-assets-build.');
+    }
+
+    zippio_test_reset_asset_manifests();
+    zippio_test_restore_compiled_asset_manifests(ZIPPIO_PLUGIN_DIR);
+
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $localized = zippio_test_get_localized_scripts();
+    $photo_url = $localized['zippio-zia-widget']['zippioZia']['photoUrl'] ?? '';
+    $this->assertIsString($photo_url);
+    $this->assertStringContainsString('/assets/zia-widget/assets/zia-', $photo_url);
+    $this->assertStringEndsWith('.webp', $photo_url);
+
+    putenv('ZIPPIO_DEV_ASSETS');
+  }
+
   public function test_enqueue_admin_localizes_proxy_backed_support_url(): void {
     if (defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL')) {
       $this->markTestSkipped('Proxy base URL constant already defined.');
@@ -209,8 +245,8 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $js_path = dirname($manifest_path).'/'.$resolved['entry']['file'];
     $this->assertFileExists($js_path);
     $js = (string) file_get_contents($js_path);
-    $this->assertStringNotContainsString('"/assets/jazzy', $js);
-    $this->assertStringContainsString('assets/jazzy', $js);
+    $this->assertStringNotContainsString('"/assets/zia', $js);
+    $this->assertStringContainsString('assets/zia', $js);
     $this->assertStringContainsString('zippio-zia-composer__attach', $js);
     $this->assertStringContainsString('zippio-zia-waitlist', $js);
     $this->assertStringContainsString('zippio-zia-quote', $js);

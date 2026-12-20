@@ -1,5 +1,5 @@
 import './styles.scss';
-import jazzyPhotoUrl from './assets/jazzy.webp';
+import ziaPhotoUrl from './assets/zia.webp';
 import { buildWebsiteWidgetConfig, defaultWebsiteLabels } from './website-boot';
 import { mountZiaWidget, openZiaWidgetPanel } from './widget';
 import type { ZiaPluginConfig, ZiaWidgetLabels } from './types';
@@ -15,6 +15,7 @@ declare global {
       licensed?: boolean;
       installUrl?: string;
       supportUrl?: string;
+      photoUrl?: string;
       labels?: Partial<ZiaWidgetLabels>;
       shellMode?: 'setup' | 'after_setup';
       afterSetupIntro?: {
@@ -23,6 +24,15 @@ declare global {
       };
     };
   }
+}
+
+function resolvePhotoUrl(partial: Window['zippioZia']): string {
+  const fromPhp = partial?.photoUrl;
+  if (typeof fromPhp === 'string' && fromPhp !== '') {
+    return fromPhp;
+  }
+
+  return ziaPhotoUrl;
 }
 
 function wireSiteCheckTriggers(root: HTMLElement): void {
@@ -43,7 +53,7 @@ function bootPluginWidget(): void {
   const labels = { ...defaultWebsiteLabels, ...(partial.labels ?? {}) };
   const config: ZiaPluginConfig = {
     mode: 'plugin',
-    photoUrl: jazzyPhotoUrl,
+    photoUrl: resolvePhotoUrl(partial),
     ajaxUrl: partial.ajaxUrl ?? '',
     ajaxAction: partial.ajaxAction ?? '',
     waitlistAjaxAction: partial.waitlistAjaxAction ?? partial.ajaxAction ?? '',
@@ -75,7 +85,7 @@ async function bootWebsiteWidget(): Promise<void> {
   try {
     const config = await buildWebsiteWidgetConfig(
       partial.proxyBaseUrl,
-      jazzyPhotoUrl,
+      resolvePhotoUrl(partial),
       partial.labels ?? {},
     );
     if (typeof partial.installUrl === 'string' && partial.installUrl !== '') {

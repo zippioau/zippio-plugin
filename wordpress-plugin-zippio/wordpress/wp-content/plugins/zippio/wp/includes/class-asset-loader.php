@@ -14,6 +14,8 @@ class Zippio_Asset_Loader {
   /** @var string[] */
   private array $module_script_handles = [];
 
+  private ?string $zia_widget_photo_url = null;
+
   public static function instance(): self {
     if (self::$instance === null) {
       self::$instance = new self();
@@ -161,7 +163,7 @@ class Zippio_Asset_Loader {
       ? Zippio_Zia_Chat::after_setup_intro_copy()
       : ['congratulations' => '', 'waitlist_mention' => ''];
 
-    zippio_localize_script('zippio-zia-widget', 'zippioZia', [
+    $localized = [
       'ajaxUrl' => admin_url('admin-ajax.php'),
       'ajaxAction' => 'zippio_zia_chat',
       'waitlistAjaxAction' => 'zippio_zia_waitlist',
@@ -195,10 +197,18 @@ class Zippio_Asset_Loader {
         'waitlistSubmit' => __('Send my details', 'zippio'),
         'waitlistCancel' => __('Cancel', 'zippio'),
       ],
-    ]);
+    ];
+
+    if (is_string($this->zia_widget_photo_url) && $this->zia_widget_photo_url !== '') {
+      $localized['photoUrl'] = $this->zia_widget_photo_url;
+    }
+
+    zippio_localize_script('zippio-zia-widget', 'zippioZia', $localized);
   }
 
   private function enqueue_zia_widget_assets(): void {
+    $this->zia_widget_photo_url = null;
+
     if ($this->should_enqueue_vite_dev_assets('zia-widget')) {
       $this->enqueue_zia_widget_dev_assets();
 
@@ -231,6 +241,11 @@ class Zippio_Asset_Loader {
     $entry = $resolved['entry'];
     $base_url = ZIPPIO_PLUGIN_URL.'assets/zia-widget/';
 
+    $webp_file = zippio_resolve_vite_manifest_webp_file($manifest);
+    if (is_string($webp_file) && $webp_file !== '') {
+      $this->zia_widget_photo_url = $base_url.$webp_file;
+    }
+
     $this->enqueue_manifest_styles('zia-widget', 'zippio-zia-widget');
 
     if (empty($entry['file']) || !is_string($entry['file'])) {
@@ -257,6 +272,8 @@ class Zippio_Asset_Loader {
 
     $vite_client_handle = 'zippio-vite-client-zia-widget';
     $script_handle = 'zippio-zia-widget';
+
+    $this->zia_widget_photo_url = rtrim($base_url, '/').'/src/assets/zia.webp';
 
     wp_enqueue_script($vite_client_handle, $base_url.'/@vite/client', [], null, true);
     wp_enqueue_script($script_handle, $base_url.'/src/main.ts', [], null, true);

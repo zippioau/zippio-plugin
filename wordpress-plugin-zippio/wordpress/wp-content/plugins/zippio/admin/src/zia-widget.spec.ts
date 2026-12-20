@@ -15,7 +15,7 @@ function readZiaWidgetSources(): string {
 describe('Zia widget', () => {
   const baseConfig: ZiaPluginConfig = {
     mode: 'plugin',
-    photoUrl: 'https://example.com/wp-content/plugins/zippio/wp/assets/zia-widget/assets/jazzy-abc.webp',
+    photoUrl: 'https://example.com/wp-content/plugins/zippio/wp/assets/zia-widget/assets/zia-abc.webp',
     ajaxUrl: '/wp-admin/admin-ajax.php',
     ajaxAction: 'zippio_zia_chat',
     waitlistAjaxAction: 'zippio_zia_waitlist',

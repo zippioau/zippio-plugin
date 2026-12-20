@@ -1,10 +1,10 @@
 {
-  "src/assets/jazzy.webp": {
-    "file": "assets/jazzy-BSodCoAP.webp",
-    "src": "src/assets/jazzy.webp"
+  "src/assets/zia.webp": {
+    "file": "assets/zia-BSodCoAP.webp",
+    "src": "src/assets/zia.webp"
   },
   "src/main.ts": {
-    "file": "js/main-Cd4PyU3q.js",
+    "file": "js/main-C6KNW_C1.js",
     "name": "main",
     "src": "src/main.ts",
     "isEntry": true,
@@ -12,7 +12,7 @@
       "css/main-DpAa1VI4.css"
     ],
     "assets": [
-      "assets/jazzy-BSodCoAP.webp"
+      "assets/zia-BSodCoAP.webp"
     ]
   }
 }

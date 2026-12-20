@@ -54,8 +54,8 @@ describe('Zia widget production bundle', () => {
     }
 
     const js = readFileSync(join(baseDir, entry.file!), 'utf8');
-    expect(js).not.toMatch(/"\/assets\/jazzy/);
-    expect(js).toMatch(/assets\/jazzy/);
+    expect(js).not.toMatch(/"\/assets\/zia/);
+    expect(js).toMatch(/assets\/zia/);
     expect(js).toContain('zippio-zia-composer__attach');
     expect(js).toContain('zippio-zia-waitlist');
     expect(js).toContain('zippio-zia-quote');
