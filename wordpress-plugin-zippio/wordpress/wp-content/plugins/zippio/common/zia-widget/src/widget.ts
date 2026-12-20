@@ -48,6 +48,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const launcher = root.querySelector<HTMLButtonElement>('.zippio-zia-launcher');
   const panel = root.querySelector<HTMLElement>('.zippio-zia-panel');
   const close = root.querySelector<HTMLButtonElement>('.zippio-zia-panel__close');
+  const panelBody = root.querySelector<HTMLElement>('.zippio-zia-panel__body');
   const transcript = root.querySelector<HTMLElement>('.zippio-zia-transcript');
   const input = root.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input');
   const send = root.querySelector<HTMLButtonElement>('.zippio-zia-composer__send');
@@ -81,6 +82,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     !launcher ||
     !panel ||
     !close ||
+    !panelBody ||
     !transcript ||
     !input ||
     !send ||
@@ -199,7 +201,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     body.textContent = content;
     item.append(body);
     transcript.append(item);
-    transcript.scrollTop = transcript.scrollHeight;
+    panelBody.scrollTop = panelBody.scrollHeight;
   };
 
   const maybeShowAfterSetupIntro = (pluginConfig: ZiaPluginConfig): void => {

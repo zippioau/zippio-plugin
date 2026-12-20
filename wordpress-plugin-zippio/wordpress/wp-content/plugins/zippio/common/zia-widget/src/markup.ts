@@ -20,6 +20,7 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
         </div>
         <button type="button" class="zippio-zia-panel__close" aria-label="Close chat">×</button>
       </header>
+      <div class="zippio-zia-panel__body">
       <div class="zippio-zia-transcript" role="log" aria-live="polite"></div>
       <p class="zippio-zia-license-notice${licenseHiddenClass}"${licenseHidden}></p>
       <div class="zippio-zia-composer">
@@ -106,6 +107,7 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
         <a class="zippio-zia-actions__install" href="${escapeAttr(config.installUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.labels.install)}</a>
         <a class="zippio-zia-actions__support" href="${escapeAttr(config.supportUrl)}">${escapeHtml(config.labels.support)}</a>
       </footer>
+      </div>
     </section>
   `;
 }
