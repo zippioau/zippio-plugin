@@ -50,6 +50,31 @@ class ZiaServiceM8OAuthService
     ];
   }
 
+  public function handleProviderError(mixed $state, string $oauthError, mixed $errorDescription): RedirectResponse
+  {
+    $this->oauthGuard->assertEnabled();
+
+    if (is_string($state) && $state !== '') {
+      $stored = $this->stateStore->pull($state);
+      if ($stored !== null) {
+        $params = [
+          'zia_servicem8_oauth' => 'error',
+          'zia_servicem8_oauth_error' => $oauthError,
+        ];
+        $description = is_string($errorDescription) ? trim($errorDescription) : '';
+        if ($description !== '') {
+          $params['zia_servicem8_oauth_error_description'] = $description;
+        }
+
+        return redirect()->away($this->appendQueryParams($stored['return_url'], $params));
+      }
+    }
+
+    abort(400, is_string($errorDescription) && $errorDescription !== ''
+      ? $errorDescription
+      : 'ServiceM8 authorization was rejected.');
+  }
+
   public function handleCallback(string $code, string $state): RedirectResponse
   {
     $this->oauthGuard->assertEnabled();
@@ -124,6 +149,16 @@ class ZiaServiceM8OAuthService
       'expires_at' => $expiresAt,
     ]);
     $connection->save();
+  }
+
+  /**
+   * @param  array<string, string>  $params
+   */
+  private function appendQueryParams(string $url, array $params): string
+  {
+    $separator = str_contains($url, '?') ? '&' : '?';
+
+    return $url.$separator.http_build_query($params);
   }
 
   private function refreshConnection(ZiaServiceM8Connection $connection): void

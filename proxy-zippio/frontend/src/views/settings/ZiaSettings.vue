@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import ZiaSettingsForm from '@/components/settings/ZiaSettingsForm.vue';
 import { Spinner } from '@/components/ui/spinner';
 import ziaSettingsService from '@/services/zia-settings.service';
@@ -14,6 +15,8 @@ import type {
 import { getApiErrorMessage } from '@/utils/error.utils';
 
 const rootStore = useRootStore();
+const route = useRoute();
+const router = useRouter();
 
 const settings = ref<ZiaSettings | null>(null);
 const packs = ref<ZiaKnowledgePack[]>([]);
@@ -54,6 +57,21 @@ const reloadServiceM8 = async () => {
 
 onMounted(async () => {
   await loadAll();
+
+  const oauthStatus = route.query.zia_servicem8_oauth;
+  if (oauthStatus === 'error') {
+    const code = route.query.zia_servicem8_oauth_error;
+    const description = route.query.zia_servicem8_oauth_error_description;
+    const detail =
+      typeof description === 'string' && description !== ''
+        ? description
+        : typeof code === 'string' && code !== ''
+          ? code
+          : 'ServiceM8 authorization was rejected';
+    rootStore.setNotify({ type: 'error', message: `ServiceM8 connect failed: ${detail}` });
+    await router.replace({ path: route.path });
+  }
+
   rootStore.hidePageLoader();
 });
 

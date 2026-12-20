@@ -53,7 +53,34 @@ describe('Zia operator ServiceM8 connection API', function () {
     $authorizeUrl = (string) $response->json('data.authorize_url');
     expect($authorizeUrl)->toStartWith((string) config('servicem8.oauth_authorize_url'))
       ->and($authorizeUrl)->toContain('manage_customers')
-      ->and($authorizeUrl)->toContain('create_jobs');
+      ->and($authorizeUrl)->toContain('create_jobs')
+      ->and($authorizeUrl)->toContain('publish_job_notes')
+      ->and($authorizeUrl)->not->toContain('manage_job_notes')
+      ->and($authorizeUrl)->not->toContain('read_job_tags');
+  });
+
+  it('redirects back to settings when ServiceM8 rejects authorization', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $connectResponse = $this->postJson('/api/zia-servicem8-connection/connect', [
+      'return_url' => 'https://proxy.example.com/settings/zia',
+    ]);
+
+    $authorizeUrl = (string) $connectResponse->json('data.authorize_url');
+    parse_str((string) parse_url($authorizeUrl, PHP_URL_QUERY), $queryParams);
+    $state = $queryParams['state'] ?? '';
+
+    $callbackResponse = $this->get('/api/external/zia-servicem8/oauth/callback?'.http_build_query([
+      'error' => 'invalid_scope',
+      'error_description' => 'An unsupported scope was requested',
+      'state' => $state,
+    ]));
+
+    $callbackResponse->assertRedirect();
+    $location = (string) $callbackResponse->headers->get('Location');
+    expect($location)->toContain('zia_servicem8_oauth=error')
+      ->and($location)->toContain('invalid_scope');
   });
 
   it('stores encrypted tokens after OAuth callback and reports connected', function () {

@@ -55,6 +55,15 @@ class ZiaServiceM8ConnectionController extends Controller
 
   public function callback(Request $request, ZiaServiceM8OAuthService $oauthService)
   {
+    $oauthError = $request->query('error');
+    if (is_string($oauthError) && $oauthError !== '') {
+      return $oauthService->handleProviderError(
+        $request->query('state'),
+        $oauthError,
+        $request->query('error_description'),
+      );
+    }
+
     $code = $request->query('code');
     $state = $request->query('state');
 

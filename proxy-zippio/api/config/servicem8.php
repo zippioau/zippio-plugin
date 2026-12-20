@@ -10,6 +10,7 @@ return [
   'handoff_code_ttl_seconds' => 120,
   // Must match ServiceM8 Store Connect scope names (see developer.servicem8.com/docs/authentication).
   // OAuth scopes requested by Zippio Proxy; keep aligned with downstream client integrations.
+  // Zia operator connect — names must match developer.servicem8.com/docs/authentication (and Store Connect).
   'operator_oauth_scopes' => [
     'read_customers',
     'manage_customers',
@@ -17,10 +18,7 @@ return [
     'create_jobs',
     'manage_jobs',
     'read_job_notes',
-    'manage_job_notes',
-    'read_job_tags',
-    'manage_job_tags',
-    'read_badges',
+    'publish_job_notes',
     'manage_badges',
   ],
   'oauth_scopes' => [
