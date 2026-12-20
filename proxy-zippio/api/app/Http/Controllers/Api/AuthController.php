@@ -5,13 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
-use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\VerifyEmailRequest;
 use App\Http\Resources\UserResource;
-use App\Jobs\SendRegistrationMail;
 use App\Models\User;
-use App\Services\UserProvisioningService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -20,18 +17,6 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-  public function register(RegisterRequest $request, UserProvisioningService $provisioningService): JsonResponse
-  {
-    $user = $provisioningService->createFromRegistration($request->validated());
-
-    SendRegistrationMail::dispatch($user)->afterCommit();
-
-    return response()->json([
-      'success' => true,
-      'message' => 'A confirmation link has been sent to your email',
-    ], 201);
-  }
-
   public function verifyEmail(VerifyEmailRequest $request): JsonResponse
   {
     $user = User::where('email', $request->email)

@@ -6,7 +6,6 @@ import TokenService from '@/services/token.service';
 import { handleApiError } from '@/utils/error.utils';
 import type {
   ApiResponse,
-  AuthRegisterPayload,
   AuthVerifyEmailPayload,
   AuthLoginPayload,
   AuthForgotPasswordPayload,
@@ -49,16 +48,6 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null;
     TokenService.removeUser();
     delete api.defaults.headers.common['Authorization'];
-  };
-
-  const register = async (payload: AuthRegisterPayload) => {
-    const response: ApiResponse<void> = await AuthService.register(payload);
-
-    if (!response.success) {
-      throw handleApiError({ success: false, message: response.message || 'Unknown error occurred' });
-    }
-
-    return { success: true, message: response.message };
   };
 
   const verifyEmail = async (payload: AuthVerifyEmailPayload) => {
@@ -147,7 +136,6 @@ export const useAuthStore = defineStore('auth', () => {
     hasPermission,
     isAdmin,
     isRegularUser,
-    register,
     verifyEmail,
     forgotPassword,
     resetPassword,

@@ -1,11 +1,3 @@
-export interface AuthRegisterPayload {
-  lastname: string;
-  firstname: string;
-  email: string;
-  password: string;
-  username?: string;
-}
-
 export interface AuthVerifyEmailPayload {
   token: string;
   email: string;

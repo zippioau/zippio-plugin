@@ -37,7 +37,7 @@ api.interceptors.response.use(
     if (!err.config) return Promise.reject(err);
 
     const originalConfig = err.config as RetryableAxiosRequestConfig;
-    const authEndpoints = ['/auth/login', '/auth/register', '/auth/logout'];
+    const authEndpoints = ['/auth/login', '/auth/logout'];
     const isAuthEndpoint = authEndpoints.some(endpoint => originalConfig.url?.includes(endpoint));
 
     if (!isAuthEndpoint && err.response?.status === 401 && !originalConfig._retry) {

@@ -7,6 +7,7 @@ use App\Models\ZiaSetting;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Laravel\Passport\Passport;
 use Tests\TestCase;
@@ -80,6 +81,11 @@ function actingAsApiUser(User $user): void
 {
   ensurePassportKeysExist();
   Passport::actingAs($user);
+}
+
+function ensurePersonalAccessClientExists(): void
+{
+  Artisan::call('passport:client', ['--personal' => true, '--no-interaction' => true]);
 }
 
 function proxyGooglePath(string $path): string
