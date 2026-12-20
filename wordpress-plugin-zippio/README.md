@@ -91,10 +91,10 @@ Frontend npm scripts and WP-CLI run inside Docker. PHPUnit (`make plugin-wp-test
 
 ### Frontend assets
 
-`ZIPPIO_DEV_ASSETS=true` (the docker-compose default) loads scripts from the Vite dev servers on ports 8002 (admin), 8003 (public), and 8004 (Zia chat widget on setup/admin pages) even after a production asset build. With that flag off, `make plugin-assets-build` selects the compiled `manifest.json`; if no manifest exists, `WORDPRESS_ENV=development` uses Vite. For production builds:
+`ZIPPIO_DEV_ASSETS=true` (the docker-compose default) loads scripts from the Vite dev servers on ports 8002 (admin), 8003 (public), and 8004 (Zia widget in plugin admin and the marketing theme) even after a production asset build. With that flag off, `make plugin-assets-build` selects the compiled `manifest.json`; if no manifest exists, `WORDPRESS_ENV=development` uses Vite. For production builds:
 
 ```bash
-make plugin-assets-build   # Build admin + public assets into wordpress/wp-content/plugins/zippio/wp/assets/
+make plugin-assets-build   # Plugin wp/assets/ + rsync zia-widget into themes/zippio/assets/zia-widget/ (both gitignored)
 ```
 
 ### PHP tests and linting

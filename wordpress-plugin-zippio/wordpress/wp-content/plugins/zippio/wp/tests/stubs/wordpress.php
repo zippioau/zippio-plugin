@@ -478,6 +478,16 @@ function __($text, $domain = 'default'): string {
   return $text;
 }
 
+function untrailingslashit(string $value): string {
+  return rtrim($value, '/');
+}
+
+if (!function_exists('zippio_install_url')) {
+  function zippio_install_url(): string {
+    return 'https://example.com/contact/';
+  }
+}
+
 function _n(string $single, string $plural, int $number, string $domain = 'default'): string {
   return $number === 1 ? $single : $plural;
 }
@@ -1213,6 +1223,103 @@ function zippio_test_reset_enqueued_assets(): void {
   zippio_test_reset_asset_manifests();
 }
 
+$GLOBALS['zippio_test_theme_root'] = '';
+
+function zippio_test_set_theme_root(string $path): void {
+  $GLOBALS['zippio_test_theme_root'] = rtrim($path, '/');
+}
+
+function zippio_test_reset_theme_root(): void {
+  $GLOBALS['zippio_test_theme_root'] = '';
+}
+
+function get_theme_file_path(string $file = ''): string {
+  $root = (string) ($GLOBALS['zippio_test_theme_root'] ?? '');
+  if ($root === '') {
+    return $file;
+  }
+
+  if ($file === '') {
+    return $root;
+  }
+
+  return $root.'/'.ltrim($file, '/');
+}
+
+function get_theme_file_uri(string $file = ''): string {
+  $relative = ltrim($file, '/');
+
+  return 'https://example.com/wp-content/themes/zippio/'.$relative;
+}
+
+function zippio_test_seed_theme_zia_widget_manifest(?string $theme_root = null): void {
+  $theme_root = $theme_root ?? (string) ($GLOBALS['zippio_test_theme_root'] ?? '');
+  if ($theme_root === '') {
+    return;
+  }
+
+  $dir = rtrim($theme_root, '/').'/assets/zia-widget/';
+  if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+    return;
+  }
+
+  $js_relative_path = 'js/main-test.js';
+  $js_path = $dir.$js_relative_path;
+  $js_dir = dirname($js_path);
+  if (!is_dir($js_dir) && !mkdir($js_dir, 0777, true) && !is_dir($js_dir)) {
+    return;
+  }
+
+  zippio_test_write_plugin_asset_file($js_path, "export default 'theme-zia-test';\n");
+
+  $css_relative_path = 'css/main-test.css';
+  $css_path = $dir.$css_relative_path;
+  $css_dir = dirname($css_path);
+  if (!is_dir($css_dir) && !mkdir($css_dir, 0777, true) && !is_dir($css_dir)) {
+    return;
+  }
+
+  zippio_test_write_plugin_asset_file($css_path, ".zippio-zia { display: block; }\n");
+
+  $manifest = [
+    'src/main.ts' => [
+      'file' => $js_relative_path,
+      'isEntry' => true,
+      'css' => [$css_relative_path],
+    ],
+  ];
+
+  zippio_test_write_plugin_asset_file($dir.'manifest.json', json_encode($manifest, JSON_PRETTY_PRINT)."\n");
+}
+
+function zippio_test_remove_theme_zia_widget_manifest(?string $theme_root = null): void {
+  $theme_root = $theme_root ?? (string) ($GLOBALS['zippio_test_theme_root'] ?? '');
+  if ($theme_root === '') {
+    return;
+  }
+
+  $dir = rtrim($theme_root, '/').'/assets/zia-widget/';
+  if (!is_dir($dir)) {
+    return;
+  }
+
+  $iterator = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
+    RecursiveIteratorIterator::CHILD_FIRST,
+  );
+
+  foreach ($iterator as $item) {
+    if ($item->isDir()) {
+      rmdir($item->getPathname());
+      continue;
+    }
+
+    unlink($item->getPathname());
+  }
+
+  rmdir($dir);
+}
+
 /**
  * @var array<string, string>
  */
@@ -1433,6 +1540,20 @@ function wp_enqueue_script(
     'ver' => $ver,
     'in_footer' => $in_footer,
   ];
+
+  return true;
+}
+
+function wp_script_add_data(string $handle, string $key, mixed $value): bool {
+  if (!isset($GLOBALS['zippio_test_enqueued_scripts'][$handle])) {
+    return false;
+  }
+
+  if (!isset($GLOBALS['zippio_test_enqueued_scripts'][$handle]['data'])) {
+    $GLOBALS['zippio_test_enqueued_scripts'][$handle]['data'] = [];
+  }
+
+  $GLOBALS['zippio_test_enqueued_scripts'][$handle]['data'][$key] = $value;
 
   return true;
 }

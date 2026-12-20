@@ -92,7 +92,8 @@ plugin-schema-codegen:
 	node $(PLUGIN_PKG)/schema/generate-field-types.mjs
 	node $(PLUGIN_PKG)/schema/generate-phone-countries.mjs
 
-# PHPUnit exercises production asset loading; compiled manifests live under plugin/wp/assets/ (gitignored).
+# PHPUnit exercises production asset loading; compiled assets live under plugin/wp/assets/ and
+# themes/zippio/assets/zia-widget/ (both gitignored; plugin-assets-build syncs the widget copy).
 plugin-wp-test-ensure-assets:
 	@chmod +x scripts/verify-plugin-release-assets.sh
 	@./scripts/verify-plugin-release-assets.sh >/dev/null 2>&1 || $(MAKE) plugin-assets-build

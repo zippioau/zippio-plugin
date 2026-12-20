@@ -103,10 +103,76 @@ function zippio_theme_resolve_vite_manifest_webp_file( array $manifest ): ?strin
 }
 
 /**
+ * @return list<string>
+ */
+function zippio_theme_zia_widget_module_script_handles(): array {
+	return array( 'zippio-zia-widget', 'zippio-vite-client-zia-widget' );
+}
+
+function zippio_theme_is_dev_assets_override_enabled(): bool {
+	if ( defined( 'ZIPPIO_DEV_ASSETS' ) && ZIPPIO_DEV_ASSETS ) {
+		return true;
+	}
+
+	$env = getenv( 'ZIPPIO_DEV_ASSETS' );
+	return $env !== false
+		&& $env !== ''
+		&& filter_var( $env, FILTER_VALIDATE_BOOLEAN );
+}
+
+function zippio_theme_is_dev_environment(): bool {
+	if ( defined( 'WORDPRESS_ENV' ) && WORDPRESS_ENV === 'development' ) {
+		return true;
+	}
+
+	$env = getenv( 'WORDPRESS_ENV' );
+	return $env !== false && $env === 'development';
+}
+
+function zippio_theme_has_zia_widget_production_manifest(): bool {
+	$manifest_path = get_theme_file_path( 'assets/zia-widget/manifest.json' );
+	if ( ! is_readable( $manifest_path ) ) {
+		return false;
+	}
+
+	$manifest = json_decode( (string) file_get_contents( $manifest_path ), true );
+	if ( ! is_array( $manifest ) ) {
+		return false;
+	}
+
+	$entry = $manifest['src/main.ts'] ?? null;
+	if ( ! is_array( $entry ) || empty( $entry['file'] ) || ! is_string( $entry['file'] ) ) {
+		return false;
+	}
+
+	return is_file( get_theme_file_path( 'assets/zia-widget/' . $entry['file'] ) );
+}
+
+function zippio_theme_should_enqueue_zia_widget_dev_assets(): bool {
+	if ( zippio_theme_is_dev_assets_override_enabled() ) {
+		return true;
+	}
+
+	if ( zippio_theme_has_zia_widget_production_manifest() ) {
+		return false;
+	}
+
+	return zippio_theme_is_dev_environment();
+}
+
+function zippio_theme_get_zia_widget_vite_dev_base_url(): string {
+	if ( defined( 'ZIPPIO_VITE_DEV_URL_ZIA_WIDGET' ) ) {
+		return ZIPPIO_VITE_DEV_URL_ZIA_WIDGET;
+	}
+
+	return 'http://localhost:8004';
+}
+
+/**
  * Production bundle is an ES module; ensure WordPress outputs type="module".
  */
 function zippio_theme_zia_widget_script_loader_tag( string $tag, string $handle, string $src ): string {
-	if ( $handle !== 'zippio-zia-widget' ) {
+	if ( ! in_array( $handle, zippio_theme_zia_widget_module_script_handles(), true ) ) {
 		return $tag;
 	}
 
@@ -122,14 +188,51 @@ function zippio_theme_zia_widget_script_loader_tag( string $tag, string $handle,
 }
 add_filter( 'script_loader_tag', 'zippio_theme_zia_widget_script_loader_tag', 10, 3 );
 
-/**
- * Enqueue the self-contained Zia widget bundle from the theme (not plugin URLs).
- */
-function zippio_enqueue_theme_zia_widget(): void {
-	if ( is_admin() ) {
+function zippio_theme_localize_zia_widget_script( string $handle, string $photo_url = '' ): void {
+	$localized = array(
+		'mode'         => 'website',
+		'proxyBaseUrl' => zippio_theme_zia_browser_proxy_base_url( ZIPPIO_ZIA_PROXY_BASE_URL ),
+		'installUrl'   => zippio_install_url(),
+		'labels'       => array(
+			'launcher'            => __( 'Will Zippio work on my website?', 'zippio' ),
+			'aiLabel'             => __( 'Zia · AI', 'zippio' ),
+			'composerPlaceholder' => __( 'Type your message…', 'zippio' ),
+			'attachScreenshot'    => __( 'Attach screenshot', 'zippio' ),
+			'screenshotAttached'  => __( 'Screenshot attached', 'zippio' ),
+			'screenshotInvalid'   => __( 'Use a JPEG, PNG, or WebP image up to 5 MB.', 'zippio' ),
+			'send'                => __( 'Send', 'zippio' ),
+			'install'             => __( 'Install', 'zippio' ),
+			'support'             => __( 'Support', 'zippio' ),
+			'sending'             => __( 'Sending…', 'zippio' ),
+			'errorGeneric'        => __( 'Something went wrong. Try again.', 'zippio' ),
+		),
+	);
+
+	if ( $photo_url !== '' ) {
+		$localized['photoUrl'] = $photo_url;
+	}
+
+	wp_localize_script( $handle, 'zippioZia', $localized );
+}
+
+function zippio_theme_enqueue_zia_widget_dev_assets(): void {
+	$base_url = zippio_theme_get_zia_widget_vite_dev_base_url();
+	if ( $base_url === '' ) {
 		return;
 	}
 
+	$base_url            = untrailingslashit( $base_url );
+	$vite_client_handle  = 'zippio-vite-client-zia-widget';
+	$handle              = 'zippio-zia-widget';
+	$photo_url           = $base_url . '/src/assets/zia.webp';
+
+	wp_enqueue_script( $vite_client_handle, $base_url . '/@vite/client', array(), null, true );
+	wp_enqueue_script( $handle, $base_url . '/src/main.ts', array(), null, true );
+
+	zippio_theme_localize_zia_widget_script( $handle, $photo_url );
+}
+
+function zippio_theme_enqueue_zia_widget_production_assets(): void {
 	$manifest_path = get_theme_file_path( 'assets/zia-widget/manifest.json' );
 	if ( ! is_readable( $manifest_path ) ) {
 		return;
@@ -145,7 +248,7 @@ function zippio_enqueue_theme_zia_widget(): void {
 		return;
 	}
 
-	$entry = $resolved['entry'];
+	$entry    = $resolved['entry'];
 	$base_uri = get_theme_file_uri( 'assets/zia-widget/' );
 	$version  = ZIPPIO_THEME_VERSION;
 	$photo_url = '';
@@ -176,29 +279,22 @@ function zippio_enqueue_theme_zia_widget(): void {
 	wp_enqueue_script( $handle, $base_uri . $entry['file'], array(), $version, true );
 	wp_script_add_data( $handle, 'type', 'module' );
 
-	$localized = array(
-			'mode'          => 'website',
-			'proxyBaseUrl'  => zippio_theme_zia_browser_proxy_base_url( ZIPPIO_ZIA_PROXY_BASE_URL ),
-			'installUrl'    => zippio_install_url(),
-			'labels'        => array(
-				'launcher'            => __( 'Will Zippio work on my website?', 'zippio' ),
-				'aiLabel'             => __( 'Zia · AI', 'zippio' ),
-				'composerPlaceholder' => __( 'Type your message…', 'zippio' ),
-				'attachScreenshot'    => __( 'Attach screenshot', 'zippio' ),
-				'screenshotAttached'  => __( 'Screenshot attached', 'zippio' ),
-				'screenshotInvalid'   => __( 'Use a JPEG, PNG, or WebP image up to 5 MB.', 'zippio' ),
-				'send'                => __( 'Send', 'zippio' ),
-				'install'             => __( 'Install', 'zippio' ),
-				'support'             => __( 'Support', 'zippio' ),
-				'sending'             => __( 'Sending…', 'zippio' ),
-				'errorGeneric'        => __( 'Something went wrong. Try again.', 'zippio' ),
-			),
-	);
+	zippio_theme_localize_zia_widget_script( $handle, $photo_url );
+}
 
-	if ( $photo_url !== '' ) {
-		$localized['photoUrl'] = $photo_url;
+/**
+ * Enqueue the self-contained Zia widget bundle from the theme (not plugin URLs).
+ */
+function zippio_enqueue_theme_zia_widget(): void {
+	if ( is_admin() ) {
+		return;
 	}
 
-	wp_localize_script( $handle, 'zippioZia', $localized );
+	if ( zippio_theme_should_enqueue_zia_widget_dev_assets() ) {
+		zippio_theme_enqueue_zia_widget_dev_assets();
+		return;
+	}
+
+	zippio_theme_enqueue_zia_widget_production_assets();
 }
 add_action( 'wp_enqueue_scripts', 'zippio_enqueue_theme_zia_widget' );
