@@ -359,10 +359,6 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     } catch (storageWriteError) {
       swallowStorageError(storageWriteError);
     }
-    window.setTimeout(() => {
-      setOpen(false);
-      setCollapsedAfterSetupChrome();
-    }, 0);
   };
 
   if (config.mode === 'plugin') {
