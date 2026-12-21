@@ -49,6 +49,10 @@
 
 <!-- wp:button {"className":"is-style-z-ghost"} -->
 <div class="wp-block-button is-style-z-ghost"><a class="wp-block-button__link wp-element-button" href="#how">See how it works</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"is-style-z-ghost"} -->
+<div class="wp-block-button is-style-z-ghost"><button type="button" class="wp-block-button__link wp-element-button zippio-zia-site-check-trigger" data-zippio-zia-open><?php echo esc_html__( 'Will Zippio work on my website?', 'zippio' ); ?></button></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons -->
 

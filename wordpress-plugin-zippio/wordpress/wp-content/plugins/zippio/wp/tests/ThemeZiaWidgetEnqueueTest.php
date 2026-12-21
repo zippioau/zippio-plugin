@@ -63,6 +63,28 @@ final class ThemeZiaWidgetEnqueueTest extends TestCase {
     rmdir($dir);
   }
 
+  public function test_home_hero_pattern_includes_site_check_trigger(): void {
+    $pattern_path = dirname(__DIR__, 4).'/themes/zippio/patterns/home-hero.php';
+    $this->assertFileExists($pattern_path);
+
+    $pattern = (string) file_get_contents($pattern_path);
+    $this->assertStringContainsString('zippio-zia-site-check-trigger', $pattern);
+    $this->assertStringContainsString('data-zippio-zia-open', $pattern);
+    $this->assertStringContainsString('Will Zippio work on my website?', $pattern);
+    $this->assertStringNotContainsString('z-call', $pattern);
+  }
+
+  public function test_enqueue_localizes_website_first_open_line(): void {
+    putenv('ZIPPIO_DEV_ASSETS=true');
+    zippio_enqueue_theme_zia_widget();
+
+    $localized = zippio_test_get_localized_scripts();
+    $line = $localized['zippio-zia-widget']['zippioZia']['firstOpenLine'] ?? '';
+    $this->assertIsString($line);
+    $this->assertStringContainsString('WordPress version', $line);
+    $this->assertStringContainsString('At a Glance', $line);
+  }
+
   public function test_enqueue_uses_vite_dev_assets_when_dev_assets_override_enabled(): void {
     zippio_test_seed_theme_zia_widget_manifest($this->theme_root);
     putenv('WORDPRESS_ENV=development');

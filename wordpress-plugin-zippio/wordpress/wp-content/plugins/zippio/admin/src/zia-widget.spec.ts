@@ -295,6 +295,44 @@ describe('Zia widget', () => {
     expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(1);
   });
 
+  it('opens the website panel when a site-check trigger is clicked', () => {
+    const firstOpenLine = 'What WordPress version is your site on? Check Dashboard → At a Glance.';
+    const websiteConfig: ZiaWebsiteConfig = {
+      mode: 'website',
+      photoUrl: baseConfig.photoUrl,
+      proxyBaseUrl: 'https://proxy.example.com',
+      visitorId: 'visitor-1',
+      visitorToken: 'token-1',
+      licensed: true,
+      installUrl: '',
+      supportUrl: 'mailto:support@zippio.com.au',
+      firstOpenLine,
+      labels: baseConfig.labels,
+    };
+
+    const root = mountZiaWidget(websiteConfig);
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'zippio-zia-site-check-trigger';
+    trigger.setAttribute('data-zippio-zia-open', '');
+    document.body.append(trigger);
+
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) {
+        return;
+      }
+      if (!event.target.closest('[data-zippio-zia-open], .zippio-zia-site-check-trigger')) {
+        return;
+      }
+      event.preventDefault();
+      openZiaWidgetPanel(root);
+    });
+
+    trigger.click();
+    expect(document.querySelector<HTMLElement>('.zippio-zia-panel')!.hidden).toBe(false);
+    expect(document.querySelector('.zippio-zia-message__body')?.textContent).toBe(firstOpenLine);
+  });
+
   it('shows the website WordPress-version canned line on first open', () => {
     const firstOpenLine = 'What WordPress version is your site on? Check Dashboard → At a Glance.';
     const websiteConfig: ZiaWebsiteConfig = {
