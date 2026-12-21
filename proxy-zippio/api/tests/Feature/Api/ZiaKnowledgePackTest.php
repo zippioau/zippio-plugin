@@ -86,7 +86,12 @@ describe('Zia knowledge pack seed data', function () {
       ->and($versionBody)->toContain('Butler Build')
       ->and($versionBody)->toContain('not made by ServiceM8')
       ->and($versionBody)->toContain('receptionist')
-      ->and($versionBody)->toContain('Install button');
+      ->and($versionBody)->toContain('Install button')
+      ->and($versionBody)->toContain('Handoff field (plugin widget)')
+      ->and($versionBody)->toContain('`install`')
+      ->and($versionBody)->toContain('`waitlist`')
+      ->and($versionBody)->toContain('Never set `waitlist`')
+      ->and($versionBody)->toContain('wizard steps 1–10');
   });
 
   it('seeds the fallback pack with Stage 1 site-check guidance', function () {
@@ -110,7 +115,9 @@ describe('Zia knowledge pack seed data', function () {
       ->and($fallbackBody)->toContain('Interested in a new website? From $1,500 + GST')
       ->and($fallbackBody)->toContain('book-a-quote-visit')
       ->and($fallbackBody)->toContain('Register interest')
-      ->and($fallbackBody)->toContain('Yes / No');
+      ->and($fallbackBody)->toContain('Handoff field (website widget)')
+      ->and($fallbackBody)->toContain('`website_quote`')
+      ->and($fallbackBody)->toContain('`install`');
 
     assertPackAllowsServicePricesButNotSubscriptions($fallbackBody);
     expect($fallbackBody)->toContain('$1,500');
