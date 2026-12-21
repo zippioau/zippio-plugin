@@ -538,7 +538,7 @@ $wizard_show_step_notice = $validation_error
       <?php elseif ($wizard_step_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_COMPLETION) : ?>
         <div class="zippio-setup-wizard__completion">
           <p class="zippio-setup-wizard__completion-lead">
-            <?php esc_html_e('Your form is ready. Publish a quote page in one click, or copy the shortcode to embed the form yourself.', 'zippio'); ?>
+            <?php esc_html_e('Your form is ready. Send a test enquiry from your quote page and check it appears as a job in ServiceM8. You can publish a quote page in one click, or copy the shortcode to embed the form yourself.', 'zippio'); ?>
           </p>
           <?php if ($wizard_form !== null) : ?>
             <?php if ($wizard_show_create_quote_page) : ?>
