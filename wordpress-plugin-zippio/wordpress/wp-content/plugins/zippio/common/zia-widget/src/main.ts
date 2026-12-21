@@ -22,6 +22,7 @@ declare global {
         congratulations?: string;
         waitlist_mention?: string;
       };
+      firstOpenLine?: string;
     };
   }
 }
@@ -100,6 +101,7 @@ function bootPluginWidget(): void {
       congratulations: partial.afterSetupIntro?.congratulations ?? '',
       waitlist_mention: partial.afterSetupIntro?.waitlist_mention ?? '',
     },
+    firstOpenLine: partial.firstOpenLine ?? '',
     installUrl: partial.installUrl ?? '',
     supportUrl: partial.supportUrl ?? '',
     labels,
@@ -126,6 +128,9 @@ async function bootWebsiteWidget(): Promise<void> {
     );
     if (typeof partial.installUrl === 'string' && partial.installUrl !== '') {
       config.installUrl = partial.installUrl;
+    }
+    if (typeof partial.firstOpenLine === 'string') {
+      config.firstOpenLine = partial.firstOpenLine;
     }
     const root = mountZiaWidget(config);
     registerWebsiteWidgetRoot(root);

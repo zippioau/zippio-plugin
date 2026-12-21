@@ -190,9 +190,13 @@ add_filter( 'script_loader_tag', 'zippio_theme_zia_widget_script_loader_tag', 10
 
 function zippio_theme_localize_zia_widget_script( string $handle, string $photo_url = '' ): void {
 	$localized = array(
-		'mode'         => 'website',
-		'proxyBaseUrl' => zippio_theme_zia_browser_proxy_base_url( ZIPPIO_ZIA_PROXY_BASE_URL ),
-		'installUrl'   => '',
+		'mode'          => 'website',
+		'proxyBaseUrl'  => zippio_theme_zia_browser_proxy_base_url( ZIPPIO_ZIA_PROXY_BASE_URL ),
+		'installUrl'    => '',
+		'firstOpenLine' => __(
+			'To see if Zippio will work on your site, what WordPress version are you running? In your WordPress dashboard, open Dashboard — the version is shown in the At a Glance box.',
+			'zippio'
+		),
 		'labels'       => array(
 			'launcher'            => __( 'Will Zippio work on my website?', 'zippio' ),
 			'aiLabel'             => __( 'Zia · AI', 'zippio' ),

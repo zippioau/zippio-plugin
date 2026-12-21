@@ -171,6 +171,10 @@ class Zippio_Asset_Loader {
       'licensed' => Zippio_License::is_subscription_active(),
       'shellMode' => class_exists('Zippio_Zia_Chat', false) ? Zippio_Zia_Chat::resolve_shell_mode() : 'setup',
       'afterSetupIntro' => $after_setup_intro,
+      'firstOpenLine' => class_exists('Zippio_Zia_Chat', false)
+      && Zippio_Zia_Chat::resolve_shell_mode() === 'setup'
+        ? Zippio_Zia_Chat::setup_first_open_instruction()
+        : '',
       'installUrl' => $install_url,
       'supportUrl' => $support_url,
       'labels' => [

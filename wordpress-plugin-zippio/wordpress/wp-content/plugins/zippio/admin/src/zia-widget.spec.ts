@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
-import { createZiaWidgetRoot, mountZiaWidget } from '../../common/zia-widget/src/widget';
+import { createZiaWidgetRoot, mountZiaWidget, openZiaWidgetPanel } from '../../common/zia-widget/src/widget';
+import type { ZiaWebsiteConfig } from '../../common/zia-widget/src/types';
 import type { ZiaPluginConfig } from '../../common/zia-widget/src/types';
 
 const ziaWidgetDir = join(dirname(fileURLToPath(import.meta.url)), '../../common/zia-widget/src');
@@ -23,6 +24,7 @@ describe('Zia widget', () => {
     nonce: 'test-nonce',
     licensed: true,
     shellMode: 'setup',
+    firstOpenLine: '',
     afterSetupIntro: {
       congratulations: 'Setup complete.',
       waitlist_mention: 'Ask about the receptionist waitlist any time.',
@@ -247,6 +249,55 @@ describe('Zia widget', () => {
 
     needHelp.click();
     expect(panel.hidden).toBe(false);
+  });
+
+  it('shows one canned instruction on first plugin setup open of an empty chat', () => {
+    const firstOpenLine = 'You are on the Welcome step — tell me if anything is unclear.';
+    mountZiaWidget({ ...baseConfig, firstOpenLine });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    const bodies = [...document.querySelectorAll('.zippio-zia-message--assistant .zippio-zia-message__body')].map(
+      (node) => node.textContent,
+    );
+    expect(bodies).toEqual([firstOpenLine]);
+  });
+
+  it('does not duplicate the canned first-open line in the same page session', () => {
+    mountZiaWidget({ ...baseConfig, firstOpenLine: 'Step one: say hello.' });
+    const launcher = document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!;
+    launcher.click();
+    document.querySelector<HTMLButtonElement>('.zippio-zia-panel__close')!.click();
+    launcher.click();
+
+    expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(1);
+  });
+
+  it('shows the website WordPress-version canned line on first open', () => {
+    const firstOpenLine = 'What WordPress version is your site on? Check Dashboard → At a Glance.';
+    const websiteConfig: ZiaWebsiteConfig = {
+      mode: 'website',
+      photoUrl: baseConfig.photoUrl,
+      proxyBaseUrl: 'https://proxy.example.com',
+      visitorId: 'visitor-1',
+      visitorToken: 'token-1',
+      licensed: true,
+      installUrl: '',
+      supportUrl: 'mailto:support@zippio.com.au',
+      firstOpenLine,
+      labels: baseConfig.labels,
+    };
+
+    const root = mountZiaWidget(websiteConfig);
+    openZiaWidgetPanel(root);
+
+    expect(document.querySelector('.zippio-zia-message__body')?.textContent).toBe(firstOpenLine);
+  });
+
+  it('does not show a canned first-open line when the plugin is unlicensed', () => {
+    mountZiaWidget({ ...baseConfig, licensed: false, firstOpenLine: 'This should not appear.' });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(0);
   });
 
   it('blocks send when the site is not licensed', async () => {

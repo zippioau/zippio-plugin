@@ -419,4 +419,20 @@ final class ZiaChatTest extends TestCase {
     @unlink($path);
     zippio_test_reset_uploaded_files();
   }
+
+  public function test_setup_first_open_instruction_uses_current_wizard_step_label(): void {
+    zippio_test_set_option('zippio_setup_wizard', [
+      'status' => \Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+      'current_step' => 2,
+    ]);
+
+    $line = \Zippio_Zia_Chat::setup_first_open_instruction();
+    $this->assertStringContainsString('Create your first form', $line);
+  }
+
+  public function test_website_first_open_instruction_mentions_wordpress_version_and_at_a_glance(): void {
+    $line = \Zippio_Zia_Chat::website_first_open_instruction();
+    $this->assertStringContainsString('WordPress version', $line);
+    $this->assertStringContainsString('At a Glance', $line);
+  }
 }

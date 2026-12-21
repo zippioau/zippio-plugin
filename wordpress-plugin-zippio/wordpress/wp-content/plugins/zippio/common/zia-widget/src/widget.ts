@@ -7,6 +7,7 @@ import { submitPluginWaitlist, submitWebsiteWaitlist } from './waitlist-handoff'
 import type { ZiaChatTurn, ZiaHandoff, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 
 const AFTER_SETUP_INTRO_STORAGE_KEY = 'zippio_zia_after_setup_intro_v1';
+const ZIA_PANEL_OPEN_EVENT = 'zippio-zia-panel-open';
 
 function swallowStorageError(error: unknown): void {
   if (error instanceof DOMException && error.name.length > 0) {
@@ -52,9 +53,13 @@ export function openZiaWidgetPanel(root: HTMLElement): void {
     return;
   }
 
+  const wasHidden = panel.hidden;
   panel.classList.remove('zippio-zia-panel--hidden');
   panel.hidden = false;
   launcher.setAttribute('aria-expanded', 'true');
+  if (wasHidden) {
+    root.dispatchEvent(new CustomEvent(ZIA_PANEL_OPEN_EVENT));
+  }
 }
 
 function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
@@ -165,6 +170,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   applyHandoff(null);
 
   const history: ZiaChatTurn[] = [];
+  let firstOpenShownThisSession = false;
   let sending = false;
   type PendingAttachment = {
     id: string;
@@ -239,11 +245,45 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     licenseNotice.classList.add('zippio-zia-license-notice--hidden');
   }
 
+  const maybeShowFirstOpenInstruction = (): void => {
+    if (firstOpenShownThisSession) {
+      return;
+    }
+
+    if (!isComposerEnabled(config)) {
+      return;
+    }
+
+    if (config.mode === 'plugin' && config.shellMode !== 'setup') {
+      return;
+    }
+
+    if (transcript.querySelectorAll('.zippio-zia-message').length > 0) {
+      return;
+    }
+
+    const line = config.firstOpenLine.trim();
+    if (line === '') {
+      return;
+    }
+
+    appendMessage('assistant', line);
+    firstOpenShownThisSession = true;
+  };
+
   const setOpen = (open: boolean): void => {
+    const wasOpen = !panel.hidden;
     panel.classList.toggle('zippio-zia-panel--hidden', !open);
     panel.hidden = !open;
     launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && !wasOpen) {
+      maybeShowFirstOpenInstruction();
+    }
   };
+
+  root.addEventListener(ZIA_PANEL_OPEN_EVENT, () => {
+    maybeShowFirstOpenInstruction();
+  });
 
   const afterSetupMode = config.mode === 'plugin' && config.shellMode === 'after_setup';
 

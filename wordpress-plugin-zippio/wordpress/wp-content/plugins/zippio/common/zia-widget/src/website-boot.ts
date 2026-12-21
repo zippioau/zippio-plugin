@@ -135,6 +135,7 @@ export async function buildWebsiteWidgetConfig(
     visitorId: remote.visitor_id,
     visitorToken: remote.visitor_token,
     licensed: true,
+    firstOpenLine: '',
     installUrl: remote.install_url,
     supportUrl: remote.support_url,
     labels: { ...defaultWebsiteLabels, ...partialLabels },

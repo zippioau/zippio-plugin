@@ -105,6 +105,36 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->assertSame('zippio_zia_chat', $localized['zippio-zia-widget']['zippioZia']['ajaxAction']);
   }
 
+  public function test_enqueue_admin_localizes_setup_first_open_line_for_current_wizard_step(): void {
+    zippio_test_set_option('zippio_setup_wizard', [
+      'status' => \Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+      'current_step' => 1,
+    ]);
+
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $localized = zippio_test_get_localized_scripts();
+    $line = $localized['zippio-zia-widget']['zippioZia']['firstOpenLine'] ?? '';
+    $this->assertIsString($line);
+    $this->assertStringContainsString('Welcome', $line);
+  }
+
+  public function test_enqueue_admin_omits_first_open_line_after_setup_shell_mode(): void {
+    zippio_test_set_option('zippio_setup_wizard', [
+      'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
+      'current_step' => 11,
+    ]);
+    zippio_test_seed_submission_job([
+      'type' => \Zippio_Submission_Job_Repository::TYPE_SERVICEM8,
+      'status' => \Zippio_Submission_Job_Repository::STATUS_SENT,
+    ]);
+
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertSame('', $localized['zippio-zia-widget']['zippioZia']['firstOpenLine'] ?? null);
+  }
+
   public function test_enqueue_admin_localizes_absolute_zia_photo_url_in_vite_dev_mode(): void {
     putenv('ZIPPIO_DEV_ASSETS=true');
 

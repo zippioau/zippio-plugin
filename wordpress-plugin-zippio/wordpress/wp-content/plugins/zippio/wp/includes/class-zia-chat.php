@@ -386,6 +386,32 @@ class Zippio_Zia_Chat {
     ];
   }
 
+  public static function website_first_open_instruction(): string {
+    return __(
+      'To see if Zippio will work on your site, what WordPress version are you running? In your WordPress dashboard, open Dashboard — the version is shown in the At a Glance box.',
+      'zippio',
+    );
+  }
+
+  public static function setup_first_open_instruction(): string {
+    if (!class_exists('Zippio_Setup_Wizard', false)) {
+      return '';
+    }
+
+    $step = Zippio_Setup_Wizard::resolve_display_step();
+    $steps = Zippio_Setup_Wizard_Constants::get_steps();
+    $label = $steps[$step]['label'] ?? '';
+    if ($label === '') {
+      return '';
+    }
+
+    return sprintf(
+      /* translators: %s: current setup wizard step title */
+      __('You’re on the %s step. Tell me what you’re seeing or if anything’s unclear.', 'zippio'),
+      $label,
+    );
+  }
+
   public static function normalize_proxy_handoff(mixed $value): ?string {
     if (!is_string($value)) {
       return null;

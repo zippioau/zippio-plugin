@@ -59,6 +59,7 @@ export type ZiaPluginConfig = {
   licensed: boolean;
   shellMode: ZiaPluginShellMode;
   afterSetupIntro: ZiaAfterSetupIntroCopy;
+  firstOpenLine: string;
   installUrl: string;
   supportUrl: string;
   labels: ZiaWidgetLabels;
@@ -71,6 +72,7 @@ export type ZiaWebsiteConfig = {
   visitorId: string;
   visitorToken: string;
   licensed: true;
+  firstOpenLine: string;
   installUrl: string;
   supportUrl: string;
   labels: ZiaWidgetLabels;
