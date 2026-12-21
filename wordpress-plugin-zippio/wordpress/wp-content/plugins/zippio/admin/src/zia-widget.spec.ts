@@ -66,6 +66,8 @@ describe('Zia widget', () => {
       quoteCancel: 'Cancel',
       websiteQuoteNoTuneUp:
         'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
+      websiteQuoteNoTuneUpWithoutInstall:
+        'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready.',
     },
   };
 
@@ -553,6 +555,46 @@ describe('Zia widget', () => {
     expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(1);
   });
 
+  it('keeps website Yes/No visible after a follow-up reply with handoff null', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          reply: 'Want a quote?',
+          handoff: 'website_quote',
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          reply: 'Happy to help with anything else.',
+          handoff: null,
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(websiteConfig({ firstOpenLine: '' }));
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I need a site';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(false);
+    });
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Tell me more';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBe(2);
+    });
+
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(false);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(false);
+  });
+
   it('hides website Yes/No after No and on later website_quote handoffs for the same visitor', async () => {
     window.localStorage.removeItem(websiteQuoteClosedStorageKey('visitor-1'));
 
@@ -651,6 +693,41 @@ describe('Zia widget', () => {
         { role: 'assistant', content: baseConfig.labels.websiteQuoteNoTuneUp },
       ]),
     );
+  });
+
+  it('uses tune-up copy without footer install reference when install URL is missing', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        reply: 'Would you like a website quote?',
+        handoff: 'website_quote',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const labels = {
+      ...baseConfig.labels,
+      websiteQuoteNoTuneUpWithoutInstall:
+        'No worries. Our team can run a tune-up from $275 when you are ready.',
+    };
+
+    const root = mountZiaWidget(websiteConfig({ installUrl: '', firstOpenLine: '', labels }));
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I need a site';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(false);
+    });
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.click();
+
+    const bodies = [...document.querySelectorAll('.zippio-zia-message__body')].map((node) => node.textContent);
+    expect(bodies).toContain(labels.websiteQuoteNoTuneUpWithoutInstall);
+    expect(bodies.join('\n')).not.toMatch(/footer/i);
+    expect(bodies.join('\n')).not.toMatch(/Book and pay for an install/i);
+    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
   });
 
   it('opens the website panel when a site-check trigger is clicked', () => {

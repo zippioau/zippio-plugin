@@ -40,6 +40,7 @@ export type ZiaWidgetLabels = {
   quoteSubmit: string;
   quoteCancel: string;
   websiteQuoteNoTuneUp: string;
+  websiteQuoteNoTuneUpWithoutInstall: string;
 };
 
 export type ZiaAfterSetupIntroCopy = {

@@ -147,7 +147,13 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   let waitlistOfferClosedSession =
     config.mode === 'plugin' ? config.waitlistOfferClosed : false;
+  let websiteQuoteOfferOpenSession = false;
   let dismissWaitlistOfferOnPanelClose = false;
+
+  const isWebsiteQuoteOfferOpen = (): boolean =>
+    config.mode === 'website' &&
+    websiteQuoteOfferOpenSession &&
+    !isWebsiteQuoteOfferClosed(config.visitorId);
 
   const isPluginWaitlistOfferOpen = (): boolean =>
     config.mode === 'plugin' &&
@@ -180,11 +186,11 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       setActionButtonVisible(registerInterest, true, 'zippio-zia-actions__register--hidden');
     }
 
-    if (
-      handoff === 'website_quote' &&
-      config.mode === 'website' &&
-      !isWebsiteQuoteOfferClosed(config.visitorId)
-    ) {
+    if (handoff === 'website_quote' && config.mode === 'website' && !isWebsiteQuoteOfferClosed(config.visitorId)) {
+      websiteQuoteOfferOpenSession = true;
+    }
+
+    if (isWebsiteQuoteOfferOpen()) {
       setActionButtonVisible(quoteYes, true, 'zippio-zia-actions__quote--hidden');
       setActionButtonVisible(quoteNo, true, 'zippio-zia-actions__quote-no--hidden');
     }
@@ -531,11 +537,15 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     if (config.mode !== 'website' || sending) {
       return;
     }
+    const tuneUpMessage = showInstallAction
+      ? config.labels.websiteQuoteNoTuneUp
+      : config.labels.websiteQuoteNoTuneUpWithoutInstall;
+    websiteQuoteOfferOpenSession = false;
     applyHandoff(null);
     appendMessage('user', config.labels.websiteQuoteNo);
     history.push({ role: 'user', content: 'No' });
-    appendMessage('assistant', config.labels.websiteQuoteNoTuneUp);
-    history.push({ role: 'assistant', content: config.labels.websiteQuoteNoTuneUp });
+    appendMessage('assistant', tuneUpMessage);
+    history.push({ role: 'assistant', content: tuneUpMessage });
     markWebsiteQuoteOfferClosed(config.visitorId);
   });
 
@@ -606,6 +616,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
         const message = await submitWebsiteQuote(config, values);
         quoteForm.reset();
         setHandoffPanelsOpen(false, false);
+        websiteQuoteOfferOpenSession = false;
         markWebsiteQuoteOfferClosed(config.visitorId);
         applyHandoff(null);
         appendMessage('assistant', message);

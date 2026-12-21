@@ -81,6 +81,8 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   quoteCancel: 'Cancel',
   websiteQuoteNoTuneUp:
     'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
+  websiteQuoteNoTuneUpWithoutInstall:
+    'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready.',
 };
 
 type WebsitePublicConfig = {
