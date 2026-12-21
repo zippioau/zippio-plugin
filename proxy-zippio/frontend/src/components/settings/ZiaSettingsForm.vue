@@ -456,20 +456,20 @@ const disconnectServiceM8 = async () => {
             <FormMessage />
           </FormItem>
         </FormField>
-        <FormField v-slot="{ componentField }" name="install_checkout_url">
-          <FormItem class="zia-settings-form__full">
-            <FormLabel>Install checkout URL (website widget)</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="url" placeholder="https://" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
         <FormField v-slot="{ componentField }" name="waitlist_email">
           <FormItem>
             <FormLabel>Waitlist</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="email" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="install_checkout_url">
+          <FormItem class="zia-settings-form__full">
+            <FormLabel>Install checkout URL (website widget)</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="url" placeholder="https://" />
             </FormControl>
             <FormMessage />
           </FormItem>
