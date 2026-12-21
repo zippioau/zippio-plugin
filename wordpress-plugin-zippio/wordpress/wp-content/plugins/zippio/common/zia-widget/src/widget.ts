@@ -1,13 +1,13 @@
 import { createZiaWidgetMarkup } from './markup';
-import { sendPluginMessage } from './plugin-boot';
+import { markAfterSetupIntroPlayed, sendPluginMessage } from './plugin-boot';
 import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
 import { sendWebsiteMessage } from './website-boot';
 import { submitWebsiteQuote } from './quote-handoff';
 import { submitPluginWaitlist, submitWebsiteWaitlist } from './waitlist-handoff';
 import type { ZiaChatTurn, ZiaHandoff, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 
-const AFTER_SETUP_INTRO_STORAGE_KEY = 'zippio_zia_after_setup_intro_v1';
 const ZIA_PANEL_OPEN_EVENT = 'zippio-zia-panel-open';
+const AFTER_SETUP_INTRO_STORAGE_KEY = 'zippio_zia_after_setup_intro_v1';
 
 function swallowStorageError(error: unknown): void {
   if (error instanceof DOMException && error.name.length > 0) {
@@ -347,28 +347,24 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   };
 
   const maybeShowAfterSetupIntro = (pluginConfig: ZiaPluginConfig): void => {
-    if (!afterSetupMode) {
-      return;
-    }
-
-    try {
-      if (window.localStorage.getItem(AFTER_SETUP_INTRO_STORAGE_KEY) === '1') {
-        return;
-      }
-    } catch (storageReadError) {
-      swallowStorageError(storageReadError);
+    if (!afterSetupMode || pluginConfig.afterSetupIntroPlayed) {
       return;
     }
 
     setOpen(true);
     appendMessage('assistant', pluginConfig.afterSetupIntro.congratulations);
     appendMessage('assistant', pluginConfig.afterSetupIntro.waitlist_mention);
-
+    applyHandoff('waitlist');
+    void markAfterSetupIntroPlayed(pluginConfig);
     try {
       window.localStorage.setItem(AFTER_SETUP_INTRO_STORAGE_KEY, '1');
     } catch (storageWriteError) {
       swallowStorageError(storageWriteError);
     }
+    window.setTimeout(() => {
+      setOpen(false);
+      setCollapsedAfterSetupChrome();
+    }, 0);
   };
 
   if (config.mode === 'plugin') {

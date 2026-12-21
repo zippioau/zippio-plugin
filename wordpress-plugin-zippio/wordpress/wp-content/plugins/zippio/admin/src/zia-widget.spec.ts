@@ -27,8 +27,11 @@ describe('Zia widget', () => {
     firstOpenLine: '',
     afterSetupIntro: {
       congratulations: 'Setup complete.',
-      waitlist_mention: 'Ask about the receptionist waitlist any time.',
+      waitlist_mention:
+        'Coming soon, I can answer your phone too, so missed calls become ServiceM8 jobs as well. Want to be first to know?',
     },
+    afterSetupIntroPlayed: false,
+    introMarkAjaxAction: 'zippio_zia_after_setup_intro_played',
     installUrl: 'https://checkout.example.com/install',
     supportUrl: 'mailto:info@zippio.com.au',
     labels: {
@@ -223,10 +226,16 @@ describe('Zia widget', () => {
     expect(fetchMock.mock.calls.every(([calledUrl]) => !String(calledUrl).includes('anthropic.com'))).toBe(true);
   });
 
-  it('collapses to Need help? after setup and replays the intro once', async () => {
+  it('collapses to Need help? after setup, auto-closes the intro, and does not replay it', async () => {
     window.localStorage.removeItem('zippio_zia_after_setup_intro_v1');
 
-    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup' });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true, data: { played: true } }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: false });
 
     const launcher = document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!;
     const needHelp = document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!;
@@ -240,15 +249,29 @@ describe('Zia widget', () => {
     const panel = document.querySelector<HTMLElement>('.zippio-zia-panel')!;
     expect(panel.hidden).toBe(false);
 
-    document.querySelector<HTMLButtonElement>('.zippio-zia-panel__close')!.click();
+    await vi.waitFor(() => {
+      expect(panel.hidden).toBe(true);
+    });
 
-    expect(panel.hidden).toBe(true);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
     expect(needHelp.hidden).toBe(false);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.hidden).toBe(true);
+    expect(launcher.hidden).toBe(true);
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect((init.body as FormData).get('action')).toBe('zippio_zia_after_setup_intro_played');
     expect(window.localStorage.getItem('zippio_zia_after_setup_intro_v1')).toBe('1');
 
-    needHelp.click();
-    expect(panel.hidden).toBe(false);
+    document.body.innerHTML = '';
+    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: true });
+    expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(0);
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+    expect(document.querySelector<HTMLElement>('.zippio-zia-panel')!.hidden).toBe(false);
+    expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(0);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.hidden).toBe(true);
   });
 
   it('shows one canned instruction on first plugin setup open of an empty chat', () => {

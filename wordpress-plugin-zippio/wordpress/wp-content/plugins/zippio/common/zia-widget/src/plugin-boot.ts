@@ -73,3 +73,19 @@ export async function sendPluginMessage(
 
   throw new Error(config.labels.errorGeneric);
 }
+
+export async function markAfterSetupIntroPlayed(config: ZiaPluginConfig): Promise<void> {
+  if (config.introMarkAjaxAction === '') {
+    return;
+  }
+
+  const body = new FormData();
+  body.append('action', config.introMarkAjaxAction);
+  body.append('nonce', config.nonce);
+
+  await fetch(config.ajaxUrl, {
+    method: 'POST',
+    body,
+    credentials: 'same-origin',
+  });
+}

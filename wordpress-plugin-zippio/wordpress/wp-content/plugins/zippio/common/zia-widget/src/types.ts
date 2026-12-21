@@ -59,6 +59,8 @@ export type ZiaPluginConfig = {
   licensed: boolean;
   shellMode: ZiaPluginShellMode;
   afterSetupIntro: ZiaAfterSetupIntroCopy;
+  afterSetupIntroPlayed: boolean;
+  introMarkAjaxAction: string;
   firstOpenLine: string;
   installUrl: string;
   supportUrl: string;

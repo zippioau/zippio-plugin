@@ -12,6 +12,10 @@ class Zippio_Zia_Chat {
 
   public const WAITLIST_AJAX_ACTION = 'zippio_zia_waitlist';
 
+  public const INTRO_PLAYED_AJAX_ACTION = 'zippio_zia_after_setup_intro_played';
+
+  public const INTRO_PLAYED_OPTION = 'zippio_zia_after_setup_intro_played';
+
   public const NONCE_ACTION = 'zippio_zia_chat';
 
   private const PROXY_HTTP_PATH = '/plugin-chat';
@@ -40,6 +44,29 @@ class Zippio_Zia_Chat {
   public function __construct() {
     add_action('wp_ajax_'.self::AJAX_ACTION, [$this, 'handle_chat']);
     add_action('wp_ajax_'.self::WAITLIST_AJAX_ACTION, [$this, 'handle_waitlist']);
+    add_action('wp_ajax_'.self::INTRO_PLAYED_AJAX_ACTION, [$this, 'handle_mark_after_setup_intro_played']);
+  }
+
+  public function handle_mark_after_setup_intro_played(): void {
+    if (!Zippio_Admin_Access::user_can_manage()) {
+      wp_send_json_error(['code' => 'forbidden'], 403);
+    }
+
+    $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    if ($nonce === '' || !wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+      wp_send_json_error(['code' => 'forbidden'], 403);
+    }
+
+    if (!Zippio_License::is_subscription_active()) {
+      wp_send_json_error(['code' => 'license_required'], 403);
+    }
+
+    if (!self::is_after_setup_qualified()) {
+      wp_send_json_error(['code' => 'not_qualified'], 400);
+    }
+
+    self::mark_after_setup_intro_played();
+    wp_send_json_success(['played' => true]);
   }
 
   public function handle_chat(): void {
@@ -380,10 +407,18 @@ class Zippio_Zia_Chat {
         'zippio',
       ),
       'waitlist_mention' => __(
-        'If you would like help answering calls down the track, we are working on an AI receptionist. Ask me any time about joining the waitlist.',
+        'Coming soon, I can answer your phone too, so missed calls become ServiceM8 jobs as well. Want to be first to know?',
         'zippio',
       ),
     ];
+  }
+
+  public static function after_setup_intro_was_played(): bool {
+    return get_option(self::INTRO_PLAYED_OPTION, '') === '1';
+  }
+
+  public static function mark_after_setup_intro_played(): void {
+    update_option(self::INTRO_PLAYED_OPTION, '1', false);
   }
 
   public static function website_first_open_instruction(): string {

@@ -119,6 +119,19 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->assertStringContainsString('Welcome', $line);
   }
 
+  public function test_enqueue_admin_localizes_after_setup_intro_played_from_site_option(): void {
+    \Zippio_Zia_Chat::mark_after_setup_intro_played();
+
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertTrue($localized['zippio-zia-widget']['zippioZia']['afterSetupIntroPlayed'] ?? false);
+    $this->assertSame(
+      \Zippio_Zia_Chat::INTRO_PLAYED_AJAX_ACTION,
+      $localized['zippio-zia-widget']['zippioZia']['introMarkAjaxAction'] ?? null,
+    );
+  }
+
   public function test_enqueue_admin_omits_first_open_line_after_setup_shell_mode(): void {
     zippio_test_set_option('zippio_setup_wizard', [
       'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,

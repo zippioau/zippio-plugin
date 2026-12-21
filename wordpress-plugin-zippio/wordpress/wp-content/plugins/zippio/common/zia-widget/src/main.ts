@@ -23,6 +23,8 @@ declare global {
         waitlist_mention?: string;
       };
       firstOpenLine?: string;
+      afterSetupIntroPlayed?: boolean;
+      introMarkAjaxAction?: string;
     };
   }
 }
@@ -101,6 +103,8 @@ function bootPluginWidget(): void {
       congratulations: partial.afterSetupIntro?.congratulations ?? '',
       waitlist_mention: partial.afterSetupIntro?.waitlist_mention ?? '',
     },
+    afterSetupIntroPlayed: partial.afterSetupIntroPlayed === true,
+    introMarkAjaxAction: partial.introMarkAjaxAction ?? '',
     firstOpenLine: partial.firstOpenLine ?? '',
     installUrl: partial.installUrl ?? '',
     supportUrl: partial.supportUrl ?? '',

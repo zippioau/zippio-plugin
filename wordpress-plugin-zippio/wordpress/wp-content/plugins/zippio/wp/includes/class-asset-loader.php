@@ -171,6 +171,12 @@ class Zippio_Asset_Loader {
       'licensed' => Zippio_License::is_subscription_active(),
       'shellMode' => class_exists('Zippio_Zia_Chat', false) ? Zippio_Zia_Chat::resolve_shell_mode() : 'setup',
       'afterSetupIntro' => $after_setup_intro,
+      'afterSetupIntroPlayed' => class_exists('Zippio_Zia_Chat', false)
+        ? Zippio_Zia_Chat::after_setup_intro_was_played()
+        : false,
+      'introMarkAjaxAction' => class_exists('Zippio_Zia_Chat', false)
+        ? Zippio_Zia_Chat::INTRO_PLAYED_AJAX_ACTION
+        : '',
       'firstOpenLine' => class_exists('Zippio_Zia_Chat', false)
       && Zippio_Zia_Chat::resolve_shell_mode() === 'setup'
         ? Zippio_Zia_Chat::setup_first_open_instruction()
