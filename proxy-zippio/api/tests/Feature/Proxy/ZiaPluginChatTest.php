@@ -389,6 +389,48 @@ describe('Zia plugin chat install auth', function () {
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
   });
 
+  it('allows plugin chat when the install licence is an active trial', function () {
+    Cache::flush();
+
+    $trialLicense = [
+      'id' => '99',
+      'is_cancelled' => false,
+      'is_trial' => true,
+      'expiration' => gmdate('Y-m-d H:i:s', time() + 7 * 86_400),
+    ];
+
+    Http::fake(function ($request) use ($trialLicense) {
+      $url = $request->url();
+      if (! str_contains($url, 'api.freemius.com')) {
+        return Http::response([
+          'content' => [
+            ['type' => 'text', 'text' => 'Trial chat reply.'],
+          ],
+        ], 200);
+      }
+
+      if (str_contains($url, '/installs/12345.json')) {
+        return Http::response(freemiusInstallPayloadForFeature(), 200);
+      }
+
+      if (str_contains($url, 'licenses.json')) {
+        return Http::response(['licenses' => [$trialLicense]], 200);
+      }
+
+      return Http::response('not found', 404);
+    });
+
+    $payload = pluginChatPayloadForAuth();
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )
+      ->assertOk()
+      ->assertJsonPath('reply', 'Trial chat reply.');
+  });
+
   it('rejects plugin chat when the install licence is inactive', function () {
     Cache::flush();
 

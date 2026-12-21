@@ -23,6 +23,7 @@ class Zippio_Test_Freemius_License_Stub {
 class Zippio_Test_Freemius_Stub {
   public bool $registered = false;
   public bool $paying = false;
+  public bool $trial = false;
   public bool $active_valid_license = false;
   public bool $can_use_premium = false;
   public ?Zippio_Test_Freemius_License_Stub $license = null;
@@ -61,6 +62,12 @@ class Zippio_Test_Freemius_Stub {
     $this->track_call('is_paying');
 
     return $this->paying;
+  }
+
+  public function is_trial(): bool {
+    $this->track_call('is_trial');
+
+    return $this->trial;
   }
 
   public function has_active_valid_license(bool $check_expiration = true): bool {

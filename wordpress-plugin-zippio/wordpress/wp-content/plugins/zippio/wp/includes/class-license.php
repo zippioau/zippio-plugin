@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
  *
  * Two-tier access model:
  * - Core tier: forms and email settings (requires Freemius connection or prior activation)
- * - Premium tier: address autocomplete and ServiceM8 (requires active paying subscription)
+ * - Premium tier: address autocomplete and ServiceM8 (requires active paying subscription or trial)
  *
  * The ever-activated flag persists across deactivation/expiry so core features remain
  * available on sites that previously activated a license.
@@ -72,7 +72,7 @@ class Zippio_License {
   }
 
   /**
-   * Whether the site has a valid, non-expired paying subscription.
+   * Whether the site has a valid, non-expired paying subscription or active trial.
    */
   public static function is_subscription_active(): bool {
     return (bool) apply_filters(
@@ -429,7 +429,9 @@ class Zippio_License {
       return false;
     }
 
-    if (!$fs->is_paying()) {
+    $isPaying = $fs->is_paying();
+    $isTrial = method_exists($fs, 'is_trial') && $fs->is_trial();
+    if (!$isPaying && !$isTrial) {
       return false;
     }
 

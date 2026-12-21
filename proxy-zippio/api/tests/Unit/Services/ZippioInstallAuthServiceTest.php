@@ -108,6 +108,24 @@ describe('ZippioInstallAuthService', function () {
       ->and($result->failure)->toBe(ZippioInstallAuthFailure::LicenseRequired);
   });
 
+  it('accepts an uncancelled trial licence with a future expiration', function () {
+    $input = validInstallAuthInput(time());
+
+    Http::fake([
+      'api.freemius.com/*' => Http::sequence()
+        ->push(freemiusInstallPayload())
+        ->push(freemiusLicensePayload([
+          'is_trial' => true,
+          'expiration' => gmdate('Y-m-d H:i:s', time() + 7 * 86_400),
+        ])),
+    ]);
+
+    $result = $this->service->validate($input);
+
+    expect($result->ok)->toBeTrue()
+      ->and($result->context?->installId)->toBe(12345);
+  });
+
   it('accepts a matching signature for a fresh timestamp', function () {
     $input = validInstallAuthInput(time());
 

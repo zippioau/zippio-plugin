@@ -32,6 +32,24 @@ final class LicenseTest extends TestCase {
     parent::tearDown();
   }
 
+  private function configure_active_trial(string $expiration = '2027-06-15'): \Zippio_Test_Freemius_Stub {
+    $license = new \Zippio_Test_Freemius_License_Stub();
+    $license->expired = false;
+    $license->expiration = $expiration;
+
+    $stub = new \Zippio_Test_Freemius_Stub();
+    $stub->registered = true;
+    $stub->paying = false;
+    $stub->trial = true;
+    $stub->active_valid_license = true;
+    $stub->can_use_premium = true;
+    $stub->license = $license;
+
+    zippio_test_set_fs_stub($stub);
+
+    return $stub;
+  }
+
   private function configure_active_license(string $expiration = '2027-06-15'): \Zippio_Test_Freemius_Stub {
     $license = new \Zippio_Test_Freemius_License_Stub();
     $license->expired = false;
@@ -91,6 +109,39 @@ final class LicenseTest extends TestCase {
     $stub->site_url = $authorized_site_url;
 
     return $stub;
+  }
+
+  public function test_active_freemius_trial_enables_premium_integrations(): void {
+    $stub = $this->configure_active_trial();
+
+    $this->assertFalse($stub->paying);
+    $this->assertTrue($stub->trial);
+    $this->assertTrue(\Zippio_License::is_subscription_active());
+    $this->assertTrue(\Zippio_License::can_use_places());
+    $this->assertTrue(\Zippio_License::can_use_servicem8());
+  }
+
+  public function test_expired_trial_disables_premium_integrations(): void {
+    $stub = $this->configure_active_trial('2025-01-01');
+    $this->assertNotNull($stub->license);
+    $stub->license->expired = true;
+
+    \Zippio_License::invalidate_cache();
+
+    $this->assertFalse(\Zippio_License::is_subscription_active());
+    $this->assertFalse(\Zippio_License::can_use_places());
+    $this->assertFalse(\Zippio_License::can_use_servicem8());
+  }
+
+  public function test_get_status_returns_active_for_valid_trial(): void {
+    $expiration = '2027-06-15';
+    $this->configure_active_trial($expiration);
+
+    $status = \Zippio_License::get_status();
+
+    $this->assertSame('active', $status['status']);
+    $this->assertSame('Subscription is active.', $status['message']);
+    $this->assertSame($expiration, $status['expires_at']);
   }
 
   public function test_active_paying_license_enables_premium_integrations(): void {

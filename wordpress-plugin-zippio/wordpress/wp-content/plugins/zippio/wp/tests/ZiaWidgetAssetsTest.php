@@ -72,6 +72,27 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->assertTrue(\Zippio_Asset_Loader::should_enqueue_zia_admin_widget());
   }
 
+  public function test_enqueue_admin_localizes_licensed_true_during_active_trial(): void {
+    $license = new \Zippio_Test_Freemius_License_Stub();
+    $license->expired = false;
+    $license->expiration = '2027-06-15';
+
+    $stub = new \Zippio_Test_Freemius_Stub();
+    $stub->registered = true;
+    $stub->paying = false;
+    $stub->trial = true;
+    $stub->active_valid_license = true;
+    $stub->can_use_premium = true;
+    $stub->license = $license;
+    zippio_test_set_fs_stub($stub);
+    \Zippio_License::invalidate_cache();
+
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertTrue($localized['zippio-zia-widget']['zippioZia']['licensed'] ?? false);
+  }
+
   public function test_enqueue_admin_enqueues_zia_widget_on_zippio_pages_during_setup(): void {
     $this->loader->enqueue_admin('zippio_page_zippio-settings');
 
