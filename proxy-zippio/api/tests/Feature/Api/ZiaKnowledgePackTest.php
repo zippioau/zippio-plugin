@@ -114,6 +114,18 @@ describe('Zia knowledge pack seed data', function () {
     assertPackAllowsServicePricesButNotSubscriptions($fallbackBody);
     expect($fallbackBody)->toContain('$1,500');
   });
+
+  it('selects seeded packs for version and website chat', function () {
+    $this->seed(ZiaKnowledgePackSeeder::class);
+    $selector = app(ZiaKnowledgePackSelector::class);
+
+    $seededEight = (string) ZiaKnowledgePack::query()->where('plugin_version', '1.0.8')->value('body');
+    $seededFallback = (string) ZiaKnowledgePack::query()->where('is_fallback', true)->value('body');
+
+    expect($selector->packForVersion('1.0.8')->body)->toBe($seededEight)
+      ->and($selector->packForVersion('1.0.7')->body)->toBe($seededFallback)
+      ->and($selector->packForWebsite()->body)->toBe($seededFallback);
+  });
 });
 
 describe('Zia knowledge packs admin API', function () {
