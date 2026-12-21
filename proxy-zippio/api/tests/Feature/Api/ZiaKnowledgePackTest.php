@@ -4,6 +4,13 @@ use App\Models\ZiaKnowledgePack;
 use Database\Seeders\ZiaKnowledgePackSeeder;
 use App\Services\ZiaKnowledgePackSelector;
 
+function assertPackAllowsServicePricesButNotSubscriptions(string $body): void
+{
+  expect($body)->toContain('$275')
+    ->and($body)->not->toContain('$15')
+    ->and($body)->not->toContain('$149');
+}
+
 describe('Zia knowledge pack seed data', function () {
   it('does not ship a 1.0.7 pack source file on disk', function () {
     expect(is_readable(resource_path('zia/packs/1.0.7.md')))->toBeFalse();
@@ -39,33 +46,46 @@ describe('Zia knowledge pack seed data', function () {
     expect(ZiaKnowledgePack::query()->where('plugin_version', '1.0.8')->exists())->toBeTrue();
   });
 
-  it('seeds fallback and current plugin version packs with live wizard copy', function () {
+  it('seeds fallback and plugin version rows from disk', function () {
     $this->seed(ZiaKnowledgePackSeeder::class);
 
-    $fallback = ZiaKnowledgePack::query()->where('is_fallback', true)->first();
-    $versionPack = ZiaKnowledgePack::query()->where('plugin_version', '1.0.8')->first();
+    expect(ZiaKnowledgePack::query()->where('is_fallback', true)->exists())->toBeTrue()
+      ->and(ZiaKnowledgePack::query()->where('plugin_version', '1.0.8')->exists())->toBeTrue();
+  });
 
-    expect($fallback)->not->toBeNull()
-      ->and($versionPack)->not->toBeNull();
+  it('seeds the 1.0.8 plugin pack with Stage 1 guidance', function () {
+    $this->seed(ZiaKnowledgePackSeeder::class);
 
-    $versionBody = (string) $versionPack->body;
-    expect($versionBody)->toContain('Email delivery')
-      ->and($versionBody)->toContain('Form email notifications')
-      ->and($versionBody)->toContain('Customer email')
-      ->and($versionBody)->toContain('6.7.2')
-      ->and($versionBody)->toContain('8.2')
-      ->and($versionBody)->toContain('screenshot')
-      ->and($versionBody)->not->toMatch('/\\$\\d+/');
+    $versionBody = (string) ZiaKnowledgePack::query()->where('plugin_version', '1.0.8')->value('body');
+    $emailDeliveryPos = strpos($versionBody, 'Email delivery');
+    $formNotificationsPos = strpos($versionBody, 'Form email notifications');
+    $customerEmailPos = strpos($versionBody, 'Customer email');
 
-    $fallbackBody = (string) $fallback->body;
-    $emailDeliveryPos = strpos($fallbackBody, 'Email delivery');
-    $formNotificationsPos = strpos($fallbackBody, 'Form email notifications');
-    $customerEmailPos = strpos($fallbackBody, 'Customer email');
     expect($emailDeliveryPos)->not->toBeFalse()
       ->and($formNotificationsPos)->not->toBeFalse()
       ->and($customerEmailPos)->not->toBeFalse()
       ->and($emailDeliveryPos)->toBeLessThan($formNotificationsPos)
       ->and($formNotificationsPos)->toBeLessThan($customerEmailPos);
+
+    assertPackAllowsServicePricesButNotSubscriptions($versionBody);
+
+    expect($versionBody)->toContain('6.7.2')
+      ->and($versionBody)->toContain('8.2')
+      ->and($versionBody)->toContain('screenshot')
+      ->and($versionBody)->toContain('book-a-quote-visit')
+      ->and($versionBody)->toContain('minimum notice')
+      ->and($versionBody)->toContain('no same-day')
+      ->and($versionBody)->toContain('Never advise DIY WordPress')
+      ->and($versionBody)->toContain('licence screen')
+      ->and($versionBody)->toContain('live plugin context')
+      ->and($versionBody)->toContain('Match my website')
+      ->and($versionBody)->toContain('shortcode')
+      ->and($versionBody)->toContain('test enquiry')
+      ->and($versionBody)->toContain('live subscription prices')
+      ->and($versionBody)->toContain('Butler Build')
+      ->and($versionBody)->toContain('not made by ServiceM8')
+      ->and($versionBody)->toContain('receptionist')
+      ->and($versionBody)->toContain('Install button');
   });
 });
 
