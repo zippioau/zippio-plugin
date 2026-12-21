@@ -1,15 +1,25 @@
 import { readVisibleZippioAdminErrorText } from './plugin-admin-error-text';
 import type { ZiaScreenshotPayload } from './screenshot';
-import type { ZiaChatTurn, ZiaPluginConfig } from './types';
+import type { ZiaChatTurn, ZiaHandoff, ZiaPluginConfig, ZiaPluginMessageResult } from './types';
 
 const historyLimit = 12;
+
+const allowedHandoffs = new Set<ZiaHandoff>(['waitlist', 'website_quote', 'install']);
+
+function normalizeHandoff(value: unknown): ZiaHandoff | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  return allowedHandoffs.has(value as ZiaHandoff) ? (value as ZiaHandoff) : null;
+}
 
 export async function sendPluginMessage(
   config: ZiaPluginConfig,
   message: string,
   history: ZiaChatTurn[],
   screenshots: ZiaScreenshotPayload[] = [],
-): Promise<string> {
+): Promise<ZiaPluginMessageResult> {
   const body = new FormData();
   body.append('action', config.ajaxAction);
   body.append('nonce', config.nonce);
@@ -42,12 +52,15 @@ export async function sendPluginMessage(
 
   const record = payload as {
     success?: boolean;
-    data?: { reply?: string; message?: string };
+    data?: { reply?: string; handoff?: string | null; message?: string };
     message?: string;
   };
 
   if (record.success && record.data?.reply) {
-    return record.data.reply;
+    return {
+      reply: record.data.reply,
+      handoff: normalizeHandoff(record.data.handoff ?? null),
+    };
   }
 
   if (typeof record.data?.message === 'string' && record.data.message !== '') {

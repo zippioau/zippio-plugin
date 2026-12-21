@@ -185,7 +185,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
 
     $localized = zippio_test_get_localized_scripts();
     $this->assertSame(
-      'mailto:info@zippio.com.au',
+      'mailto:support@zippio.com.au',
       $localized['zippio-zia-widget']['zippioZia']['supportUrl'],
     );
   }

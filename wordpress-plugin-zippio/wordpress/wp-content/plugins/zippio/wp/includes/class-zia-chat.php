@@ -26,7 +26,14 @@ class Zippio_Zia_Chat {
 
   private const PROXY_CONFIG_AUTH_PATH = 'zia/plugin-config';
 
-  private const DEFAULT_SUPPORT_URL = 'mailto:info@zippio.com.au';
+  private const DEFAULT_SUPPORT_URL = 'mailto:support@zippio.com.au';
+
+  /** @var list<string> */
+  private const ALLOWED_HANDOFFS = [
+    'waitlist',
+    'website_quote',
+    'install',
+  ];
 
   private const SUPPORT_URL_TRANSIENT = 'zippio_zia_support_url';
 
@@ -221,7 +228,7 @@ class Zippio_Zia_Chat {
   /**
    * @param  list<array{role: string, content: string}>  $history
    * @param  list<array{media_type: string, data: string}>  $screenshots
-   * @return array{reply: string, model_id?: string}|WP_Error
+   * @return array{reply: string, handoff: string|null, model_id?: string}|WP_Error
    */
   public static function send(string $message, array $context, array $history = [], array $screenshots = []): array|WP_Error {
     $base_url = self::resolve_proxy_base_url();
@@ -297,7 +304,7 @@ class Zippio_Zia_Chat {
     }
 
     if ($status_code >= 200 && $status_code < 300) {
-      $reply = isset($decoded['reply']) ? sanitize_text_field((string) $decoded['reply']) : '';
+      $reply = isset($decoded['reply']) ? sanitize_textarea_field((string) $decoded['reply']) : '';
       if ($reply === '') {
         return new WP_Error(
           'zippio_zia_invalid_response',
@@ -306,7 +313,10 @@ class Zippio_Zia_Chat {
         );
       }
 
-      $result = ['reply' => $reply];
+      $result = [
+        'reply' => $reply,
+        'handoff' => self::normalize_proxy_handoff($decoded['handoff'] ?? null),
+      ];
       if (isset($decoded['model_id']) && is_string($decoded['model_id'])) {
         $result['model_id'] = sanitize_text_field($decoded['model_id']);
       }
@@ -374,6 +384,14 @@ class Zippio_Zia_Chat {
         'zippio',
       ),
     ];
+  }
+
+  public static function normalize_proxy_handoff(mixed $value): ?string {
+    if (!is_string($value)) {
+      return null;
+    }
+
+    return in_array($value, self::ALLOWED_HANDOFFS, true) ? $value : null;
   }
 
   public static function resolve_support_url(): string {

@@ -291,6 +291,8 @@ final class ZiaChatTest extends TestCase {
 
     $this->assertIsArray($result);
     $this->assertSame('Start with email delivery settings.', $result['reply']);
+    $this->assertArrayHasKey('handoff', $result);
+    $this->assertNull($result['handoff']);
     $this->assertArrayNotHasKey('llm_api_key', $result);
 
     $request = zippio_test_get_last_remote_post();
@@ -306,6 +308,38 @@ final class ZiaChatTest extends TestCase {
     $this->assertSame(PHP_VERSION, $payload['context']['php_version']);
     $this->assertSame('SMTP failed', $payload['context']['error_text']);
     $this->assertArrayNotHasKey('llm_api_key', $payload);
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_send_forwards_handoff_and_preserves_reply_newlines(): void {
+    if (!defined('ZIPPIO_VERSION')) {
+      define('ZIPPIO_VERSION', '1.0.8');
+    }
+    if (!defined('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL')) {
+      define('ZIPPIO_SERVICEM8_OAUTH_PROXY_BASE_URL', 'https://proxy.example.com/api/external/servicem8');
+    }
+
+    zippio_test_configure_proxy_install_auth('https://crm.example.com');
+    zippio_test_set_remote_post_response([
+      'reply' => "Line one\nLine two",
+      'handoff' => 'install',
+    ]);
+
+    $result = \Zippio_Zia_Chat::send('Help', \Zippio_Zia_Chat::build_live_context());
+    $this->assertSame("Line one\nLine two", $result['reply']);
+    $this->assertSame('install', $result['handoff']);
+  }
+
+  public function test_normalize_proxy_handoff_rejects_unknown_values(): void {
+    $this->assertNull(\Zippio_Zia_Chat::normalize_proxy_handoff('nope'));
+    $this->assertSame('waitlist', \Zippio_Zia_Chat::normalize_proxy_handoff('waitlist'));
+  }
+
+  public function test_resolve_support_url_falls_back_to_support_mailto_when_proxy_is_unreachable(): void {
+    $this->assertSame('mailto:support@zippio.com.au', \Zippio_Zia_Chat::resolve_support_url());
   }
 
   public function test_validated_screenshot_rejects_file_over_five_mb(): void {

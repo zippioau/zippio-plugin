@@ -584,7 +584,10 @@ function sanitize_text_field(string $str): string {
 }
 
 function sanitize_textarea_field(string $str): string {
-  return sanitize_text_field($str);
+  $str = wp_check_invalid_utf8($str);
+  $str = wp_strip_all_tags($str);
+
+  return trim($str);
 }
 
 function sanitize_email(string $email): string {

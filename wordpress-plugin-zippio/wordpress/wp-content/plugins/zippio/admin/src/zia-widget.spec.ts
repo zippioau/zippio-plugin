@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
 import { createZiaWidgetRoot, mountZiaWidget } from '../../common/zia-widget/src/widget';
 import type { ZiaPluginConfig } from '../../common/zia-widget/src/types';
 
@@ -61,6 +62,20 @@ describe('Zia widget', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     vi.restoreAllMocks();
+  });
+
+  it('exposes handoff from the plugin ajax success payload', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Join the waitlist when ready.', handoff: 'waitlist' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await sendPluginMessage(baseConfig, 'Tell me about the receptionist', []);
+    expect(result).toEqual({ reply: 'Join the waitlist when ready.', handoff: 'waitlist' });
   });
 
   it('uses zippio-zia-* classes and avoids theme classes such as z-call', () => {

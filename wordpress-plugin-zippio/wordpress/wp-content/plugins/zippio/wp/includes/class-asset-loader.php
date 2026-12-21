@@ -156,7 +156,7 @@ class Zippio_Asset_Loader {
 
     $default_support_url = class_exists('Zippio_Zia_Chat')
       ? Zippio_Zia_Chat::resolve_support_url()
-      : 'mailto:info@zippio.com.au';
+      : 'mailto:support@zippio.com.au';
     $support_url = (string) apply_filters('zippio_zia_support_url', $default_support_url);
 
     $after_setup_intro = class_exists('Zippio_Zia_Chat', false)

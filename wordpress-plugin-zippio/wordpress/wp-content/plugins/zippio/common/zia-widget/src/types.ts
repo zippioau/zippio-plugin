@@ -5,6 +5,13 @@ export type ZiaChatTurn = {
   content: string;
 };
 
+export type ZiaHandoff = 'waitlist' | 'website_quote' | 'install';
+
+export type ZiaPluginMessageResult = {
+  reply: string;
+  handoff: ZiaHandoff | null;
+};
+
 export type ZiaWidgetLabels = {
   launcher: string;
   aiLabel: string;

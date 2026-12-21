@@ -369,12 +369,12 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     clearPendingAttachments();
 
     try {
-      const reply =
+      const assistantReply =
         config.mode === 'website'
           ? await sendWebsiteMessage(config, text, history.slice(0, -1), screenshots)
-          : await sendPluginMessage(config, text, history.slice(0, -1), screenshots);
-      appendMessage('assistant', reply);
-      history.push({ role: 'assistant', content: reply });
+          : (await sendPluginMessage(config, text, history.slice(0, -1), screenshots)).reply;
+      appendMessage('assistant', assistantReply);
+      history.push({ role: 'assistant', content: assistantReply });
     } catch (error) {
       const message = error instanceof Error ? error.message : config.labels.errorGeneric;
       appendMessage('assistant', message);
