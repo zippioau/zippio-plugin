@@ -26,8 +26,8 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   screenshotAttached: 'Screenshot attached',
   screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
   send: 'Send',
-  install: 'Install',
-  support: 'Support',
+  install: 'Book and pay for an install',
+  support: 'Email support',
   licenseRequired: '',
   sending: 'Sending…',
   errorGeneric: 'Something went wrong. Try again.',
@@ -116,8 +116,8 @@ export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<We
   return {
     visitor_id: visitorId,
     visitor_token: visitorToken,
-    support_url: typeof payload.support_url === 'string' ? payload.support_url : 'mailto:info@zippio.com.au',
-    install_url: typeof payload.install_url === 'string' ? payload.install_url : 'mailto:info@zippio.com.au',
+    support_url: typeof payload.support_url === 'string' ? payload.support_url : 'mailto:support@zippio.com.au',
+    install_url: typeof payload.install_url === 'string' ? payload.install_url : '',
   };
 }
 

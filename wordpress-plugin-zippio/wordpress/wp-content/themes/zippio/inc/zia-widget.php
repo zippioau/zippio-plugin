@@ -192,7 +192,7 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 	$localized = array(
 		'mode'         => 'website',
 		'proxyBaseUrl' => zippio_theme_zia_browser_proxy_base_url( ZIPPIO_ZIA_PROXY_BASE_URL ),
-		'installUrl'   => zippio_install_url(),
+		'installUrl'   => '',
 		'labels'       => array(
 			'launcher'            => __( 'Will Zippio work on my website?', 'zippio' ),
 			'aiLabel'             => __( 'Zia · AI', 'zippio' ),
@@ -201,8 +201,8 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'screenshotAttached'  => __( 'Screenshot attached', 'zippio' ),
 			'screenshotInvalid'   => __( 'Use a JPEG, PNG, or WebP image up to 5 MB.', 'zippio' ),
 			'send'                => __( 'Send', 'zippio' ),
-			'install'             => __( 'Install', 'zippio' ),
-			'support'             => __( 'Support', 'zippio' ),
+			'install'             => __( 'Book and pay for an install', 'zippio' ),
+			'support'             => __( 'Email support', 'zippio' ),
 			'sending'             => __( 'Sending…', 'zippio' ),
 			'errorGeneric'        => __( 'Something went wrong. Try again.', 'zippio' ),
 		),

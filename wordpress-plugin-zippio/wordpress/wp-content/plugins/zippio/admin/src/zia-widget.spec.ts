@@ -27,7 +27,7 @@ describe('Zia widget', () => {
       congratulations: 'Setup complete.',
       waitlist_mention: 'Ask about the receptionist waitlist any time.',
     },
-    installUrl: 'https://zippio.com.au/install',
+    installUrl: 'https://checkout.example.com/install',
     supportUrl: 'mailto:info@zippio.com.au',
     labels: {
       launcher: 'Chat with Zia',
@@ -37,8 +37,8 @@ describe('Zia widget', () => {
       screenshotAttached: 'Screenshot attached',
       screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
       send: 'Send',
-      install: 'Install',
-      support: 'Support',
+      install: 'Book and pay for an install',
+      support: 'Email support',
       licenseRequired: 'Activate your licence to chat with Zia.',
       sending: 'Sending…',
       errorGeneric: 'Something went wrong. Try again.',
@@ -63,6 +63,13 @@ describe('Zia widget', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     vi.restoreAllMocks();
+  });
+
+  it('hides the install action when the install URL is empty', () => {
+    mountZiaWidget({ ...baseConfig, installUrl: '' });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
   });
 
   it('hides register interest and website quote actions by default', () => {

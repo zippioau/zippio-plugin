@@ -18,6 +18,19 @@ function isComposerEnabled(config: ZiaWidgetConfig): boolean {
   return config.mode === 'website' || config.licensed;
 }
 
+function isPublicHttpUrl(url: string): boolean {
+  if (url.trim() === '') {
+    return false;
+  }
+
+  try {
+    const protocol = new URL(url).protocol;
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function createZiaWidgetRoot(config: ZiaWidgetConfig): HTMLElement {
   const root = document.createElement('div');
   root.className = 'zippio-zia-root';
@@ -79,6 +92,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const quoteWebsite = root.querySelector<HTMLInputElement>('.zippio-zia-quote__website');
   const quoteCancel = root.querySelector<HTMLButtonElement>('.zippio-zia-quote__cancel');
   const quoteSubmit = root.querySelector<HTMLButtonElement>('.zippio-zia-quote__submit');
+  const installLink = root.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install');
 
   if (
     !launcher ||
@@ -114,10 +128,15 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     !quotePhone ||
     !quoteWebsite ||
     !quoteCancel ||
-    !quoteSubmit
+    !quoteSubmit ||
+    !installLink
   ) {
     return;
   }
+
+  const showInstallAction = isPublicHttpUrl(config.installUrl);
+  installLink.hidden = !showInstallAction;
+  installLink.classList.toggle('zippio-zia-actions__install--hidden', !showInstallAction);
 
   const waitlistEnabled = config.mode === 'website' || config.licensed;
 
