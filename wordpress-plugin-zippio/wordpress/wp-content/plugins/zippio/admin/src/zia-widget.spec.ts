@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
 import { createZiaWidgetRoot, mountZiaWidget, openZiaWidgetPanel } from '../../common/zia-widget/src/widget';
+import { websiteQuoteClosedStorageKey } from '../../common/zia-widget/src/website-boot';
 import type { ZiaWebsiteConfig } from '../../common/zia-widget/src/types';
 import type { ZiaPluginConfig } from '../../common/zia-widget/src/types';
 
@@ -86,6 +87,7 @@ describe('Zia widget', () => {
 
   beforeEach(() => {
     document.body.innerHTML = '';
+    window.localStorage.removeItem(websiteQuoteClosedStorageKey('visitor-1'));
     vi.restoreAllMocks();
   });
 
@@ -499,6 +501,49 @@ describe('Zia widget', () => {
     launcher.click();
 
     expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(1);
+  });
+
+  it('hides website Yes/No after No and on later website_quote handoffs for the same visitor', async () => {
+    window.localStorage.removeItem(websiteQuoteClosedStorageKey('visitor-1'));
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        reply: 'Want a quote?',
+        handoff: 'website_quote',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(websiteConfig({ firstOpenLine: '' }));
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I need a site';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(false);
+    });
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.click();
+
+    expect(window.localStorage.getItem(websiteQuoteClosedStorageKey('visitor-1'))).toBe('1');
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ reply: 'Another quote?', handoff: 'website_quote' }),
+    });
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Again?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
   });
 
   it('appends tune-up transcript and history when website quote No is clicked', async () => {

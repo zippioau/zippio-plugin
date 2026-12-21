@@ -1,7 +1,11 @@
 import { createZiaWidgetMarkup } from './markup';
 import { markAfterSetupIntroPlayed, markWaitlistOfferClosed, sendPluginMessage } from './plugin-boot';
 import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
-import { sendWebsiteMessage } from './website-boot';
+import {
+  isWebsiteQuoteOfferClosed,
+  markWebsiteQuoteOfferClosed,
+  sendWebsiteMessage,
+} from './website-boot';
 import { submitWebsiteQuote } from './quote-handoff';
 import { submitPluginWaitlist } from './waitlist-handoff';
 import type { ZiaChatTurn, ZiaHandoff, ZiaPluginConfig, ZiaWidgetConfig } from './types';
@@ -176,7 +180,11 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       setActionButtonVisible(registerInterest, true, 'zippio-zia-actions__register--hidden');
     }
 
-    if (handoff === 'website_quote' && config.mode === 'website') {
+    if (
+      handoff === 'website_quote' &&
+      config.mode === 'website' &&
+      !isWebsiteQuoteOfferClosed(config.visitorId)
+    ) {
       setActionButtonVisible(quoteYes, true, 'zippio-zia-actions__quote--hidden');
       setActionButtonVisible(quoteNo, true, 'zippio-zia-actions__quote-no--hidden');
     }
@@ -528,6 +536,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     history.push({ role: 'user', content: 'No' });
     appendMessage('assistant', config.labels.websiteQuoteNoTuneUp);
     history.push({ role: 'assistant', content: config.labels.websiteQuoteNoTuneUp });
+    markWebsiteQuoteOfferClosed(config.visitorId);
   });
 
   waitlistCancel.addEventListener('click', () => {
@@ -597,6 +606,8 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
         const message = await submitWebsiteQuote(config, values);
         quoteForm.reset();
         setHandoffPanelsOpen(false, false);
+        markWebsiteQuoteOfferClosed(config.visitorId);
+        applyHandoff(null);
         appendMessage('assistant', message);
       } catch (error) {
         const message = error instanceof Error ? error.message : config.labels.errorGeneric;

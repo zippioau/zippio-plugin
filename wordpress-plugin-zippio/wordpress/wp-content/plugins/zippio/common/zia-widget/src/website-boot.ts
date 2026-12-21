@@ -13,6 +13,40 @@ function normalizeHandoff(value: unknown): ZiaHandoff | null {
 
 const VISITOR_STORAGE_KEY = 'zippio_zia_visitor_id';
 const VISITOR_TOKEN_STORAGE_KEY = 'zippio_zia_visitor_token';
+const WEBSITE_QUOTE_CLOSED_KEY_PREFIX = 'zippio_zia_website_quote_closed_v1:';
+
+export function websiteQuoteClosedStorageKey(visitorId: string): string {
+  return `${WEBSITE_QUOTE_CLOSED_KEY_PREFIX}${visitorId}`;
+}
+
+export function isWebsiteQuoteOfferClosed(visitorId: string): boolean {
+  if (visitorId === '') {
+    return false;
+  }
+
+  try {
+    return window.localStorage.getItem(websiteQuoteClosedStorageKey(visitorId)) === '1';
+  } catch (storageError) {
+    if (isDomStorageError(storageError)) {
+      return false;
+    }
+    return false;
+  }
+}
+
+export function markWebsiteQuoteOfferClosed(visitorId: string): void {
+  if (visitorId === '') {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(websiteQuoteClosedStorageKey(visitorId), '1');
+  } catch (storageError) {
+    if (isDomStorageError(storageError)) {
+      return;
+    }
+  }
+}
 
 function isDomStorageError(error: unknown): error is DOMException {
   return error instanceof DOMException;
