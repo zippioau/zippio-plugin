@@ -132,6 +132,52 @@ describe('Zia widget', () => {
     expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
   });
 
+  it('keeps the install link visible when chat returns handoff install', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Ready to book install?', handoff: 'install' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(baseConfig);
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Install please';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(false);
+  });
+
+  it('hides install when install URL is empty even if chat returns handoff install', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Ready to book install?', handoff: 'install' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, installUrl: '' });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Install please';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
+  });
+
   it('shows the support email in the footer support link label', () => {
     mountZiaWidget(baseConfig);
     const support = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__support')!;

@@ -4,12 +4,14 @@ Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` 
 
 ## Unreleased
 
+- Zia widget Stage 1 handoff compliance: website quote and register-interest action blocks stay visible until the visitor acts, even when a later chat reply omits `handoff`.
+- Website quote **No** tune-up copy omits footer Install wording when no checkout URL is configured; support footer label includes **support@zippio.com.au**.
+- Plugin Zia loads on all Zippio admin screens while setup shell mode is active (not only the setup wizard page); after-setup shell still enqueues everywhere.
+- After-setup congratulations intro collapses to **Need help?** immediately after the one-time messages and register-interest offer are shown.
+- Configure a valid Freemius/proxy install checkout URL for the **Book and pay for an install** footer link to appear; empty URL hides Install without blocking chat.
 - Zia widget: register-interest footer uses **Yes, let me know when it launches**; waitlist submit records permission without a checkbox.
-- Website quote **No** adds a canned tune-up reply to the transcript and chat history (no quote POST); marketing theme localizes full handoff labels.
-- Plugin Zia chat bubble loads only on the setup screen while the wizard is unfinished; **Need help?** still reopens Zia on other admin screens after setup qualifies.
-- After-setup congratulations intro stays open until the customer closes the panel or acts on Register interest; closing collapses to **Need help?**.
 - Register interest is plugin after-setup only (not on the marketing site or during setup); once dismissed or submitted, a site option hides later waitlist handoffs.
-- Website Yes/No quote buttons appear once per visitor (localStorage); **No** still shows the tune-up line.
+- Website Yes/No quote buttons respect per-visitor close state (localStorage) after **No** or successful quote submit.
 
 ## 1.0.8
 
