@@ -80,6 +80,34 @@ describe('ZiaChat plugin proxy', function () {
     $response->assertUnauthorized();
   });
 
+  it('includes Stage 1 persona rules in the cached system block', function () {
+    fakeClaudeReply('Next step coming up.');
+
+    $payload = basePluginChatPayload();
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )->assertOk();
+
+    Http::assertSent(function ($request) {
+      if (! str_contains($request->url(), 'api.anthropic.com')) {
+        return false;
+      }
+
+      $system = $request->data()['system'] ?? [];
+      $firstBlock = is_array($system[0] ?? null) ? (string) ($system[0]['text'] ?? '') : '';
+
+      return ($system[0]['cache_control']['type'] ?? null) === 'ephemeral'
+        && str_contains($firstBlock, 'BUTCON Pty Ltd')
+        && str_contains($firstBlock, 'not made by ServiceM8')
+        && str_contains($firstBlock, 'Never tell customers to update WordPress')
+        && str_contains($firstBlock, 'Install button')
+        && str_contains($firstBlock, 'Never name Butler Build');
+    });
+  });
+
   it('returns a Claude reply and logs a redacted transcript', function () {
     Cache::put(FreemiusPlanPriceCache::CACHE_KEY, [
       'monthly' => 29.0,
