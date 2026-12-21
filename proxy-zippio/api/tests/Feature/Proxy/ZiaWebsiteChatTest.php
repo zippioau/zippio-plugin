@@ -78,6 +78,7 @@ describe('ZiaWebsiteChat public proxy', function () {
 
     $response->assertOk()
       ->assertJsonPath('reply', 'Website reply from Zia.')
+      ->assertJsonPath('handoff', null)
       ->assertHeader('Access-Control-Allow-Origin', 'https://zippio.com.au');
 
     Http::assertSent(function ($request) {
@@ -97,6 +98,43 @@ describe('ZiaWebsiteChat public proxy', function () {
       ->and($log->channel)->toBe(ZiaChatLog::CHANNEL_WEBSITE)
       ->and($log->visitor_id)->toBe('550e8400-e29b-41d4-a716-446655440000')
       ->and($log->cap_bucket)->toBe(ZiaMessageCapService::BUCKET_WEBSITE_VISITOR);
+  });
+
+  it('parses structured handoff from a JSON model payload on website chat', function () {
+    $modelPayload = json_encode([
+      'reply' => 'Want a quote for install help?',
+      'handoff' => 'website_quote',
+    ], JSON_THROW_ON_ERROR);
+
+    Http::fake(function ($request) use ($modelPayload) {
+      $url = $request->url();
+
+      if (str_contains($url, 'api.freemius.com')) {
+        return freemiusHttpFakeHandler()($request);
+      }
+
+      if (str_contains($url, 'api.anthropic.com')) {
+        return Http::response([
+          'content' => [
+            ['type' => 'text', 'text' => $modelPayload],
+          ],
+        ], 200);
+      }
+
+      return Http::response('not found', 404);
+    });
+
+    $payload = baseWebsiteChatPayload();
+
+    $response = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->postJson(proxyZiaWebsiteChatPath(), $payload);
+
+    $response->assertOk()
+      ->assertJsonPath('reply', 'Want a quote for install help?')
+      ->assertJsonPath('handoff', 'website_quote');
+
+    $log = ZiaChatLog::query()->first();
+    expect($log->transcript['assistant_reply'])->toBe('Want a quote for install help?');
   });
 
   it('refuses further messages when the per-visitor daily cap is reached', function () {

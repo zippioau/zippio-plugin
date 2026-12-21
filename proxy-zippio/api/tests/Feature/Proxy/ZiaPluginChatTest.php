@@ -131,6 +131,7 @@ describe('ZiaChat plugin proxy', function () {
 
     $response->assertOk()
       ->assertJsonPath('reply', 'Check the ServiceM8 step in your wizard.')
+      ->assertJsonPath('handoff', null)
       ->assertJsonPath('model_id', ZiaSetting::DEFAULT_LLM_MODEL_ID);
 
     Http::assertSent(function ($request) {
@@ -151,6 +152,73 @@ describe('ZiaChat plugin proxy', function () {
       ->and($log->cap_bucket)->toBe(ZiaMessageCapService::BUCKET_PLUGIN_SETUP)
       ->and($log->transcript['user_message'])->toBe('My password=[REDACTED] please help')
       ->and($log->transcript['assistant_reply'])->toBe('Check the ServiceM8 step in your wizard.');
+  });
+
+  it('parses structured handoff from a JSON model payload', function () {
+    $modelPayload = json_encode([
+      'reply' => 'Happy to register your interest.',
+      'handoff' => 'waitlist',
+    ], JSON_THROW_ON_ERROR);
+
+    fakeClaudeReply($modelPayload);
+
+    $payload = basePluginChatPayload();
+
+    $response = $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    );
+
+    $response->assertOk()
+      ->assertJsonPath('reply', 'Happy to register your interest.')
+      ->assertJsonPath('handoff', 'waitlist');
+
+    expect($response->json('reply'))->not->toContain('"handoff"');
+
+    $log = ZiaChatLog::query()->first();
+    expect($log->transcript['assistant_reply'])->toBe('Happy to register your interest.');
+  });
+
+  it('returns handoff null when the model JSON has an invalid handoff value', function () {
+    $invalidHandoff = json_encode([
+      'reply' => 'Plain help text.',
+      'handoff' => 'unsupported',
+    ], JSON_THROW_ON_ERROR);
+
+    fakeClaudeReply($invalidHandoff);
+
+    $payload = basePluginChatPayload();
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )
+      ->assertOk()
+      ->assertJsonPath('reply', 'Plain help text.')
+      ->assertJsonPath('handoff', null);
+  });
+
+  it('returns handoff null when the model JSON includes extra keys', function () {
+    $extraKeys = json_encode([
+      'reply' => 'Still helpful.',
+      'handoff' => 'install',
+      'debug' => true,
+    ], JSON_THROW_ON_ERROR);
+
+    fakeClaudeReply($extraKeys);
+
+    $payload = basePluginChatPayload();
+
+    $this->postJson(
+      proxyZiaPluginChatPath(),
+      $payload,
+      ziaPluginChatAuthHeaders($payload),
+    )
+      ->assertOk()
+      ->assertJsonPath('reply', 'Still helpful.')
+      ->assertJsonPath('handoff', null);
   });
 
   it('uses the saved Claude model id on the next request', function () {

@@ -31,6 +31,7 @@ class ZiaPluginChatController extends Controller
 
     return response()->json([
       'reply' => $result['reply'],
+      'handoff' => $result['handoff'],
       'model_id' => $result['model_id'],
     ]);
   }

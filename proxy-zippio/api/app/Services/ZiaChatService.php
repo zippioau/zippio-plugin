@@ -18,6 +18,7 @@ class ZiaChatService
     private readonly ZiaChatLogRedactor $redactor,
     private readonly ZiaWebsiteVisitorTokenService $visitorTokenService,
     private readonly ZiaLlmChatRouter $llmChatRouter,
+    private readonly ZiaChatHandoffParser $handoffParser,
   ) {}
 
   /**
@@ -29,7 +30,7 @@ class ZiaChatService
    *   history?: list<array{role: string, content: string}>,
    *   screenshot?: array{media_type: string, data: string},
    * }  $validated
-   * @return array{reply: string, model_id: string}
+   * @return array{reply: string, handoff: string|null, model_id: string}
    */
   public function pluginChat(ZippioInstallContext $install, array $validated): array
   {
@@ -53,7 +54,8 @@ class ZiaChatService
     $messages = $this->buildConversationMessages($validated['history'] ?? [], $userMessage, $screenshots);
 
     $modelId = (string) $settings->llm_model_id;
-    $reply = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);
+    $rawCompletion = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);
+    $parsed = $this->handoffParser->parse($rawCompletion);
 
     $this->writePluginLog(
       installId: $install->installId,
@@ -63,13 +65,14 @@ class ZiaChatService
       modelId: $modelId,
       userMessage: $userMessage,
       history: $validated['history'] ?? [],
-      assistantReply: $reply,
+      assistantReply: $parsed['reply'],
       context: $context,
       screenshotAttached: $screenshots !== [],
     );
 
     return [
-      'reply' => $reply,
+      'reply' => $parsed['reply'],
+      'handoff' => $parsed['handoff'],
       'model_id' => $modelId,
     ];
   }
@@ -82,7 +85,7 @@ class ZiaChatService
    *   history?: list<array{role: string, content: string}>,
    *   screenshot?: array{media_type: string, data: string},
    * }  $validated
-   * @return array{reply: string, model_id: string}
+   * @return array{reply: string, handoff: string|null, model_id: string}
    */
   public function websiteChat(array $validated, string $clientIp = ''): array
   {
@@ -112,7 +115,7 @@ class ZiaChatService
     $modelId = (string) $settings->llm_model_id;
 
     try {
-      $reply = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);
+      $rawCompletion = $this->llmChatRouter->complete($settings, $modelId, $systemBlocks, $messages);
     } catch (\Throwable $exception) {
       $this->capService->releaseWebsiteVisitorDailyCap($validated['visitor_id']);
       $this->capService->releaseWebsiteIpDailyCap($clientIp);
@@ -120,18 +123,21 @@ class ZiaChatService
       throw $exception;
     }
 
+    $parsed = $this->handoffParser->parse($rawCompletion);
+
     $this->writeWebsiteLog(
       visitorId: $validated['visitor_id'],
       packId: (int) $pack->id,
       modelId: $modelId,
       userMessage: $userMessage,
       history: $validated['history'] ?? [],
-      assistantReply: $reply,
+      assistantReply: $parsed['reply'],
       screenshotAttached: $screenshots !== [],
     );
 
     return [
-      'reply' => $reply,
+      'reply' => $parsed['reply'],
+      'handoff' => $parsed['handoff'],
       'model_id' => $modelId,
     ];
   }
