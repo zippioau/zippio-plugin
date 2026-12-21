@@ -46,7 +46,7 @@ describe('Zia widget', () => {
       screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
       send: 'Send',
       install: 'Book and pay for an install',
-      support: 'Email support',
+      support: 'Email support@zippio.com.au',
       licenseRequired: 'Activate your licence to chat with Zia.',
       sending: 'Sending…',
       errorGeneric: 'Something went wrong. Try again.',
@@ -130,6 +130,12 @@ describe('Zia widget', () => {
     document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
 
     expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
+  });
+
+  it('shows the support email in the footer support link label', () => {
+    mountZiaWidget(baseConfig);
+    const support = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__support')!;
+    expect(support.textContent).toContain('support@zippio.com.au');
   });
 
   it('hides register interest and website quote actions by default', () => {

@@ -154,7 +154,7 @@ class Zippio_Asset_Loader {
       return false;
     }
 
-    return str_contains($admin_hook, 'zippio-setup');
+    return str_contains($admin_hook, 'zippio');
   }
 
   private function localize_zia_widget_scripts(): void {
@@ -210,7 +210,7 @@ class Zippio_Asset_Loader {
         'screenshotInvalid' => __('Use a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'),
         'send' => __('Send', 'zippio'),
         'install' => __('Book and pay for an install', 'zippio'),
-        'support' => __('Email support', 'zippio'),
+        'support' => __('Email support@zippio.com.au', 'zippio'),
         'licenseRequired' => __('Activate your licence to chat with Zia.', 'zippio'),
         'sending' => __('Sending…', 'zippio'),
         'errorGeneric' => __('Something went wrong. Try again.', 'zippio'),

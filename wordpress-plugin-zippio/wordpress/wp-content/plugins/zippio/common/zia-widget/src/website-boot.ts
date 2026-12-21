@@ -61,7 +61,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
   send: 'Send',
   install: 'Book and pay for an install',
-  support: 'Email support',
+  support: 'Email support@zippio.com.au',
   licenseRequired: '',
   sending: 'Sending…',
   errorGeneric: 'Something went wrong. Try again.',
