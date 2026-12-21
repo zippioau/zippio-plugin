@@ -59,17 +59,27 @@ final class ZiaWidgetAssetsTest extends TestCase {
     parent::tearDown();
   }
 
-  public function test_should_enqueue_zia_admin_widget_when_setup_is_not_completed(): void {
-    $this->assertTrue(\Zippio_Asset_Loader::should_enqueue_zia_admin_widget());
+  public function test_should_enqueue_zia_admin_widget_on_setup_screen_when_wizard_in_progress(): void {
+    $this->assertTrue(
+      \Zippio_Asset_Loader::should_enqueue_zia_admin_widget('zippio_page_zippio-setup'),
+    );
+    $this->assertFalse(
+      \Zippio_Asset_Loader::should_enqueue_zia_admin_widget('zippio_page_zippio-settings'),
+    );
   }
 
-  public function test_should_enqueue_zia_admin_widget_when_setup_is_completed(): void {
+  public function test_should_enqueue_zia_admin_widget_only_on_setup_screen_when_wizard_completed_without_sent_job(): void {
     zippio_test_set_option('zippio_setup_wizard', [
       'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
       'current_step' => 11,
     ]);
 
-    $this->assertTrue(\Zippio_Asset_Loader::should_enqueue_zia_admin_widget());
+    $this->assertTrue(
+      \Zippio_Asset_Loader::should_enqueue_zia_admin_widget('zippio_page_zippio-setup'),
+    );
+    $this->assertFalse(
+      \Zippio_Asset_Loader::should_enqueue_zia_admin_widget('zippio_page_zippio-settings'),
+    );
   }
 
   public function test_enqueue_admin_localizes_licensed_true_during_active_trial(): void {
@@ -87,14 +97,14 @@ final class ZiaWidgetAssetsTest extends TestCase {
     zippio_test_set_fs_stub($stub);
     \Zippio_License::invalidate_cache();
 
-    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
 
     $localized = zippio_test_get_localized_scripts();
     $this->assertTrue($localized['zippio-zia-widget']['zippioZia']['licensed'] ?? false);
   }
 
-  public function test_enqueue_admin_enqueues_zia_widget_on_zippio_pages_during_setup(): void {
-    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+  public function test_enqueue_admin_enqueues_zia_widget_on_setup_screen_during_setup(): void {
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
 
     $scripts = zippio_test_get_enqueued_scripts();
     $this->assertArrayHasKey('zippio-zia-widget', $scripts);
@@ -105,13 +115,20 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->assertSame('zippio_zia_chat', $localized['zippio-zia-widget']['zippioZia']['ajaxAction']);
   }
 
+  public function test_enqueue_admin_omits_zia_widget_on_non_setup_zippio_pages_during_setup(): void {
+    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+
+    $scripts = zippio_test_get_enqueued_scripts();
+    $this->assertArrayNotHasKey('zippio-zia-widget', $scripts);
+  }
+
   public function test_enqueue_admin_localizes_setup_first_open_line_for_current_wizard_step(): void {
     zippio_test_set_option('zippio_setup_wizard', [
       'status' => \Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
       'current_step' => 1,
     ]);
 
-    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
 
     $localized = zippio_test_get_localized_scripts();
     $line = $localized['zippio-zia-widget']['zippioZia']['firstOpenLine'] ?? '';
@@ -122,7 +139,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
   public function test_enqueue_admin_localizes_after_setup_intro_played_from_site_option(): void {
     \Zippio_Zia_Chat::mark_after_setup_intro_played();
 
-    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
 
     $localized = zippio_test_get_localized_scripts();
     $this->assertTrue($localized['zippio-zia-widget']['zippioZia']['afterSetupIntroPlayed'] ?? false);
@@ -151,7 +168,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
   public function test_enqueue_admin_localizes_absolute_zia_photo_url_in_vite_dev_mode(): void {
     putenv('ZIPPIO_DEV_ASSETS=true');
 
-    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
 
     $localized = zippio_test_get_localized_scripts();
     $this->assertSame(
@@ -173,7 +190,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
     zippio_test_reset_asset_manifests();
     zippio_test_restore_compiled_asset_manifests(ZIPPIO_PLUGIN_DIR);
 
-    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
 
     $localized = zippio_test_get_localized_scripts();
     $photo_url = $localized['zippio-zia-widget']['zippioZia']['photoUrl'] ?? '';
@@ -198,7 +215,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
       'headers' => [],
     ]);
 
-    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
 
     $localized = zippio_test_get_localized_scripts();
     $this->assertSame(
@@ -224,7 +241,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
     zippio_test_define_servicem8_proxy_for_tests('https://proxy.example.com/api/external/servicem8');
     zippio_test_set_remote_request_response(new \WP_Error('http_request_failed', 'offline'));
 
-    $this->loader->enqueue_admin('zippio_page_zippio-settings');
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
 
     $localized = zippio_test_get_localized_scripts();
     $this->assertSame(

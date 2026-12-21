@@ -146,6 +146,8 @@ final class ZiaAfterSetupTest extends TestCase {
       'status' => \Zippio_Submission_Job_Repository::STATUS_SENT,
     ]);
 
-    $this->assertTrue(\Zippio_Asset_Loader::should_enqueue_zia_admin_widget());
+    $this->assertTrue(
+      \Zippio_Asset_Loader::should_enqueue_zia_admin_widget('zippio_page_zippio-settings'),
+    );
   }
 }

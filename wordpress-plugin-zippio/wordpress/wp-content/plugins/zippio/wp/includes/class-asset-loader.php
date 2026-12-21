@@ -130,19 +130,31 @@ class Zippio_Asset_Loader {
       $this->enqueue_context_assets('admin', ['jquery', 'jquery-ui-sortable']);
       $this->localize_admin_scripts($hook);
 
-      if (self::should_enqueue_zia_admin_widget()) {
+      if (self::should_enqueue_zia_admin_widget($hook)) {
         $this->enqueue_zia_widget_assets();
         $this->localize_zia_widget_scripts();
       }
     }
   }
 
-  public static function should_enqueue_zia_admin_widget(): bool {
+  public static function should_enqueue_zia_admin_widget(?string $admin_hook = null): bool {
     if (!class_exists('Zippio_Setup_Wizard_Constants', false)) {
       return false;
     }
 
-    return true;
+    $shell_mode = class_exists('Zippio_Zia_Chat', false)
+      ? Zippio_Zia_Chat::resolve_shell_mode()
+      : 'setup';
+
+    if ($shell_mode === 'after_setup') {
+      return true;
+    }
+
+    if ($admin_hook === null || $admin_hook === '') {
+      return false;
+    }
+
+    return str_contains($admin_hook, 'zippio-setup');
   }
 
   private function localize_zia_widget_scripts(): void {
