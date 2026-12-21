@@ -13,18 +13,7 @@ class ZiaPluginConfigController extends Controller
     $settings = $settingsService->current();
 
     return response()->json([
-      'support_url' => $this->mailtoUrl($settings->support_email),
+      'support_url' => $settings->resolveSupportMailtoUrl(),
     ]);
-  }
-
-  private function mailtoUrl(?string $email): string
-  {
-    $trimmed = is_string($email) ? trim($email) : '';
-
-    if ($trimmed === '') {
-      return 'mailto:info@zippio.com.au';
-    }
-
-    return 'mailto:'.$trimmed;
   }
 }

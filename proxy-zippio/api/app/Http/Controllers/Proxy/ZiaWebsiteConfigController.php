@@ -25,19 +25,8 @@ class ZiaWebsiteConfigController extends Controller
     return response()->json([
       'visitor_id' => $visitorId,
       'visitor_token' => $visitorTokenService->issueToken($visitorId),
-      'support_url' => $this->mailtoUrl($settings->support_email),
-      'install_url' => $this->mailtoUrl($settings->install_email),
+      'support_url' => $settings->resolveSupportMailtoUrl(),
+      'install_url' => $settings->resolveWebsiteInstallUrl(),
     ]);
-  }
-
-  private function mailtoUrl(?string $email): string
-  {
-    $trimmed = is_string($email) ? trim($email) : '';
-
-    if ($trimmed === '') {
-      return 'mailto:info@zippio.com.au';
-    }
-
-    return 'mailto:'.$trimmed;
   }
 }

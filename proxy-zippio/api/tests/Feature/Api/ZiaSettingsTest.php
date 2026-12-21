@@ -40,7 +40,7 @@ describe('Zia settings admin API', function () {
       ->assertJsonPath('data.website_daily_cap', 20)
       ->assertJsonPath('data.plugin_setup_daily_cap', 30)
       ->assertJsonPath('data.plugin_post_setup_daily_cap', 5)
-      ->assertJsonPath('data.support_email', 'info@zippio.com.au')
+      ->assertJsonPath('data.support_email', 'support@zippio.com.au')
       ->assertJsonPath('data.waitlist_email', 'info@zippio.com.au')
       ->assertJsonPath('data.website_quote_recipients', [
         'info@zippio.com.au',
@@ -220,6 +220,51 @@ describe('Zia settings admin API', function () {
         'info@zippio.com.au',
         'info@tradeseo.com.au',
       ])
+      ->and($settings->support_email)->toBe(ZiaSetting::DEFAULT_SUPPORT_EMAIL)
       ->and($settings->marketing_cors_origins)->toBe(ZiaSetting::DEFAULT_MARKETING_CORS_ORIGINS);
+  });
+
+  it('rejects install_checkout_url values that do not use http or https', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $response = $this->putJson('/api/zia-settings', [
+      'install_checkout_url' => 'file:///etc/passwd',
+    ]);
+
+    $response->assertUnprocessable()
+      ->assertJsonValidationErrors(['install_checkout_url']);
+  });
+
+  it('stores a website install checkout url for users with update permission', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $checkoutUrl = 'https://checkout.freemius.com/zippio/';
+
+    $response = $this->putJson('/api/zia-settings', [
+      'install_checkout_url' => $checkoutUrl,
+    ]);
+
+    $response->assertOk()
+      ->assertJsonPath('data.install_checkout_url', $checkoutUrl);
+
+    expect(ZiaSetting::current()->install_checkout_url)->toBe($checkoutUrl);
+  });
+
+  it('clears the install checkout url when update sends an empty value', function () {
+    configureZiaSettings(['install_checkout_url' => 'https://checkout.example.com/']);
+
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $response = $this->putJson('/api/zia-settings', [
+      'install_checkout_url' => '',
+    ]);
+
+    $response->assertOk()
+      ->assertJsonPath('data.install_checkout_url', null);
+
+    expect(ZiaSetting::current()->install_checkout_url)->toBeNull();
   });
 });

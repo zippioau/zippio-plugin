@@ -29,6 +29,7 @@ export type ZiaSettings = {
   plugin_post_setup_daily_cap: number;
   support_email: string;
   install_email: string;
+  install_checkout_url: string | null;
   waitlist_email: string;
   website_quote_recipients: string[];
   marketing_cors_origins: string[];
@@ -58,6 +59,7 @@ export type UpdateZiaSettingsPayload = {
   plugin_post_setup_daily_cap?: number;
   support_email?: string;
   install_email?: string;
+  install_checkout_url?: string | null;
   waitlist_email?: string;
   website_quote_recipients?: string[];
   marketing_cors_origins?: string[];

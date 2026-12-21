@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ZiaSetting extends Model
 {
+  public const DEFAULT_SUPPORT_EMAIL = 'support@zippio.com.au';
+
+  public const LEGACY_SUPPORT_EMAIL = 'info@zippio.com.au';
+
   public const DEFAULT_LLM_MODEL_ID = 'claude-3-5-haiku-20241022';
 
   public const DEFAULT_ANTHROPIC_MESSAGES_API_URL = 'https://api.anthropic.com/v1/messages';
@@ -41,6 +45,7 @@ class ZiaSetting extends Model
     'plugin_post_setup_daily_cap',
     'support_email',
     'install_email',
+    'install_checkout_url',
     'waitlist_email',
     'website_quote_recipients',
     'marketing_cors_origins',
@@ -67,7 +72,7 @@ class ZiaSetting extends Model
       'website_daily_cap' => 20,
       'plugin_setup_daily_cap' => 30,
       'plugin_post_setup_daily_cap' => 5,
-      'support_email' => 'info@zippio.com.au',
+      'support_email' => self::DEFAULT_SUPPORT_EMAIL,
       'install_email' => 'info@zippio.com.au',
       'waitlist_email' => 'info@zippio.com.au',
       'website_quote_recipients' => [
@@ -111,5 +116,33 @@ class ZiaSetting extends Model
     }
 
     return $this->defaultApiUrlForFormat($this->resolveLlmApiFormat());
+  }
+
+  public function resolveWebsiteInstallUrl(): string
+  {
+    $url = is_string($this->install_checkout_url) ? trim($this->install_checkout_url) : '';
+
+    if ($url === '') {
+      return '';
+    }
+
+    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+    if ($scheme === 'http' || $scheme === 'https') {
+      return $url;
+    }
+
+    return '';
+  }
+
+  public function resolveSupportMailtoUrl(): string
+  {
+    $trimmed = is_string($this->support_email) ? trim($this->support_email) : '';
+
+    if ($trimmed === '') {
+      return 'mailto:'.self::DEFAULT_SUPPORT_EMAIL;
+    }
+
+    return 'mailto:'.$trimmed;
   }
 }

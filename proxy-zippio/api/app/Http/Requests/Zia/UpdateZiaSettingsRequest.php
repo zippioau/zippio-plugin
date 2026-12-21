@@ -13,6 +13,13 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
     return $this->user()?->can('update', ZiaSetting::current()) ?? false;
   }
 
+  protected function prepareForValidation(): void
+  {
+    if ($this->has('install_checkout_url') && $this->input('install_checkout_url') === '') {
+      $this->merge(['install_checkout_url' => null]);
+    }
+  }
+
   public function rules(): array
   {
     return [
@@ -25,6 +32,7 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
       'plugin_post_setup_daily_cap' => ['sometimes', 'integer', 'min:1', 'max:10000'],
       'support_email' => ['sometimes', 'email', 'max:255'],
       'install_email' => ['sometimes', 'email', 'max:255'],
+      'install_checkout_url' => ['sometimes', 'nullable', 'string', 'max:512', 'url:https,http'],
       'waitlist_email' => ['sometimes', 'email', 'max:255'],
       'website_quote_recipients' => ['sometimes', 'array'],
       'website_quote_recipients.*' => ['email', 'max:255'],

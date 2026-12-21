@@ -271,9 +271,11 @@ describe('ZiaCors marketing origins', function () {
   });
 
   it('exposes public widget config for allowlisted origins', function () {
+    $checkoutUrl = 'https://checkout.freemius.com/zippio/';
+
     configureZiaSettings([
       'support_email' => 'support@zippio.com.au',
-      'install_email' => 'install@zippio.com.au',
+      'install_checkout_url' => $checkoutUrl,
     ]);
 
     $response = $this->withHeader('Origin', 'https://zippio.com.au')
@@ -281,7 +283,21 @@ describe('ZiaCors marketing origins', function () {
 
     $response->assertOk()
       ->assertJsonPath('support_url', 'mailto:support@zippio.com.au')
-      ->assertJsonPath('install_url', 'mailto:install@zippio.com.au')
+      ->assertJsonPath('install_url', $checkoutUrl)
       ->assertHeader('Access-Control-Allow-Origin', 'https://zippio.com.au');
+  });
+
+  it('returns an empty install_url when no checkout url is configured', function () {
+    configureZiaSettings([
+      'install_checkout_url' => null,
+    ]);
+
+    $response = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->getJson(proxyZiaWebsiteConfigPath());
+
+    $response->assertOk()
+      ->assertJsonPath('install_url', '');
+
+    expect($response->json('install_url'))->not->toStartWith('mailto:');
   });
 });
