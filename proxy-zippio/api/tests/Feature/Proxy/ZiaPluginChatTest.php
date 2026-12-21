@@ -102,6 +102,7 @@ describe('ZiaChat plugin proxy', function () {
       return ($system[0]['cache_control']['type'] ?? null) === 'ephemeral'
         && str_contains($firstBlock, 'BUTCON Pty Ltd')
         && str_contains($firstBlock, 'not made by ServiceM8')
+        && str_contains($firstBlock, '7-day free trial')
         && str_contains($firstBlock, 'Never tell customers to update WordPress')
         && str_contains($firstBlock, 'Install button')
         && str_contains($firstBlock, 'Never name Butler Build');

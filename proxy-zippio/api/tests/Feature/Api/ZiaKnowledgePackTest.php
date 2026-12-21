@@ -7,6 +7,7 @@ use App\Services\ZiaKnowledgePackSelector;
 function assertPackAllowsServicePricesButNotSubscriptions(string $body): void
 {
   expect($body)->toContain('$275')
+    ->and($body)->toContain('7-day free trial')
     ->and($body)->not->toContain('$15')
     ->and($body)->not->toContain('$149');
 }
