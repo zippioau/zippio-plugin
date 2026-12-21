@@ -23,7 +23,9 @@ Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-s
 * Marketing theme bundles the Zia website widget for site checks, waitlist interest, and website quote requests.
 * Active Freemius trial unlocks paid plugin features (Places, ServiceM8, Zia) alongside a paying licence.
 * Zia widget action blocks follow proxy handoff; Install and Support keep labelled destinations with support@zippio.com.au fallback when the proxy is unreachable.
-* Canned first-open lines for site check and setup; after-setup intro plays once per site then auto-closes to Need help?; home hero adds Will Zippio work on my website?; wizard step 11 asks for a test enquiry to ServiceM8.
+* Canned first-open lines for site check and setup; after-setup intro stays open until closed or Register interest is used, then Need help? reopens chat without replaying the intro.
+* Setup-only Zia bubble on the wizard screen until ServiceM8 test enquiry qualifies after-setup mode; Register interest is plugin after-setup only with once-only waitlist offer; marketing site quote Yes/No once per visitor.
+* Home hero adds Will Zippio work on my website?; wizard step 11 asks for a test enquiry to ServiceM8.
 
 = 1.0.7 =
 * Tested up to WordPress 7.2.

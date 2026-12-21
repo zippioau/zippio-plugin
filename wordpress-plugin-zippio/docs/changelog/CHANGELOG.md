@@ -6,6 +6,10 @@ Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` 
 
 - Zia widget: register-interest footer uses **Yes, let me know when it launches**; waitlist submit records permission without a checkbox.
 - Website quote **No** adds a canned tune-up reply to the transcript and chat history (no quote POST); marketing theme localizes full handoff labels.
+- Plugin Zia chat bubble loads only on the setup screen while the wizard is unfinished; **Need help?** still reopens Zia on other admin screens after setup qualifies.
+- After-setup congratulations intro stays open until the customer closes the panel or acts on Register interest; closing collapses to **Need help?**.
+- Register interest is plugin after-setup only (not on the marketing site or during setup); once dismissed or submitted, a site option hides later waitlist handoffs.
+- Website Yes/No quote buttons appear once per visitor (localStorage); **No** still shows the tune-up line.
 
 ## 1.0.8
 
@@ -16,7 +20,7 @@ Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` 
 - Plugin chat prompt prices prefer the Freemius plan-price cache with stale fallback when the API is unavailable.
 - Active Freemius trial unlocks paid plugin features (Places, ServiceM8, Zia) alongside a paying licence.
 - Zia widget action blocks follow proxy `handoff`; Install and Support keep labelled destinations with `support@zippio.com.au` fallback when the proxy is unreachable.
-- Canned first-open lines for site check and setup; after-setup congratulations and receptionist mention play once per site (stored option) then auto-close to **Need help?**
+- Canned first-open lines for site check and setup; after-setup congratulations and receptionist mention play once per site (stored option), then **Need help?** reopens the panel without replaying the intro.
 - Home hero adds **Will Zippio work on my website?** to open Zia; wizard step 11 asks for a test enquiry to ServiceM8.
 
 ## 1.0.7

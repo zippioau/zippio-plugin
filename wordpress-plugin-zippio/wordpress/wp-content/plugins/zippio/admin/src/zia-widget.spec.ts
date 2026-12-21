@@ -91,6 +91,28 @@ describe('Zia widget', () => {
     vi.restoreAllMocks();
   });
 
+  it('shows the install action when a checkout URL is set without an install handoff', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Here is help.', handoff: 'waitlist' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: true });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Hi';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(false);
+  });
+
   it('hides the install action when the install URL is empty', () => {
     mountZiaWidget({ ...baseConfig, installUrl: '' });
     document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
