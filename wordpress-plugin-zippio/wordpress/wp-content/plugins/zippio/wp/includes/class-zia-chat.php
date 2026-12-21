@@ -16,6 +16,10 @@ class Zippio_Zia_Chat {
 
   public const INTRO_PLAYED_OPTION = 'zippio_zia_after_setup_intro_played';
 
+  public const WAITLIST_OFFER_CLOSED_AJAX_ACTION = 'zippio_zia_waitlist_offer_closed';
+
+  public const WAITLIST_OFFER_CLOSED_OPTION = 'zippio_zia_waitlist_offer_closed';
+
   public const NONCE_ACTION = 'zippio_zia_chat';
 
   private const PROXY_HTTP_PATH = '/plugin-chat';
@@ -45,6 +49,7 @@ class Zippio_Zia_Chat {
     add_action('wp_ajax_'.self::AJAX_ACTION, [$this, 'handle_chat']);
     add_action('wp_ajax_'.self::WAITLIST_AJAX_ACTION, [$this, 'handle_waitlist']);
     add_action('wp_ajax_'.self::INTRO_PLAYED_AJAX_ACTION, [$this, 'handle_mark_after_setup_intro_played']);
+    add_action('wp_ajax_'.self::WAITLIST_OFFER_CLOSED_AJAX_ACTION, [$this, 'handle_mark_waitlist_offer_closed']);
   }
 
   public function handle_mark_after_setup_intro_played(): void {
@@ -67,6 +72,28 @@ class Zippio_Zia_Chat {
 
     self::mark_after_setup_intro_played();
     wp_send_json_success(['played' => true]);
+  }
+
+  public function handle_mark_waitlist_offer_closed(): void {
+    if (!Zippio_Admin_Access::user_can_manage()) {
+      wp_send_json_error(['code' => 'forbidden'], 403);
+    }
+
+    $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    if ($nonce === '' || !wp_verify_nonce($nonce, self::NONCE_ACTION)) {
+      wp_send_json_error(['code' => 'forbidden'], 403);
+    }
+
+    if (!Zippio_License::is_subscription_active()) {
+      wp_send_json_error(['code' => 'license_required'], 403);
+    }
+
+    if (!self::is_after_setup_qualified()) {
+      wp_send_json_error(['code' => 'not_qualified'], 400);
+    }
+
+    self::mark_waitlist_offer_closed();
+    wp_send_json_success(['closed' => true]);
   }
 
   public function handle_chat(): void {
@@ -419,6 +446,14 @@ class Zippio_Zia_Chat {
 
   public static function mark_after_setup_intro_played(): void {
     update_option(self::INTRO_PLAYED_OPTION, '1', false);
+  }
+
+  public static function waitlist_offer_was_closed(): bool {
+    return get_option(self::WAITLIST_OFFER_CLOSED_OPTION, '') === '1';
+  }
+
+  public static function mark_waitlist_offer_closed(): void {
+    update_option(self::WAITLIST_OFFER_CLOSED_OPTION, '1', false);
   }
 
   public static function website_first_open_instruction(): string {

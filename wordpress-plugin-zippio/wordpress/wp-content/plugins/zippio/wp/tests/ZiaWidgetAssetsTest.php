@@ -149,6 +149,19 @@ final class ZiaWidgetAssetsTest extends TestCase {
     );
   }
 
+  public function test_enqueue_admin_localizes_waitlist_offer_closed_from_site_option(): void {
+    \Zippio_Zia_Chat::mark_waitlist_offer_closed();
+
+    $this->loader->enqueue_admin('zippio_page_zippio-setup');
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertTrue($localized['zippio-zia-widget']['zippioZia']['waitlistOfferClosed'] ?? false);
+    $this->assertSame(
+      \Zippio_Zia_Chat::WAITLIST_OFFER_CLOSED_AJAX_ACTION,
+      $localized['zippio-zia-widget']['zippioZia']['waitlistCloseAjaxAction'] ?? null,
+    );
+  }
+
   public function test_enqueue_admin_omits_first_open_line_after_setup_shell_mode(): void {
     zippio_test_set_option('zippio_setup_wizard', [
       'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,

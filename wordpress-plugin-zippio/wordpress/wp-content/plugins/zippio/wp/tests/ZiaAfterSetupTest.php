@@ -95,6 +95,12 @@ final class ZiaAfterSetupTest extends TestCase {
     $this->assertTrue(\Zippio_Zia_Chat::after_setup_intro_was_played());
   }
 
+  public function test_waitlist_offer_closed_flag_persists_in_site_option(): void {
+    $this->assertFalse(\Zippio_Zia_Chat::waitlist_offer_was_closed());
+    \Zippio_Zia_Chat::mark_waitlist_offer_closed();
+    $this->assertTrue(\Zippio_Zia_Chat::waitlist_offer_was_closed());
+  }
+
   public function test_handle_mark_after_setup_intro_played_ajax_sets_site_option(): void {
     zippio_test_set_option(\Zippio_Setup_Wizard_Constants::OPTION_KEY, [
       'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
@@ -134,6 +140,47 @@ final class ZiaAfterSetupTest extends TestCase {
     $this->assertNotNull($response);
     $this->assertTrue($response['success']);
     $this->assertTrue(\Zippio_Zia_Chat::after_setup_intro_was_played());
+  }
+
+  public function test_handle_mark_waitlist_offer_closed_ajax_sets_site_option(): void {
+    zippio_test_set_option(\Zippio_Setup_Wizard_Constants::OPTION_KEY, [
+      'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
+      'current_step' => 11,
+    ]);
+    zippio_test_seed_submission_job([
+      'type' => \Zippio_Submission_Job_Repository::TYPE_SERVICEM8,
+      'status' => \Zippio_Submission_Job_Repository::STATUS_SENT,
+    ]);
+
+    $license = new \Zippio_Test_Freemius_License_Stub();
+    $license->expired = false;
+
+    $stub = new \Zippio_Test_Freemius_Stub();
+    $stub->registered = true;
+    $stub->paying = true;
+    $stub->active_valid_license = true;
+    $stub->can_use_premium = true;
+    $stub->license = $license;
+    zippio_test_set_fs_stub($stub);
+    \Zippio_License::invalidate_cache();
+
+    $GLOBALS['zippio_test_current_user_can'] = true;
+    $GLOBALS['zippio_test_verify_nonce'] = true;
+    $_POST = [
+      'nonce' => wp_create_nonce(\Zippio_Zia_Chat::NONCE_ACTION),
+    ];
+
+    $chat = new \Zippio_Zia_Chat();
+    try {
+      $chat->handle_mark_waitlist_offer_closed();
+    } catch (\RuntimeException) {
+      // Expected from wp_send_json_success stub.
+    }
+
+    $response = zippio_test_get_last_json_response();
+    $this->assertNotNull($response);
+    $this->assertTrue($response['success']);
+    $this->assertTrue(\Zippio_Zia_Chat::waitlist_offer_was_closed());
   }
 
   public function test_should_enqueue_zia_widget_on_zippio_admin_after_setup(): void {
