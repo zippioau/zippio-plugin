@@ -74,6 +74,40 @@ final class ThemeZiaWidgetEnqueueTest extends TestCase {
     $this->assertStringNotContainsString('z-call', $pattern);
   }
 
+  public function test_enqueue_localizes_handoff_label_keys(): void {
+    putenv('ZIPPIO_DEV_ASSETS=true');
+    zippio_enqueue_theme_zia_widget();
+
+    $localized = zippio_test_get_localized_scripts();
+    $labels = $localized['zippio-zia-widget']['zippioZia']['labels'] ?? null;
+    $this->assertIsArray($labels);
+
+    $required = array(
+      'registerInterest',
+      'waitlistName',
+      'waitlistBusiness',
+      'waitlistEmail',
+      'waitlistPhone',
+      'waitlistWebsite',
+      'waitlistSubmit',
+      'waitlistCancel',
+      'websiteQuoteYes',
+      'websiteQuoteNo',
+      'quoteCurrentWebsite',
+      'quoteSubmit',
+      'quoteCancel',
+      'websiteQuoteNoTuneUp',
+    );
+
+    foreach ($required as $key) {
+      $this->assertArrayHasKey($key, $labels);
+      $this->assertIsString($labels[$key]);
+      $this->assertNotSame('', $labels[$key], "Expected non-empty label for {$key}");
+    }
+
+    $this->assertStringContainsString('when it launches', $labels['registerInterest']);
+  }
+
   public function test_enqueue_localizes_website_first_open_line(): void {
     putenv('ZIPPIO_DEV_ASSETS=true');
     zippio_enqueue_theme_zia_widget();

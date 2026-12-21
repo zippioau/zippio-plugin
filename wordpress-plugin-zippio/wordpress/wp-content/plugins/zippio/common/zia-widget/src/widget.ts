@@ -77,7 +77,6 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const licenseNotice = root.querySelector<HTMLElement>('.zippio-zia-license-notice');
   const waitlistForm = root.querySelector<HTMLFormElement>('.zippio-zia-waitlist');
   const registerInterest = root.querySelector<HTMLButtonElement>('.zippio-zia-actions__register');
-  const waitlistPermission = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__permission-input');
   const waitlistName = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__name');
   const waitlistBusiness = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__business');
   const waitlistEmail = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__email');
@@ -114,7 +113,6 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     !licenseNotice ||
     !waitlistForm ||
     !registerInterest ||
-    !waitlistPermission ||
     !waitlistName ||
     !waitlistBusiness ||
     !waitlistEmail ||
@@ -506,6 +504,10 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       return;
     }
     applyHandoff(null);
+    appendMessage('user', config.labels.websiteQuoteNo);
+    history.push({ role: 'user', content: 'No' });
+    appendMessage('assistant', config.labels.websiteQuoteNoTuneUp);
+    history.push({ role: 'assistant', content: config.labels.websiteQuoteNoTuneUp });
   });
 
   waitlistCancel.addEventListener('click', () => {
@@ -528,7 +530,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
       try {
         const values = {
-          permission: waitlistPermission.checked,
+          permission: true,
           name: waitlistName.value.trim(),
           business: waitlistBusiness.value.trim(),
           email: waitlistEmail.value.trim(),

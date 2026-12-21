@@ -2,6 +2,11 @@
 
 Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` (stable tag 1.0.8).
 
+## Unreleased
+
+- Zia widget: register-interest footer uses **Yes, let me know when it launches**; waitlist submit records permission without a checkbox.
+- Website quote **No** adds a canned tune-up reply to the transcript and chat history (no quote POST); marketing theme localizes full handoff labels.
+
 ## 1.0.8
 
 - Zia AI setup assistant: hosted-proxy chat widget in admin during setup and after completion (Need help?), with screenshot attach and licence gate.

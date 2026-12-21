@@ -32,8 +32,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   sending: 'Sending…',
   errorGeneric: 'Something went wrong. Try again.',
   needHelp: 'Need help?',
-  registerInterest: 'Register interest',
-  waitlistPermission: 'Yes, let me know when it launches',
+  registerInterest: 'Yes, let me know when it launches',
   waitlistName: 'Your name',
   waitlistBusiness: 'Business name',
   waitlistEmail: 'Email',
@@ -46,6 +45,8 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   quoteCurrentWebsite: 'Current website address',
   quoteSubmit: 'Request quote',
   quoteCancel: 'Cancel',
+  websiteQuoteNoTuneUp:
+    'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
 };
 
 type WebsitePublicConfig = {

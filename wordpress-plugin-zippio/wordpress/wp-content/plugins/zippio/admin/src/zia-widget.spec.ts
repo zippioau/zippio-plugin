@@ -48,8 +48,7 @@ describe('Zia widget', () => {
       sending: 'Sending…',
       errorGeneric: 'Something went wrong. Try again.',
       needHelp: 'Need help?',
-      registerInterest: 'Register interest',
-      waitlistPermission: 'Yes, let me know when it launches',
+      registerInterest: 'Yes, let me know when it launches',
       waitlistName: 'Your name',
       waitlistBusiness: 'Business name',
       waitlistEmail: 'Email',
@@ -62,8 +61,26 @@ describe('Zia widget', () => {
       quoteCurrentWebsite: 'Current website address',
       quoteSubmit: 'Request quote',
       quoteCancel: 'Cancel',
+      websiteQuoteNoTuneUp:
+        'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
     },
   };
+
+  function websiteConfig(overrides: Partial<ZiaWebsiteConfig> = {}): ZiaWebsiteConfig {
+    return {
+      mode: 'website',
+      photoUrl: baseConfig.photoUrl,
+      proxyBaseUrl: 'https://proxy.example.com',
+      visitorId: 'visitor-1',
+      visitorToken: 'token-1',
+      licensed: true,
+      installUrl: 'https://checkout.example.com/install',
+      supportUrl: 'mailto:support@zippio.com.au',
+      firstOpenLine: '',
+      labels: baseConfig.labels,
+      ...overrides,
+    };
+  }
 
   beforeEach(() => {
     document.body.innerHTML = '';
@@ -84,6 +101,85 @@ describe('Zia widget', () => {
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
+  });
+
+  it('does not render a waitlist permission checkbox', () => {
+    mountZiaWidget(baseConfig);
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    expect(document.querySelector('.zippio-zia-waitlist__permission-input')).toBeNull();
+  });
+
+  it('shows register interest CTA copy on the footer button after waitlist handoff', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Ask about the waitlist.', handoff: 'waitlist' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup' });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Receptionist?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      const register = document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!;
+      expect(register.hidden).toBe(false);
+      expect(register.textContent).toBe('Yes, let me know when it launches');
+    });
+  });
+
+  it('submits waitlist with permission true without a permission checkbox', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: { reply: 'Join the waitlist.', handoff: 'waitlist' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: { message: 'Thanks — we will be in touch.' },
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: true });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Tell me more';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
+    });
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.click();
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__name')!.value = 'Alex';
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__business')!.value = 'Acme';
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__email')!.value = 'alex@example.com';
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__phone')!.value = '0400000000';
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__website')!.value = 'https://example.com';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__submit')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    const waitlistCall = fetchMock.mock.calls.find(([, init]) => {
+      return init.body instanceof FormData && (init.body as FormData).get('action') === 'zippio_zia_waitlist';
+    });
+    expect(waitlistCall).toBeDefined();
+    const [, waitlistInit] = waitlistCall as [string, RequestInit];
+    expect((waitlistInit.body as FormData).get('permission')).toBe('1');
   });
 
   it('shows register interest after a waitlist handoff on plugin after setup', async () => {
@@ -295,22 +391,68 @@ describe('Zia widget', () => {
     expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(1);
   });
 
+  it('appends tune-up transcript and history when website quote No is clicked', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        reply: 'Would you like a website quote?',
+        handoff: 'website_quote',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(websiteConfig({ firstOpenLine: '' }));
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I need a site';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(false);
+    });
+
+    const callsBeforeNo = fetchMock.mock.calls.length;
+    document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.click();
+
+    expect(fetchMock.mock.calls.length).toBe(callsBeforeNo);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
+
+    const bodies = [...document.querySelectorAll('.zippio-zia-message__body')].map((node) => node.textContent);
+    expect(bodies).toContain('No');
+    expect(bodies).toContain(baseConfig.labels.websiteQuoteNoTuneUp);
+
+    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
+    expect(installLink.hidden).toBe(false);
+    expect(installLink.className).not.toMatch(/emphasis|highlight|pulse/i);
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ reply: 'Sure thing.', handoff: null }),
+    });
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Thanks';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBe(callsBeforeNo + 1);
+    });
+
+    const [, init] = fetchMock.mock.calls[fetchMock.mock.calls.length - 1] as [string, RequestInit];
+    const payload = JSON.parse(String(init.body)) as { history: Array<{ role: string; content: string }> };
+    expect(payload.history).toEqual(
+      expect.arrayContaining([
+        { role: 'user', content: 'No' },
+        { role: 'assistant', content: baseConfig.labels.websiteQuoteNoTuneUp },
+      ]),
+    );
+  });
+
   it('opens the website panel when a site-check trigger is clicked', () => {
     const firstOpenLine = 'What WordPress version is your site on? Check Dashboard → At a Glance.';
-    const websiteConfig: ZiaWebsiteConfig = {
-      mode: 'website',
-      photoUrl: baseConfig.photoUrl,
-      proxyBaseUrl: 'https://proxy.example.com',
-      visitorId: 'visitor-1',
-      visitorToken: 'token-1',
-      licensed: true,
-      installUrl: '',
-      supportUrl: 'mailto:support@zippio.com.au',
-      firstOpenLine,
-      labels: baseConfig.labels,
-    };
+    const config = websiteConfig({ installUrl: '', firstOpenLine });
 
-    const root = mountZiaWidget(websiteConfig);
+    const root = mountZiaWidget(config);
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'zippio-zia-site-check-trigger';
@@ -335,20 +477,7 @@ describe('Zia widget', () => {
 
   it('shows the website WordPress-version canned line on first open', () => {
     const firstOpenLine = 'What WordPress version is your site on? Check Dashboard → At a Glance.';
-    const websiteConfig: ZiaWebsiteConfig = {
-      mode: 'website',
-      photoUrl: baseConfig.photoUrl,
-      proxyBaseUrl: 'https://proxy.example.com',
-      visitorId: 'visitor-1',
-      visitorToken: 'token-1',
-      licensed: true,
-      installUrl: '',
-      supportUrl: 'mailto:support@zippio.com.au',
-      firstOpenLine,
-      labels: baseConfig.labels,
-    };
-
-    const root = mountZiaWidget(websiteConfig);
+    const root = mountZiaWidget(websiteConfig({ installUrl: '', firstOpenLine }));
     openZiaWidgetPanel(root);
 
     expect(document.querySelector('.zippio-zia-message__body')?.textContent).toBe(firstOpenLine);

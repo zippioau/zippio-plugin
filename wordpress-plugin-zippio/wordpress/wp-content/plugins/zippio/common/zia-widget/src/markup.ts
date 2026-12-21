@@ -54,10 +54,6 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
         </div>
       </div>
       <form class="zippio-zia-waitlist zippio-zia-waitlist--hidden" hidden>
-        <label class="zippio-zia-waitlist__permission">
-          <input type="checkbox" class="zippio-zia-waitlist__permission-input zippio-zia-waitlist__permission-input--checkbox" required />
-          <span class="zippio-zia-waitlist__permission-label">${escapeHtml(config.labels.waitlistPermission)}</span>
-        </label>
         <label class="zippio-zia-waitlist__field">
           <span class="zippio-zia-waitlist__field-label">${escapeHtml(config.labels.waitlistName)}</span>
           <input type="text" class="zippio-zia-waitlist__name" required autocomplete="name" />

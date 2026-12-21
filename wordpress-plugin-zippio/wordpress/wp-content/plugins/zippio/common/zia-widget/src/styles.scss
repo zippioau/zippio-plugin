@@ -394,47 +394,6 @@
     display: none;
   }
 
-  .zippio-zia-waitlist__permission {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    font-size: 13px;
-    color: var(--zippio-zia-muted);
-  }
-
-  .zippio-zia-waitlist__permission-input {
-    margin: 0;
-    width: 13px;
-    min-width: 13px;
-    height: 13px;
-    min-height: 13px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-    line-height: normal;
-    flex-shrink: 0;
-    accent-color: var(--zippio-zia-lime);
-    transition: none;
-
-    &.zippio-zia-waitlist__permission-input--checkbox {
-      -webkit-appearance: checkbox;
-      appearance: checkbox;
-
-      &:checked::before {
-        content: none;
-      }
-    }
-
-    &:focus {
-      border-color: transparent;
-      box-shadow: none;
-      outline: none;
-      outline-offset: 1px;
-    }
-  }
-
   .zippio-zia-waitlist__field {
     display: flex;
     flex-direction: column;

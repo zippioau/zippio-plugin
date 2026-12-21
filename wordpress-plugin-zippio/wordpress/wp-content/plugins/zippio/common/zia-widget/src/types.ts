@@ -27,7 +27,6 @@ export type ZiaWidgetLabels = {
   errorGeneric: string;
   needHelp: string;
   registerInterest: string;
-  waitlistPermission: string;
   waitlistName: string;
   waitlistBusiness: string;
   waitlistEmail: string;
@@ -40,6 +39,7 @@ export type ZiaWidgetLabels = {
   quoteCurrentWebsite: string;
   quoteSubmit: string;
   quoteCancel: string;
+  websiteQuoteNoTuneUp: string;
 };
 
 export type ZiaAfterSetupIntroCopy = {
