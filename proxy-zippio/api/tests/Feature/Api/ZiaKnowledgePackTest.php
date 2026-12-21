@@ -5,6 +5,40 @@ use Database\Seeders\ZiaKnowledgePackSeeder;
 use App\Services\ZiaKnowledgePackSelector;
 
 describe('Zia knowledge pack seed data', function () {
+  it('does not ship a 1.0.7 pack source file on disk', function () {
+    expect(is_readable(resource_path('zia/packs/1.0.7.md')))->toBeFalse();
+  });
+
+  it('does not insert a 1.0.7 row when seeding', function () {
+    $this->seed(ZiaKnowledgePackSeeder::class);
+
+    expect(ZiaKnowledgePack::query()->where('plugin_version', '1.0.7')->exists())->toBeFalse();
+  });
+
+  it('preserves a pre-existing 1.0.7 pack row when seeding', function () {
+    ZiaKnowledgePack::query()->create([
+      'plugin_version' => '1.0.7',
+      'body' => 'Legacy operator pack',
+      'is_fallback' => false,
+    ]);
+
+    $this->seed(ZiaKnowledgePackSeeder::class);
+
+    $legacy = ZiaKnowledgePack::query()->where('plugin_version', '1.0.7')->first();
+    expect($legacy)->not->toBeNull()
+      ->and($legacy->body)->toBe('Legacy operator pack');
+  });
+
+  it('seeds 1.0.8 when the seed_plugin_version config key is missing', function () {
+    $zia = config('zia');
+    unset($zia['seed_plugin_version']);
+    config(['zia' => $zia]);
+
+    $this->seed(ZiaKnowledgePackSeeder::class);
+
+    expect(ZiaKnowledgePack::query()->where('plugin_version', '1.0.8')->exists())->toBeTrue();
+  });
+
   it('seeds fallback and current plugin version packs with live wizard copy', function () {
     $this->seed(ZiaKnowledgePackSeeder::class);
 

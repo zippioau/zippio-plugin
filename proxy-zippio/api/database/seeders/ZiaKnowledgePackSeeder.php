@@ -10,7 +10,7 @@ class ZiaKnowledgePackSeeder extends Seeder
 {
   public function run(): void
   {
-    $version = (string) config('zia.seed_plugin_version', '1.0.7');
+    $version = (string) config('zia.seed_plugin_version', '1.0.8');
     $packsPath = resource_path('zia/packs');
 
     $fallbackPath = $packsPath.'/fallback.md';
