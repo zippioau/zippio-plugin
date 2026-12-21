@@ -147,6 +147,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   let waitlistOfferClosedSession =
     config.mode === 'plugin' ? config.waitlistOfferClosed : false;
+  let waitlistOfferOpenSession = false;
   let websiteQuoteOfferOpenSession = false;
   let dismissWaitlistOfferOnPanelClose = false;
 
@@ -167,6 +168,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     }
 
     waitlistOfferClosedSession = true;
+    waitlistOfferOpenSession = false;
     dismissWaitlistOfferOnPanelClose = false;
     applyHandoff(null);
     void markWaitlistOfferClosed(config);
@@ -183,6 +185,10 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     setActionButtonVisible(quoteNo, false, 'zippio-zia-actions__quote-no--hidden');
 
     if (handoff === 'waitlist' && isPluginWaitlistOfferOpen()) {
+      waitlistOfferOpenSession = true;
+    }
+
+    if (isPluginWaitlistOfferOpen() && waitlistOfferOpenSession) {
       setActionButtonVisible(registerInterest, true, 'zippio-zia-actions__register--hidden');
     }
 

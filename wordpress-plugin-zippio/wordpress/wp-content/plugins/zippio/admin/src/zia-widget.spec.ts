@@ -349,6 +349,45 @@ describe('Zia widget', () => {
     });
   });
 
+  it('keeps register interest visible after a follow-up reply with handoff null on after setup', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: { reply: 'Ask about the waitlist.', handoff: 'waitlist' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: { reply: 'Anything else I can help with?', handoff: null },
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(afterSetupPluginConfig());
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Receptionist?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
+    });
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Tell me more';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBe(2);
+    });
+
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
+  });
+
   it('exposes handoff from the plugin ajax success payload', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
