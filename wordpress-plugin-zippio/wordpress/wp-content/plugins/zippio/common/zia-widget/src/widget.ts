@@ -147,7 +147,13 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   let waitlistOfferClosedSession =
     config.mode === 'plugin' ? config.waitlistOfferClosed : false;
-  let waitlistOfferOpenSession = false;
+  const restoreWaitlistOfferOnMount =
+    config.mode === 'plugin' &&
+    config.licensed &&
+    config.shellMode === 'after_setup' &&
+    !waitlistOfferClosedSession &&
+    config.afterSetupIntroPlayed;
+  let waitlistOfferOpenSession = restoreWaitlistOfferOnMount;
   let websiteQuoteOfferOpenSession = false;
   let dismissWaitlistOfferOnPanelClose = false;
 
