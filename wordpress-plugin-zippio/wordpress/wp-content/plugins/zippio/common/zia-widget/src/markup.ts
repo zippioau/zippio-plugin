@@ -111,7 +111,8 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
       </form>
       <footer class="zippio-zia-actions">
         <button type="button" class="zippio-zia-actions__quote zippio-zia-actions__quote--hidden" hidden>${escapeHtml(config.labels.websiteQuoteYes)}</button>
-        <button type="button" class="zippio-zia-actions__register">${escapeHtml(config.labels.registerInterest)}</button>
+        <button type="button" class="zippio-zia-actions__quote-no zippio-zia-actions__quote-no--hidden" hidden>${escapeHtml(config.labels.websiteQuoteNo)}</button>
+        <button type="button" class="zippio-zia-actions__register zippio-zia-actions__register--hidden" hidden>${escapeHtml(config.labels.registerInterest)}</button>
         <a class="zippio-zia-actions__install" href="${escapeAttr(config.installUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.labels.install)}</a>
         <a class="zippio-zia-actions__support" href="${escapeAttr(config.supportUrl)}">${escapeHtml(config.labels.support)}</a>
       </footer>

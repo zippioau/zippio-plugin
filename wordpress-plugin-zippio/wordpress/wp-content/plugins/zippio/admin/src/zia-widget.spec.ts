@@ -53,6 +53,7 @@ describe('Zia widget', () => {
       waitlistSubmit: 'Send my details',
       waitlistCancel: 'Cancel',
       websiteQuoteYes: 'Yes, quote my website',
+      websiteQuoteNo: 'No',
       quoteCurrentWebsite: 'Current website address',
       quoteSubmit: 'Request quote',
       quoteCancel: 'Cancel',
@@ -62,6 +63,37 @@ describe('Zia widget', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
     vi.restoreAllMocks();
+  });
+
+  it('hides register interest and website quote actions by default', () => {
+    mountZiaWidget(baseConfig);
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
+  });
+
+  it('shows register interest after a waitlist handoff on plugin after setup', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Ask about the waitlist.', handoff: 'waitlist' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup' });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+
+    const input = document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!;
+    input.value = 'Receptionist?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
+    });
   });
 
   it('exposes handoff from the plugin ajax success payload', async () => {

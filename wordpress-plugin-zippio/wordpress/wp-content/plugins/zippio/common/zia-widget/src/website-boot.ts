@@ -1,5 +1,15 @@
 import type { ZiaScreenshotPayload } from './screenshot';
-import type { ZiaChatTurn, ZiaWebsiteConfig, ZiaWidgetLabels } from './types';
+import type { ZiaChatTurn, ZiaHandoff, ZiaWebsiteConfig, ZiaWidgetLabels, ZiaPluginMessageResult } from './types';
+
+const allowedHandoffs = new Set<ZiaHandoff>(['waitlist', 'website_quote', 'install']);
+
+function normalizeHandoff(value: unknown): ZiaHandoff | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  return allowedHandoffs.has(value as ZiaHandoff) ? (value as ZiaHandoff) : null;
+}
 
 const VISITOR_STORAGE_KEY = 'zippio_zia_visitor_id';
 const VISITOR_TOKEN_STORAGE_KEY = 'zippio_zia_visitor_token';
@@ -32,6 +42,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   waitlistSubmit: 'Send my details',
   waitlistCancel: 'Cancel',
   websiteQuoteYes: 'Yes, quote my website',
+  websiteQuoteNo: 'No',
   quoteCurrentWebsite: 'Current website address',
   quoteSubmit: 'Request quote',
   quoteCancel: 'Cancel',
@@ -135,7 +146,7 @@ export async function sendWebsiteMessage(
   message: string,
   history: ZiaChatTurn[],
   screenshots: ZiaScreenshotPayload[] = [],
-): Promise<string> {
+): Promise<ZiaPluginMessageResult> {
   const url = `${config.proxyBaseUrl}/website-chat`;
   const requestBody: Record<string, unknown> = {
     visitor_id: config.visitorId,
@@ -158,7 +169,7 @@ export async function sendWebsiteMessage(
     body: JSON.stringify(requestBody),
   });
 
-  const responseBody = (await response.json()) as { reply?: string; message?: string };
+  const responseBody = (await response.json()) as { reply?: string; handoff?: string | null; message?: string };
 
   if (!response.ok) {
     const text = typeof responseBody.message === 'string' ? responseBody.message : config.labels.errorGeneric;
@@ -170,5 +181,8 @@ export async function sendWebsiteMessage(
     throw new Error(config.labels.errorGeneric);
   }
 
-  return reply;
+  return {
+    reply,
+    handoff: normalizeHandoff(responseBody.handoff ?? null),
+  };
 }

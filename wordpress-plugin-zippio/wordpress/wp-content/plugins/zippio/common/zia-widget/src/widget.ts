@@ -4,7 +4,7 @@ import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
 import { sendWebsiteMessage } from './website-boot';
 import { submitWebsiteQuote } from './quote-handoff';
 import { submitPluginWaitlist, submitWebsiteWaitlist } from './waitlist-handoff';
-import type { ZiaChatTurn, ZiaPluginConfig, ZiaWidgetConfig } from './types';
+import type { ZiaChatTurn, ZiaHandoff, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 
 const AFTER_SETUP_INTRO_STORAGE_KEY = 'zippio_zia_after_setup_intro_v1';
 
@@ -71,6 +71,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const actionsFooter = root.querySelector<HTMLElement>('.zippio-zia-actions');
   const quoteForm = root.querySelector<HTMLFormElement>('.zippio-zia-quote');
   const quoteYes = root.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote');
+  const quoteNo = root.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no');
   const quoteName = root.querySelector<HTMLInputElement>('.zippio-zia-quote__name');
   const quoteBusiness = root.querySelector<HTMLInputElement>('.zippio-zia-quote__business');
   const quoteEmail = root.querySelector<HTMLInputElement>('.zippio-zia-quote__email');
@@ -106,6 +107,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     !actionsFooter ||
     !quoteForm ||
     !quoteYes ||
+    !quoteNo ||
     !quoteName ||
     !quoteBusiness ||
     !quoteEmail ||
@@ -118,14 +120,30 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   }
 
   const waitlistEnabled = config.mode === 'website' || config.licensed;
-  if (!waitlistEnabled) {
-    registerInterest.hidden = true;
-  }
 
-  if (config.mode === 'website') {
-    quoteYes.hidden = false;
-    quoteYes.classList.remove('zippio-zia-actions__quote--hidden');
-  }
+  const setActionButtonVisible = (button: HTMLButtonElement, visible: boolean, hiddenClass: string): void => {
+    button.hidden = !visible;
+    button.classList.toggle(hiddenClass, !visible);
+  };
+
+  const applyHandoff = (handoff: ZiaHandoff | null): void => {
+    setActionButtonVisible(registerInterest, false, 'zippio-zia-actions__register--hidden');
+    setActionButtonVisible(quoteYes, false, 'zippio-zia-actions__quote--hidden');
+    setActionButtonVisible(quoteNo, false, 'zippio-zia-actions__quote-no--hidden');
+
+    const pluginSetup = config.mode === 'plugin' && config.shellMode === 'setup';
+
+    if (handoff === 'waitlist' && waitlistEnabled && !pluginSetup) {
+      setActionButtonVisible(registerInterest, true, 'zippio-zia-actions__register--hidden');
+    }
+
+    if (handoff === 'website_quote' && config.mode === 'website') {
+      setActionButtonVisible(quoteYes, true, 'zippio-zia-actions__quote--hidden');
+      setActionButtonVisible(quoteNo, true, 'zippio-zia-actions__quote-no--hidden');
+    }
+  };
+
+  applyHandoff(null);
 
   const history: ZiaChatTurn[] = [];
   let sending = false;
@@ -369,12 +387,13 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     clearPendingAttachments();
 
     try {
-      const assistantReply =
+      const chatResult =
         config.mode === 'website'
           ? await sendWebsiteMessage(config, text, history.slice(0, -1), screenshots)
-          : (await sendPluginMessage(config, text, history.slice(0, -1), screenshots)).reply;
-      appendMessage('assistant', assistantReply);
-      history.push({ role: 'assistant', content: assistantReply });
+          : await sendPluginMessage(config, text, history.slice(0, -1), screenshots);
+      appendMessage('assistant', chatResult.reply);
+      history.push({ role: 'assistant', content: chatResult.reply });
+      applyHandoff(chatResult.handoff);
     } catch (error) {
       const message = error instanceof Error ? error.message : config.labels.errorGeneric;
       appendMessage('assistant', message);
@@ -425,6 +444,13 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     }
     setOpen(true);
     setHandoffPanelsOpen(false, true);
+  });
+
+  quoteNo.addEventListener('click', () => {
+    if (config.mode !== 'website' || sending) {
+      return;
+    }
+    applyHandoff(null);
   });
 
   waitlistCancel.addEventListener('click', () => {
