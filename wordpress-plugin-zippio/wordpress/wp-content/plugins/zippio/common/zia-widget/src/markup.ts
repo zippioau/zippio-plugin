@@ -32,7 +32,7 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
           data-licensed="${licensed ? 'true' : 'false'}"
           ${licensed ? '' : 'disabled'}
         ></textarea>
-        <div class="zippio-zia-composer__previews" hidden></div>
+        <div class="zippio-zia-composer__previews zippio-zia-composer__previews--hidden" hidden></div>
         <div class="zippio-zia-composer__actions">
           <input
             type="file"
@@ -55,27 +55,27 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
       </div>
       <form class="zippio-zia-waitlist zippio-zia-waitlist--hidden" hidden>
         <label class="zippio-zia-waitlist__permission">
-          <input type="checkbox" class="zippio-zia-waitlist__permission-input" required />
-          <span>${escapeHtml(config.labels.waitlistPermission)}</span>
+          <input type="checkbox" class="zippio-zia-waitlist__permission-input zippio-zia-waitlist__permission-input--checkbox" required />
+          <span class="zippio-zia-waitlist__permission-label">${escapeHtml(config.labels.waitlistPermission)}</span>
         </label>
         <label class="zippio-zia-waitlist__field">
-          <span>${escapeHtml(config.labels.waitlistName)}</span>
+          <span class="zippio-zia-waitlist__field-label">${escapeHtml(config.labels.waitlistName)}</span>
           <input type="text" class="zippio-zia-waitlist__name" required autocomplete="name" />
         </label>
         <label class="zippio-zia-waitlist__field">
-          <span>${escapeHtml(config.labels.waitlistBusiness)}</span>
+          <span class="zippio-zia-waitlist__field-label">${escapeHtml(config.labels.waitlistBusiness)}</span>
           <input type="text" class="zippio-zia-waitlist__business" required autocomplete="organization" />
         </label>
         <label class="zippio-zia-waitlist__field">
-          <span>${escapeHtml(config.labels.waitlistEmail)}</span>
+          <span class="zippio-zia-waitlist__field-label">${escapeHtml(config.labels.waitlistEmail)}</span>
           <input type="email" class="zippio-zia-waitlist__email" required autocomplete="email" />
         </label>
         <label class="zippio-zia-waitlist__field">
-          <span>${escapeHtml(config.labels.waitlistPhone)}</span>
+          <span class="zippio-zia-waitlist__field-label">${escapeHtml(config.labels.waitlistPhone)}</span>
           <input type="tel" class="zippio-zia-waitlist__phone" required autocomplete="tel" />
         </label>
         <label class="zippio-zia-waitlist__field">
-          <span>${escapeHtml(config.labels.waitlistWebsite)}</span>
+          <span class="zippio-zia-waitlist__field-label">${escapeHtml(config.labels.waitlistWebsite)}</span>
           <input type="url" class="zippio-zia-waitlist__website" required />
         </label>
         <div class="zippio-zia-waitlist__buttons">
@@ -85,23 +85,23 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
       </form>
       <form class="zippio-zia-quote zippio-zia-quote--hidden" hidden>
         <label class="zippio-zia-quote__field">
-          <span>${escapeHtml(config.labels.waitlistName)}</span>
+          <span class="zippio-zia-quote__field-label">${escapeHtml(config.labels.waitlistName)}</span>
           <input type="text" class="zippio-zia-quote__name" required autocomplete="name" />
         </label>
         <label class="zippio-zia-quote__field">
-          <span>${escapeHtml(config.labels.waitlistBusiness)}</span>
+          <span class="zippio-zia-quote__field-label">${escapeHtml(config.labels.waitlistBusiness)}</span>
           <input type="text" class="zippio-zia-quote__business" required autocomplete="organization" />
         </label>
         <label class="zippio-zia-quote__field">
-          <span>${escapeHtml(config.labels.waitlistEmail)}</span>
+          <span class="zippio-zia-quote__field-label">${escapeHtml(config.labels.waitlistEmail)}</span>
           <input type="email" class="zippio-zia-quote__email" required autocomplete="email" />
         </label>
         <label class="zippio-zia-quote__field">
-          <span>${escapeHtml(config.labels.waitlistPhone)}</span>
+          <span class="zippio-zia-quote__field-label">${escapeHtml(config.labels.waitlistPhone)}</span>
           <input type="tel" class="zippio-zia-quote__phone" required autocomplete="tel" />
         </label>
         <label class="zippio-zia-quote__field">
-          <span>${escapeHtml(config.labels.quoteCurrentWebsite)}</span>
+          <span class="zippio-zia-quote__field-label">${escapeHtml(config.labels.quoteCurrentWebsite)}</span>
           <input type="url" class="zippio-zia-quote__website" required />
         </label>
         <div class="zippio-zia-quote__buttons">

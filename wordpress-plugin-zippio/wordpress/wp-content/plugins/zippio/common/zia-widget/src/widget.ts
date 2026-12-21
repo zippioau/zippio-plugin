@@ -144,16 +144,19 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     pendingAttachments = [];
     attachmentPreviews.replaceChildren();
     attachmentPreviews.hidden = true;
+    attachmentPreviews.classList.add('zippio-zia-composer__previews--hidden');
   };
 
   const renderAttachmentPreviews = (): void => {
     attachmentPreviews.replaceChildren();
     if (pendingAttachments.length === 0) {
       attachmentPreviews.hidden = true;
+      attachmentPreviews.classList.add('zippio-zia-composer__previews--hidden');
       return;
     }
 
     attachmentPreviews.hidden = false;
+    attachmentPreviews.classList.remove('zippio-zia-composer__previews--hidden');
     for (const attachment of pendingAttachments) {
       const item = document.createElement('figure');
       item.className = 'zippio-zia-composer__preview';
@@ -258,7 +261,8 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     }
 
     const body = document.createElement('div');
-    body.className = 'zippio-zia-message__body';
+    body.className =
+      role === 'user' ? 'zippio-zia-message__body zippio-zia-message__body--user' : 'zippio-zia-message__body';
     body.textContent = content;
     item.append(body);
     transcript.append(item);
@@ -402,7 +406,9 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     quoteForm.hidden = !quoteOpen;
     const panelOpen = waitlistOpen || quoteOpen;
     composer.hidden = panelOpen;
+    composer.classList.toggle('zippio-zia-composer--hidden', panelOpen);
     actionsFooter.hidden = panelOpen;
+    actionsFooter.classList.toggle('zippio-zia-actions--hidden', panelOpen);
   };
 
   registerInterest.addEventListener('click', () => {
