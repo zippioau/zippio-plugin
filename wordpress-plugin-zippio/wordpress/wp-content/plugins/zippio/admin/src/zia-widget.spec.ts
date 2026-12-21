@@ -506,7 +506,7 @@ describe('Zia widget', () => {
     expect(fetchMock.mock.calls.every(([calledUrl]) => !String(calledUrl).includes('anthropic.com'))).toBe(true);
   });
 
-  it('keeps the after-setup intro open, then Need help? on close without replaying intro', async () => {
+  it('collapses to Need help? after the after-setup intro without replaying intro', async () => {
     window.localStorage.removeItem('zippio_zia_after_setup_intro_v1');
 
     const fetchMock = vi
@@ -533,7 +533,7 @@ describe('Zia widget', () => {
     });
 
     const panel = document.querySelector<HTMLElement>('.zippio-zia-panel')!;
-    expect(panel.hidden).toBe(false);
+    expect(panel.hidden).toBe(true);
 
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
     expect(needHelp.hidden).toBe(false);
@@ -545,6 +545,9 @@ describe('Zia widget', () => {
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect((init.body as FormData).get('action')).toBe('zippio_zia_after_setup_intro_played');
     expect(window.localStorage.getItem('zippio_zia_after_setup_intro_v1')).toBe('1');
+
+    needHelp.click();
+    expect(panel.hidden).toBe(false);
 
     document.querySelector<HTMLButtonElement>('.zippio-zia-panel__close')!.click();
     expect(panel.hidden).toBe(true);

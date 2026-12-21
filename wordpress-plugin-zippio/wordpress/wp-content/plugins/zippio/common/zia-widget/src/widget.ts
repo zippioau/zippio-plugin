@@ -396,6 +396,8 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     if (isPluginWaitlistOfferOpen()) {
       dismissWaitlistOfferOnPanelClose = true;
     }
+    setOpen(false);
+    setCollapsedAfterSetupChrome();
     void markAfterSetupIntroPlayed(pluginConfig);
     try {
       window.localStorage.setItem(AFTER_SETUP_INTRO_STORAGE_KEY, '1');
