@@ -9,6 +9,9 @@
 - Plugin and public website chat routes with install auth, visitor caps, redacted chat logs, and 90-day purge.
 - Waitlist and website-quote hand-offs (email plus operator ServiceM8 writes).
 - Admin SPA: Zia settings, knowledge packs, ServiceM8 connect, and recent chat log viewer.
+- Plugin and website chat JSON include structured `handoff` (`waitlist`, `website_quote`, `install`) beside the visible reply; invalid or missing values fall back to `null`.
+- Default support contact is `support@zippio.com.au` (migration from the previous default where unchanged).
+- Website Install uses a configurable HTTPS checkout URL on Zia settings; empty URL hides Install in website-config.
 
 ## Proxy error alerts
 

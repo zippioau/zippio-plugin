@@ -21,6 +21,9 @@ Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-s
 * Zia AI setup assistant: hosted-proxy chat widget in admin during setup and after completion (Need help?), with screenshot attach and licence gate.
 * Setup wizard email steps reordered to Email delivery, Form email notifications, then Customer email; in-progress wizard step remap on upgrade.
 * Marketing theme bundles the Zia website widget for site checks, waitlist interest, and website quote requests.
+* Active Freemius trial unlocks paid plugin features (Places, ServiceM8, Zia) alongside a paying licence.
+* Zia widget action blocks follow proxy handoff; Install and Support keep labelled destinations with support@zippio.com.au fallback when the proxy is unreachable.
+* Canned first-open lines for site check and setup; after-setup intro plays once per site then auto-closes to Need help?; home hero adds Will Zippio work on my website?; wizard step 11 asks for a test enquiry to ServiceM8.
 
 = 1.0.7 =
 * Tested up to WordPress 7.2.

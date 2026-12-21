@@ -9,6 +9,10 @@ Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` 
 - Marketing theme bundles the Zia website widget for site checks, waitlist interest, and website quote requests.
 - Website Zia chat, waitlist, and quote use a server-issued visitor token; public handoffs match ServiceM8 companies by email and merge badges instead of trusting business name alone.
 - Plugin chat prompt prices prefer the Freemius plan-price cache with stale fallback when the API is unavailable.
+- Active Freemius trial unlocks paid plugin features (Places, ServiceM8, Zia) alongside a paying licence.
+- Zia widget action blocks follow proxy `handoff`; Install and Support keep labelled destinations with `support@zippio.com.au` fallback when the proxy is unreachable.
+- Canned first-open lines for site check and setup; after-setup congratulations and receptionist mention play once per site (stored option) then auto-close to **Need help?**
+- Home hero adds **Will Zippio work on my website?** to open Zia; wizard step 11 asks for a test enquiry to ServiceM8.
 
 ## 1.0.7
 
