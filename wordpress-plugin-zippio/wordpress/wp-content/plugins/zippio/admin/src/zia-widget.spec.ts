@@ -32,6 +32,8 @@ describe('Zia widget', () => {
     },
     afterSetupIntroPlayed: false,
     introMarkAjaxAction: 'zippio_zia_after_setup_intro_played',
+    waitlistOfferClosed: false,
+    waitlistCloseAjaxAction: 'zippio_zia_waitlist_offer_closed',
     installUrl: 'https://checkout.example.com/install',
     supportUrl: 'mailto:info@zippio.com.au',
     labels: {
@@ -133,6 +135,34 @@ describe('Zia widget', () => {
     });
   });
 
+  it('hides register interest when waitlistOfferClosed is true', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Ask about the waitlist.', handoff: 'waitlist' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({
+      ...baseConfig,
+      shellMode: 'after_setup',
+      afterSetupIntroPlayed: true,
+      waitlistOfferClosed: true,
+    });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Receptionist?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
+  });
+
   it('submits waitlist with permission true without a permission checkbox', async () => {
     const fetchMock = vi
       .fn()
@@ -149,6 +179,10 @@ describe('Zia widget', () => {
           success: true,
           data: { message: 'Thanks — we will be in touch.' },
         }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ success: true, data: { closed: true } }),
       });
     vi.stubGlobal('fetch', fetchMock);
 
@@ -171,7 +205,7 @@ describe('Zia widget', () => {
     document.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__submit')!.click();
 
     await vi.waitFor(() => {
-      expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
+      expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(3);
     });
 
     const waitlistCall = fetchMock.mock.calls.find(([, init]) => {
@@ -180,6 +214,17 @@ describe('Zia widget', () => {
     expect(waitlistCall).toBeDefined();
     const [, waitlistInit] = waitlistCall as [string, RequestInit];
     expect((waitlistInit.body as FormData).get('permission')).toBe('1');
+
+    await vi.waitFor(() => {
+      const closeCall = fetchMock.mock.calls.find(([, init]) => {
+        return (
+          init.body instanceof FormData &&
+          (init.body as FormData).get('action') === 'zippio_zia_waitlist_offer_closed'
+        );
+      });
+      expect(closeCall).toBeDefined();
+    });
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
   });
 
   it('hides register interest on the website after a waitlist handoff', async () => {
@@ -371,10 +416,16 @@ describe('Zia widget', () => {
   it('keeps the after-setup intro open, then Need help? on close without replaying intro', async () => {
     window.localStorage.removeItem('zippio_zia_after_setup_intro_v1');
 
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ success: true, data: { played: true } }),
-    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ success: true, data: { played: true } }),
+      })
+      .mockResolvedValue({
+        ok: true,
+        json: async () => ({ success: true, data: { closed: true } }),
+      });
     vi.stubGlobal('fetch', fetchMock);
 
     mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: false });
@@ -406,6 +457,18 @@ describe('Zia widget', () => {
     expect(panel.hidden).toBe(true);
     expect(needHelp.hidden).toBe(false);
     expect(launcher.hidden).toBe(true);
+
+  await vi.waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([, init]) => {
+          return (
+            init.body instanceof FormData &&
+            (init.body as FormData).get('action') === 'zippio_zia_waitlist_offer_closed'
+          );
+        }),
+      ).toBe(true);
+    });
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
 
     document.body.innerHTML = '';
     mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: true });

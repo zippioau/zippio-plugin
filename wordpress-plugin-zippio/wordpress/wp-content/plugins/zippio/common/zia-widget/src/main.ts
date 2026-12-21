@@ -25,6 +25,8 @@ declare global {
       firstOpenLine?: string;
       afterSetupIntroPlayed?: boolean;
       introMarkAjaxAction?: string;
+      waitlistOfferClosed?: boolean;
+      waitlistCloseAjaxAction?: string;
     };
   }
 }
@@ -105,6 +107,8 @@ function bootPluginWidget(): void {
     },
     afterSetupIntroPlayed: partial.afterSetupIntroPlayed === true,
     introMarkAjaxAction: partial.introMarkAjaxAction ?? '',
+    waitlistOfferClosed: partial.waitlistOfferClosed === true,
+    waitlistCloseAjaxAction: partial.waitlistCloseAjaxAction ?? '',
     firstOpenLine: partial.firstOpenLine ?? '',
     installUrl: partial.installUrl ?? '',
     supportUrl: partial.supportUrl ?? '',

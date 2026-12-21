@@ -1,5 +1,5 @@
 import { createZiaWidgetMarkup } from './markup';
-import { markAfterSetupIntroPlayed, sendPluginMessage } from './plugin-boot';
+import { markAfterSetupIntroPlayed, markWaitlistOfferClosed, sendPluginMessage } from './plugin-boot';
 import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
 import { sendWebsiteMessage } from './website-boot';
 import { submitWebsiteQuote } from './quote-handoff';
@@ -141,8 +141,26 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   installLink.hidden = !showInstallAction;
   installLink.classList.toggle('zippio-zia-actions__install--hidden', !showInstallAction);
 
-  const canShowPluginWaitlistHandoff = (): boolean =>
-    config.mode === 'plugin' && config.licensed && config.shellMode === 'after_setup';
+  let waitlistOfferClosedSession =
+    config.mode === 'plugin' ? config.waitlistOfferClosed : false;
+  let dismissWaitlistOfferOnPanelClose = false;
+
+  const isPluginWaitlistOfferOpen = (): boolean =>
+    config.mode === 'plugin' &&
+    config.licensed &&
+    config.shellMode === 'after_setup' &&
+    !waitlistOfferClosedSession;
+
+  const closePluginWaitlistOffer = (): void => {
+    if (config.mode !== 'plugin' || waitlistOfferClosedSession) {
+      return;
+    }
+
+    waitlistOfferClosedSession = true;
+    dismissWaitlistOfferOnPanelClose = false;
+    applyHandoff(null);
+    void markWaitlistOfferClosed(config);
+  };
 
   const setActionButtonVisible = (button: HTMLButtonElement, visible: boolean, hiddenClass: string): void => {
     button.hidden = !visible;
@@ -154,7 +172,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     setActionButtonVisible(quoteYes, false, 'zippio-zia-actions__quote--hidden');
     setActionButtonVisible(quoteNo, false, 'zippio-zia-actions__quote-no--hidden');
 
-    if (handoff === 'waitlist' && canShowPluginWaitlistHandoff()) {
+    if (handoff === 'waitlist' && isPluginWaitlistOfferOpen()) {
       setActionButtonVisible(registerInterest, true, 'zippio-zia-actions__register--hidden');
     }
 
@@ -313,6 +331,9 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   });
 
   close.addEventListener('click', () => {
+    if (dismissWaitlistOfferOnPanelClose && waitlistForm.hidden) {
+      closePluginWaitlistOffer();
+    }
     setOpen(false);
     if (afterSetupMode) {
       setCollapsedAfterSetupChrome();
@@ -352,6 +373,9 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     appendMessage('assistant', pluginConfig.afterSetupIntro.congratulations);
     appendMessage('assistant', pluginConfig.afterSetupIntro.waitlist_mention);
     applyHandoff('waitlist');
+    if (isPluginWaitlistOfferOpen()) {
+      dismissWaitlistOfferOnPanelClose = true;
+    }
     void markAfterSetupIntroPlayed(pluginConfig);
     try {
       window.localStorage.setItem(AFTER_SETUP_INTRO_STORAGE_KEY, '1');
@@ -479,9 +503,10 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   };
 
   registerInterest.addEventListener('click', () => {
-    if (!canShowPluginWaitlistHandoff() || sending) {
+    if (!isPluginWaitlistOfferOpen() || sending) {
       return;
     }
+    dismissWaitlistOfferOnPanelClose = false;
     setOpen(true);
     setHandoffPanelsOpen(true, false);
   });
@@ -507,6 +532,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   waitlistCancel.addEventListener('click', () => {
     setHandoffPanelsOpen(false, false);
+    closePluginWaitlistOffer();
   });
 
   quoteCancel.addEventListener('click', () => {
@@ -515,7 +541,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   waitlistForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!canShowPluginWaitlistHandoff() || sending) {
+    if (!isPluginWaitlistOfferOpen() || sending) {
       return;
     }
 
@@ -537,6 +563,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
         waitlistForm.reset();
         setHandoffPanelsOpen(false, false);
+        closePluginWaitlistOffer();
         appendMessage('assistant', message);
       } catch (error) {
         const message = error instanceof Error ? error.message : config.labels.errorGeneric;

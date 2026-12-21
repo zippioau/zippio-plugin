@@ -89,3 +89,19 @@ export async function markAfterSetupIntroPlayed(config: ZiaPluginConfig): Promis
     credentials: 'same-origin',
   });
 }
+
+export async function markWaitlistOfferClosed(config: ZiaPluginConfig): Promise<void> {
+  if (config.waitlistCloseAjaxAction === '') {
+    return;
+  }
+
+  const body = new FormData();
+  body.append('action', config.waitlistCloseAjaxAction);
+  body.append('nonce', config.nonce);
+
+  await fetch(config.ajaxUrl, {
+    method: 'POST',
+    body,
+    credentials: 'same-origin',
+  });
+}

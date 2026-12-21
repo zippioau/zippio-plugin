@@ -61,6 +61,8 @@ export type ZiaPluginConfig = {
   afterSetupIntro: ZiaAfterSetupIntroCopy;
   afterSetupIntroPlayed: boolean;
   introMarkAjaxAction: string;
+  waitlistOfferClosed: boolean;
+  waitlistCloseAjaxAction: string;
   firstOpenLine: string;
   installUrl: string;
   supportUrl: string;
