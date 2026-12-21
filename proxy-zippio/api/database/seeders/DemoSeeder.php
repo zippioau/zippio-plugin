@@ -8,6 +8,8 @@ class DemoSeeder extends Seeder
 {
   public function run(): void
   {
-    $this->call([]);
+    $this->call([
+      DevelopmentSettingsFromEnvSeeder::class,
+    ]);
   }
 }

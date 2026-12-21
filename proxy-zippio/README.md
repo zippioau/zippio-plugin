@@ -33,7 +33,7 @@ Open the app:
 
 The SPA calls same-origin `/api`. Frontend nginx proxies that prefix to Laravel, so `.env.example` sets `APP_URL=http://localhost:8200`. That host is what ServiceM8 must redirect to locally (`{APP_URL}/api/external/servicem8/oauth/callback`). `http://api.localhost:8200` is a direct Traefik route to the API and is not the default `APP_URL`.
 
-After seeding, a local superadmin is available (see `api/database/seeders/AdminUserSeeder.php`) — change credentials outside local dev. `make init` runs `DatabaseSeeder` and then `DemoSeeder`.
+After seeding, a local superadmin is available (see `api/database/seeders/AdminUserSeeder.php`) — change credentials outside local dev. `make init` runs `DatabaseSeeder` and then `DemoSeeder`, which in `APP_ENV=local` seeds Google API, ServiceM8, SMTP, proxy alerts, and Zia LLM/destination settings from the variables documented in `.env.example` (including `MAIL_*` for SMTP).
 
 ## Development commands
 
@@ -64,7 +64,11 @@ Single `.env` at the repo root is mounted into API containers. Important variabl
 | `FREEMIUS_PRODUCT_ID` | Freemius product ID (same numeric value as plugin `ZIPPIO_FS_ID`) |
 | `FREEMIUS_API_BEARER_TOKEN` | Product API Bearer token (Dashboard → Product → API & Keys); install/license lookups |
 | `FREEMIUS_API_SANDBOX` | When `true`, default API host is `sandbox-api.freemius.com` (optional) |
-| `MAIL_*` | Outbound mail for verification / reset |
+| `MAIL_*` | Outbound mail for verification / reset; in local dev, also copied into **Settings → SMTP** by `DemoSeeder` |
+| `GOOGLE_API_*`, `GOOGLE_BILLING_CREDENTIALS_FILE` | Local dev seed for **Settings → Google API** |
+| `SERVICEM8_*` | Local dev seed for **Settings → ServiceM8** |
+| `PROXY_ALERT_*` | Local dev seed for **Settings → Proxy alerts** |
+| `ZIA_LLM_*`, `ZIA_*_EMAIL`, `ZIA_WEBSITE_QUOTE_RECIPIENTS`, `ZIA_MARKETING_CORS_ORIGINS` | Local dev seed for **Settings → Zia** (LLM and destination emails) |
 
 Do not commit `.env`. Use `.env.example` as a template. Full variable list is in `.env.example`.
 

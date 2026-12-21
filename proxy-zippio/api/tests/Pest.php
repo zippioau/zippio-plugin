@@ -495,3 +495,22 @@ function sampleGoogleServiceAccountCredentials(): array
 
   return $cached;
 }
+
+/**
+ * @param  array<string, string|null>  $values
+ */
+function setDevelopmentEnvForTest(array $values): void
+{
+  foreach ($values as $key => $value) {
+    if ($value === null) {
+      putenv($key);
+      unset($_ENV[$key], $_SERVER[$key]);
+
+      continue;
+    }
+
+    putenv($key.'='.$value);
+    $_ENV[$key] = $value;
+    $_SERVER[$key] = $value;
+  }
+}
