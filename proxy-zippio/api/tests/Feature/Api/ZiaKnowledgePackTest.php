@@ -87,6 +87,33 @@ describe('Zia knowledge pack seed data', function () {
       ->and($versionBody)->toContain('receptionist')
       ->and($versionBody)->toContain('Install button');
   });
+
+  it('seeds the fallback pack with Stage 1 site-check guidance', function () {
+    $this->seed(ZiaKnowledgePackSeeder::class);
+
+    $fallbackBody = (string) ZiaKnowledgePack::query()->where('is_fallback', true)->value('body');
+    $emailDeliveryPos = strpos($fallbackBody, 'Email delivery');
+    $formNotificationsPos = strpos($fallbackBody, 'Form email notifications');
+    $customerEmailPos = strpos($fallbackBody, 'Customer email');
+
+    expect($emailDeliveryPos)->not->toBeFalse()
+      ->and($formNotificationsPos)->not->toBeFalse()
+      ->and($customerEmailPos)->not->toBeFalse()
+      ->and($emailDeliveryPos)->toBeLessThan($formNotificationsPos)
+      ->and($formNotificationsPos)->toBeLessThan($customerEmailPos);
+
+    expect($fallbackBody)->toContain('WordPress version first, then PHP')
+      ->and($fallbackBody)->toContain('one at a time')
+      ->and($fallbackBody)->toContain('screenshot')
+      ->and($fallbackBody)->toContain('https://zippio.com.au/websites-seo/')
+      ->and($fallbackBody)->toContain('Interested in a new website? From $1,500 + GST')
+      ->and($fallbackBody)->toContain('book-a-quote-visit')
+      ->and($fallbackBody)->toContain('Register interest')
+      ->and($fallbackBody)->toContain('Yes / No');
+
+    assertPackAllowsServicePricesButNotSubscriptions($fallbackBody);
+    expect($fallbackBody)->toContain('$1,500');
+  });
 });
 
 describe('Zia knowledge packs admin API', function () {
