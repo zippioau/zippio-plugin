@@ -182,6 +182,52 @@ describe('Zia widget', () => {
     expect((waitlistInit.body as FormData).get('permission')).toBe('1');
   });
 
+  it('hides register interest on the website after a waitlist handoff', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        reply: 'Join the waitlist when ready.',
+        handoff: 'waitlist',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(websiteConfig());
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Receptionist?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
+  });
+
+  it('hides register interest during plugin setup after a waitlist handoff', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Ask about the waitlist.', handoff: 'waitlist' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, shellMode: 'setup' });
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Receptionist?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
+  });
+
   it('shows register interest after a waitlist handoff on plugin after setup', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

@@ -3,7 +3,7 @@ import { markAfterSetupIntroPlayed, sendPluginMessage } from './plugin-boot';
 import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
 import { sendWebsiteMessage } from './website-boot';
 import { submitWebsiteQuote } from './quote-handoff';
-import { submitPluginWaitlist, submitWebsiteWaitlist } from './waitlist-handoff';
+import { submitPluginWaitlist } from './waitlist-handoff';
 import type { ZiaChatTurn, ZiaHandoff, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 
 const ZIA_PANEL_OPEN_EVENT = 'zippio-zia-panel-open';
@@ -141,7 +141,8 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   installLink.hidden = !showInstallAction;
   installLink.classList.toggle('zippio-zia-actions__install--hidden', !showInstallAction);
 
-  const waitlistEnabled = config.mode === 'website' || config.licensed;
+  const canShowPluginWaitlistHandoff = (): boolean =>
+    config.mode === 'plugin' && config.licensed && config.shellMode === 'after_setup';
 
   const setActionButtonVisible = (button: HTMLButtonElement, visible: boolean, hiddenClass: string): void => {
     button.hidden = !visible;
@@ -153,9 +154,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     setActionButtonVisible(quoteYes, false, 'zippio-zia-actions__quote--hidden');
     setActionButtonVisible(quoteNo, false, 'zippio-zia-actions__quote-no--hidden');
 
-    const pluginSetup = config.mode === 'plugin' && config.shellMode === 'setup';
-
-    if (handoff === 'waitlist' && waitlistEnabled && !pluginSetup) {
+    if (handoff === 'waitlist' && canShowPluginWaitlistHandoff()) {
       setActionButtonVisible(registerInterest, true, 'zippio-zia-actions__register--hidden');
     }
 
@@ -480,7 +479,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   };
 
   registerInterest.addEventListener('click', () => {
-    if (!waitlistEnabled || sending) {
+    if (!canShowPluginWaitlistHandoff() || sending) {
       return;
     }
     setOpen(true);
@@ -516,7 +515,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   waitlistForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!waitlistEnabled || sending) {
+    if (!canShowPluginWaitlistHandoff() || sending) {
       return;
     }
 
@@ -534,10 +533,7 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
           website: waitlistWebsite.value.trim(),
         };
 
-        const message =
-          config.mode === 'website'
-            ? await submitWebsiteWaitlist(config, values)
-            : await submitPluginWaitlist(config, values);
+        const message = await submitPluginWaitlist(config, values);
 
         waitlistForm.reset();
         setHandoffPanelsOpen(false, false);
