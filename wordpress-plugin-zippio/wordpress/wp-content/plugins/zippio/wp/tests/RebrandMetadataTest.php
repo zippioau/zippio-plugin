@@ -55,8 +55,11 @@ final class RebrandMetadataTest extends TestCase {
 
   public function test_setup_wizard_and_forms_list_use_zippio_user_facing_titles(): void {
     $setup = (string) file_get_contents($this->plugin_root().'/admin/setup-wizard.php');
+    $setup_body = (string) file_get_contents(
+      $this->plugin_root().'/admin/partials/setup-wizard/body.php',
+    );
     $this->assertStringContainsString("esc_html_e('Zippio Setup', 'zippio')", $setup);
-    $this->assertStringContainsString('Welcome to Zippio', $setup);
+    $this->assertStringContainsString('Welcome to Zippio', $setup_body);
 
     $forms_list = (string) file_get_contents($this->plugin_root().'/admin/forms-list.php');
     $this->assertStringContainsString('Zippio Forms', $forms_list);

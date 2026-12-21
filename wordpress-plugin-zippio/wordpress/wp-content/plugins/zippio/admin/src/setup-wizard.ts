@@ -7,6 +7,8 @@ export interface ZippioSetupWizardConfig {
 
 export interface ZippioSetupWizardRuntimeConfig extends ZippioSetupWizardConfig {
   scriptInits?: string[];
+  ajaxUrl?: string;
+  nonce?: string;
 }
 
 declare global {
@@ -33,9 +35,6 @@ export function wizardShouldRunInit(
   return inits.includes(initName);
 }
 
-const SKIP_CONFIRM_MESSAGE =
-  'Skip this step? You can finish the configuration later from Settings or the form editor.';
-
 const PROGRESS_SCROLL_EDGE_TOLERANCE = 2;
 
 function focusStepTitle(root: HTMLElement): void {
@@ -49,21 +48,6 @@ function focusStepTitle(root: HTMLElement): void {
   }
 
   title.focus({ preventScroll: true });
-}
-
-function bindSkipConfirmation(root: HTMLElement): void {
-  const skipForm = qs<HTMLFormElement>('[data-zippio-wizard-action="skip"]', root);
-  if (!skipForm) {
-    return;
-  }
-
-  skipForm.addEventListener('submit', (event) => {
-    if (window.confirm(SKIP_CONFIRM_MESSAGE)) {
-      return;
-    }
-
-    event.preventDefault();
-  });
 }
 
 function getProgressScrollTarget(progress: HTMLElement): HTMLElement | null {
@@ -270,7 +254,6 @@ export function initSetupWizard(): void {
   }
 
   root.classList.add('zippio-setup-wizard--ready');
-  bindSkipConfirmation(root);
   bindProgressSlider(root);
   focusStepTitle(root);
 }

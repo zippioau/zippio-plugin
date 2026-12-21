@@ -24,7 +24,12 @@ export interface FormBuilderContainer {
 
 export function initFormBuilder(container: FormBuilderContainer = {}, callbacks: FormBuilderCallbacks = {}): void {
   const root = container.root ?? document;
+  if (root instanceof HTMLElement && root.dataset.zippioFormBuilderBound === '1') {
+    return;
+  }
+
   let fieldCounter = 1;
+  const eventRoot: HTMLElement | Document = root instanceof HTMLElement ? root : document;
 
   const sortableFields =
     container.sortableFields !== undefined
@@ -172,7 +177,7 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
     }
   });
 
-  document.body.addEventListener('change', (e) => {
+  eventRoot.addEventListener('change', (e) => {
     const target = e.target as HTMLElement;
 
     if (target.matches('.js-field-show-note')) {
@@ -198,7 +203,7 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
     '.js-field-label, .js-field-variable, .js-field-placeholder, .js-field-required, .js-field-show-note, .js-field-max-files, .js-field-no-same-day, .js-field-minimum-notice-hours, .js-field-date-variable, .js-field-time-format, .js-option-value, .js-option-time-clock, .js-option-time-period, .js-note-value, .js-field-content, .js-field-enabled-day, .js-day-checkbox';
 
   ['input', 'change', 'keyup'].forEach((eventType) => {
-    document.body.addEventListener(eventType, (e) => {
+    eventRoot.addEventListener(eventType, (e) => {
       const target = e.target as HTMLElement;
       if (target.matches(updateTriggerSelector)) {
         syncFields();
@@ -219,6 +224,10 @@ export function initFormBuilder(container: FormBuilderContainer = {}, callbacks:
     },
     true,
   );
+
+  if (root instanceof HTMLElement) {
+    root.dataset.zippioFormBuilderBound = '1';
+  }
 }
 
 export type { SavedFieldData, SavedFieldOption } from './types';

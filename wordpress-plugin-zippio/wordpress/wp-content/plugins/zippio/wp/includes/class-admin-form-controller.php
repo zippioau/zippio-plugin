@@ -144,19 +144,20 @@ class Zippio_Admin_Form_Controller {
 
     if ($success && $form_id > 0) {
       if (Zippio_Setup_Wizard::is_platform_blocked()) {
-        wp_redirect(Zippio_Setup_Wizard::get_admin_url(Zippio_Setup_Wizard::get_current_step()));
-        exit;
+        Zippio_Setup_Wizard::finish_wizard_navigation_from_redirect(
+          Zippio_Setup_Wizard::get_admin_url(Zippio_Setup_Wizard::get_current_step()),
+        );
       }
 
       $target_step = Zippio_Setup_Wizard::get_post_wizard_target_step();
       Zippio_Setup_Wizard::record_form_save_and_advance($form_id, $target_step);
-      wp_redirect(Zippio_Setup_Wizard::get_admin_url_with_args($target_step, $wizard_query_args));
-      exit;
+      Zippio_Setup_Wizard::finish_wizard_navigation_from_redirect(
+        Zippio_Setup_Wizard::get_admin_url_with_args($target_step, $wizard_query_args),
+      );
     }
 
-    wp_redirect(
+    Zippio_Setup_Wizard::finish_wizard_navigation_from_redirect(
       Zippio_Setup_Wizard::get_admin_url_with_args($wizard_step_on_error, $wizard_query_args),
     );
-    exit;
   }
 }

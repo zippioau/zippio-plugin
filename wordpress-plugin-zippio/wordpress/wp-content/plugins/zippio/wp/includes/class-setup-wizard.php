@@ -35,6 +35,10 @@ final class Zippio_Setup_Wizard {
       'admin_post_'.Zippio_Setup_Wizard_Constants::ADMIN_POST_CREATE_QUOTE_PAGE,
       [self::class, 'handle_create_quote_page'],
     );
+    add_action(
+      'wp_ajax_'.Zippio_Setup_Wizard_Constants::AJAX_ACTION_RENDER,
+      [self::class, 'handle_ajax_render'],
+    );
   }
 
   /**
@@ -85,8 +89,386 @@ final class Zippio_Setup_Wizard {
   }
 
   private static function redirect_to_stored_wizard_step(): never {
-    wp_safe_redirect(self::get_admin_url(self::get_current_step()));
+    self::finish_wizard_navigation([]);
+  }
+
+  public static function is_wizard_ajax_submission(): bool {
+    if (!isset($_POST[Zippio_Setup_Wizard_Constants::WIZARD_AJAX_FIELD])) {
+      return false;
+    }
+
+    $value = wp_unslash((string) $_POST[Zippio_Setup_Wizard_Constants::WIZARD_AJAX_FIELD]);
+
+    return $value === '1';
+  }
+
+  /**
+   * @param array<string, string|null> $flash_query
+   */
+  public static function finish_wizard_navigation(
+    array $flash_query = [],
+    ?string $exit_url = null,
+  ): never {
+    if (self::is_wizard_ajax_submission()) {
+      if ($exit_url !== null && $exit_url !== '') {
+        wp_send_json_success([
+          'exitUrl' => $exit_url,
+        ]);
+      }
+
+      wp_send_json_success(self::build_ajax_payload($flash_query));
+    }
+
+    if ($exit_url !== null && $exit_url !== '') {
+      wp_safe_redirect($exit_url);
+      exit;
+    }
+
+    wp_safe_redirect(self::get_admin_url_with_args(self::get_current_step(), $flash_query));
     exit;
+  }
+
+  /**
+   * @param array<string, string|null> $flash_query
+   */
+  public static function finish_wizard_navigation_from_redirect(
+    string $redirect_url,
+    ?string $exit_url = null,
+  ): never {
+    $flash_query = self::flash_query_from_url($redirect_url);
+
+    if (self::is_wizard_ajax_submission()) {
+      if ($exit_url !== null && $exit_url !== '') {
+        wp_send_json_success([
+          'exitUrl' => $exit_url,
+        ]);
+      }
+
+      wp_send_json_success(self::build_ajax_payload($flash_query));
+    }
+
+    wp_safe_redirect($redirect_url);
+    exit;
+  }
+
+  public static function handle_ajax_render(): void {
+    self::require_wizard_admin();
+    check_ajax_referer(Zippio_Setup_Wizard_Constants::AJAX_NONCE_ACTION, 'nonce');
+
+    $requested_step = isset($_REQUEST['step'])
+      ? (int) wp_unslash((string) $_REQUEST['step'])
+      : self::get_current_step();
+
+    if (!Zippio_Setup_Wizard_Constants::is_valid_step($requested_step)) {
+      wp_send_json_error(['message' => 'invalid_step'], 400);
+    }
+
+    $should_visit = isset($_REQUEST['visit'])
+      && wp_unslash((string) $_REQUEST['visit']) === '1';
+
+    if ($should_visit) {
+      if (self::platform_blocks_wizard()) {
+        $requested_step = self::get_current_step();
+      } elseif (!self::can_visit_step($requested_step)) {
+        wp_send_json_error(['message' => 'forbidden_step'], 403);
+      } else {
+        $requested_step = self::resolve_step_for_display($requested_step);
+        self::set_current_step($requested_step);
+      }
+    } elseif (self::get_current_step() !== $requested_step) {
+      $requested_step = self::get_current_step();
+    }
+
+    $flash_query = self::flash_query_from_request();
+
+    wp_send_json_success(self::build_ajax_payload($flash_query));
+  }
+
+  /**
+   * @param array<string, string|null> $flash_query
+   *
+   * @return array{
+   *   step: int,
+   *   url: string,
+   *   scriptInits: list<string>,
+   *   html: array{notices: string, progress: string, body: string, footer: string},
+   *   localize: array<string, mixed>
+   * }
+   */
+  public static function build_ajax_payload(array $flash_query = []): array {
+    $context = self::get_template_context($flash_query);
+    $step = (int) $context['wizard_step'];
+
+    return [
+      'step' => $step,
+      'url' => self::get_admin_url_with_args($step, $flash_query),
+      'scriptInits' => self::get_step_script_inits($step),
+      'html' => [
+        'notices' => self::render_partial('step-notices', $context),
+        'progress' => self::render_partial('progress', $context),
+        'body' => self::render_partial('body', $context),
+        'footer' => self::render_partial('footer', $context),
+      ],
+      'localize' => self::get_step_localize_payload($step),
+    ];
+  }
+
+  /**
+   * @param array<string, string|null> $flash_query
+   *
+   * @return array<string, mixed>
+   */
+  public static function get_template_context(array $flash_query = []): array {
+    $wizard_context = self::get_render_context();
+    $wizard_step = (int) $wizard_context['current_step'];
+    $wizard_max_step = self::get_max_step_reached();
+    $wizard_steps = $wizard_context['steps'];
+    $wizard_skipped_steps = $wizard_context['skipped_steps'];
+    $wizard_admin_post_url = (string) $wizard_context['admin_post_url'];
+    $wizard_show_back = (bool) $wizard_context['show_back'];
+    $wizard_show_skip = (bool) $wizard_context['show_skip'];
+    $wizard_show_continue = (bool) $wizard_context['show_continue'];
+    $wizard_step_has_save_form = (bool) ($wizard_context['step_has_save_form'] ?? false);
+    $wizard_show_exit = (bool) ($wizard_context['show_exit'] ?? false);
+    $wizard_continue_label = (string) $wizard_context['continue_label'];
+    $wizard_step_meta = $wizard_steps[$wizard_step] ?? null;
+    $wizard_step_title = is_array($wizard_step_meta)
+      ? (string) $wizard_step_meta['label']
+      : sprintf(
+        /* translators: %d: wizard step number. */
+        __('Step %d', 'zippio'),
+        $wizard_step,
+      );
+    $wizard_step_slug = is_array($wizard_step_meta)
+      ? (string) ($wizard_step_meta['slug'] ?? '')
+      : '';
+
+    $wizard_form = null;
+    $wizard_form_id = self::get_form_id();
+    if ($wizard_form_id !== null) {
+      $wizard_form_row = zippio_form_repository()->find_by_id($wizard_form_id);
+      if ($wizard_form_row !== null) {
+        $wizard_form = (object) $wizard_form_row;
+      }
+    }
+
+    $wizard_quote_page_links = self::get_quote_page_admin_links();
+    $wizard_show_create_quote_page = $wizard_form !== null && $wizard_quote_page_links === null;
+    $wizard_finish_button_class = $wizard_show_create_quote_page
+      && $wizard_step === Zippio_Setup_Wizard_Constants::STEP_MAX
+      ? 'button'
+      : 'button button-primary';
+
+    $validation_error = null;
+    if ($flash_query === []) {
+      $validation_error = get_transient('zippio_form_validation_error_'.get_current_user_id());
+      if ($validation_error) {
+        delete_transient('zippio_form_validation_error_'.get_current_user_id());
+      }
+    }
+
+    $wizard_platform_failures = self::platform_failures();
+    $wizard_platform_blocked = $wizard_platform_failures !== [];
+    $wizard_show_exit_button = $wizard_show_exit || $wizard_platform_blocked;
+    $wizard_settings_api_errors = zippio_admin_settings_has_errors();
+    $flash_error = self::flash_value($flash_query, 'error');
+    $flash_saved = self::flash_value($flash_query, 'saved');
+    $flash_settings_updated = self::flash_value($flash_query, 'settings-updated');
+    $flash_created = self::flash_value($flash_query, 'created');
+    $wizard_settings_saved_success = $flash_settings_updated === 'true' && !$wizard_settings_api_errors;
+    $wizard_show_step_notice = $validation_error
+      || $wizard_settings_api_errors
+      || ($flash_error !== null && in_array($flash_error, ['1', 'validation'], true))
+      || $wizard_settings_saved_success
+      || $flash_saved === '1'
+      || (
+        $wizard_step_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_COMPLETION
+        && $flash_created === '1'
+        && $wizard_quote_page_links !== null
+      );
+
+    return compact(
+      'wizard_context',
+      'wizard_step',
+      'wizard_max_step',
+      'wizard_steps',
+      'wizard_skipped_steps',
+      'wizard_admin_post_url',
+      'wizard_show_back',
+      'wizard_show_skip',
+      'wizard_show_continue',
+      'wizard_step_has_save_form',
+      'wizard_show_exit',
+      'wizard_continue_label',
+      'wizard_step_meta',
+      'wizard_step_title',
+      'wizard_step_slug',
+      'wizard_form',
+      'wizard_form_id',
+      'wizard_quote_page_links',
+      'wizard_show_create_quote_page',
+      'wizard_finish_button_class',
+      'validation_error',
+      'wizard_platform_failures',
+      'wizard_platform_blocked',
+      'wizard_show_exit_button',
+      'wizard_settings_api_errors',
+      'flash_error',
+      'flash_saved',
+      'flash_settings_updated',
+      'flash_created',
+      'wizard_settings_saved_success',
+      'wizard_show_step_notice',
+    );
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  public static function get_step_localize_payload(int $step): array {
+    $wizard_slug = Zippio_Setup_Wizard_Constants::slug_for_step($step);
+    $payload = [
+      'zippioSetupWizard' => [
+        'currentStep' => $step,
+        'stepCount' => Zippio_Setup_Wizard_Constants::STEP_COUNT,
+        'scriptInits' => self::get_step_script_inits($step),
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce(Zippio_Setup_Wizard_Constants::AJAX_NONCE_ACTION),
+      ],
+    ];
+
+    if ($wizard_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_SERVICEM8_CONNECT) {
+      $payload['zippioAdmin'] = [
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+        'nonces' => [
+          'loadJobStaffs' => wp_create_nonce('zippio_servicem8_load_job_staffs'),
+          'loadJobCategories' => wp_create_nonce('zippio_servicem8_load_job_categories'),
+        ],
+      ];
+    }
+
+    $wizard_form_editor_slugs = [
+      Zippio_Setup_Wizard_Constants::STEP_SLUG_FIRST_FORM,
+      Zippio_Setup_Wizard_Constants::STEP_SLUG_CUSTOMER_EMAIL,
+      Zippio_Setup_Wizard_Constants::STEP_SLUG_FORM_EMAIL,
+      Zippio_Setup_Wizard_Constants::STEP_SLUG_SERVICEM8_MAPPING,
+    ];
+
+    if ($wizard_slug !== null && in_array($wizard_slug, $wizard_form_editor_slugs, true)) {
+      $form = null;
+      $wizard_form_id = self::get_form_id();
+      if ($wizard_form_id !== null) {
+        $form_row = zippio_form_repository()->find_by_id($wizard_form_id);
+        if ($form_row !== null) {
+          $form = (object) $form_row;
+        }
+      }
+
+      $payload['zippioFormData'] = zippio_get_form_editor_data($form);
+      $payload['availableFieldTypes'] = Zippio_Field_Types_Schema::get_field_type_labels();
+    }
+
+    if ($wizard_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_FORM_APPEARANCE) {
+      $form = null;
+      $wizard_form_id = self::get_form_id();
+      if ($wizard_form_id !== null) {
+        $form_row = zippio_form_repository()->find_by_id($wizard_form_id);
+        if ($form_row !== null) {
+          $form = (object) $form_row;
+        }
+      }
+
+      $payload['zippioAppearance'] = zippio_get_form_appearance_editor_payload($form);
+    }
+
+    return $payload;
+  }
+
+  /**
+   * @param array<string, mixed> $context
+   */
+  private static function render_partial(string $name, array $context): string {
+    ob_start();
+    extract($context, EXTR_SKIP);
+    include ZIPPIO_PLUGIN_DIR.'admin/partials/setup-wizard/'.$name.'.php';
+
+    return (string) ob_get_clean();
+  }
+
+  private static function resolve_step_for_display(int $step): int {
+    if (
+      self::step_requires_saved_form($step)
+      && self::get_form_id() === null
+    ) {
+      return Zippio_Setup_Wizard_Constants::STEP_MIN + 1;
+    }
+
+    return $step;
+  }
+
+  /**
+   * @param array<string, string|null> $flash_query
+   */
+  private static function flash_value(array $flash_query, string $key): ?string {
+    if ($flash_query !== []) {
+      if (!array_key_exists($key, $flash_query)) {
+        return null;
+      }
+
+      $value = $flash_query[$key];
+
+      return $value === null || $value === '' ? null : $value;
+    }
+
+    if (!isset($_GET[$key])) {
+      return null;
+    }
+
+    $value = wp_unslash((string) $_GET[$key]);
+
+    return $value === '' ? null : $value;
+  }
+
+  /**
+   * @return array<string, string|null>
+   */
+  private static function flash_query_from_request(): array {
+    return self::flash_query_from_array($_REQUEST);
+  }
+
+  /**
+   * @return array<string, string|null>
+   */
+  private static function flash_query_from_url(string $url): array {
+    $parts = wp_parse_url($url);
+    if (!is_array($parts) || !isset($parts['query'])) {
+      return [];
+    }
+
+    parse_str((string) $parts['query'], $query);
+
+    return self::flash_query_from_array($query);
+  }
+
+  /**
+   * @param array<array-key, mixed> $source
+   *
+   * @return array<string, string|null>
+   */
+  private static function flash_query_from_array(array $source): array {
+    $flash = [];
+    foreach (['error', 'saved', 'settings-updated', 'created'] as $key) {
+      if (!isset($source[$key])) {
+        continue;
+      }
+
+      $value = sanitize_text_field(wp_unslash((string) $source[$key]));
+      if ($value !== '') {
+        $flash[$key] = $value;
+      }
+    }
+
+    return $flash;
   }
 
   public static function install_checkout_url_for_notice(): string {
@@ -533,8 +915,7 @@ final class Zippio_Setup_Wizard {
     self::mark_step_skipped($step);
     self::advance_from_step($step);
 
-    wp_safe_redirect(self::get_admin_url(self::get_current_step()));
-    exit;
+    self::finish_wizard_navigation([]);
   }
 
   public static function handle_back_step(): void {
@@ -550,8 +931,7 @@ final class Zippio_Setup_Wizard {
       self::set_current_step($step - 1);
     }
 
-    wp_safe_redirect(self::get_admin_url(self::get_current_step()));
-    exit;
+    self::finish_wizard_navigation([]);
   }
 
   public static function handle_dismiss(): void {
@@ -560,10 +940,10 @@ final class Zippio_Setup_Wizard {
 
     self::dismiss_wizard();
 
-    wp_safe_redirect(
+    self::finish_wizard_navigation(
+      [],
       admin_url('admin.php?page='.Zippio_Admin_Access::PAGE_FORMS),
     );
-    exit;
   }
 
   public static function handle_advance_step(): void {
@@ -578,16 +958,15 @@ final class Zippio_Setup_Wizard {
     if ($step >= Zippio_Setup_Wizard_Constants::STEP_MAX) {
       self::complete_wizard();
 
-      wp_safe_redirect(
+      self::finish_wizard_navigation(
+        [],
         admin_url('admin.php?page='.Zippio_Admin_Access::PAGE_FORMS),
       );
-      exit;
     }
 
     self::set_current_step($step + 1, true);
 
-    wp_safe_redirect(self::get_admin_url(self::get_current_step()));
-    exit;
+    self::finish_wizard_navigation([]);
   }
 
   public static function set_current_step(int $step, bool $track_progress = false): void {
@@ -720,8 +1099,7 @@ final class Zippio_Setup_Wizard {
       if ($existing_post instanceof WP_Post) {
         $status = get_post_status($existing_post);
         if ($status !== false && $status !== 'trash') {
-          wp_safe_redirect(self::get_admin_url_with_args($step, ['created' => '1']));
-          exit;
+          self::finish_wizard_navigation(['created' => '1']);
         }
       }
     }
@@ -744,8 +1122,7 @@ final class Zippio_Setup_Wizard {
 
     self::set_quote_page_id($page_id);
 
-    wp_safe_redirect(self::get_admin_url_with_args($step, ['created' => '1']));
-    exit;
+    self::finish_wizard_navigation(['created' => '1']);
   }
 
   /**

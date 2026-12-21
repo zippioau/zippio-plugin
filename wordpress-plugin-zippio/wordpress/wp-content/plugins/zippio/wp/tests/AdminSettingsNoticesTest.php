@@ -39,8 +39,9 @@ final class AdminSettingsNoticesTest extends TestCase {
   }
 
   public function test_setup_wizard_renders_settings_errors(): void {
-    $source = (string) file_get_contents(dirname(__DIR__).'/admin/setup-wizard.php');
-    $this->assertStringContainsString('settings_errors(', $source);
-    $this->assertStringContainsString('zippio_admin_settings_has_errors', $source);
+    $notices = (string) file_get_contents(dirname(__DIR__).'/admin/partials/setup-wizard/step-notices.php');
+    $wizard = (string) file_get_contents(dirname(__DIR__).'/includes/class-setup-wizard.php');
+    $this->assertStringContainsString('settings_errors(', $notices);
+    $this->assertStringContainsString('zippio_admin_settings_has_errors', $wizard);
   }
 }

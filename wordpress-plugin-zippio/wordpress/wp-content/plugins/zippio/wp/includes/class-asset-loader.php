@@ -340,6 +340,8 @@ class Zippio_Asset_Loader {
         'currentStep' => $wizard_step,
         'stepCount' => Zippio_Setup_Wizard_Constants::STEP_COUNT,
         'scriptInits' => Zippio_Setup_Wizard::get_step_script_inits($wizard_step),
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce(Zippio_Setup_Wizard_Constants::AJAX_NONCE_ACTION),
       ]);
 
       if ($wizard_slug === Zippio_Setup_Wizard_Constants::STEP_SLUG_SERVICEM8_CONNECT) {

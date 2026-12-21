@@ -37,6 +37,13 @@ final class Zippio_Setup_Wizard_Constants {
 
   public const ADMIN_POST_CREATE_QUOTE_PAGE = 'zippio_setup_wizard_create_quote_page';
 
+  public const AJAX_ACTION_RENDER = 'zippio_setup_wizard_render';
+
+  public const AJAX_NONCE_ACTION = 'zippio_setup_wizard_ajax';
+
+  /** Posted with wizard navigation and saves to respond with JSON instead of redirecting. */
+  public const WIZARD_AJAX_FIELD = 'zippio_wizard_ajax';
+
   /** Posted with form/settings saves so controllers redirect back to the wizard. */
   public const WIZARD_CONTEXT_FIELD = 'wizard_context';
 

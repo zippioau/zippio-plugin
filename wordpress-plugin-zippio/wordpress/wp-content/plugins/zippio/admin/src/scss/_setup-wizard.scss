@@ -340,6 +340,11 @@ $wizard-embedded-settings-step-slugs: (
   margin: 0;
 }
 
+.zippio-setup-wizard--busy {
+  pointer-events: none;
+  opacity: 0.72;
+}
+
 .zippio-setup-wizard--ready {
   .zippio-setup-wizard__step-title:focus {
     outline: none;

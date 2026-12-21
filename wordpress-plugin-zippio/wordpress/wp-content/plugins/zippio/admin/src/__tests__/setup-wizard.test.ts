@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { initSetupWizardNavigation } from '../setup-wizard-navigation';
 import { initSetupWizard, scrollWizardProgressCurrentStepIntoView, wizardShouldRunInit } from '../setup-wizard';
 
 const SKIP_CONFIRM_MESSAGE =
@@ -19,7 +20,7 @@ function createWizardDom(includeSkipForm = true): void {
     : '';
 
   document.body.innerHTML = `
-    <div id="zippio-setup-wizard">
+    <div id="zippio-setup-wizard" data-zippio-wizard-spa="1">
       <h1 id="zippio-setup-wizard-step-title">Welcome</h1>
       ${skipForm}
     </div>
@@ -65,10 +66,33 @@ describe('wizardShouldRunInit', () => {
 
 describe('initSetupWizard', () => {
   let confirmMock: ReturnType<typeof vi.fn<(message?: string) => boolean>>;
+  let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     confirmMock = vi.fn();
     window.confirm = confirmMock;
+    fetchMock = vi.fn().mockResolvedValue({
+      headers: new Headers({ 'Content-Type': 'application/json' }),
+      text: async () =>
+        JSON.stringify({
+          success: true,
+          data: {
+            step: 2,
+            url: '/wp-admin/admin.php?page=zippio-setup&step=2',
+            scriptInits: [],
+            html: { notices: '', progress: '', body: '', footer: '' },
+            localize: {},
+          },
+        }),
+    });
+    window.fetch = fetchMock as typeof window.fetch;
+    (window as unknown as { zippioSetupWizard: unknown }).zippioSetupWizard = {
+      currentStep: 1,
+      stepCount: 11,
+      scriptInits: [],
+      ajaxUrl: '/wp-admin/admin-ajax.php',
+      nonce: 'test-nonce',
+    };
   });
 
   afterEach(() => {
@@ -92,31 +116,33 @@ describe('initSetupWizard', () => {
   it('cancels skip submit when the user declines the confirmation', () => {
     createWizardDom();
     confirmMock.mockReturnValue(false);
-    initSetupWizard();
+    const root = document.querySelector<HTMLElement>('#zippio-setup-wizard')!;
+    initSetupWizardNavigation(root);
 
     const skipForm = document.querySelector<HTMLFormElement>('[data-zippio-wizard-action="skip"]')!;
-    const submitEvent = new Event('submit', { cancelable: true });
+    const submitEvent = new Event('submit', { cancelable: true, bubbles: true });
     const preventDefault = vi.spyOn(submitEvent, 'preventDefault');
 
     skipForm.dispatchEvent(submitEvent);
 
     expect(confirmMock).toHaveBeenCalledWith(SKIP_CONFIRM_MESSAGE);
     expect(preventDefault).toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('allows skip submit when the user confirms', () => {
+  it('submits skip through AJAX when the user confirms', async () => {
     createWizardDom();
     confirmMock.mockReturnValue(true);
-    initSetupWizard();
+    const root = document.querySelector<HTMLElement>('#zippio-setup-wizard')!;
+    initSetupWizardNavigation(root);
 
     const skipForm = document.querySelector<HTMLFormElement>('[data-zippio-wizard-action="skip"]')!;
-    const submitEvent = new Event('submit', { cancelable: true });
-    const preventDefault = vi.spyOn(submitEvent, 'preventDefault');
+    skipForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
 
-    skipForm.dispatchEvent(submitEvent);
+    await Promise.resolve();
 
     expect(confirmMock).toHaveBeenCalledWith(SKIP_CONFIRM_MESSAGE);
-    expect(preventDefault).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalled();
   });
 
   it('posts skip to admin-post with the skip action field', () => {
