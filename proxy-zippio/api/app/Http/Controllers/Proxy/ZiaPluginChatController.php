@@ -12,6 +12,17 @@ use Illuminate\Http\JsonResponse;
 
 class ZiaPluginChatController extends Controller
 {
+  /**
+   * @return array<string, mixed>
+   */
+  private function chatPayload(ZiaPluginChatRequest $request): array
+  {
+    return array_merge($request->validated(), [
+      'screenshot' => $request->input('screenshot'),
+      'screenshots' => $request->input('screenshots'),
+    ]);
+  }
+
   public function store(ZiaPluginChatRequest $request, ZiaChatService $chatService): JsonResponse
   {
     $context = $request->attributes->get('zippio_install_context');
@@ -20,7 +31,7 @@ class ZiaPluginChatController extends Controller
     }
 
     try {
-      $result = $chatService->pluginChat($context, $request->validated());
+      $result = $chatService->pluginChat($context, $this->chatPayload($request));
     } catch (ZiaChatNotConfiguredException $exception) {
       return response()->json(['message' => $exception->getMessage()], 503);
     } catch (ZiaDailyCapExceededException $exception) {

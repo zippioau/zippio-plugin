@@ -1,5 +1,4 @@
 import { normalizeHandoff } from './handoff';
-import type { ZiaScreenshotPayload } from './screenshot';
 import { DEFAULT_SUPPORT_EMAIL, formatSupportLabel } from './support-label';
 import type { ZiaChatTurn, ZiaWebsiteConfig, ZiaWidgetLabels, ZiaPluginMessageResult } from './types';
 
@@ -181,28 +180,29 @@ export async function sendWebsiteMessage(
   config: ZiaWebsiteConfig,
   message: string,
   history: ZiaChatTurn[],
-  screenshots: ZiaScreenshotPayload[] = [],
+  screenshots: File[] = [],
 ): Promise<ZiaPluginMessageResult> {
   const url = `${config.proxyBaseUrl}/website-chat`;
-  const requestBody: Record<string, unknown> = {
-    visitor_id: config.visitorId,
-    visitor_token: config.visitorToken,
-    message,
-    history,
-  };
+  const body = new FormData();
+  body.append('visitor_id', config.visitorId);
+  body.append('visitor_token', config.visitorToken);
+  body.append('message', message);
+  body.append('history', JSON.stringify(history));
   if (screenshots.length === 1) {
-    requestBody.screenshot = screenshots[0];
+    const file = screenshots[0];
+    body.append('screenshot', file, file.name);
   } else if (screenshots.length > 1) {
-    requestBody.screenshots = screenshots;
+    for (const file of screenshots) {
+      body.append('screenshots[]', file, file.name);
+    }
   }
 
   const response = await fetch(url, {
     method: 'POST',
     headers: {
       Accept: 'application/json',
-      'Content-Type': 'application/json',
     },
-    body: JSON.stringify(requestBody),
+    body,
   });
 
   const responseBody = (await response.json()) as { reply?: string; handoff?: string | null; message?: string };

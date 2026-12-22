@@ -889,8 +889,10 @@ describe('Zia widget', () => {
     });
 
     const [, init] = fetchMock.mock.calls[fetchMock.mock.calls.length - 1] as [string, RequestInit];
-    const payload = JSON.parse(String(init.body)) as { history: Array<{ role: string; content: string }> };
-    expect(payload.history).toEqual(
+    expect(init.body).toBeInstanceOf(FormData);
+    const formData = init.body as FormData;
+    const history = JSON.parse(String(formData.get('history'))) as Array<{ role: string; content: string }>;
+    expect(history).toEqual(
       expect.arrayContaining([
         { role: 'user', content: 'No' },
         { role: 'assistant', content: baseConfig.labels.websiteQuoteNoTuneUp },

@@ -281,10 +281,10 @@ class Zippio_Zia_Chat {
 
   /**
    * @param  list<array{role: string, content: string}>  $history
-   * @param  list<array{media_type: string, data: string}>  $screenshots
+   * @param  list<array{path: string, media_type: string, filename: string}>  $screenshot_files
    * @return array{reply: string, handoff: string|null, model_id?: string}|WP_Error
    */
-  public static function send(string $message, array $context, array $history = [], array $screenshots = []): array|WP_Error {
+  public static function send(string $message, array $context, array $history = [], array $screenshot_files = []): array|WP_Error {
     $base_url = self::resolve_proxy_base_url();
     if ($base_url === '') {
       return new WP_Error(
@@ -294,46 +294,82 @@ class Zippio_Zia_Chat {
       );
     }
 
-    $payload = [
-      'message' => $message,
-      'plugin_version' => defined('ZIPPIO_VERSION') ? ZIPPIO_VERSION : '',
-      'cap_mode' => self::resolve_cap_mode(),
-      'context' => $context,
-      'history' => $history,
-    ];
-
-    if (count($screenshots) === 1) {
-      $payload['screenshot'] = $screenshots[0];
-    } elseif (count($screenshots) > 1) {
-      $payload['screenshots'] = $screenshots;
-    }
-
-    $raw_body = wp_json_encode($payload);
-    if (!is_string($raw_body)) {
-      return new WP_Error(
-        'zippio_zia_encode_failed',
-        __('Zia is temporarily unavailable. Please try again later.', 'zippio'),
-        ['status' => 502],
-      );
-    }
-
-    $headers = self::build_proxy_request_headers('POST', self::PROXY_AUTH_PATH, $raw_body);
-    if (is_wp_error($headers)) {
-      $status = 403;
-      if ($headers->get_error_code() === 'zippio_zia_proxy_unconfigured') {
-        $status = 503;
-      }
-
-      return new WP_Error($headers->get_error_code(), $headers->get_error_message(), ['status' => $status]);
-    }
-
     $url = rtrim($base_url, '/').self::PROXY_HTTP_PATH;
 
-    $response = wp_remote_post($url, [
-      'timeout' => 60,
-      'headers' => $headers,
-      'body' => $raw_body,
-    ]);
+    if ($screenshot_files === []) {
+      $payload = [
+        'message' => $message,
+        'plugin_version' => defined('ZIPPIO_VERSION') ? ZIPPIO_VERSION : '',
+        'cap_mode' => self::resolve_cap_mode(),
+        'context' => $context,
+        'history' => $history,
+      ];
+
+      $raw_body = wp_json_encode($payload);
+      if (!is_string($raw_body)) {
+        return new WP_Error(
+          'zippio_zia_encode_failed',
+          __('Zia is temporarily unavailable. Please try again later.', 'zippio'),
+          ['status' => 502],
+        );
+      }
+
+      $headers = self::build_proxy_request_headers('POST', self::PROXY_AUTH_PATH, $raw_body);
+      if (is_wp_error($headers)) {
+        $status = 403;
+        if ($headers->get_error_code() === 'zippio_zia_proxy_unconfigured') {
+          $status = 503;
+        }
+
+        return new WP_Error($headers->get_error_code(), $headers->get_error_message(), ['status' => $status]);
+      }
+
+      $response = wp_remote_post($url, [
+        'timeout' => 60,
+        'headers' => $headers,
+        'body' => $raw_body,
+      ]);
+    } else {
+      $context_json = wp_json_encode($context);
+      $history_json = wp_json_encode($history);
+      if (!is_string($context_json) || !is_string($history_json)) {
+        return new WP_Error(
+          'zippio_zia_encode_failed',
+          __('Zia is temporarily unavailable. Please try again later.', 'zippio'),
+          ['status' => 502],
+        );
+      }
+
+      $fields = [
+        'message' => $message,
+        'plugin_version' => defined('ZIPPIO_VERSION') ? ZIPPIO_VERSION : '',
+        'cap_mode' => self::resolve_cap_mode(),
+        'context' => $context_json,
+        'history' => $history_json,
+      ];
+
+      $file_parts = self::multipart_file_parts_from_screenshot_uploads($screenshot_files);
+      if (is_wp_error($file_parts)) {
+        return $file_parts;
+      }
+
+      $multipart = self::build_multipart_form_body($fields, $file_parts);
+      $headers = self::build_proxy_multipart_request_headers(self::PROXY_AUTH_PATH, $multipart['body'], $multipart['boundary']);
+      if (is_wp_error($headers)) {
+        $status = 403;
+        if ($headers->get_error_code() === 'zippio_zia_proxy_unconfigured') {
+          $status = 503;
+        }
+
+        return new WP_Error($headers->get_error_code(), $headers->get_error_message(), ['status' => $status]);
+      }
+
+      $response = wp_remote_post($url, [
+        'timeout' => 60,
+        'headers' => $headers,
+        'body' => $multipart['body'],
+      ]);
+    }
 
     if (is_wp_error($response)) {
       zippio_log_error('zia_chat', $response->get_error_message());
@@ -593,42 +629,12 @@ class Zippio_Zia_Chat {
   }
 
   /**
-   * @return list<array{media_type: string, data: string}>|WP_Error
+   * @return list<array{path: string, media_type: string, filename: string}>|WP_Error
    */
   public static function parse_screenshots_from_request(): array|WP_Error {
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_chat().
-    if (isset($_POST['screenshots'])) {
-      $raw = wp_unslash($_POST['screenshots']);
-      if (!is_string($raw) || $raw === '') {
-        return new WP_Error('screenshot_invalid', __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'));
-      }
-
-      $decoded = json_decode($raw, true);
-      if (!is_array($decoded) || $decoded === []) {
-        return new WP_Error('screenshot_invalid', __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'));
-      }
-
-      if (count($decoded) > 10) {
-        return new WP_Error('screenshot_invalid', __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'));
-      }
-
-      $validated = [];
-      foreach ($decoded as $item) {
-        if (!is_array($item)) {
-          return new WP_Error('screenshot_invalid', __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'));
-        }
-
-        $screenshot = self::validated_screenshot_payload($item);
-        if (is_wp_error($screenshot)) {
-          return $screenshot;
-        }
-
-        if ($screenshot !== null) {
-          $validated[] = $screenshot;
-        }
-      }
-
-      return $validated;
+    if (isset($_FILES['screenshots']) && is_array($_FILES['screenshots'])) {
+      return self::validated_screenshot_list_from_upload($_FILES['screenshots']);
     }
 
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_chat().
@@ -641,54 +647,58 @@ class Zippio_Zia_Chat {
   }
 
   /**
-   * @param  array<string, mixed>  $payload
-   * @return array{media_type: string, data: string}|WP_Error|null
+   * @param  array<string, mixed>  $files_field
+   * @return list<array{path: string, media_type: string, filename: string}>|WP_Error
    */
-  public static function validated_screenshot_payload(array $payload): array|WP_Error|null {
-    $media_type = isset($payload['media_type']) ? (string) $payload['media_type'] : '';
-    $data = isset($payload['data']) ? (string) $payload['data'] : '';
+  public static function validated_screenshot_list_from_upload(array $files_field): array|WP_Error {
+    $tmp_names = $files_field['tmp_name'] ?? null;
+    if (!is_array($tmp_names)) {
+      $single = self::validated_screenshot($files_field);
+      if (is_wp_error($single)) {
+        return $single;
+      }
 
-    $invalid = new WP_Error(
-      'screenshot_invalid',
-      __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'),
-    );
-
-    if ($media_type === '' || $data === '') {
-      return $invalid;
+      return $single !== null ? [$single] : [];
     }
 
-    if (!in_array($media_type, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-      return $invalid;
+    $count = count($tmp_names);
+    if ($count < 1) {
+      return [];
     }
 
-    $normalized = preg_replace('/\s+/', '', $data);
-    if (!is_string($normalized) || $normalized === '') {
-      return $invalid;
+    if ($count > 10) {
+      return new WP_Error(
+        'screenshot_invalid',
+        __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'),
+      );
     }
 
-    $binary = base64_decode($normalized, true);
-    if ($binary === false || $binary === '') {
-      return $invalid;
+    $validated = [];
+    for ($i = 0; $i < $count; $i++) {
+      $item = [
+        'name' => $files_field['name'][$i] ?? '',
+        'type' => $files_field['type'][$i] ?? '',
+        'tmp_name' => $files_field['tmp_name'][$i] ?? '',
+        'error' => $files_field['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+        'size' => $files_field['size'][$i] ?? 0,
+      ];
+
+      $screenshot = self::validated_screenshot($item);
+      if (is_wp_error($screenshot)) {
+        return $screenshot;
+      }
+
+      if ($screenshot !== null) {
+        $validated[] = $screenshot;
+      }
     }
 
-    if (strlen($binary) > 5_242_880) {
-      return $invalid;
-    }
-
-    $detected = self::detect_screenshot_media_type($binary);
-    if ($detected === null || $detected !== $media_type) {
-      return $invalid;
-    }
-
-    return [
-      'media_type' => $media_type,
-      'data' => base64_encode($binary),
-    ];
+    return $validated;
   }
 
   /**
    * @param  array<string, mixed>|null  $file_field
-   * @return array{media_type: string, data: string}|WP_Error|null
+   * @return array{path: string, media_type: string, filename: string}|WP_Error|null
    */
   public static function validated_screenshot(?array $file_field): array|WP_Error|null {
     if ($file_field === null || !is_array($file_field)) {
@@ -729,10 +739,95 @@ class Zippio_Zia_Chat {
       return $invalid;
     }
 
+    $filename = isset($file_field['name']) ? sanitize_file_name((string) $file_field['name']) : '';
+    if ($filename === '') {
+      $filename = 'screenshot.png';
+    }
+
     return [
+      'path' => $tmp_name,
       'media_type' => $media_type,
-      'data' => base64_encode($binary),
+      'filename' => $filename,
     ];
+  }
+
+  /**
+   * @param  list<array{path: string, media_type: string, filename: string}>  $screenshot_files
+   * @return list<array{name: string, filename: string, mime: string, contents: string}>|WP_Error
+   */
+  private static function multipart_file_parts_from_screenshot_uploads(array $screenshot_files): array|WP_Error {
+    $invalid = new WP_Error(
+      'screenshot_invalid',
+      __('Screenshot must be a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'),
+    );
+
+    $parts = [];
+    $use_array_field = count($screenshot_files) > 1;
+
+    foreach ($screenshot_files as $screenshot) {
+      $contents = file_get_contents($screenshot['path']);
+      if (!is_string($contents) || $contents === '') {
+        return $invalid;
+      }
+
+      $parts[] = [
+        'name' => $use_array_field ? 'screenshots[]' : 'screenshot',
+        'filename' => $screenshot['filename'],
+        'mime' => $screenshot['media_type'],
+        'contents' => $contents,
+      ];
+    }
+
+    return $parts;
+  }
+
+  /**
+   * @param  array<string, string>  $fields
+   * @param  list<array{name: string, filename: string, mime: string, contents: string}>  $files
+   * @return array{body: string, boundary: string}
+   */
+  private static function build_multipart_form_body(array $fields, array $files): array {
+    $boundary = 'zippio_'.wp_generate_password(24, false);
+    $body = '';
+
+    foreach ($fields as $name => $value) {
+      $body .= '--'.$boundary."\r\n";
+      $body .= 'Content-Disposition: form-data; name="'.$name."\"\r\n\r\n";
+      $body .= $value."\r\n";
+    }
+
+    foreach ($files as $file) {
+      $body .= '--'.$boundary."\r\n";
+      $body .= 'Content-Disposition: form-data; name="'.$file['name'].'"; filename="'.$file['filename']."\"\r\n";
+      $body .= 'Content-Type: '.$file['mime']."\r\n\r\n";
+      $body .= $file['contents']."\r\n";
+    }
+
+    $body .= '--'.$boundary."--\r\n";
+
+    return [
+      'body' => $body,
+      'boundary' => $boundary,
+    ];
+  }
+
+  /**
+   * @return array<string, string>|WP_Error
+   */
+  private static function build_proxy_multipart_request_headers(
+    string $auth_path,
+    string $raw_body,
+    string $boundary,
+  ): array|WP_Error {
+    $auth_headers = Zippio_Proxy_Install_Auth::build_request_headers('POST', $auth_path, '');
+    if (is_wp_error($auth_headers)) {
+      return $auth_headers;
+    }
+
+    return array_merge([
+      'Accept' => 'application/json',
+      'Content-Type' => 'multipart/form-data; boundary='.$boundary,
+    ], $auth_headers);
   }
 
   private static function detect_screenshot_media_type(string $binary): ?string {

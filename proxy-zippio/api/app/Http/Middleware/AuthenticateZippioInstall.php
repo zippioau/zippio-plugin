@@ -19,7 +19,7 @@ class AuthenticateZippioInstall
     $result = $this->installAuth->validate([
       'method' => $request->method(),
       'path' => $this->canonicalPath($request),
-      'raw_body' => $request->getContent(),
+      'raw_body' => $this->installAuthRawBody($request),
       'product_id' => $request->header('X-Zippio-Product-Id'),
       'install_id' => $request->header('X-Zippio-Install-Id'),
       'install_uid' => $request->header('X-Zippio-Install-Uid'),
@@ -50,6 +50,16 @@ class AuthenticateZippioInstall
     $request->attributes->set('zippio_install_context', $context);
 
     return $next($request);
+  }
+
+  private function installAuthRawBody(Request $request): string
+  {
+    $contentType = (string) $request->header('Content-Type', '');
+    if (str_starts_with($contentType, 'multipart/form-data')) {
+      return '';
+    }
+
+    return $request->getContent();
   }
 
   private function canonicalPath(Request $request): string

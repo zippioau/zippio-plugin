@@ -12,10 +12,21 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class ZiaWebsiteChatController extends Controller
 {
+  /**
+   * @return array<string, mixed>
+   */
+  private function chatPayload(ZiaWebsiteChatRequest $request): array
+  {
+    return array_merge($request->validated(), [
+      'screenshot' => $request->input('screenshot'),
+      'screenshots' => $request->input('screenshots'),
+    ]);
+  }
+
   public function store(ZiaWebsiteChatRequest $request, ZiaChatService $chatService): JsonResponse
   {
     try {
-      $result = $chatService->websiteChat($request->validated(), $request->ip() ?? '');
+      $result = $chatService->websiteChat($this->chatPayload($request), $request->ip() ?? '');
     } catch (ZiaChatNotConfiguredException $exception) {
       return response()->json(['message' => $exception->getMessage()], 503);
     } catch (ZiaDailyCapExceededException $exception) {

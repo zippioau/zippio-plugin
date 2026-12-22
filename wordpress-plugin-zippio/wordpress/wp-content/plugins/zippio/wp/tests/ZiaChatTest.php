@@ -388,7 +388,7 @@ final class ZiaChatTest extends TestCase {
    * @runInSeparateProcess
    * @preserveGlobalState disabled
    */
-  public function test_send_forwards_valid_png_screenshot_in_proxy_json(): void {
+  public function test_send_forwards_valid_png_screenshot_in_proxy_multipart(): void {
     if (!defined('ZIPPIO_VERSION')) {
       define('ZIPPIO_VERSION', '1.0.8');
     }
@@ -417,10 +417,11 @@ final class ZiaChatTest extends TestCase {
     $this->assertSame('Thanks for the screenshot.', $result['reply']);
 
     $request = zippio_test_get_last_remote_post();
-    $payload = json_decode($request['args']['body'], true);
-    $this->assertSame('image/png', $payload['screenshot']['media_type']);
-    $this->assertIsString($payload['screenshot']['data']);
-    $this->assertNotSame('', $payload['screenshot']['data']);
+    $body = (string) ($request['args']['body'] ?? '');
+    $this->assertStringContainsString('multipart/form-data', (string) ($request['args']['headers']['Content-Type'] ?? ''));
+    $this->assertStringContainsString('name="screenshot"', $body);
+    $this->assertStringContainsString('filename=', $body);
+    $this->assertStringContainsString("\x89PNG\r\n\x1a\n", $body);
 
     @unlink($path);
     zippio_test_reset_uploaded_files();

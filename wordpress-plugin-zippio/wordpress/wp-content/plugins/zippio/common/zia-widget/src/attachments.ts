@@ -1,14 +1,14 @@
-import { readScreenshotFile, type ZiaScreenshotPayload } from './screenshot';
+import { assertScreenshotFile } from './screenshot';
 
 type PendingAttachment = {
   id: string;
-  payload: ZiaScreenshotPayload;
+  file: File;
   previewUrl: string;
 };
 
 export type ZiaAttachmentStack = {
   clear: () => void;
-  getPayloads: () => ZiaScreenshotPayload[];
+  getFiles: () => File[];
   addFiles: (files: File[], onInvalid: () => void) => Promise<void>;
   setRemoveButtonsDisabled: (disabled: boolean) => void;
 };
@@ -77,17 +77,17 @@ export function createZiaAttachmentStack(
     }
   };
 
-  const getPayloads = (): ZiaScreenshotPayload[] => pendingAttachments.map((attachment) => attachment.payload);
+  const getFiles = (): File[] => pendingAttachments.map((attachment) => attachment.file);
 
   const addFiles = async (files: File[], onInvalid: () => void): Promise<void> => {
     for (const file of files) {
       try {
-        const payload = await readScreenshotFile(file);
+        assertScreenshotFile(file);
         const previewUrl = URL.createObjectURL(file);
         attachmentIdCounter += 1;
         pendingAttachments.push({
           id: `attachment-${attachmentIdCounter}`,
-          payload,
+          file,
           previewUrl,
         });
       } catch {
@@ -105,7 +105,7 @@ export function createZiaAttachmentStack(
 
   return {
     clear,
-    getPayloads,
+    getFiles,
     addFiles,
     setRemoveButtonsDisabled,
   };

@@ -1,6 +1,5 @@
 import { normalizeHandoff } from './handoff';
 import { readVisibleZippioAdminErrorText } from './plugin-admin-error-text';
-import type { ZiaScreenshotPayload } from './screenshot';
 import type { ZiaChatTurn, ZiaPluginConfig, ZiaPluginMessageResult } from './types';
 
 const historyLimit = 12;
@@ -9,7 +8,7 @@ export async function sendPluginMessage(
   config: ZiaPluginConfig,
   message: string,
   history: ZiaChatTurn[],
-  screenshots: ZiaScreenshotPayload[] = [],
+  screenshots: File[] = [],
 ): Promise<ZiaPluginMessageResult> {
   const body = new FormData();
   body.append('action', config.ajaxAction);
@@ -17,8 +16,13 @@ export async function sendPluginMessage(
   body.append('message', message);
   body.append('history', JSON.stringify(history.slice(-historyLimit)));
   body.append('error_text', readVisibleZippioAdminErrorText());
-  if (screenshots.length > 0) {
-    body.append('screenshots', JSON.stringify(screenshots));
+  if (screenshots.length === 1) {
+    const file = screenshots[0];
+    body.append('screenshot', file, file.name);
+  } else if (screenshots.length > 1) {
+    for (const file of screenshots) {
+      body.append('screenshots[]', file, file.name);
+    }
   }
 
   const response = await fetch(config.ajaxUrl, {

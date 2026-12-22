@@ -41,7 +41,7 @@ export function createZiaChatSubmit(options: {
     }
 
     const text = input.value.trim();
-    const screenshots = attachments.getPayloads();
+    const screenshots = attachments.getFiles();
     if (text === '' && screenshots.length === 0) {
       return;
     }

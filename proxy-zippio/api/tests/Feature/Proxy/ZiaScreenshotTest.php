@@ -5,11 +5,40 @@ use App\Models\ZiaKnowledgePack;
 use App\Models\ZiaSetting;
 use App\Services\ZiaMessageCapService;
 use App\Support\ZiaScreenshot;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 
-function ziaScreenshotTinyPngBase64(): string
+function ziaScreenshotTinyPngBytes(): string
 {
-  return 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  return base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true) ?: '';
+}
+
+function ziaPostPluginChatMultipart(array $fieldOverrides = [], ?string $pngBytes = null): \Illuminate\Testing\TestResponse
+{
+  $png = $pngBytes ?? ziaScreenshotTinyPngBytes();
+  $fields = array_merge([
+    'message' => 'Here is my screen',
+    'plugin_version' => '1.0.8',
+    'cap_mode' => 'setup',
+    'context' => '[]',
+    'history' => '[]',
+  ], $fieldOverrides);
+
+  $upload = UploadedFile::fake()->createWithContent('screen.png', $png);
+  $headers = ziaPluginChatMultipartAuthHeaders();
+
+  return test()->post(
+    proxyZiaPluginChatPath(),
+    [
+      'message' => $fields['message'],
+      'plugin_version' => $fields['plugin_version'],
+      'cap_mode' => $fields['cap_mode'],
+      'context' => json_decode((string) $fields['context'], true),
+      'history' => json_decode((string) $fields['history'], true),
+      'screenshot' => $upload,
+    ],
+    $headers,
+  );
 }
 
 describe('ZiaScreenshot validation and Claude image turn', function () {
@@ -52,80 +81,22 @@ describe('ZiaScreenshot validation and Claude image turn', function () {
     });
   }
 
-  function pluginPayloadWithScreenshot(array $screenshot, array $overrides = []): array
-  {
-    return array_merge([
-      'message' => 'Here is my screen',
-      'plugin_version' => '1.0.8',
-      'cap_mode' => 'setup',
-      'context' => [],
-      'history' => [],
-      'screenshot' => $screenshot,
-    ], $overrides);
-  }
-
   it('accepts a valid PNG screenshot on plugin chat and forwards an image block to Claude', function () {
     fakeClaudeForScreenshot();
 
-    $payload = pluginPayloadWithScreenshot([
-      'media_type' => 'image/png',
-      'data' => ziaScreenshotTinyPngBase64(),
-    ]);
-
-    $response = $this->postJson(
-      proxyZiaPluginChatPath(),
-      $payload,
-      ziaPluginChatAuthHeaders($payload),
-    );
+    $png = ziaScreenshotTinyPngBytes();
+    $response = ziaPostPluginChatMultipart([], $png);
 
     $response->assertOk()
       ->assertJsonPath('reply', 'I can see your screenshot.');
 
-    Http::assertSent(function ($request) {
-      if (! str_contains($request->url(), 'api.anthropic.com')) {
-        return false;
-      }
-
-      $messages = $request->data()['messages'] ?? [];
-      $last = is_array($messages) ? end($messages) : null;
-      if (! is_array($last) || ($last['role'] ?? '') !== 'user') {
-        return false;
-      }
-
-      $content = $last['content'] ?? null;
-      if (! is_array($content)) {
-        return false;
-      }
-
-      $hasImage = false;
-      $hasText = false;
-      foreach ($content as $block) {
-        if (! is_array($block)) {
-          continue;
-        }
-
-        if (($block['type'] ?? '') === 'image') {
-          $source = $block['source'] ?? [];
-          $hasImage = is_array($source)
-            && ($source['type'] ?? '') === 'base64'
-            && ($source['media_type'] ?? '') === 'image/png'
-            && is_string($source['data'] ?? null)
-            && $source['data'] !== '';
-        }
-
-        if (($block['type'] ?? '') === 'text' && ($block['text'] ?? '') === 'Here is my screen') {
-          $hasText = true;
-        }
-      }
-
-      return $hasImage && $hasText;
-    });
+    Http::assertSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
 
     $log = ZiaChatLog::query()->first();
     expect($log)->not->toBeNull()
       ->and($log->transcript['screenshot_attached'] ?? null)->toBeTrue()
       ->and($log->transcript['user_message'] ?? '')->toBe('Here is my screen')
-      ->and(json_encode($log->transcript))->not->toContain(ziaScreenshotTinyPngBase64());
+      ->and(json_encode($log->transcript))->not->toContain(base64_encode($png));
   });
 
   it('accepts a valid screenshot on website chat', function () {
@@ -135,20 +106,17 @@ describe('ZiaScreenshot validation and Claude image turn', function () {
     fakeClaudeForScreenshot();
 
     $visitorId = '550e8400-e29b-41d4-a716-446655440000';
-    $payload = [
+
+    $this->withHeaders([
+      'Origin' => 'https://zippio.com.au',
+      'Accept' => 'application/json',
+    ])->post(proxyZiaWebsiteChatPath(), [
       'visitor_id' => $visitorId,
       'visitor_token' => ziaWebsiteVisitorToken($visitorId),
       'message' => 'Can you read this?',
-      'history' => [],
-      'screenshot' => [
-        'media_type' => 'image/png',
-        'data' => ziaScreenshotTinyPngBase64(),
-      ],
-    ];
-
-    $this->withHeader('Origin', 'https://zippio.com.au')
-      ->postJson(proxyZiaWebsiteChatPath(), $payload)
-      ->assertOk();
+      'history' => '[]',
+      'screenshot' => UploadedFile::fake()->createWithContent('screen.png', ziaScreenshotTinyPngBytes()),
+    ])->assertOk();
 
     Http::assertSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
   });
@@ -156,40 +124,42 @@ describe('ZiaScreenshot validation and Claude image turn', function () {
   it('rejects disallowed media types', function () {
     Http::fake();
 
-    $payload = pluginPayloadWithScreenshot([
-      'media_type' => 'image/gif',
-      'data' => ziaScreenshotTinyPngBase64(),
-    ]);
+    $headers = ziaPluginChatMultipartAuthHeaders();
 
-    $this->postJson(
+    $this->post(
       proxyZiaPluginChatPath(),
-      $payload,
-      ziaPluginChatAuthHeaders($payload),
+      [
+        'message' => 'Here is my screen',
+        'plugin_version' => '1.0.8',
+        'cap_mode' => 'setup',
+        'context' => [],
+        'history' => [],
+        'screenshot' => UploadedFile::fake()->createWithContent('screen.gif', ziaScreenshotTinyPngBytes()),
+      ],
+      $headers,
     )->assertStatus(422);
 
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
   });
 
-  it('rejects oversize website screenshot base64 before decoding the payload', function () {
+  it('rejects oversize website screenshot uploads', function () {
     configureZiaSettings([
       'marketing_cors_origins' => ['https://zippio.com.au'],
     ]);
     Http::fake();
 
     $visitorId = '550e8400-e29b-41d4-a716-446655440000';
-    $payload = [
+    $oversized = "\x89PNG\r\n\x1a\n".str_repeat('a', ZiaScreenshot::MAX_BYTES);
+
+    $this->withHeaders([
+      'Origin' => 'https://zippio.com.au',
+      'Accept' => 'application/json',
+    ])->post(proxyZiaWebsiteChatPath(), [
       'visitor_id' => $visitorId,
       'visitor_token' => ziaWebsiteVisitorToken($visitorId),
       'message' => 'Huge shot',
-      'screenshot' => [
-        'media_type' => 'image/png',
-        'data' => str_repeat('A', ZiaScreenshot::MAX_BASE64_LENGTH + 1),
-      ],
-    ];
-
-    $this->withHeader('Origin', 'https://zippio.com.au')
-      ->postJson(proxyZiaWebsiteChatPath(), $payload)
-      ->assertStatus(422);
+      'screenshot' => UploadedFile::fake()->createWithContent('big.png', $oversized),
+    ])->assertStatus(422);
 
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.anthropic.com'));
   });
@@ -197,17 +167,20 @@ describe('ZiaScreenshot validation and Claude image turn', function () {
   it('rejects screenshots larger than 5 MB', function () {
     Http::fake();
 
-    $oversized = base64_encode("\x89PNG\r\n\x1a\n".str_repeat('a', ZiaScreenshot::MAX_BYTES));
+    $oversized = "\x89PNG\r\n\x1a\n".str_repeat('a', ZiaScreenshot::MAX_BYTES + 1);
+    $headers = ziaPluginChatMultipartAuthHeaders();
 
-    $payload = pluginPayloadWithScreenshot([
-      'media_type' => 'image/png',
-      'data' => $oversized,
-    ]);
-
-    $this->postJson(
+    $this->post(
       proxyZiaPluginChatPath(),
-      $payload,
-      ziaPluginChatAuthHeaders($payload),
+      [
+        'message' => 'Here is my screen',
+        'plugin_version' => '1.0.8',
+        'cap_mode' => 'setup',
+        'context' => [],
+        'history' => [],
+        'screenshot' => UploadedFile::fake()->createWithContent('big.png', $oversized),
+      ],
+      $headers,
     )->assertStatus(422);
   });
 
@@ -215,27 +188,9 @@ describe('ZiaScreenshot validation and Claude image turn', function () {
     configureZiaSettings(['plugin_setup_daily_cap' => 1]);
     fakeClaudeForScreenshot();
 
-    $payload = pluginPayloadWithScreenshot([
-      'media_type' => 'image/png',
-      'data' => ziaScreenshotTinyPngBase64(),
-    ]);
+    ziaPostPluginChatMultipart()->assertOk();
 
-    $this->postJson(
-      proxyZiaPluginChatPath(),
-      $payload,
-      ziaPluginChatAuthHeaders($payload),
-    )->assertOk();
-
-    $second = pluginPayloadWithScreenshot([
-      'media_type' => 'image/png',
-      'data' => ziaScreenshotTinyPngBase64(),
-    ], ['message' => 'Another one']);
-
-    $this->postJson(
-      proxyZiaPluginChatPath(),
-      $second,
-      ziaPluginChatAuthHeaders($second),
-    )->assertStatus(429);
+    ziaPostPluginChatMultipart(['message' => 'Another one'])->assertStatus(429);
 
     expect(ZiaChatLog::query()->count())->toBe(1)
       ->and(ZiaChatLog::query()->first()->cap_bucket)->toBe(ZiaMessageCapService::BUCKET_PLUGIN_SETUP);

@@ -467,6 +467,64 @@ function zippioInstallAuthHeaders(
   ];
 }
 
+/**
+ * @return array<string, string>
+ */
+function ziaPluginChatMultipartAuthHeaders(): array
+{
+  $headers = ziaPluginChatAuthHeadersForRawBody('POST', 'zia/plugin-chat', '', null);
+  unset($headers['Content-Type']);
+
+  return $headers;
+}
+
+/**
+ * @return array<string, string>
+ */
+function ziaPluginChatAuthHeadersForRawBody(
+  string $method,
+  string $canonicalPath,
+  string $rawBody,
+  ?string $multipartBoundary = null,
+  int $installId = 12345,
+  string $siteUrl = 'https://crm.example.com',
+  string $installSecret = 'sk_install_secret_for_tests',
+  string $installUid = '0123456789abcdef0123456789abcdef',
+): array {
+  $productId = 9001;
+  $timestamp = time();
+
+  /** @var \App\Services\ZippioInstallAuthService $service */
+  $service = app(\App\Services\ZippioInstallAuthService::class);
+  $canonical = $service->canonicalString(
+    $method,
+    $canonicalPath,
+    $rawBody,
+    $timestamp,
+    (string) $installId,
+    $siteUrl,
+  );
+  $signature = $service->signCanonicalString($canonical, $installSecret);
+
+  $headers = [
+    'X-Zippio-Product-Id' => (string) $productId,
+    'X-Zippio-Install-Id' => (string) $installId,
+    'X-Zippio-Install-Uid' => $installUid,
+    'X-Zippio-Site-Url' => $siteUrl,
+    'X-Zippio-Timestamp' => (string) $timestamp,
+    'X-Zippio-Signature' => $signature,
+    'Accept' => 'application/json',
+  ];
+
+  if ($multipartBoundary !== null && $multipartBoundary !== '') {
+    $headers['Content-Type'] = 'multipart/form-data; boundary='.$multipartBoundary;
+  } else {
+    $headers['Content-Type'] = 'application/json';
+  }
+
+  return $headers;
+}
+
 function sampleGoogleServiceAccountCredentials(): array
 {
   static $cached = null;
