@@ -601,32 +601,38 @@
     display: none;
   }
 
-  .zippio-zia-actions__quote {
-    flex: 1 1 100%;
-    border: 1px solid var(--zippio-zia-border);
-    border-radius: 10px;
-    background: #111827;
-    color: var(--zippio-zia-text);
+  .zippio-zia-actions__quote,
+  .zippio-zia-actions__quote-no,
+  .zippio-zia-actions__register,
+  .zippio-zia-actions__install,
+  .zippio-zia-actions__websites,
+  .zippio-zia-actions__support {
+    box-sizing: border-box;
     font-size: 13px;
     font-weight: 600;
+    line-height: 1.25;
     padding: 8px 10px;
-    cursor: pointer;
+    border-radius: 10px;
+    border: 1px solid rgba(163, 230, 53, 0.45);
+    background: rgba(163, 230, 53, 0.12);
+    color: var(--zippio-zia-text);
 
-    &.zippio-zia-actions__quote--hidden {
-      display: none;
+    &:hover {
+      border-color: #A3E635;
+      color: #A3E635;
     }
   }
 
+  .zippio-zia-actions__quote,
+  .zippio-zia-actions__quote-no,
   .zippio-zia-actions__register {
     flex: 1 1 100%;
-    border: 1px solid rgba(163, 230, 53, 0.45);
-    border-radius: 10px;
-    background: rgba(163, 230, 53, 0.12);
-    color: var(--zippio-zia-text);
-    font-size: 13px;
-    font-weight: 600;
-    padding: 8px 10px;
     cursor: pointer;
+  }
+
+  .zippio-zia-actions__quote--hidden,
+  .zippio-zia-actions__quote-no--hidden {
+    display: none;
   }
 
   .zippio-zia-actions__install,
@@ -634,17 +640,6 @@
   .zippio-zia-actions__support {
     text-align: center;
     text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px solid var(--zippio-zia-border);
-    color: var(--zippio-zia-text);
-
-    &:hover {
-      border-color: #A3E635;
-      color: #A3E635;
-    }
 
     &.zippio-zia-actions__install--hidden,
     &.zippio-zia-actions__websites--hidden,
@@ -655,20 +650,14 @@
 
   .zippio-zia-actions__install {
     flex: 1;
+
+    &.zippio-zia-actions__install--handoff {
+      flex: 1 1 100%;
+    }
   }
 
   .zippio-zia-actions__websites,
   .zippio-zia-actions__support {
     flex: 1 1 100%;
-  }
-
-  .zippio-zia-actions__install,
-  .zippio-zia-actions__websites {
-    background: rgba(163, 230, 53, 0.12);
-    border-color: rgba(163, 230, 53, 0.45);
-
-    &.zippio-zia-actions__install--handoff {
-      flex: 1 1 100%;
-    }
   }
 }
