@@ -41,6 +41,7 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     waitlistForm: elements.waitlistForm,
     quoteForm: elements.quoteForm,
     composer: elements.composer,
+    panel: elements.panel,
     actionsFooter: elements.actionsFooter,
     showInstallAction,
     showWebsitesSeoAction,

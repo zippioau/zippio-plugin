@@ -1,4 +1,5 @@
 import { markWaitlistOfferClosed } from './plugin-boot';
+import { syncPanelMinHeightForActionsFooter } from './panel-layout';
 import { isWebsiteQuoteOfferClosed, markWebsiteQuoteOfferClosed } from './website-boot';
 import type { ZiaHandoff, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 import { isAfterSetupIntroStoredLocally } from './after-setup-intro-storage';
@@ -19,6 +20,7 @@ export type ZiaHandoffDom = {
   waitlistForm: HTMLFormElement;
   quoteForm: HTMLFormElement;
   composer: HTMLElement;
+  panel: HTMLElement;
   actionsFooter: HTMLElement;
   showInstallAction: boolean;
   showWebsitesSeoAction: boolean;
@@ -79,6 +81,7 @@ export function createZiaHandoffController(
     waitlistForm,
     quoteForm,
     composer,
+    panel,
     actionsFooter,
     showInstallAction,
     showWebsitesSeoAction,
@@ -112,6 +115,10 @@ export function createZiaHandoffController(
   };
 
   const syncActionsFooterChrome = (): void => {
+    const wasFooterVisible = !actionsFooter.hidden;
+    const panelHeightBeforeShow = panel.offsetHeight;
+    const footerHeightBeforeHide = wasFooterVisible ? actionsFooter.offsetHeight : 0;
+
     const hasVisibleChild =
       !registerInterest.hidden ||
       !websiteQuoteOffer.hidden ||
@@ -121,6 +128,13 @@ export function createZiaHandoffController(
     const show = hasVisibleChild;
     actionsFooter.hidden = !show;
     actionsFooter.classList.toggle('zippio-zia-actions--hidden', !show);
+
+    syncPanelMinHeightForActionsFooter(panel, actionsFooter, {
+      wasVisible: wasFooterVisible,
+      isVisible: show,
+      panelHeightBeforeShow: !wasFooterVisible && show ? panelHeightBeforeShow : undefined,
+      footerHeightBeforeHide: wasFooterVisible && !show ? footerHeightBeforeHide : undefined,
+    });
   };
 
   const isWebsiteQuoteOfferOpen = (): boolean =>
