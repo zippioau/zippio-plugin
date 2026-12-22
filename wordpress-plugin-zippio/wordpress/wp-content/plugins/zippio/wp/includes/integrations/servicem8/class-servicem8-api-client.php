@@ -9,11 +9,21 @@ defined('ABSPATH') || exit;
  * API documentation: https://developer.servicem8.com/reference
  */
 class Zippio_ServiceM8_Api_Client {
+  private static ?int $last_http_status = null;
+
   private string $access_token;
 
   private ?Zippio_ServiceM8_Token_Refresher $refresher;
 
   private string $api_url = 'https://api.servicem8.com/api_1.0/';
+
+  public static function get_last_http_status(): ?int {
+    return self::$last_http_status;
+  }
+
+  public static function reset_last_http_status(): void {
+    self::$last_http_status = null;
+  }
 
   public function __construct(
     string $access_token = '',
@@ -284,6 +294,8 @@ class Zippio_ServiceM8_Api_Client {
    * @return array{response: array, code: int, body: string, correlation_id?: string, auth_failed?: bool}|false
    */
   public function request(string $method, string $endpoint, $body = null, array $options = []) {
+    self::reset_last_http_status();
+
     $access_token = $this->resolve_access_token();
     if ($access_token === '') {
       zippio_log_error('servicem8_api_request', 'missing access token');
@@ -298,6 +310,8 @@ class Zippio_ServiceM8_Api_Client {
     if (($result['code'] ?? 0) >= 200 && ($result['code'] ?? 0) < 300) {
       return $result;
     }
+
+    self::record_http_status((int) ($result['code'] ?? 0));
 
     if (
       ($result['code'] ?? 0) === 401
@@ -440,5 +454,11 @@ class Zippio_ServiceM8_Api_Client {
     }
 
     return is_string($header) && $header !== '' ? $header : null;
+  }
+
+  private static function record_http_status(int $status_code): void {
+    if ($status_code > 0) {
+      self::$last_http_status = $status_code;
+    }
   }
 }

@@ -458,6 +458,10 @@ function zippio_servicem8_ajax_error_message(string $context): string {
     return zippio_user_error_message('servicem8_not_connected');
   }
 
+  if (Zippio_ServiceM8_Api_Client::get_last_http_status() === 402) {
+    return zippio_user_error_message('servicem8_payment_required');
+  }
+
   return zippio_user_error_message($context);
 }
 
@@ -2350,6 +2354,7 @@ function zippio_user_error_message(string $context): string {
   $messages = [
     'servicem8_not_connected' => 'ServiceM8 is not connected. Connect in Settings to resume CRM sync.',
     'servicem8_auth_revoked' => 'ServiceM8 connection lost. Reconnect in Settings to resume CRM sync.',
+    'servicem8_payment_required' => 'Your ServiceM8 account is not in good standing (for example, an expired trial or unpaid invoice). Choose or renew a ServiceM8 plan, then try again.',
     'servicem8_load_staffs' => 'Unable to load staff. Please try again.',
     'servicem8_load_categories' => 'Unable to load categories. Please try again.',
     'servicem8_api' => 'ServiceM8 sync failed. Please try again.',

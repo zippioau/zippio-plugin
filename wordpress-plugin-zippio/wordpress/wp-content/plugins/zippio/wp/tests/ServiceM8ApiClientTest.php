@@ -15,10 +15,12 @@ final class ServiceM8ApiClientTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
     zippio_test_reset_remote_request();
+    Zippio_ServiceM8_Api_Client::reset_last_http_status();
   }
 
   protected function tearDown(): void {
     zippio_test_reset_remote_request();
+    Zippio_ServiceM8_Api_Client::reset_last_http_status();
     parent::tearDown();
   }
 
@@ -238,6 +240,47 @@ final class ServiceM8ApiClientTest extends TestCase {
     $client = new Zippio_ServiceM8_Api_Client('token');
 
     $this->assertFalse($client->get_staffs());
+  }
+
+  public function test_get_staffs_records_http_status_on_payment_required(): void {
+    zippio_test_set_remote_request_response([
+      'body' => '{"errorCode":402,"message":"Account trial has expired. Please select an account plan and try again."}',
+      'response' => ['code' => 402],
+      'headers' => [],
+    ]);
+
+    $client = new Zippio_ServiceM8_Api_Client('token');
+
+    $this->assertFalse($client->get_staffs());
+    $this->assertSame(402, Zippio_ServiceM8_Api_Client::get_last_http_status());
+  }
+
+  public function test_ajax_error_message_surfaces_payment_required_after_402(): void {
+    zippio_test_configure_active_license();
+
+    $tokens = new Zippio_ServiceM8_OAuth_Tokens();
+    $tokens->store_tokens([
+      'access_token' => 'access',
+      'refresh_token' => 'refresh',
+      'expires_at' => time() + 3600,
+      'scope' => 'read_staff',
+    ]);
+
+    zippio_test_set_remote_request_response([
+      'body' => '{"errorCode":402,"message":"Account trial has expired."}',
+      'response' => ['code' => 402],
+      'headers' => [],
+    ]);
+
+    $client = new Zippio_ServiceM8_Api_Client('access');
+    $client->get_staffs();
+
+    $message = zippio_servicem8_ajax_error_message('servicem8_load_staffs');
+
+    $this->assertSame(
+      zippio_user_error_message('servicem8_payment_required'),
+      $message,
+    );
   }
 
   public function test_request_marks_disconnected_when_auth_retry_still_fails(): void {
