@@ -1,5 +1,14 @@
 .zippio-zia-root {
   --zippio-zia-panel-bg: #1f2937;
+
+  @media (max-width: 767px) {
+    &:has(.zippio-zia-panel:not(.zippio-zia-panel--hidden)) {
+      .zippio-zia-launcher:not(.zippio-zia-launcher--hidden),
+      .zippio-zia-need-help:not(.zippio-zia-need-help--hidden) {
+        display: none;
+      }
+    }
+  }
   --zippio-zia-border: #374151;
   --zippio-zia-lime: #a3e635;
   --zippio-zia-text: #f4f4f5;
@@ -64,6 +73,7 @@
     align-items: center;
     gap: 10px;
     padding: 8px 14px;
+    padding-top: max(8px, env(safe-area-inset-top, 0px));
     border-bottom: 1px solid var(--zippio-zia-border);
   }
 
@@ -95,6 +105,27 @@
     font-size: 22px;
     line-height: 1;
     cursor: pointer;
+  }
+
+  @media (max-width: 767px) {
+    &:not(.zippio-zia-panel--hidden) {
+      position: fixed;
+      inset: 0;
+      right: auto;
+      bottom: auto;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      min-height: 100dvh;
+      border-radius: 0;
+      z-index: 100001;
+
+      .zippio-zia-composer,
+      .zippio-zia-actions {
+        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+      }
+    }
   }
 
   .zippio-zia-panel__body {

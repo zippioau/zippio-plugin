@@ -478,6 +478,14 @@ describe('Zia widget', () => {
     expect(sources).not.toMatch(/style\.css/);
   });
 
+  it('uses full-screen panel layout on narrow viewports when open', () => {
+    const styles = readFileSync(join(ziaWidgetDir, 'styles.scss'), 'utf8');
+    expect(styles).toMatch(/@media \(max-width: 767px\)/);
+    expect(styles).toMatch(/&:not\(\.zippio-zia-panel--hidden\)/);
+    expect(styles).toMatch(/position:\s*fixed/);
+    expect(styles).toMatch(/min-height:\s*100dvh/);
+  });
+
   it('posts error_text from visible Zippio admin notices on plugin chat send', async () => {
     document.body.innerHTML = `
       <div class="wrap zippio-admin">
