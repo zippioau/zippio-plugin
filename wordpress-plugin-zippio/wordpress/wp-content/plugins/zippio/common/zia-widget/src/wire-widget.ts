@@ -25,7 +25,7 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   elements.installLink.hidden = !showInstallAction;
   elements.installLink.classList.toggle('zippio-zia-actions__install--hidden', !showInstallAction);
 
-  const appendMessage = createTranscriptAppender(config, elements.transcript, elements.panelBody);
+  const appendMessage = createTranscriptAppender(elements.transcript, elements.panelBody);
 
   const handoff = createZiaHandoffController(config, {
     registerInterest: elements.registerInterest,

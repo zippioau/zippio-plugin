@@ -184,30 +184,25 @@
 
 .zippio-zia-message {
   display: flex;
-  gap: 8px;
   align-items: flex-start;
-
-  .zippio-zia-message__photo {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
 
   .zippio-zia-message__body {
     max-width: 85%;
-    padding: 8px 10px;
-    border-radius: 14px;
-    background: rgba(55, 65, 81, 0.7);
+    padding: 10px 14px;
+    border: 1px solid #374151;
+    border-radius: 14px 14px 14px 4px;
+    background: #111827;
+    color: #F4F4F5;
     font-size: 14px;
     line-height: 1.4;
     white-space: pre-wrap;
 
     &.zippio-zia-message__body--user {
       margin-left: auto;
-      background: rgba(163, 230, 53, 0.2);
-      border: 1px solid rgba(163, 230, 53, 0.35);
-      color: #fff;
+      background: #A3E635;
+      border-color: #A3E635;
+      border-radius: 14px 14px 4px 14px;
+      color: #111827;
     }
   }
 }
@@ -227,10 +222,18 @@
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
-  padding: 0 14px 12px;
+  padding: 0 0 12px;
+  border-top: 1px solid var(--zippio-zia-border);
 
   &.zippio-zia-composer--hidden {
     display: none;
+  }
+
+  .zippio-zia-composer__field {
+    --zippio-zia-composer-send-inset: 14px;
+    --zippio-zia-composer-send-size: 36px;
+    position: relative;
+    width: 100%;
   }
 
   .zippio-zia-composer__actions {
@@ -238,11 +241,10 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    align-self: flex-end;
     gap: 8px;
     width: auto;
     max-width: 100%;
+    padding: 0 14px;
   }
 
   .zippio-zia-composer__attach {
@@ -251,16 +253,15 @@
     justify-content: center;
     flex: 0 0 auto;
     margin: 0;
-    padding: 8px;
-    border: 1px solid var(--zippio-zia-border);
-    border-radius: 12px;
-    background: #111827;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     color: var(--zippio-zia-muted);
     cursor: pointer;
 
     &:hover:not(:disabled) {
       color: var(--zippio-zia-lime);
-      border-color: rgba(163, 230, 53, 0.45);
     }
 
     &:disabled {
@@ -278,6 +279,8 @@
     flex-wrap: wrap;
     gap: 8px;
     width: 100%;
+    padding: 0 14px;
+    box-sizing: border-box;
 
     &.zippio-zia-composer__previews--hidden {
       display: none;
@@ -334,14 +337,31 @@
   .zippio-zia-composer__input {
     box-sizing: border-box;
     width: 100%;
-    resize: vertical;
+    resize: none;
     min-height: 40px;
     max-height: 120px;
-    border-radius: 12px;
-    border: 1px solid var(--zippio-zia-border);
-    background: #111827;
-    color: var(--zippio-zia-text);
-    padding: 8px 10px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    padding: 12px 14px;
+    padding-right: calc(var(--zippio-zia-composer-send-inset) + var(--zippio-zia-composer-send-size) + 8px);
+    -webkit-tap-highlight-color: transparent;
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    &:hover,
+    &:focus,
+    &:focus-visible,
+    &:active {
+      outline: none;
+      box-shadow: none;
+      border: 0;
+      background: transparent;
+    }
 
     &:disabled {
       opacity: 0.55;
@@ -350,19 +370,39 @@
   }
 
   .zippio-zia-composer__send {
-    flex: 0 0 auto;
-    border: 0;
-    border-radius: 12px;
-    background: var(--zippio-zia-lime);
-    color: #111827;
+    position: absolute;
+    top: 50%;
+    right: var(--zippio-zia-composer-send-inset);
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--zippio-zia-composer-send-size);
+    height: var(--zippio-zia-composer-send-size);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--zippio-zia-border);
+    border-radius: calc(1px * Infinity);
+    background: transparent;
+    color: var(--zippio-zia-text);
+    font-size: 13px;
     font-weight: 600;
-    padding: 8px 12px;
     cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: #A3E635;
+      color: #A3E635;
+    }
 
     &:disabled {
       opacity: 0.55;
       cursor: not-allowed;
     }
+  }
+
+  .zippio-zia-composer__send-icon {
+    display: block;
   }
 }
 

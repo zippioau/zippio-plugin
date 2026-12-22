@@ -49,7 +49,8 @@ export function createZiaChatSubmit(options: {
 
     setSending(true);
     send.disabled = true;
-    send.textContent = config.labels.sending;
+    send.setAttribute('aria-label', config.labels.sending);
+    send.setAttribute('aria-busy', 'true');
     input.disabled = true;
     attach.disabled = true;
     attachments.setRemoveButtonsDisabled(true);
@@ -81,7 +82,8 @@ export function createZiaChatSubmit(options: {
     } finally {
       setSending(false);
       send.disabled = false;
-      send.textContent = config.labels.send;
+      send.setAttribute('aria-label', config.labels.send);
+      send.removeAttribute('aria-busy');
       attach.disabled = !isComposerEnabled;
       input.disabled = false;
       input.focus();
