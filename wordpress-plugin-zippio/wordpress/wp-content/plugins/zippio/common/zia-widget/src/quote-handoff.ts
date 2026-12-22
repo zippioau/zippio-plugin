@@ -1,3 +1,4 @@
+import { errorFromJsonResponse, isJsonRecord, readResponseJson } from './fetch-json';
 import type { ZiaWebsiteConfig } from './types';
 
 export type ZiaQuoteFormValues = {
@@ -26,10 +27,11 @@ export async function submitWebsiteQuote(
     }),
   });
 
-  const payload = (await response.json()) as { message?: string };
-  if (response.ok && typeof payload.message === 'string' && payload.message !== '') {
+  const payload = await readResponseJson(response, config.labels.errorGeneric);
+
+  if (response.ok && isJsonRecord(payload) && typeof payload.message === 'string' && payload.message !== '') {
     return payload.message;
   }
 
-  throw new Error(config.labels.errorGeneric);
+  throw errorFromJsonResponse(response, payload, config.labels.errorGeneric);
 }

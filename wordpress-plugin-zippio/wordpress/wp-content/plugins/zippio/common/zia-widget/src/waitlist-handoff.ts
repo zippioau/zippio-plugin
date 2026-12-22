@@ -1,3 +1,4 @@
+import { errorFromJsonResponse, isJsonRecord, messageFromJsonBody, readResponseJson } from './fetch-json';
 import type { ZiaPluginConfig, ZiaWebsiteConfig } from './types';
 
 export type ZiaWaitlistFormValues = {
@@ -29,17 +30,21 @@ export async function submitPluginWaitlist(
     credentials: 'same-origin',
   });
 
-  const payload = (await response.json()) as {
-    success?: boolean;
-    data?: { message?: string };
-    message?: string;
-  };
+  const payload = await readResponseJson(response, config.labels.errorGeneric);
 
-  if (response.ok && payload.success && typeof payload.data?.message === 'string') {
-    return payload.data.message;
+  if (response.ok && isJsonRecord(payload)) {
+    const record = payload as { success?: boolean; data?: { message?: string } };
+    if (record.success && typeof record.data?.message === 'string') {
+      return record.data.message;
+    }
   }
 
-  throw new Error(config.labels.errorGeneric);
+  const errorMessage = messageFromJsonBody(payload);
+  if (errorMessage !== null) {
+    throw new Error(errorMessage);
+  }
+
+  throw errorFromJsonResponse(response, payload, config.labels.errorGeneric);
 }
 
 export async function submitWebsiteWaitlist(
@@ -65,10 +70,11 @@ export async function submitWebsiteWaitlist(
     }),
   });
 
-  const payload = (await response.json()) as { message?: string };
-  if (response.ok && typeof payload.message === 'string' && payload.message !== '') {
+  const payload = await readResponseJson(response, config.labels.errorGeneric);
+
+  if (response.ok && isJsonRecord(payload) && typeof payload.message === 'string' && payload.message !== '') {
     return payload.message;
   }
 
-  throw new Error(config.labels.errorGeneric);
+  throw errorFromJsonResponse(response, payload, config.labels.errorGeneric);
 }

@@ -1,3 +1,4 @@
+import { errorFromJsonResponse, isJsonRecord, messageFromJsonBody, readResponseJson } from './fetch-json';
 import { normalizeHandoff } from './handoff';
 import { readVisibleZippioAdminErrorText } from './plugin-admin-error-text';
 import { historyTurnsForChatRequest } from './widget-utils';
@@ -30,24 +31,15 @@ export async function sendPluginMessage(
     credentials: 'same-origin',
   });
 
-  let payload: unknown;
-  try {
-    payload = await response.json();
-  } catch (parseError) {
-    if (parseError instanceof Error) {
-      throw new Error(config.labels.errorGeneric);
-    }
-    throw new Error(config.labels.errorGeneric);
-  }
+  const payload = await readResponseJson(response, config.labels.errorGeneric);
 
-  if (!response.ok || typeof payload !== 'object' || payload === null) {
-    throw new Error(config.labels.errorGeneric);
+  if (!response.ok || !isJsonRecord(payload)) {
+    throw errorFromJsonResponse(response, payload, config.labels.errorGeneric);
   }
 
   const record = payload as {
     success?: boolean;
     data?: { reply?: string; handoff?: string | null; message?: string };
-    message?: string;
   };
 
   if (record.success && record.data?.reply) {
@@ -57,12 +49,9 @@ export async function sendPluginMessage(
     };
   }
 
-  if (typeof record.data?.message === 'string' && record.data.message !== '') {
-    throw new Error(record.data.message);
-  }
-
-  if (typeof record.message === 'string' && record.message !== '') {
-    throw new Error(record.message);
+  const errorMessage = messageFromJsonBody(payload);
+  if (errorMessage !== null) {
+    throw new Error(errorMessage);
   }
 
   throw new Error(config.labels.errorGeneric);

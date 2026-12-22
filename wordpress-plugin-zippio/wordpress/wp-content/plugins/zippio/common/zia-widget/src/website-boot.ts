@@ -1,3 +1,4 @@
+import { errorFromJsonResponse, isJsonRecord, readResponseJson } from './fetch-json';
 import { normalizeHandoff } from './handoff';
 import { DEFAULT_SUPPORT_EMAIL, formatSupportLabel } from './support-label';
 import { historyTurnsForChatRequest } from './widget-utils';
@@ -125,12 +126,17 @@ export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<We
     headers: { Accept: 'application/json' },
   });
 
+  const payload = await readResponseJson(response, defaultWebsiteLabels.errorGeneric);
+
   if (!response.ok) {
-    throw new Error(defaultWebsiteLabels.errorGeneric);
+    throw errorFromJsonResponse(response, payload, defaultWebsiteLabels.errorGeneric);
   }
 
-  const payload = (await response.json()) as Partial<WebsitePublicConfig>;
-  const visitorId = typeof payload.visitor_id === 'string' && payload.visitor_id !== '' ? payload.visitor_id : visitorHint;
+  if (!isJsonRecord(payload)) {
+    throw new Error(defaultWebsiteLabels.errorGeneric);
+  }
+  const visitorId =
+    typeof payload.visitor_id === 'string' && payload.visitor_id !== '' ? payload.visitor_id : visitorHint;
   const visitorToken = typeof payload.visitor_token === 'string' ? payload.visitor_token : '';
 
   try {
@@ -208,11 +214,14 @@ export async function sendWebsiteMessage(
     body,
   });
 
-  const responseBody = (await response.json()) as { reply?: string; handoff?: string | null; message?: string };
+  const responseBody = await readResponseJson(response, config.labels.errorGeneric);
 
   if (!response.ok) {
-    const text = typeof responseBody.message === 'string' ? responseBody.message : config.labels.errorGeneric;
-    throw new Error(text);
+    throw errorFromJsonResponse(response, responseBody, config.labels.errorGeneric);
+  }
+
+  if (!isJsonRecord(responseBody)) {
+    throw new Error(config.labels.errorGeneric);
   }
 
   const reply = typeof responseBody.reply === 'string' ? responseBody.reply : '';
@@ -222,6 +231,6 @@ export async function sendWebsiteMessage(
 
   return {
     reply,
-    handoff: normalizeHandoff(responseBody.handoff ?? null),
+    handoff: normalizeHandoff(responseBody.handoff),
   };
 }

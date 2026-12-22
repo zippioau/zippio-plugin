@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createZiaAttachmentStack } from '../../common/zia-widget/src/attachments';
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
+import { submitPluginWaitlist } from '../../common/zia-widget/src/waitlist-handoff';
 import { sendWebsiteMessage } from '../../common/zia-widget/src/website-boot';
 import { ZIA_CHAT_HISTORY_MAX_TURNS } from '../../common/zia-widget/src/widget-constants';
 import { pushChatHistoryTurn, trimChatHistoryInPlace } from '../../common/zia-widget/src/widget-utils';
@@ -25,6 +26,7 @@ function readZiaWidgetSources(): string {
     'after-setup-intro-storage.ts',
     'attachments.ts',
     'chat-submit.ts',
+    'fetch-json.ts',
     'handoff-forms.ts',
     'handoff-state.ts',
     'handoff.ts',
@@ -655,6 +657,52 @@ describe('Zia widget', () => {
     const parsed = JSON.parse(String((init.body as FormData).get('history'))) as Array<{ content: string }>;
     expect(parsed).toHaveLength(ZIA_CHAT_HISTORY_MAX_TURNS);
     expect(parsed[0]?.content).toBe(`Turn ${20 - ZIA_CHAT_HISTORY_MAX_TURNS}`);
+  });
+
+  it('maps invalid website chat JSON to the generic error label', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => {
+        throw new SyntaxError('Unexpected token');
+      },
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(sendWebsiteMessage(websiteConfig(), 'Hello', [])).rejects.toThrow(
+      baseConfig.labels.errorGeneric,
+    );
+  });
+
+  it('surfaces proxy message from failed website chat responses', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({ message: 'Rate limit exceeded.' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(sendWebsiteMessage(websiteConfig(), 'Hello', [])).rejects.toThrow('Rate limit exceeded.');
+  });
+
+  it('surfaces plugin waitlist ajax error messages', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: false,
+        data: { message: 'Email looks invalid.' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      submitPluginWaitlist(baseConfig, {
+        permission: true,
+        name: 'Alex',
+        business: 'Alex Co',
+        email: 'bad',
+        phone: '0400 000 000',
+        website: 'https://example.test',
+      }),
+    ).rejects.toThrow('Email looks invalid.');
   });
 
   it('trimChatHistoryInPlace keeps only the most recent turns', () => {
