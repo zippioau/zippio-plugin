@@ -114,7 +114,7 @@
   .zippio-zia-panel__name {
     font-size: 13px;
     font-weight: 600;
-    color: #D4D4D8;
+    color: #A3E635;
   }
 
   .zippio-zia-panel__close {
@@ -140,11 +140,17 @@
       border-radius: 0;
       z-index: 100001;
 
-      .zippio-zia-composer,
-      .zippio-zia-actions {
+      .zippio-zia-composer {
         padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
       }
     }
+  }
+
+  > .zippio-zia-actions,
+  > .zippio-zia-waitlist,
+  > .zippio-zia-quote,
+  > .zippio-zia-composer {
+    flex-shrink: 0;
   }
 
   .zippio-zia-panel__body {
@@ -389,9 +395,22 @@
     color: #fff;
     padding: 12px 14px;
     padding-right: calc(var(--zippio-zia-composer-send-inset) + var(--zippio-zia-composer-send-size) + 8px);
+    -webkit-tap-highlight-color: transparent;
 
     &::placeholder {
       color: rgba(255, 255, 255, 0.55);
+    }
+
+    &:hover,
+    &:focus,
+    &:focus-visible,
+    &:active {
+      outline: none;
+      box-shadow: none;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #fff;
     }
 
     &:disabled {
@@ -626,15 +645,16 @@
       border-color: #A3E635;
       color: #A3E635;
     }
+
+    &.zippio-zia-actions__install--hidden,
+    &.zippio-zia-actions__support--hidden {
+      display: none;
+    }
   }
 
   .zippio-zia-actions__install {
     background: rgba(163, 230, 53, 0.12);
     border-color: rgba(163, 230, 53, 0.45);
-
-    &.zippio-zia-actions__install--hidden {
-      display: none;
-    }
 
     &.zippio-zia-actions__install--handoff {
       flex: 1 1 100%;

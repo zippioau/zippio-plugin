@@ -22,8 +22,6 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   }
 
   const showInstallAction = isPublicHttpUrl(config.installUrl);
-  elements.installLink.hidden = !showInstallAction;
-  elements.installLink.classList.toggle('zippio-zia-actions__install--hidden', !showInstallAction);
 
   const { appendMessage, setTypingVisible } = createZiaTranscript(
     elements.transcript,
@@ -36,11 +34,13 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     quoteYes: elements.quoteYes,
     quoteNo: elements.quoteNo,
     installLink: elements.installLink,
+    supportLink: elements.supportLink,
     waitlistForm: elements.waitlistForm,
     quoteForm: elements.quoteForm,
     composer: elements.composer,
     actionsFooter: elements.actionsFooter,
     showInstallAction,
+    supportUrl: config.supportUrl,
   });
 
   elements.installLink.addEventListener('click', () => {

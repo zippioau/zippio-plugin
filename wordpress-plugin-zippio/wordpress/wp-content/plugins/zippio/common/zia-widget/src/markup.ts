@@ -21,47 +21,16 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
         <button type="button" class="zippio-zia-panel__close" aria-label="Close chat">×</button>
       </header>
       <div class="zippio-zia-panel__body">
-      <div class="zippio-zia-transcript" role="log" aria-live="polite"></div>
-      <p class="zippio-zia-license-notice${licenseHiddenClass}"${licenseHidden}></p>
-      <div class="zippio-zia-composer">
-        <div class="zippio-zia-composer__field">
-          <textarea
-            class="zippio-zia-composer__input"
-            rows="2"
-            placeholder="${escapeAttr(config.labels.composerPlaceholder)}"
-            aria-label="${escapeAttr(config.labels.composerPlaceholder)}"
-            data-licensed="${licensed ? 'true' : 'false'}"
-            ${licensed ? '' : 'disabled'}
-          ></textarea>
-          <button
-            type="button"
-            class="zippio-zia-composer__send"
-            data-licensed="${licensed ? 'true' : 'false'}"
-            ${licensed ? '' : 'disabled'}
-            aria-label="${escapeAttr(config.labels.send)}"
-          >
-            <svg class="zippio-zia-composer__send-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <polyline points="9 10 4 15 9 20"></polyline>
-              <path d="M20 4v7a4 4 0 0 1-4 4H4"></path>
-            </svg>
-          </button>
-        </div>
-        <div class="zippio-zia-composer__previews zippio-zia-composer__previews--hidden" hidden></div>
-        <div class="zippio-zia-composer__actions">
-          <input
-            type="file"
-            class="zippio-zia-composer__file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            hidden
-          />
-          <button type="button" class="zippio-zia-composer__attach" data-licensed="${licensed ? 'true' : 'false'}" ${licensed ? '' : 'disabled'} aria-label="${escapeAttr(config.labels.attachScreenshot)}">
-            <svg class="zippio-zia-composer__attach-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-            </svg>
-          </button>
-        </div>
+        <div class="zippio-zia-transcript" role="log" aria-live="polite"></div>
+        <p class="zippio-zia-license-notice${licenseHiddenClass}"${licenseHidden}></p>
       </div>
+      <footer class="zippio-zia-actions zippio-zia-actions--hidden" hidden>
+        <button type="button" class="zippio-zia-actions__quote zippio-zia-actions__quote--hidden" hidden>${escapeHtml(config.labels.websiteQuoteYes)}</button>
+        <button type="button" class="zippio-zia-actions__quote-no zippio-zia-actions__quote-no--hidden" hidden>${escapeHtml(config.labels.websiteQuoteNo)}</button>
+        <button type="button" class="zippio-zia-actions__register zippio-zia-actions__register--hidden" hidden>${escapeHtml(config.labels.registerInterest)}</button>
+        <a class="zippio-zia-actions__install zippio-zia-actions__install--hidden" href="${escapeAttr(config.installUrl)}" target="_blank" rel="noopener noreferrer" hidden>${escapeHtml(config.labels.install)}</a>
+        <a class="zippio-zia-actions__support zippio-zia-actions__support--hidden" href="${escapeAttr(config.supportUrl)}" hidden>${escapeHtml(config.labels.support)}</a>
+      </footer>
       <form class="zippio-zia-waitlist zippio-zia-waitlist--hidden" hidden>
         <label class="zippio-zia-waitlist__field">
           <span class="zippio-zia-waitlist__field-label">${escapeHtml(config.labels.waitlistName)}</span>
@@ -114,13 +83,44 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
           <button type="submit" class="zippio-zia-quote__submit">${escapeHtml(config.labels.quoteSubmit)}</button>
         </div>
       </form>
-      <footer class="zippio-zia-actions">
-        <button type="button" class="zippio-zia-actions__quote zippio-zia-actions__quote--hidden" hidden>${escapeHtml(config.labels.websiteQuoteYes)}</button>
-        <button type="button" class="zippio-zia-actions__quote-no zippio-zia-actions__quote-no--hidden" hidden>${escapeHtml(config.labels.websiteQuoteNo)}</button>
-        <button type="button" class="zippio-zia-actions__register zippio-zia-actions__register--hidden" hidden>${escapeHtml(config.labels.registerInterest)}</button>
-        <a class="zippio-zia-actions__install" href="${escapeAttr(config.installUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(config.labels.install)}</a>
-        <a class="zippio-zia-actions__support" href="${escapeAttr(config.supportUrl)}">${escapeHtml(config.labels.support)}</a>
-      </footer>
+      <div class="zippio-zia-composer">
+        <div class="zippio-zia-composer__field">
+          <textarea
+            class="zippio-zia-composer__input"
+            rows="2"
+            placeholder="${escapeAttr(config.labels.composerPlaceholder)}"
+            aria-label="${escapeAttr(config.labels.composerPlaceholder)}"
+            data-licensed="${licensed ? 'true' : 'false'}"
+            ${licensed ? '' : 'disabled'}
+          ></textarea>
+          <button
+            type="button"
+            class="zippio-zia-composer__send"
+            data-licensed="${licensed ? 'true' : 'false'}"
+            ${licensed ? '' : 'disabled'}
+            aria-label="${escapeAttr(config.labels.send)}"
+          >
+            <svg class="zippio-zia-composer__send-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <polyline points="9 10 4 15 9 20"></polyline>
+              <path d="M20 4v7a4 4 0 0 1-4 4H4"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="zippio-zia-composer__previews zippio-zia-composer__previews--hidden" hidden></div>
+        <div class="zippio-zia-composer__actions">
+          <input
+            type="file"
+            class="zippio-zia-composer__file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+          />
+          <button type="button" class="zippio-zia-composer__attach" data-licensed="${licensed ? 'true' : 'false'}" ${licensed ? '' : 'disabled'} aria-label="${escapeAttr(config.labels.attachScreenshot)}">
+            <svg class="zippio-zia-composer__attach-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
   `;

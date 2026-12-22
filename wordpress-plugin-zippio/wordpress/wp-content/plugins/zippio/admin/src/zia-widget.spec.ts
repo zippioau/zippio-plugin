@@ -342,6 +342,11 @@ describe('Zia widget', () => {
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__support')!.hidden).toBe(true);
+    const actionsFooter = document.querySelector<HTMLElement>('.zippio-zia-actions')!;
+    expect(actionsFooter.hidden).toBe(true);
+    expect(actionsFooter.classList.contains('zippio-zia-actions--hidden')).toBe(true);
   });
 
   it('does not render a waitlist permission checkbox', () => {

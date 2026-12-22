@@ -8,11 +8,13 @@ export type ZiaHandoffDom = {
   quoteYes: HTMLButtonElement;
   quoteNo: HTMLButtonElement;
   installLink: HTMLAnchorElement;
+  supportLink: HTMLAnchorElement;
   waitlistForm: HTMLFormElement;
   quoteForm: HTMLFormElement;
   composer: HTMLElement;
   actionsFooter: HTMLElement;
   showInstallAction: boolean;
+  supportUrl: string;
 };
 
 export type ZiaHandoffController = {
@@ -37,6 +39,11 @@ function setActionButtonVisible(button: HTMLButtonElement, visible: boolean, hid
   button.classList.toggle(hiddenClass, !visible);
 }
 
+function setActionLinkVisible(link: HTMLAnchorElement, visible: boolean, hiddenClass: string): void {
+  link.hidden = !visible;
+  link.classList.toggle(hiddenClass, !visible);
+}
+
 const INSTALL_HANDOFF_CLASS = 'zippio-zia-actions__install--handoff';
 
 function setInstallHandoffEmphasis(installLink: HTMLAnchorElement, active: boolean): void {
@@ -52,11 +59,13 @@ export function createZiaHandoffController(
     quoteYes,
     quoteNo,
     installLink,
+    supportLink,
     waitlistForm,
     quoteForm,
     composer,
     actionsFooter,
     showInstallAction,
+    supportUrl,
   } = dom;
 
   let waitlistOfferClosedSession = config.mode === 'plugin' ? config.waitlistOfferClosed : false;
@@ -71,8 +80,22 @@ export function createZiaHandoffController(
     afterSetupIntroSeenOnClient;
   let waitlistOfferOpenSession = restoreWaitlistOfferOnMount;
   let websiteQuoteOfferOpenSession = false;
+  let websiteQuoteDeclinedSession = false;
   let installHandoffOpenSession = false;
   let dismissWaitlistOfferOnPanelClose = false;
+  let handoffPanelOpen = false;
+
+  const syncActionsFooterChrome = (): void => {
+    const hasVisibleChild =
+      !registerInterest.hidden ||
+      !quoteYes.hidden ||
+      !quoteNo.hidden ||
+      !installLink.hidden ||
+      !supportLink.hidden;
+    const show = hasVisibleChild && !handoffPanelOpen;
+    actionsFooter.hidden = !show;
+    actionsFooter.classList.toggle('zippio-zia-actions--hidden', !show);
+  };
 
   const isWebsiteQuoteOfferOpen = (): boolean =>
     config.mode === 'website' &&
@@ -113,9 +136,27 @@ export function createZiaHandoffController(
 
     setInstallHandoffEmphasis(installLink, showInstallAction && installHandoffOpenSession);
 
+    const handoffButtonsVisible =
+      !registerInterest.hidden || !quoteYes.hidden || !quoteNo.hidden;
+    const showPersistentLinks =
+      handoffButtonsVisible || installHandoffOpenSession || websiteQuoteDeclinedSession;
+
+    setActionLinkVisible(
+      installLink,
+      showInstallAction && showPersistentLinks,
+      'zippio-zia-actions__install--hidden',
+    );
+    setActionLinkVisible(
+      supportLink,
+      showPersistentLinks && supportUrl.trim() !== '',
+      'zippio-zia-actions__support--hidden',
+    );
+
     if (handoff === 'install' && showInstallAction && typeof installLink.scrollIntoView === 'function') {
       installLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
+
+    syncActionsFooterChrome();
   };
 
   const dismissInstallHandoff = (): void => {
@@ -125,6 +166,7 @@ export function createZiaHandoffController(
 
     installHandoffOpenSession = false;
     setInstallHandoffEmphasis(installLink, false);
+    applyHandoff(null);
   };
 
   const closePluginWaitlistOffer = (): void => {
@@ -144,11 +186,10 @@ export function createZiaHandoffController(
     waitlistForm.hidden = !waitlistOpen;
     quoteForm.classList.toggle('zippio-zia-quote--hidden', !quoteOpen);
     quoteForm.hidden = !quoteOpen;
-    const panelOpen = waitlistOpen || quoteOpen;
-    composer.hidden = panelOpen;
-    composer.classList.toggle('zippio-zia-composer--hidden', panelOpen);
-    actionsFooter.hidden = panelOpen;
-    actionsFooter.classList.toggle('zippio-zia-actions--hidden', panelOpen);
+    handoffPanelOpen = waitlistOpen || quoteOpen;
+    composer.hidden = handoffPanelOpen;
+    composer.classList.toggle('zippio-zia-composer--hidden', handoffPanelOpen);
+    syncActionsFooterChrome();
   };
 
   applyHandoff(null);
@@ -178,6 +219,7 @@ export function createZiaHandoffController(
         ? labels.websiteQuoteNoTuneUp
         : labels.websiteQuoteNoTuneUpWithoutInstall;
       websiteQuoteOfferOpenSession = false;
+      websiteQuoteDeclinedSession = true;
       applyHandoff(null);
       appendMessage('user', labels.websiteQuoteNo);
       pushHistory({ role: 'user', content: 'No' });
