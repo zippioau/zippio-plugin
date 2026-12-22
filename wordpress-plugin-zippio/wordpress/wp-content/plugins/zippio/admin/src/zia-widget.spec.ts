@@ -161,7 +161,9 @@ describe('Zia widget', () => {
       expect(fetchMock).toHaveBeenCalled();
     });
 
-    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(false);
+    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
+    expect(installLink.hidden).toBe(false);
+    expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(false);
   });
 
   it('hides the install action when the install URL is empty', () => {
@@ -187,11 +189,83 @@ describe('Zia widget', () => {
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Install please';
     document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
 
+    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
+
     await vi.waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled();
+      expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
     });
 
-    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(false);
+    expect(installLink.hidden).toBe(false);
+  });
+
+  it('keeps install handoff emphasis after a follow-up reply with handoff null', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: { reply: 'Ready to book install?', handoff: 'install' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: { reply: 'Anything else?', handoff: null },
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(baseConfig);
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Install please';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBe(1);
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.disabled).toBe(false);
+    });
+
+    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
+    expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Thanks';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBe(2);
+    });
+
+    expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
+  });
+
+  it('clears install handoff emphasis when the install link is clicked', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Ready to book install?', handoff: 'install' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(baseConfig);
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Install please';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
+
+    await vi.waitFor(() => {
+      expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
+    });
+
+    installLink.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(false);
   });
 
   it('hides install when install URL is empty even if chat returns handoff install', async () => {

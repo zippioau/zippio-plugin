@@ -31,10 +31,16 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     registerInterest: elements.registerInterest,
     quoteYes: elements.quoteYes,
     quoteNo: elements.quoteNo,
+    installLink: elements.installLink,
     waitlistForm: elements.waitlistForm,
     quoteForm: elements.quoteForm,
     composer: elements.composer,
     actionsFooter: elements.actionsFooter,
+    showInstallAction,
+  });
+
+  elements.installLink.addEventListener('click', () => {
+    handoff.dismissInstallHandoff();
   });
 
   const history: ZiaChatTurn[] = [];

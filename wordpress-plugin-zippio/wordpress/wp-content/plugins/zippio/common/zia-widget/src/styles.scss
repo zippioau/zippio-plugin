@@ -560,5 +560,14 @@
   .zippio-zia-actions__install {
     background: rgba(163, 230, 53, 0.12);
     border-color: rgba(163, 230, 53, 0.45);
+
+    &.zippio-zia-actions__install--hidden {
+      display: none;
+    }
+
+    &.zippio-zia-actions__install--handoff {
+      flex: 1 1 100%;
+      box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.35);
+    }
   }
 }
