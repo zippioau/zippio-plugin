@@ -26,6 +26,7 @@ class ZiaSettingResource extends JsonResource
       'support_email' => $settings->support_email,
       'install_email' => $settings->install_email,
       'install_checkout_url' => $settings->install_checkout_url,
+      'websites_seo_url' => $settings->websites_seo_url,
       'waitlist_email' => $settings->waitlist_email,
       'website_quote_recipients' => $settings->website_quote_recipients ?? [],
       'marketing_cors_origins' => $settings->marketing_cors_origins ?? [],

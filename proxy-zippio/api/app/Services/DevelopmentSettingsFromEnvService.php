@@ -231,6 +231,10 @@ class DevelopmentSettingsFromEnvService
       $attributes['install_checkout_url'] = $checkoutUrl;
     }
 
+    if (($websitesSeoUrl = DevelopmentEnv::optionalString('ZIA_WEBSITES_SEO_URL')) !== null) {
+      $attributes['websites_seo_url'] = $websitesSeoUrl;
+    }
+
     if (($waitlistEmail = DevelopmentEnv::optionalString('ZIA_WAITLIST_EMAIL')) !== null) {
       $attributes['waitlist_email'] = $waitlistEmail;
     }

@@ -107,6 +107,7 @@ describe('ZiaChat plugin proxy', function () {
         && str_contains($firstBlock, 'Never tell customers their WordPress or PHP version does not exist')
         && str_contains($firstBlock, 'Install button')
         && str_contains($firstBlock, 'Never name Butler Build')
+        && str_contains($firstBlock, 'websites_seo')
         && str_contains($firstBlock, '"handoff"')
         && str_contains($firstBlock, 'waitlist')
         && str_contains($firstBlock, 'website_quote')

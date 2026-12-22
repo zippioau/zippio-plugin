@@ -9,6 +9,7 @@ class ZiaChatHandoffParser
     'waitlist',
     'website_quote',
     'install',
+    'websites_seo',
   ];
 
   /**

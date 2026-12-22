@@ -18,6 +18,10 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
     if ($this->has('install_checkout_url') && $this->input('install_checkout_url') === '') {
       $this->merge(['install_checkout_url' => null]);
     }
+
+    if ($this->has('websites_seo_url') && $this->input('websites_seo_url') === '') {
+      $this->merge(['websites_seo_url' => null]);
+    }
   }
 
   public function rules(): array
@@ -33,6 +37,7 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
       'support_email' => ['sometimes', 'email', 'max:255'],
       'install_email' => ['sometimes', 'email', 'max:255'],
       'install_checkout_url' => ['sometimes', 'nullable', 'string', 'max:512', 'url:https,http'],
+      'websites_seo_url' => ['sometimes', 'nullable', 'string', 'max:512', 'url:https,http'],
       'waitlist_email' => ['sometimes', 'email', 'max:255'],
       'website_quote_recipients' => ['sometimes', 'array'],
       'website_quote_recipients.*' => ['email', 'max:255'],

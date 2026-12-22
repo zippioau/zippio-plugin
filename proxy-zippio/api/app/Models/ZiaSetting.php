@@ -26,6 +26,8 @@ class ZiaSetting extends Model
     self::LLM_API_FORMAT_OPENAI_CHAT_COMPLETIONS,
   ];
 
+  public const DEFAULT_WEBSITES_SEO_URL = 'https://zippio.com.au/websites-seo/';
+
   /** @var list<string> */
   public const DEFAULT_MARKETING_CORS_ORIGINS = [
     'http://localhost:8000',
@@ -46,6 +48,7 @@ class ZiaSetting extends Model
     'support_email',
     'install_email',
     'install_checkout_url',
+    'websites_seo_url',
     'waitlist_email',
     'website_quote_recipients',
     'marketing_cors_origins',
@@ -120,7 +123,20 @@ class ZiaSetting extends Model
 
   public function resolveWebsiteInstallUrl(): string
   {
-    $url = is_string($this->install_checkout_url) ? trim($this->install_checkout_url) : '';
+    return $this->resolvePublicHttpUrl($this->install_checkout_url);
+  }
+
+  public function resolveWebsitesSeoUrl(): string
+  {
+    $stored = is_string($this->websites_seo_url) ? trim($this->websites_seo_url) : '';
+    $candidate = $stored !== '' ? $stored : self::DEFAULT_WEBSITES_SEO_URL;
+
+    return $this->resolvePublicHttpUrl($candidate);
+  }
+
+  private function resolvePublicHttpUrl(mixed $value): string
+  {
+    $url = is_string($value) ? trim($value) : '';
 
     if ($url === '') {
       return '';

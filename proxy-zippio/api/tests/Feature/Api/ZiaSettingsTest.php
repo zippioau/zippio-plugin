@@ -267,4 +267,20 @@ describe('Zia settings admin API', function () {
 
     expect(ZiaSetting::current()->install_checkout_url)->toBeNull();
   });
+
+  it('stores a websites seo url for users with update permission', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $websitesUrl = 'https://zippio.com.au/websites-seo/';
+
+    $response = $this->putJson('/api/zia-settings', [
+      'websites_seo_url' => $websitesUrl,
+    ]);
+
+    $response->assertOk()
+      ->assertJsonPath('data.websites_seo_url', $websitesUrl);
+
+    expect(ZiaSetting::current()->websites_seo_url)->toBe($websitesUrl);
+  });
 });

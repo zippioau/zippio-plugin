@@ -30,6 +30,7 @@ export type ZiaSettings = {
   support_email: string;
   install_email: string;
   install_checkout_url: string | null;
+  websites_seo_url: string | null;
   waitlist_email: string;
   website_quote_recipients: string[];
   marketing_cors_origins: string[];
@@ -60,6 +61,7 @@ export type UpdateZiaSettingsPayload = {
   support_email?: string;
   install_email?: string;
   install_checkout_url?: string | null;
+  websites_seo_url?: string | null;
   waitlist_email?: string;
   website_quote_recipients?: string[];
   marketing_cors_origins?: string[];

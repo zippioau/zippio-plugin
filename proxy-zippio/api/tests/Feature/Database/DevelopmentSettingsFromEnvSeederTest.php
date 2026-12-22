@@ -34,6 +34,7 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
     'ZIA_SUPPORT_EMAIL',
     'ZIA_INSTALL_EMAIL',
     'ZIA_INSTALL_CHECKOUT_URL',
+    'ZIA_WEBSITES_SEO_URL',
     'ZIA_WAITLIST_EMAIL',
     'ZIA_WEBSITE_QUOTE_RECIPIENTS',
     'ZIA_MARKETING_CORS_ORIGINS',
@@ -76,6 +77,7 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
       'ZIA_SUPPORT_EMAIL' => 'support@dev.example.com',
       'ZIA_INSTALL_EMAIL' => 'install@dev.example.com',
       'ZIA_INSTALL_CHECKOUT_URL' => 'https://checkout.dev.example.com',
+      'ZIA_WEBSITES_SEO_URL' => 'https://zippio.dev.example.com/websites-seo/',
       'ZIA_WAITLIST_EMAIL' => 'waitlist@dev.example.com',
       'ZIA_WEBSITE_QUOTE_RECIPIENTS' => 'quotes@dev.example.com',
       'ZIA_MARKETING_CORS_ORIGINS' => 'http://localhost:8000,https://zippio.com.au',
@@ -115,6 +117,7 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
       ->and($zia->support_email)->toBe('support@dev.example.com')
       ->and($zia->install_email)->toBe('install@dev.example.com')
       ->and($zia->install_checkout_url)->toBe('https://checkout.dev.example.com')
+      ->and($zia->websites_seo_url)->toBe('https://zippio.dev.example.com/websites-seo/')
       ->and($zia->waitlist_email)->toBe('waitlist@dev.example.com')
       ->and($zia->website_quote_recipients)->toBe(['quotes@dev.example.com'])
       ->and($zia->marketing_cors_origins)->toBe(['http://localhost:8000', 'https://zippio.com.au']);

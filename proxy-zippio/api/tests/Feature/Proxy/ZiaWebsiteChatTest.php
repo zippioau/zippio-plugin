@@ -322,7 +322,22 @@ describe('ZiaCors marketing origins', function () {
     $response->assertOk()
       ->assertJsonPath('support_url', 'mailto:support@zippio.com.au')
       ->assertJsonPath('install_url', $checkoutUrl)
+      ->assertJsonPath('websites_seo_url', ZiaSetting::DEFAULT_WEBSITES_SEO_URL)
       ->assertHeader('Access-Control-Allow-Origin', 'https://zippio.com.au');
+  });
+
+  it('exposes a custom websites_seo_url when configured', function () {
+    $customUrl = 'https://zippio.com.au/custom-websites/';
+
+    configureZiaSettings([
+      'websites_seo_url' => $customUrl,
+    ]);
+
+    $response = $this->withHeader('Origin', 'https://zippio.com.au')
+      ->getJson(proxyZiaWebsiteConfigPath());
+
+    $response->assertOk()
+      ->assertJsonPath('websites_seo_url', $customUrl);
   });
 
   it('returns an empty install_url when no checkout url is configured', function () {

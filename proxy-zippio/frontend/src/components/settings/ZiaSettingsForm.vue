@@ -106,6 +106,7 @@ const formSchema = toTypedSchema(z.object({
   support_email: z.string().email(),
   install_email: z.string().email(),
   install_checkout_url: optionalHttpOrHttpsUrlSchema,
+  websites_seo_url: optionalHttpOrHttpsUrlSchema,
   waitlist_email: z.string().email(),
   website_quote_recipients: z.string(),
   marketing_cors_origins: z.string(),
@@ -124,6 +125,7 @@ const buildInitialValues = (data: ZiaSettings | null) => ({
   support_email: data?.support_email ?? '',
   install_email: data?.install_email ?? '',
   install_checkout_url: data?.install_checkout_url ?? '',
+  websites_seo_url: data?.websites_seo_url ?? '',
   waitlist_email: data?.waitlist_email ?? '',
   website_quote_recipients: listToLines(data?.website_quote_recipients),
   marketing_cors_origins: listToLines(data?.marketing_cors_origins),
@@ -174,6 +176,7 @@ const onSubmit = handleSubmit((values) => {
     support_email: values.support_email,
     install_email: values.install_email,
     install_checkout_url: values.install_checkout_url === '' ? null : values.install_checkout_url,
+    websites_seo_url: values.websites_seo_url === '' ? null : values.websites_seo_url,
     waitlist_email: values.waitlist_email,
     website_quote_recipients: linesToList(values.website_quote_recipients),
     marketing_cors_origins: linesToList(values.marketing_cors_origins),
@@ -456,10 +459,23 @@ const disconnectServiceM8 = async () => {
           </FormItem>
         </FormField>
         <FormField v-slot="{ componentField }" name="install_checkout_url">
-          <FormItem class="zia-settings-form__full">
+          <FormItem>
             <FormLabel>Install checkout URL (website widget)</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="url" placeholder="https://" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="websites_seo_url">
+          <FormItem>
+            <FormLabel>Websites &amp; SEO URL (website widget)</FormLabel>
+            <FormControl>
+              <Input
+                v-bind="componentField"
+                type="url"
+                placeholder="https://zippio.com.au/websites-seo/"
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

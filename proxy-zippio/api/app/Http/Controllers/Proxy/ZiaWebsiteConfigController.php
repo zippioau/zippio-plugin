@@ -27,6 +27,7 @@ class ZiaWebsiteConfigController extends Controller
       'visitor_token' => $visitorTokenService->issueToken($visitorId),
       'support_url' => $settings->resolveSupportMailtoUrl(),
       'install_url' => $settings->resolveWebsiteInstallUrl(),
+      'websites_seo_url' => $settings->resolveWebsitesSeoUrl(),
     ]);
   }
 }
