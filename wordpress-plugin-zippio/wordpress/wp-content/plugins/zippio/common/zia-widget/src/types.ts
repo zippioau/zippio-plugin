@@ -28,6 +28,7 @@ export type ZiaWidgetLabels = {
   support: string;
   licenseRequired: string;
   sending: string;
+  assistantTyping: string;
   errorGeneric: string;
   needHelp: string;
   registerInterest: string;

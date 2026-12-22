@@ -90,6 +90,7 @@ describe('Zia widget', () => {
       support: 'Email support@zippio.com.au',
       licenseRequired: 'Activate your licence to chat with Zia.',
       sending: 'Sending…',
+      assistantTyping: 'Zia is typing',
       errorGeneric: 'Something went wrong. Try again.',
       needHelp: 'Need help?',
       registerInterest: 'Yes, let me know when it launches',
@@ -144,6 +145,39 @@ describe('Zia widget', () => {
     window.localStorage.removeItem(websiteQuoteClosedStorageKey('visitor-1'));
     window.localStorage.removeItem(websiteQuoteClosedStorageKey('visitor-2'));
     vi.restoreAllMocks();
+  });
+
+  it('shows a typing indicator while waiting for the assistant reply', async () => {
+    let completeFetch!: (value: unknown) => void;
+    const fetchMock = vi.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          completeFetch = resolve;
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(baseConfig);
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Hello';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('.zippio-zia-message--typing')).not.toBeNull();
+    });
+
+    completeFetch({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'Here is help.', handoff: null },
+      }),
+    });
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('.zippio-zia-message--typing')).toBeNull();
+      expect(document.querySelector('.zippio-zia-transcript')!.textContent).toContain('Here is help.');
+    });
   });
 
   it('shows the install action when a checkout URL is set without an install handoff', async () => {

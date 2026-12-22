@@ -21,6 +21,7 @@ export function createZiaChatSubmit(options: {
   isComposerEnabled: boolean;
   getSending: () => boolean;
   setSending: (value: boolean) => void;
+  setTypingVisible: (visible: boolean) => void;
 }): ZiaChatSubmitController {
   const {
     config,
@@ -34,6 +35,7 @@ export function createZiaChatSubmit(options: {
     isComposerEnabled,
     getSending,
     setSending,
+    setTypingVisible,
   } = options;
 
   const submit = async (): Promise<void> => {
@@ -68,6 +70,8 @@ export function createZiaChatSubmit(options: {
     input.value = '';
     attachments.clear();
 
+    setTypingVisible(true);
+
     try {
       const chatResult =
         config.mode === 'website'
@@ -80,6 +84,7 @@ export function createZiaChatSubmit(options: {
       const message = error instanceof Error ? error.message : config.labels.errorGeneric;
       appendMessage('assistant', message);
     } finally {
+      setTypingVisible(false);
       setSending(false);
       send.disabled = false;
       send.setAttribute('aria-label', config.labels.send);

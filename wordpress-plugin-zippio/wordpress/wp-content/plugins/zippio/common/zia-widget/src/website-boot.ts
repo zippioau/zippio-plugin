@@ -60,6 +60,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   support: 'Email %s',
   licenseRequired: '',
   sending: 'Sending…',
+  assistantTyping: 'Zia is typing',
   errorGeneric: 'Something went wrong. Try again.',
   needHelp: 'Need help?',
   registerInterest: 'Yes, let me know when it launches',

@@ -219,6 +219,7 @@ class Zippio_Asset_Loader {
           : sprintf(__('Email %s', 'zippio'), 'support@zippio.com.au'),
         'licenseRequired' => __('Activate your licence to chat with Zia.', 'zippio'),
         'sending' => __('Sending…', 'zippio'),
+        'assistantTyping' => __('Zia is typing', 'zippio'),
         'errorGeneric' => __('Something went wrong. Try again.', 'zippio'),
         'needHelp' => __('Need help?', 'zippio'),
         'registerInterest' => __('Yes, let me know when it launches', 'zippio'),

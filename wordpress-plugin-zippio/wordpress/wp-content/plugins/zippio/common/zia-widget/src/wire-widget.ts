@@ -9,7 +9,7 @@ import {
   wireFirstOpenInstruction,
   wirePluginShellChrome,
 } from './plugin-shell';
-import { createTranscriptAppender } from './widget-transcript';
+import { createZiaTranscript } from './widget-transcript';
 import { queryZiaWidgetElements } from './widget-dom';
 import { ZIA_SCREENSHOT_MAX_COUNT } from './screenshot';
 import { formatScreenshotsAttached, isComposerEnabled, isPublicHttpUrl } from './widget-utils';
@@ -25,7 +25,11 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   elements.installLink.hidden = !showInstallAction;
   elements.installLink.classList.toggle('zippio-zia-actions__install--hidden', !showInstallAction);
 
-  const appendMessage = createTranscriptAppender(elements.transcript, elements.panelBody);
+  const { appendMessage, setTypingVisible } = createZiaTranscript(
+    elements.transcript,
+    elements.panelBody,
+    config.labels.assistantTyping,
+  );
 
   const handoff = createZiaHandoffController(config, {
     registerInterest: elements.registerInterest,
@@ -124,6 +128,7 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     isComposerEnabled: composerEnabled,
     getSending,
     setSending,
+    setTypingVisible,
   });
 
   elements.send.addEventListener('click', () => {
