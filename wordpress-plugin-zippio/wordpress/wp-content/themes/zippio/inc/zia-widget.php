@@ -203,6 +203,8 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'composerPlaceholder'   => __( 'Type your message…', 'zippio' ),
 			'attachScreenshot'      => __( 'Attach screenshot', 'zippio' ),
 			'screenshotAttached'    => __( 'Screenshot attached', 'zippio' ),
+			/* translators: %d: number of screenshot images attached to the chat message */
+			'screenshotsAttached'   => __( '%d screenshots attached', 'zippio' ),
 			'screenshotInvalid'     => __( 'Use a JPEG, PNG, or WebP image up to 5 MB.', 'zippio' ),
 			'send'                  => __( 'Send', 'zippio' ),
 			'install'               => __( 'Book and pay for an install', 'zippio' ),

@@ -9,6 +9,7 @@ import {
 } from '../../common/zia-widget/src/website-boot-failure';
 import { createZiaWidgetRoot, mountZiaWidget, openZiaWidgetPanel } from '../../common/zia-widget/src/widget';
 import { websiteQuoteClosedStorageKey } from '../../common/zia-widget/src/website-boot';
+import { formatScreenshotsAttached } from '../../common/zia-widget/src/widget-utils';
 import type { ZiaWebsiteConfig } from '../../common/zia-widget/src/types';
 import type { ZiaPluginConfig } from '../../common/zia-widget/src/types';
 
@@ -72,6 +73,7 @@ describe('Zia widget', () => {
       composerPlaceholder: 'Type your message…',
       attachScreenshot: 'Attach screenshot',
       screenshotAttached: 'Screenshot attached',
+      screenshotsAttached: '%d screenshots attached',
       screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
       send: 'Send',
       install: 'Book and pay for an install',
@@ -478,6 +480,11 @@ describe('Zia widget', () => {
   it('hides register interest on remount when waitlist offer was closed', () => {
     mountZiaWidget(afterSetupPluginConfig({ waitlistOfferClosed: true }));
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
+  });
+
+  it('formats multi-screenshot attachment labels from localized %d templates', () => {
+    expect(formatScreenshotsAttached('%d screenshots attached', 3)).toBe('3 screenshots attached');
+    expect(formatScreenshotsAttached('Anexos: %d', 2)).toBe('Anexos: 2');
   });
 
   it('exposes handoff from the plugin ajax success payload', async () => {

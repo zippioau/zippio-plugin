@@ -49,6 +49,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   composerPlaceholder: 'Type your message…',
   attachScreenshot: 'Attach screenshot',
   screenshotAttached: 'Screenshot attached',
+  screenshotsAttached: '%d screenshots attached',
   screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
   send: 'Send',
   install: 'Book and pay for an install',

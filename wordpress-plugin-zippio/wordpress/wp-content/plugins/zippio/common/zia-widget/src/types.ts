@@ -18,6 +18,8 @@ export type ZiaWidgetLabels = {
   composerPlaceholder: string;
   attachScreenshot: string;
   screenshotAttached: string;
+  /** Localized template; `%d` is replaced with the attachment count when count > 1. */
+  screenshotsAttached: string;
   screenshotInvalid: string;
   send: string;
   install: string;

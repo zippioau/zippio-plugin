@@ -2,6 +2,7 @@ import { sendPluginMessage } from './plugin-boot';
 import { sendWebsiteMessage } from './website-boot';
 import type { ZiaAttachmentStack } from './attachments';
 import type { AppendZiaMessage } from './widget-transcript';
+import { formatScreenshotsAttached } from './widget-utils';
 import type { ZiaChatTurn, ZiaHandoff, ZiaWidgetConfig } from './types';
 
 export type ZiaChatSubmitController = {
@@ -57,7 +58,7 @@ export function createZiaChatSubmit(options: {
       screenshots.length === 1
         ? config.labels.screenshotAttached
         : screenshots.length > 1
-          ? `${screenshots.length} screenshots attached`
+          ? formatScreenshotsAttached(config.labels.screenshotsAttached, screenshots.length)
           : '';
     const userLine = text !== '' ? text : attachmentNote !== '' ? attachmentNote : config.labels.screenshotAttached;
     const displayLine = text !== '' && attachmentNote !== '' ? `${text} (${attachmentNote})` : userLine;
