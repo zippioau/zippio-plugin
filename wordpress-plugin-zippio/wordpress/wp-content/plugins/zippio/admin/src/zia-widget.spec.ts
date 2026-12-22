@@ -6,7 +6,7 @@ import { createZiaAttachmentStack } from '../../common/zia-widget/src/attachment
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
 import { sendWebsiteMessage } from '../../common/zia-widget/src/website-boot';
 import { ZIA_CHAT_HISTORY_MAX_TURNS } from '../../common/zia-widget/src/widget-constants';
-import { trimChatHistoryInPlace } from '../../common/zia-widget/src/widget-utils';
+import { pushChatHistoryTurn, trimChatHistoryInPlace } from '../../common/zia-widget/src/widget-utils';
 import { ZIA_SCREENSHOT_MAX_COUNT } from '../../common/zia-widget/src/screenshot';
 import {
   formatWebsiteBootDiagnostic,
@@ -666,6 +666,58 @@ describe('Zia widget', () => {
     expect(history).toHaveLength(ZIA_CHAT_HISTORY_MAX_TURNS);
     expect(history[0]?.content).toBe(`Turn ${15 - ZIA_CHAT_HISTORY_MAX_TURNS}`);
     expect(history[history.length - 1]?.content).toBe('Turn 14');
+  });
+
+  it('pushChatHistoryTurn caps in-memory history after many turns', () => {
+    const history: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+    for (let index = 0; index < 25; index += 1) {
+      pushChatHistoryTurn(history, {
+        role: index % 2 === 0 ? 'user' : 'assistant',
+        content: `Turn ${index}`,
+      });
+    }
+    expect(history).toHaveLength(ZIA_CHAT_HISTORY_MAX_TURNS);
+    expect(history[0]?.content).toBe(`Turn ${25 - ZIA_CHAT_HISTORY_MAX_TURNS}`);
+    expect(history[history.length - 1]?.content).toBe('Turn 24');
+  });
+
+  it('keeps in-memory plugin chat history bounded after many sends', async () => {
+    let sendCount = 0;
+    const fetchMock = vi.fn().mockImplementation(async () => {
+      sendCount += 1;
+      return {
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: { reply: `Reply ${sendCount}`, handoff: null },
+        }),
+      };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(baseConfig);
+    openZiaWidgetPanel(root);
+    const input = document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!;
+    const sendBtn = document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!;
+
+    const totalSends = ZIA_CHAT_HISTORY_MAX_TURNS + 8;
+    for (let index = 0; index < totalSends; index += 1) {
+      await vi.waitFor(() => {
+        expect(sendBtn.disabled).toBe(false);
+      });
+      input.value = `Message ${index}`;
+      sendBtn.click();
+      await vi.waitFor(() => {
+        expect(fetchMock.mock.calls.length).toBe(index + 1);
+        expect(sendBtn.disabled).toBe(false);
+      });
+    }
+
+    const [, init] = fetchMock.mock.calls[fetchMock.mock.calls.length - 1] as [string, RequestInit];
+    const priorTurns = JSON.parse(String((init.body as FormData).get('history'))) as Array<{ content: string }>;
+    expect(priorTurns.length).toBeGreaterThan(0);
+    expect(priorTurns.length).toBeLessThanOrEqual(ZIA_CHAT_HISTORY_MAX_TURNS - 1);
+    expect(priorTurns[priorTurns.length - 1]?.content).toBe(`Reply ${totalSends - 1}`);
   });
 
   it('uses zippio-zia-* classes and avoids theme classes such as z-call', () => {

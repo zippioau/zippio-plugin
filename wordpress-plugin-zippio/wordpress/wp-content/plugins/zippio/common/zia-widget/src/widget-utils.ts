@@ -18,6 +18,11 @@ export function trimChatHistoryInPlace(history: ZiaChatTurn[]): void {
   history.splice(0, history.length, ...trimmed);
 }
 
+export function pushChatHistoryTurn(history: ZiaChatTurn[], turn: ZiaChatTurn): void {
+  history.push(turn);
+  trimChatHistoryInPlace(history);
+}
+
 /** Replaces `%d` in localized templates with the number of attached screenshots. */
 export function formatScreenshotsAttached(template: string, count: number): string {
   if (template.includes('%d')) {

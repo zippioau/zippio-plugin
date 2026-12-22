@@ -1,6 +1,6 @@
 import { submitWebsiteQuote } from './quote-handoff';
 import { submitPluginWaitlist } from './waitlist-handoff';
-import { trimChatHistoryInPlace } from './widget-utils';
+import { pushChatHistoryTurn } from './widget-utils';
 import type { ZiaHandoffController } from './handoff-state';
 import type { AppendZiaMessage } from './widget-transcript';
 import type { ZiaChatTurn, ZiaPluginConfig, ZiaWebsiteConfig, ZiaWidgetConfig } from './types';
@@ -77,8 +77,7 @@ export function wireZiaHandoffForms(options: {
       showInstallAction,
       appendMessage,
       pushHistory: (turn) => {
-        history.push(turn);
-        trimChatHistoryInPlace(history);
+        pushChatHistoryTurn(history, turn);
       },
       labels: config.labels,
     });

@@ -2,7 +2,7 @@ import { sendPluginMessage } from './plugin-boot';
 import { sendWebsiteMessage } from './website-boot';
 import type { ZiaAttachmentStack } from './attachments';
 import type { AppendZiaMessage } from './widget-transcript';
-import { formatScreenshotsAttached, trimChatHistoryInPlace } from './widget-utils';
+import { formatScreenshotsAttached, pushChatHistoryTurn } from './widget-utils';
 import type { ZiaChatTurn, ZiaHandoff, ZiaWidgetConfig } from './types';
 
 export type ZiaChatSubmitController = {
@@ -63,7 +63,7 @@ export function createZiaChatSubmit(options: {
     const userLine = text !== '' ? text : attachmentNote !== '' ? attachmentNote : config.labels.screenshotAttached;
     const displayLine = text !== '' && attachmentNote !== '' ? `${text} (${attachmentNote})` : userLine;
     appendMessage('user', displayLine);
-    history.push({ role: 'user', content: userLine });
+    pushChatHistoryTurn(history, { role: 'user', content: userLine });
     input.value = '';
     attachments.clear();
 
@@ -73,8 +73,7 @@ export function createZiaChatSubmit(options: {
           ? await sendWebsiteMessage(config, text, history.slice(0, -1), screenshots)
           : await sendPluginMessage(config, text, history.slice(0, -1), screenshots);
       appendMessage('assistant', chatResult.reply);
-      history.push({ role: 'assistant', content: chatResult.reply });
-      trimChatHistoryInPlace(history);
+      pushChatHistoryTurn(history, { role: 'assistant', content: chatResult.reply });
       applyHandoff(chatResult.handoff);
     } catch (error) {
       const message = error instanceof Error ? error.message : config.labels.errorGeneric;
