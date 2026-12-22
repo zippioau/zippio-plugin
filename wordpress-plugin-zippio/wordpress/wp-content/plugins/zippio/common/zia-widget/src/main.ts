@@ -125,6 +125,7 @@ function bootPluginWidget(): void {
     waitlistCloseAjaxAction: partial.waitlistCloseAjaxAction ?? '',
     firstOpenLine: partial.firstOpenLine ?? '',
     installUrl: partial.installUrl ?? '',
+    websitesSeoUrl: '',
     supportUrl: partial.supportUrl ?? '',
     labels,
   };

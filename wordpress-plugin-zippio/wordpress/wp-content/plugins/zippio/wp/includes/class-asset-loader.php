@@ -214,6 +214,7 @@ class Zippio_Asset_Loader {
         'screenshotTooMany' => __('You can attach up to %d screenshots at a time.', 'zippio'),
         'send' => __('Send', 'zippio'),
         'install' => __('Book and pay for an install', 'zippio'),
+        'websitesSeo' => __('Websites & SEO', 'zippio'),
         'support' => class_exists('Zippio_Zia_Chat', false)
           ? Zippio_Zia_Chat::support_label_for_mailto($support_url)
           : sprintf(__('Email %s', 'zippio'), 'support@zippio.com.au'),

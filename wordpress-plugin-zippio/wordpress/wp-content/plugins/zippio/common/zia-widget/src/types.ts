@@ -5,7 +5,7 @@ export type ZiaChatTurn = {
   content: string;
 };
 
-export type ZiaHandoff = 'waitlist' | 'website_quote' | 'install';
+export type ZiaHandoff = 'waitlist' | 'website_quote' | 'install' | 'websites_seo';
 
 export type ZiaPluginMessageResult = {
   reply: string;
@@ -25,6 +25,7 @@ export type ZiaWidgetLabels = {
   screenshotTooMany: string;
   send: string;
   install: string;
+  websitesSeo: string;
   support: string;
   licenseRequired: string;
   sending: string;
@@ -71,6 +72,7 @@ export type ZiaPluginConfig = {
   waitlistCloseAjaxAction: string;
   firstOpenLine: string;
   installUrl: string;
+  websitesSeoUrl: string;
   supportUrl: string;
   labels: ZiaWidgetLabels;
 };
@@ -84,6 +86,7 @@ export type ZiaWebsiteConfig = {
   licensed: true;
   firstOpenLine: string;
   installUrl: string;
+  websitesSeoUrl: string;
   supportUrl: string;
   labels: ZiaWidgetLabels;
 };

@@ -8,12 +8,14 @@ export type ZiaHandoffDom = {
   quoteYes: HTMLButtonElement;
   quoteNo: HTMLButtonElement;
   installLink: HTMLAnchorElement;
+  websitesSeoLink: HTMLAnchorElement;
   supportLink: HTMLAnchorElement;
   waitlistForm: HTMLFormElement;
   quoteForm: HTMLFormElement;
   composer: HTMLElement;
   actionsFooter: HTMLElement;
   showInstallAction: boolean;
+  showWebsitesSeoAction: boolean;
   supportUrl: string;
 };
 
@@ -26,6 +28,7 @@ export type ZiaHandoffController = {
   setDismissWaitlistOfferOnPanelClose: (value: boolean) => void;
   closeWebsiteQuoteOfferSession: () => void;
   dismissInstallHandoff: () => void;
+  dismissWebsitesSeoHandoff: () => void;
   declineWebsiteQuote: (options: {
     showInstallAction: boolean;
     appendMessage: (role: 'user' | 'assistant', content: string) => void;
@@ -45,9 +48,14 @@ function setActionLinkVisible(link: HTMLAnchorElement, visible: boolean, hiddenC
 }
 
 const INSTALL_HANDOFF_CLASS = 'zippio-zia-actions__install--handoff';
+const WEBSITES_SEO_HANDOFF_CLASS = 'zippio-zia-actions__websites--handoff';
 
 function setInstallHandoffEmphasis(installLink: HTMLAnchorElement, active: boolean): void {
   installLink.classList.toggle(INSTALL_HANDOFF_CLASS, active);
+}
+
+function setWebsitesSeoHandoffEmphasis(websitesSeoLink: HTMLAnchorElement, active: boolean): void {
+  websitesSeoLink.classList.toggle(WEBSITES_SEO_HANDOFF_CLASS, active);
 }
 
 export function createZiaHandoffController(
@@ -59,12 +67,14 @@ export function createZiaHandoffController(
     quoteYes,
     quoteNo,
     installLink,
+    websitesSeoLink,
     supportLink,
     waitlistForm,
     quoteForm,
     composer,
     actionsFooter,
     showInstallAction,
+    showWebsitesSeoAction,
     supportUrl,
   } = dom;
 
@@ -82,6 +92,7 @@ export function createZiaHandoffController(
   let websiteQuoteOfferOpenSession = false;
   let websiteQuoteDeclinedSession = false;
   let installHandoffOpenSession = false;
+  let websitesSeoHandoffOpenSession = false;
   let dismissWaitlistOfferOnPanelClose = false;
   let handoffPanelOpen = false;
 
@@ -91,6 +102,7 @@ export function createZiaHandoffController(
       !quoteYes.hidden ||
       !quoteNo.hidden ||
       !installLink.hidden ||
+      !websitesSeoLink.hidden ||
       !supportLink.hidden;
     const show = hasVisibleChild && !handoffPanelOpen;
     actionsFooter.hidden = !show;
@@ -134,17 +146,37 @@ export function createZiaHandoffController(
       installHandoffOpenSession = true;
     }
 
+    if (
+      handoff === 'websites_seo' &&
+      showWebsitesSeoAction &&
+      config.mode === 'website'
+    ) {
+      websitesSeoHandoffOpenSession = true;
+    }
+
     setInstallHandoffEmphasis(installLink, showInstallAction && installHandoffOpenSession);
+    setWebsitesSeoHandoffEmphasis(
+      websitesSeoLink,
+      showWebsitesSeoAction && websitesSeoHandoffOpenSession,
+    );
 
     const handoffButtonsVisible =
       !registerInterest.hidden || !quoteYes.hidden || !quoteNo.hidden;
     const showPersistentLinks =
-      handoffButtonsVisible || installHandoffOpenSession || websiteQuoteDeclinedSession;
+      handoffButtonsVisible ||
+      installHandoffOpenSession ||
+      websitesSeoHandoffOpenSession ||
+      websiteQuoteDeclinedSession;
 
     setActionLinkVisible(
       installLink,
       showInstallAction && showPersistentLinks,
       'zippio-zia-actions__install--hidden',
+    );
+    setActionLinkVisible(
+      websitesSeoLink,
+      showWebsitesSeoAction && (showPersistentLinks || websitesSeoHandoffOpenSession),
+      'zippio-zia-actions__websites--hidden',
     );
     setActionLinkVisible(
       supportLink,
@@ -154,6 +186,14 @@ export function createZiaHandoffController(
 
     if (handoff === 'install' && showInstallAction && typeof installLink.scrollIntoView === 'function') {
       installLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    if (
+      handoff === 'websites_seo' &&
+      showWebsitesSeoAction &&
+      typeof websitesSeoLink.scrollIntoView === 'function'
+    ) {
+      websitesSeoLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     syncActionsFooterChrome();
@@ -166,6 +206,16 @@ export function createZiaHandoffController(
 
     installHandoffOpenSession = false;
     setInstallHandoffEmphasis(installLink, false);
+    applyHandoff(null);
+  };
+
+  const dismissWebsitesSeoHandoff = (): void => {
+    if (!websitesSeoHandoffOpenSession) {
+      return;
+    }
+
+    websitesSeoHandoffOpenSession = false;
+    setWebsitesSeoHandoffEmphasis(websitesSeoLink, false);
     applyHandoff(null);
   };
 
@@ -211,6 +261,7 @@ export function createZiaHandoffController(
       applyHandoff(null);
     },
     dismissInstallHandoff,
+    dismissWebsitesSeoHandoff,
     declineWebsiteQuote: ({ showInstallAction, appendMessage, pushHistory, labels }) => {
       if (config.mode !== 'website') {
         return;

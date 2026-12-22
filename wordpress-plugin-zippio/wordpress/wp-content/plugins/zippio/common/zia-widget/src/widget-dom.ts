@@ -33,6 +33,7 @@ export type ZiaWidgetElements = {
   quoteCancel: HTMLButtonElement;
   quoteSubmit: HTMLButtonElement;
   installLink: HTMLAnchorElement;
+  websitesSeoLink: HTMLAnchorElement;
   supportLink: HTMLAnchorElement;
 };
 
@@ -71,6 +72,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
   const quoteCancel = root.querySelector<HTMLButtonElement>('.zippio-zia-quote__cancel');
   const quoteSubmit = root.querySelector<HTMLButtonElement>('.zippio-zia-quote__submit');
   const installLink = root.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install');
+  const websitesSeoLink = root.querySelector<HTMLAnchorElement>('.zippio-zia-actions__websites');
   const supportLink = root.querySelector<HTMLAnchorElement>('.zippio-zia-actions__support');
 
   if (
@@ -108,6 +110,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
     !quoteCancel ||
     !quoteSubmit ||
     !installLink ||
+    !websitesSeoLink ||
     !supportLink
   ) {
     return null;
@@ -148,6 +151,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
     quoteCancel,
     quoteSubmit,
     installLink,
+    websitesSeoLink,
     supportLink,
   };
 }

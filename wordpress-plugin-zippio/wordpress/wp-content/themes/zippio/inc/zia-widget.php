@@ -210,6 +210,7 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'screenshotTooMany'     => __( 'You can attach up to %d screenshots at a time.', 'zippio' ),
 			'send'                  => __( 'Send', 'zippio' ),
 			'install'               => __( 'Book and pay for an install', 'zippio' ),
+			'websitesSeo'           => __( 'Websites & SEO', 'zippio' ),
 			'support'               => __( 'Email %s', 'zippio' ),
 			'licenseRequired'       => '',
 			'sending'               => __( 'Sending…', 'zippio' ),

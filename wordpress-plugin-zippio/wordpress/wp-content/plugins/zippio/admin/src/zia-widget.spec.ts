@@ -75,6 +75,7 @@ describe('Zia widget', () => {
     waitlistOfferClosed: false,
     waitlistCloseAjaxAction: 'zippio_zia_waitlist_offer_closed',
     installUrl: 'https://checkout.example.com/install',
+    websitesSeoUrl: '',
     supportUrl: 'mailto:support@zippio.com.au',
     labels: {
       launcher: 'Chat with Zia',
@@ -87,6 +88,7 @@ describe('Zia widget', () => {
       screenshotTooMany: 'You can attach up to %d screenshots at a time.',
       send: 'Send',
       install: 'Book and pay for an install',
+      websitesSeo: 'Websites & SEO',
       support: 'Email support@zippio.com.au',
       licenseRequired: 'Activate your licence to chat with Zia.',
       sending: 'Sending…',
@@ -122,6 +124,7 @@ describe('Zia widget', () => {
       visitorToken: 'token-1',
       licensed: true,
       installUrl: 'https://checkout.example.com/install',
+      websitesSeoUrl: 'https://zippio.com.au/websites-seo/',
       supportUrl: 'mailto:support@zippio.com.au',
       firstOpenLine: '',
       labels: baseConfig.labels,
@@ -279,6 +282,32 @@ describe('Zia widget', () => {
     });
 
     expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
+  });
+
+  it('shows Websites & SEO action when website chat returns handoff websites_seo', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        reply: 'Zippio needs WordPress — tap Websites & SEO below.',
+        handoff: 'websites_seo',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(websiteConfig({ firstOpenLine: '' }));
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I have no website';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    const websitesLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__websites')!;
+
+    await vi.waitFor(() => {
+      expect(websitesLink.classList.contains('zippio-zia-actions__websites--handoff')).toBe(true);
+    });
+
+    expect(websitesLink.hidden).toBe(false);
+    expect(websitesLink.href).toContain('/websites-seo/');
   });
 
   it('clears install handoff emphasis when the install link is clicked', async () => {

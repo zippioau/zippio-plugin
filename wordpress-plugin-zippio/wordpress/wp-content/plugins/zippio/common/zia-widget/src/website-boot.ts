@@ -57,6 +57,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   screenshotTooMany: 'You can attach up to %d screenshots at a time.',
   send: 'Send',
   install: 'Book and pay for an install',
+  websitesSeo: 'Websites & SEO',
   support: 'Email %s',
   licenseRequired: '',
   sending: 'Sending…',
@@ -87,6 +88,7 @@ type WebsitePublicConfig = {
   visitor_token: string;
   support_url: string;
   install_url: string;
+  websites_seo_url: string;
 };
 
 export function getOrCreateVisitorId(): string {
@@ -158,6 +160,8 @@ export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<We
     support_url:
       typeof payload.support_url === 'string' ? payload.support_url : `mailto:${DEFAULT_SUPPORT_EMAIL}`,
     install_url: typeof payload.install_url === 'string' ? payload.install_url : '',
+    websites_seo_url:
+      typeof payload.websites_seo_url === 'string' ? payload.websites_seo_url : '',
   };
 }
 
@@ -179,6 +183,7 @@ export async function buildWebsiteWidgetConfig(
     licensed: true,
     firstOpenLine: '',
     installUrl: remote.install_url,
+    websitesSeoUrl: remote.websites_seo_url,
     supportUrl: remote.support_url,
     labels: {
       ...mergedLabels,

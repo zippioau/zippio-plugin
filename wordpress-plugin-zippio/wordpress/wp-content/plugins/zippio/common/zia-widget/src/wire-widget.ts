@@ -22,6 +22,7 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   }
 
   const showInstallAction = isPublicHttpUrl(config.installUrl);
+  const showWebsitesSeoAction = isPublicHttpUrl(config.websitesSeoUrl);
 
   const { appendMessage, setTypingVisible } = createZiaTranscript(
     elements.transcript,
@@ -34,17 +35,23 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     quoteYes: elements.quoteYes,
     quoteNo: elements.quoteNo,
     installLink: elements.installLink,
+    websitesSeoLink: elements.websitesSeoLink,
     supportLink: elements.supportLink,
     waitlistForm: elements.waitlistForm,
     quoteForm: elements.quoteForm,
     composer: elements.composer,
     actionsFooter: elements.actionsFooter,
     showInstallAction,
+    showWebsitesSeoAction,
     supportUrl: config.supportUrl,
   });
 
   elements.installLink.addEventListener('click', () => {
     handoff.dismissInstallHandoff();
+  });
+
+  elements.websitesSeoLink.addEventListener('click', () => {
+    handoff.dismissWebsitesSeoHandoff();
   });
 
   const history: ZiaChatTurn[] = [];
