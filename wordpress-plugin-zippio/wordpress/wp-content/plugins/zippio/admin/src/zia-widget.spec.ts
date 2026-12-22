@@ -333,6 +333,7 @@ describe('Zia widget', () => {
 
     installLink.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(false);
+    expect(installLink.hidden).toBe(false);
   });
 
   it('hides install when install URL is empty even if chat returns handoff install', async () => {
@@ -1571,6 +1572,9 @@ describe('Zia widget', () => {
     });
 
     document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.click();
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(false);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(false);
+
     document.querySelector<HTMLButtonElement>('.zippio-zia-quote__cancel')!.click();
 
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(false);

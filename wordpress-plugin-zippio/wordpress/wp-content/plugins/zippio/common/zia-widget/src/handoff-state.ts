@@ -92,7 +92,9 @@ export function createZiaHandoffController(
   let websiteQuoteOfferOpenSession = false;
   let websiteQuoteDeclinedSession = false;
   let installHandoffOpenSession = false;
+  let installLinkRevealedSession = false;
   let websitesSeoHandoffOpenSession = false;
+  let websitesSeoLinkRevealedSession = false;
   let dismissWaitlistOfferOnPanelClose = false;
   let handoffPanelOpen = false;
 
@@ -104,7 +106,7 @@ export function createZiaHandoffController(
       !installLink.hidden ||
       !websitesSeoLink.hidden ||
       !supportLink.hidden;
-    const show = hasVisibleChild && !handoffPanelOpen;
+    const show = hasVisibleChild;
     actionsFooter.hidden = !show;
     actionsFooter.classList.toggle('zippio-zia-actions--hidden', !show);
   };
@@ -144,6 +146,7 @@ export function createZiaHandoffController(
 
     if (handoff === 'install' && showInstallAction) {
       installHandoffOpenSession = true;
+      installLinkRevealedSession = true;
     }
 
     if (
@@ -152,6 +155,7 @@ export function createZiaHandoffController(
       config.mode === 'website'
     ) {
       websitesSeoHandoffOpenSession = true;
+      websitesSeoLinkRevealedSession = true;
     }
 
     setInstallHandoffEmphasis(installLink, showInstallAction && installHandoffOpenSession);
@@ -165,7 +169,9 @@ export function createZiaHandoffController(
     const showPersistentLinks =
       handoffButtonsVisible ||
       installHandoffOpenSession ||
+      installLinkRevealedSession ||
       websitesSeoHandoffOpenSession ||
+      websitesSeoLinkRevealedSession ||
       websiteQuoteDeclinedSession;
 
     setActionLinkVisible(
