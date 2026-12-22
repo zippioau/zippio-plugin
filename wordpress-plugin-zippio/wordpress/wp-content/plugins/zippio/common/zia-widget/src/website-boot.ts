@@ -51,6 +51,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   screenshotAttached: 'Screenshot attached',
   screenshotsAttached: '%d screenshots attached',
   screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
+  screenshotTooMany: 'You can attach up to %d screenshots at a time.',
   send: 'Send',
   install: 'Book and pay for an install',
   support: 'Email %s',

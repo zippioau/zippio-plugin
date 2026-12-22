@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createZiaAttachmentStack } from '../../common/zia-widget/src/attachments';
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
+import { ZIA_SCREENSHOT_MAX_COUNT } from '../../common/zia-widget/src/screenshot';
 import {
   formatWebsiteBootDiagnostic,
   mountWebsiteWidgetBootFailure,
@@ -75,6 +77,7 @@ describe('Zia widget', () => {
       screenshotAttached: 'Screenshot attached',
       screenshotsAttached: '%d screenshots attached',
       screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
+      screenshotTooMany: 'You can attach up to %d screenshots at a time.',
       send: 'Send',
       install: 'Book and pay for an install',
       support: 'Email support@zippio.com.au',
@@ -485,6 +488,40 @@ describe('Zia widget', () => {
   it('formats multi-screenshot attachment labels from localized %d templates', () => {
     expect(formatScreenshotsAttached('%d screenshots attached', 3)).toBe('3 screenshots attached');
     expect(formatScreenshotsAttached('Anexos: %d', 2)).toBe('Anexos: 2');
+  });
+
+  it('caps pending screenshots at the server maximum', async () => {
+    const previews = document.createElement('div');
+    const stack = createZiaAttachmentStack(previews, () => false);
+    const onLimitExceeded = vi.fn();
+    const onInvalid = vi.fn();
+    const files = Array.from({ length: ZIA_SCREENSHOT_MAX_COUNT + 2 }, (_, index) =>
+      new File([new Uint8Array([1])], `shot-${index}.png`, { type: 'image/png' }),
+    );
+
+    await stack.addFiles(files, { onInvalid, onLimitExceeded });
+
+    expect(stack.getFiles()).toHaveLength(ZIA_SCREENSHOT_MAX_COUNT);
+    expect(onLimitExceeded).toHaveBeenCalledTimes(1);
+    expect(onInvalid).not.toHaveBeenCalled();
+  });
+
+  it('reports limit when adding files onto a full attachment stack', async () => {
+    const previews = document.createElement('div');
+    const stack = createZiaAttachmentStack(previews, () => false);
+    const fill = Array.from({ length: ZIA_SCREENSHOT_MAX_COUNT }, (_, index) =>
+      new File([new Uint8Array([1])], `full-${index}.png`, { type: 'image/png' }),
+    );
+    await stack.addFiles(fill, { onInvalid: vi.fn(), onLimitExceeded: vi.fn() });
+
+    const onLimitExceeded = vi.fn();
+    await stack.addFiles([new File([new Uint8Array([1])], 'extra.png', { type: 'image/png' })], {
+      onInvalid: vi.fn(),
+      onLimitExceeded,
+    });
+
+    expect(stack.getFiles()).toHaveLength(ZIA_SCREENSHOT_MAX_COUNT);
+    expect(onLimitExceeded).toHaveBeenCalledTimes(1);
   });
 
   it('exposes handoff from the plugin ajax success payload', async () => {

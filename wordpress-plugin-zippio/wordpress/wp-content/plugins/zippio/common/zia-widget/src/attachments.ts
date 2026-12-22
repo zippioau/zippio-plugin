@@ -1,4 +1,4 @@
-import { assertScreenshotFile } from './screenshot';
+import { assertScreenshotFile, ZIA_SCREENSHOT_MAX_COUNT } from './screenshot';
 
 type PendingAttachment = {
   id: string;
@@ -6,10 +6,15 @@ type PendingAttachment = {
   previewUrl: string;
 };
 
+export type ZiaScreenshotAddFeedback = {
+  onInvalid: () => void;
+  onLimitExceeded: () => void;
+};
+
 export type ZiaAttachmentStack = {
   clear: () => void;
   getFiles: () => File[];
-  addFiles: (files: File[], onInvalid: () => void) => Promise<void>;
+  addFiles: (files: File[], feedback: ZiaScreenshotAddFeedback) => Promise<void>;
   setRemoveButtonsDisabled: (disabled: boolean) => void;
 };
 
@@ -79,8 +84,15 @@ export function createZiaAttachmentStack(
 
   const getFiles = (): File[] => pendingAttachments.map((attachment) => attachment.file);
 
-  const addFiles = async (files: File[], onInvalid: () => void): Promise<void> => {
+  const addFiles = async (files: File[], feedback: ZiaScreenshotAddFeedback): Promise<void> => {
+    let limitExceeded = false;
+
     for (const file of files) {
+      if (pendingAttachments.length >= ZIA_SCREENSHOT_MAX_COUNT) {
+        limitExceeded = true;
+        continue;
+      }
+
       try {
         assertScreenshotFile(file);
         const previewUrl = URL.createObjectURL(file);
@@ -91,9 +103,14 @@ export function createZiaAttachmentStack(
           previewUrl,
         });
       } catch {
-        onInvalid();
+        feedback.onInvalid();
       }
     }
+
+    if (limitExceeded) {
+      feedback.onLimitExceeded();
+    }
+
     renderAttachmentPreviews();
   };
 

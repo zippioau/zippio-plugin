@@ -21,6 +21,8 @@ export type ZiaWidgetLabels = {
   /** Localized template; `%d` is replaced with the attachment count when count > 1. */
   screenshotsAttached: string;
   screenshotInvalid: string;
+  /** Localized template; `%d` is the maximum number of screenshots per message. */
+  screenshotTooMany: string;
   send: string;
   install: string;
   support: string;

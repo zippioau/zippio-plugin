@@ -210,6 +210,8 @@ class Zippio_Asset_Loader {
         /* translators: %d: number of screenshot images attached to the chat message */
         'screenshotsAttached' => __('%d screenshots attached', 'zippio'),
         'screenshotInvalid' => __('Use a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'),
+        /* translators: %d: maximum number of screenshot images per chat message */
+        'screenshotTooMany' => __('You can attach up to %d screenshots at a time.', 'zippio'),
         'send' => __('Send', 'zippio'),
         'install' => __('Book and pay for an install', 'zippio'),
         'support' => class_exists('Zippio_Zia_Chat', false)

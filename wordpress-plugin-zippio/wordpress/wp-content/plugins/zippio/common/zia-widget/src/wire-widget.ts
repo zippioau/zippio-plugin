@@ -11,7 +11,8 @@ import {
 } from './plugin-shell';
 import { createTranscriptAppender } from './widget-transcript';
 import { queryZiaWidgetElements } from './widget-dom';
-import { isComposerEnabled, isPublicHttpUrl } from './widget-utils';
+import { ZIA_SCREENSHOT_MAX_COUNT } from './screenshot';
+import { formatScreenshotsAttached, isComposerEnabled, isPublicHttpUrl } from './widget-utils';
 import type { ZiaChatTurn, ZiaWidgetConfig } from './types';
 
 export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
@@ -95,8 +96,13 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       return;
     }
 
-    void attachments.addFiles(files, () => {
-      appendMessage('assistant', config.labels.screenshotInvalid);
+    void attachments.addFiles(files, {
+      onInvalid: () => appendMessage('assistant', config.labels.screenshotInvalid),
+      onLimitExceeded: () =>
+        appendMessage(
+          'assistant',
+          formatScreenshotsAttached(config.labels.screenshotTooMany, ZIA_SCREENSHOT_MAX_COUNT),
+        ),
     });
   });
 
