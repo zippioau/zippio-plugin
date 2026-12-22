@@ -19,6 +19,23 @@ function swallowStorageError(error: unknown): void {
   }
 }
 
+function isAfterSetupIntroStoredLocally(): boolean {
+  try {
+    return window.localStorage.getItem(AFTER_SETUP_INTRO_STORAGE_KEY) === '1';
+  } catch (storageReadError) {
+    swallowStorageError(storageReadError);
+    return false;
+  }
+}
+
+function storeAfterSetupIntroPlayedLocally(): void {
+  try {
+    window.localStorage.setItem(AFTER_SETUP_INTRO_STORAGE_KEY, '1');
+  } catch (storageWriteError) {
+    swallowStorageError(storageWriteError);
+  }
+}
+
 function isComposerEnabled(config: ZiaWidgetConfig): boolean {
   return config.mode === 'website' || config.licensed;
 }
@@ -147,12 +164,14 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   let waitlistOfferClosedSession =
     config.mode === 'plugin' ? config.waitlistOfferClosed : false;
+  const afterSetupIntroSeenOnClient =
+    config.mode === 'plugin' && (config.afterSetupIntroPlayed || isAfterSetupIntroStoredLocally());
   const restoreWaitlistOfferOnMount =
     config.mode === 'plugin' &&
     config.licensed &&
     config.shellMode === 'after_setup' &&
     !waitlistOfferClosedSession &&
-    config.afterSetupIntroPlayed;
+    afterSetupIntroSeenOnClient;
   let waitlistOfferOpenSession = restoreWaitlistOfferOnMount;
   let websiteQuoteOfferOpenSession = false;
   let dismissWaitlistOfferOnPanelClose = false;
@@ -391,10 +410,20 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   };
 
   const maybeShowAfterSetupIntro = (pluginConfig: ZiaPluginConfig): void => {
-    if (!afterSetupMode || pluginConfig.afterSetupIntroPlayed) {
+    if (!afterSetupMode) {
       return;
     }
 
+    const playedOnServer = pluginConfig.afterSetupIntroPlayed;
+    const playedLocally = isAfterSetupIntroStoredLocally();
+    if (playedOnServer || playedLocally) {
+      if (!playedOnServer && playedLocally && pluginConfig.licensed) {
+        void markAfterSetupIntroPlayed(pluginConfig);
+      }
+      return;
+    }
+
+    storeAfterSetupIntroPlayedLocally();
     setOpen(true);
     appendMessage('assistant', pluginConfig.afterSetupIntro.congratulations);
     appendMessage('assistant', pluginConfig.afterSetupIntro.waitlist_mention);
@@ -405,11 +434,6 @@ function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     setOpen(false);
     setCollapsedAfterSetupChrome();
     void markAfterSetupIntroPlayed(pluginConfig);
-    try {
-      window.localStorage.setItem(AFTER_SETUP_INTRO_STORAGE_KEY, '1');
-    } catch (storageWriteError) {
-      swallowStorageError(storageWriteError);
-    }
   };
 
   if (config.mode === 'plugin') {

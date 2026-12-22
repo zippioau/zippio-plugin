@@ -97,7 +97,9 @@ describe('Zia widget', () => {
   }
 
   beforeEach(() => {
+    vi.useRealTimers();
     document.body.innerHTML = '';
+    window.localStorage.removeItem('zippio_zia_after_setup_intro_v1');
     window.localStorage.removeItem(websiteQuoteClosedStorageKey('visitor-1'));
     window.localStorage.removeItem(websiteQuoteClosedStorageKey('visitor-2'));
     vi.restoreAllMocks();
@@ -645,6 +647,67 @@ describe('Zia widget', () => {
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.hidden).toBe(true);
   });
 
+  it('does not replay after-setup intro when localStorage says it played but server flag is still false', async () => {
+    window.localStorage.setItem('zippio_zia_after_setup_intro_v1', '1');
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true, data: { played: true } }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: false });
+
+    expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(0);
+    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
+
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect((init.body as FormData).get('action')).toBe('zippio_zia_after_setup_intro_played');
+  });
+
+  it('does not replay after-setup intro on remount when mark-played AJAX failed on the first visit', async () => {
+    try {
+      vi.useFakeTimers();
+      window.localStorage.removeItem('zippio_zia_after_setup_intro_v1');
+
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: false,
+        json: async () => ({ success: false }),
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: false });
+
+      await vi.waitFor(() => {
+        expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(2);
+      });
+      expect(window.localStorage.getItem('zippio_zia_after_setup_intro_v1')).toBe('1');
+
+      await vi.runAllTimersAsync();
+      expect(fetchMock.mock.calls.length).toBe(3);
+
+      document.body.innerHTML = '';
+      fetchMock.mockClear();
+
+      mountZiaWidget({ ...baseConfig, shellMode: 'after_setup', afterSetupIntroPlayed: false });
+
+      expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(0);
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
+
+      await vi.runAllTimersAsync();
+      expect(fetchMock.mock.calls.length).toBe(3);
+      expect((fetchMock.mock.calls[0]?.[1] as RequestInit).body).toBeInstanceOf(FormData);
+      expect(((fetchMock.mock.calls[0]?.[1] as RequestInit).body as FormData).get('action')).toBe(
+        'zippio_zia_after_setup_intro_played',
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shows one canned instruction on first plugin setup open of an empty chat', () => {
     const firstOpenLine = 'You are on the Welcome step — tell me if anything is unclear.';
     mountZiaWidget({ ...baseConfig, firstOpenLine });
@@ -898,7 +961,15 @@ describe('Zia widget', () => {
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
     });
-    expect(fetchMock).not.toHaveBeenCalled();
+
+    const chatCalls = fetchMock.mock.calls.filter(([, init]) => {
+      if (!(init.body instanceof FormData)) {
+        return false;
+      }
+
+      return (init.body as FormData).get('action') === 'zippio_zia_chat';
+    });
+    expect(chatCalls).toHaveLength(0);
   });
 
   it('hides register interest during canned intro when waitlistOfferClosed is true', async () => {

@@ -74,20 +74,52 @@ export async function sendPluginMessage(
   throw new Error(config.labels.errorGeneric);
 }
 
-export async function markAfterSetupIntroPlayed(config: ZiaPluginConfig): Promise<void> {
+const introMarkMaxAttempts = 3;
+
+export async function markAfterSetupIntroPlayed(config: ZiaPluginConfig): Promise<boolean> {
   if (config.introMarkAjaxAction === '') {
-    return;
+    return true;
   }
 
-  const body = new FormData();
-  body.append('action', config.introMarkAjaxAction);
-  body.append('nonce', config.nonce);
+  for (let attempt = 0; attempt < introMarkMaxAttempts; attempt += 1) {
+    try {
+      const body = new FormData();
+      body.append('action', config.introMarkAjaxAction);
+      body.append('nonce', config.nonce);
 
-  await fetch(config.ajaxUrl, {
-    method: 'POST',
-    body,
-    credentials: 'same-origin',
-  });
+      const response = await fetch(config.ajaxUrl, {
+        method: 'POST',
+        body,
+        credentials: 'same-origin',
+      });
+
+      let payload: unknown;
+      try {
+        payload = await response.json();
+      } catch {
+        payload = null;
+      }
+
+      if (
+        response.ok &&
+        typeof payload === 'object' &&
+        payload !== null &&
+        (payload as { success?: boolean }).success === true
+      ) {
+        return true;
+      }
+    } catch {
+      // retry below
+    }
+
+    if (attempt < introMarkMaxAttempts - 1) {
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 250 * (attempt + 1));
+      });
+    }
+  }
+
+  return false;
 }
 
 export async function markWaitlistOfferClosed(config: ZiaPluginConfig): Promise<void> {
