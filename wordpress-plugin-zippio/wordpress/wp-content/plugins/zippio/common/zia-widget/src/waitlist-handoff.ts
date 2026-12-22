@@ -32,11 +32,17 @@ export async function submitPluginWaitlist(
 
   const payload = await readResponseJson(response, config.labels.errorGeneric);
 
-  if (response.ok && isJsonRecord(payload)) {
-    const record = payload as { success?: boolean; data?: { message?: string } };
-    if (record.success && typeof record.data?.message === 'string') {
-      return record.data.message;
-    }
+  if (!response.ok || !isJsonRecord(payload)) {
+    throw errorFromJsonResponse(response, payload, config.labels.errorGeneric);
+  }
+
+  const record = payload as {
+    success?: boolean;
+    data?: { message?: string };
+  };
+
+  if (record.success && typeof record.data?.message === 'string' && record.data.message !== '') {
+    return record.data.message;
   }
 
   const errorMessage = messageFromJsonBody(payload);
@@ -44,7 +50,7 @@ export async function submitPluginWaitlist(
     throw new Error(errorMessage);
   }
 
-  throw errorFromJsonResponse(response, payload, config.labels.errorGeneric);
+  throw new Error(config.labels.errorGeneric);
 }
 
 export async function submitWebsiteWaitlist(

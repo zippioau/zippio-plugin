@@ -705,6 +705,28 @@ describe('Zia widget', () => {
     ).rejects.toThrow('Email looks invalid.');
   });
 
+  it('surfaces plugin waitlist proxy errors from non-ok ajax responses', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({
+        success: false,
+        data: { message: 'Zia is temporarily unavailable. Please try again later.' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      submitPluginWaitlist(baseConfig, {
+        permission: true,
+        name: 'Alex',
+        business: 'Alex Co',
+        email: 'alex@example.test',
+        phone: '0400 000 000',
+        website: 'https://example.test',
+      }),
+    ).rejects.toThrow('Zia is temporarily unavailable. Please try again later.');
+  });
+
   it('trimChatHistoryInPlace keeps only the most recent turns', () => {
     const history = Array.from({ length: 15 }, (_, index) => ({
       role: 'user' as const,
@@ -1353,6 +1375,10 @@ describe('Zia widget', () => {
 
     await vi.waitFor(() => {
       expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(1);
+    });
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('.zippio-zia-transcript')!.textContent).toContain('Failed');
     });
 
     const closeCall = fetchMock.mock.calls.find(([, init]) => {
