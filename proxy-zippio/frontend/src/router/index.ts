@@ -127,6 +127,17 @@ const routes: RouteRecordRaw[] = [
       permissions: ['zia_settings.show'],
     },
   },
+  {
+    path: '/logs/zia',
+    name: 'zia-logs',
+    component: () => import('@/views/zia/ZiaLogs.vue'),
+    meta: {
+      layout: 'main',
+      auth: true,
+      roles: ['superadmin', 'admin'],
+      permissions: ['zia_settings.show'],
+    },
+  },
 
   // 404
   {

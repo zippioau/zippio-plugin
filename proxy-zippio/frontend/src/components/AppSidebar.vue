@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import SvgIcon from '@jamescoyle/vue-icon';
-import { mdiBellOutline, mdiEmailOutline, mdiGoogleMaps, mdiLinkVariant, mdiRobotOutline, mdiViewDashboard } from '@mdi/js';
+import { mdiBellOutline, mdiEmailOutline, mdiGoogleMaps, mdiLinkVariant, mdiRobotOutline, mdiTextBoxOutline, mdiViewDashboard } from '@mdi/js';
 import {
   Sidebar,
   SidebarContent,
@@ -11,6 +11,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { usePermissions } from '@/composables/usePermissions';
 import router from '@/router';
@@ -57,10 +58,19 @@ const mainItems: SidebarItem[] = [
     icon: mdiBellOutline,
     roles: ['superadmin', 'admin'],
   },
+];
+
+const ziaItems: SidebarItem[] = [
   {
     title: 'Zia',
     url: '/settings/zia',
     icon: mdiRobotOutline,
+    roles: ['superadmin', 'admin'],
+  },
+  {
+    title: 'Zia logs',
+    url: '/logs/zia',
+    icon: mdiTextBoxOutline,
     roles: ['superadmin', 'admin'],
   },
 ];
@@ -76,6 +86,7 @@ const isNavItemVisible = (item: SidebarItem): boolean => {
 };
 
 const visibleMainItems = computed(() => mainItems.filter(isNavItemVisible));
+const visibleZiaItems = computed(() => ziaItems.filter(isNavItemVisible));
 
 const isActive = (item: { url: string }) => {
   return route.path === item.url || route.path.startsWith(item.url + '/');
@@ -90,6 +101,24 @@ const isActive = (item: { url: string }) => {
           <SidebarMenu>
             <SidebarMenuItem
               v-for="item in visibleMainItems"
+              :key="item.title"
+            >
+              <SidebarMenuButton asChild :isActive="isActive(item)">
+                <RouterLink :to="item.url">
+                  <SvgIcon type="mdi" :path="item.icon" />
+                  <span>{{ item.title }}</span>
+                </RouterLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+      <SidebarSeparator v-if="visibleMainItems.length > 0 && visibleZiaItems.length > 0" />
+      <SidebarGroup v-if="visibleZiaItems.length > 0">
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem
+              v-for="item in visibleZiaItems"
               :key="item.title"
             >
               <SidebarMenuButton asChild :isActive="isActive(item)">
