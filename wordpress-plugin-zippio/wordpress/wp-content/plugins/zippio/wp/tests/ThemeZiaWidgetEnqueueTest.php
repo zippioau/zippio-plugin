@@ -110,6 +110,24 @@ final class ThemeZiaWidgetEnqueueTest extends TestCase {
     $this->assertStringContainsString('%s', $labels['support']);
   }
 
+  public function test_enqueue_sets_boot_diagnostics_for_site_admins(): void {
+    putenv('ZIPPIO_DEV_ASSETS=true');
+    $GLOBALS['zippio_test_current_user_can'] = true;
+    zippio_enqueue_theme_zia_widget();
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertTrue($localized['zippio-zia-widget']['zippioZia']['bootDiagnostics'] ?? false);
+  }
+
+  public function test_enqueue_omits_boot_diagnostics_for_visitors(): void {
+    putenv('ZIPPIO_DEV_ASSETS=true');
+    $GLOBALS['zippio_test_current_user_can'] = false;
+    zippio_enqueue_theme_zia_widget();
+
+    $localized = zippio_test_get_localized_scripts();
+    $this->assertArrayNotHasKey('bootDiagnostics', $localized['zippio-zia-widget']['zippioZia'] ?? []);
+  }
+
   public function test_enqueue_localizes_website_first_open_line(): void {
     putenv('ZIPPIO_DEV_ASSETS=true');
     zippio_enqueue_theme_zia_widget();

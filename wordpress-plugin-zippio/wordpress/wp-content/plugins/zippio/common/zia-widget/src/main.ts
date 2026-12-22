@@ -1,6 +1,10 @@
 import './styles.scss';
 import ziaPhotoUrl from './assets/zia.webp';
 import { formatSupportLabel } from './support-label';
+import {
+  formatWebsiteBootDiagnostic,
+  mountWebsiteWidgetBootFailure,
+} from './website-boot-failure';
 import { buildWebsiteWidgetConfig, defaultWebsiteLabels } from './website-boot';
 import { mountZiaWidget, openZiaWidgetPanel } from './widget';
 import type { ZiaPluginConfig, ZiaWidgetLabels } from './types';
@@ -28,6 +32,8 @@ declare global {
       introMarkAjaxAction?: string;
       waitlistOfferClosed?: boolean;
       waitlistCloseAjaxAction?: string;
+      /** When true (site admins), failed website boot shows proxy/error details in the widget panel. */
+      bootDiagnostics?: boolean;
     };
   }
 }
@@ -151,10 +157,21 @@ async function bootWebsiteWidget(): Promise<void> {
     const root = mountZiaWidget(config);
     registerWebsiteWidgetRoot(root);
   } catch (bootError) {
-    if (bootError instanceof Error) {
-      return;
-    }
-    return;
+    console.warn('[Zippio Zia] Website widget failed to start.', bootError);
+
+    const labels = { ...defaultWebsiteLabels, ...(partial.labels ?? {}) };
+    const diagnostic =
+      partial.bootDiagnostics === true
+        ? formatWebsiteBootDiagnostic(bootError, partial.proxyBaseUrl ?? '')
+        : undefined;
+
+    const root = mountWebsiteWidgetBootFailure({
+      launcherLabel: labels.launcher,
+      message: labels.errorGeneric,
+      photoUrl: resolvePhotoUrl(partial),
+      diagnostic,
+    });
+    registerWebsiteWidgetRoot(root);
   }
 }
 

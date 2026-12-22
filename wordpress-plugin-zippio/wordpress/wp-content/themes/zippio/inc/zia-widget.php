@@ -239,6 +239,10 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 		$localized['photoUrl'] = $photo_url;
 	}
 
+	if ( current_user_can( 'manage_options' ) ) {
+		$localized['bootDiagnostics'] = true;
+	}
+
 	wp_localize_script( $handle, 'zippioZia', $localized );
 }
 

@@ -3,6 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
+import {
+  formatWebsiteBootDiagnostic,
+  mountWebsiteWidgetBootFailure,
+} from '../../common/zia-widget/src/website-boot-failure';
 import { createZiaWidgetRoot, mountZiaWidget, openZiaWidgetPanel } from '../../common/zia-widget/src/widget';
 import { websiteQuoteClosedStorageKey } from '../../common/zia-widget/src/website-boot';
 import type { ZiaWebsiteConfig } from '../../common/zia-widget/src/types';
@@ -1213,5 +1217,82 @@ describe('Zia widget', () => {
     });
 
     expect(document.querySelector<HTMLElement>('.zippio-zia-panel')!.hidden).toBe(false);
+  });
+
+  it('mounts website boot failure UI with a generic message and no diagnostic for visitors', () => {
+    mountWebsiteWidgetBootFailure({
+      launcherLabel: 'Chat with Zia',
+      message: 'Something went wrong. Try again.',
+      photoUrl: 'https://example.com/zia.webp',
+    });
+
+    expect(document.querySelector('.zippio-zia-root--boot-failure')).not.toBeNull();
+    expect(document.querySelector('.zippio-zia-boot-failure__message')!.textContent).toBe(
+      'Something went wrong. Try again.',
+    );
+    expect(document.querySelector('.zippio-zia-boot-failure__diagnostic')).toBeNull();
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+    expect(document.querySelector<HTMLElement>('.zippio-zia-panel')!.hidden).toBe(false);
+  });
+
+  it('includes admin diagnostic text in the boot failure panel when provided', () => {
+    const root = mountWebsiteWidgetBootFailure({
+      launcherLabel: 'Chat with Zia',
+      message: 'Something went wrong. Try again.',
+      photoUrl: 'https://example.com/zia.webp',
+      diagnostic: 'Proxy: https://proxy.example.com/zia\nConfig request failed',
+    });
+
+    openZiaWidgetPanel(root);
+    expect(document.querySelector('.zippio-zia-boot-failure__diagnostic')!.textContent).toContain(
+      'Config request failed',
+    );
+  });
+
+  it('formatWebsiteBootDiagnostic includes proxy base and error message', () => {
+    const text = formatWebsiteBootDiagnostic(
+      new Error('Config request failed'),
+      'https://proxy.example.com/zia',
+    );
+    expect(text).toContain('https://proxy.example.com/zia');
+    expect(text).toContain('Config request failed');
+  });
+
+  it('mounts boot failure shell when website widget config fetch fails', async () => {
+    document.body.innerHTML = '<button type="button" class="zippio-zia-site-check-trigger">Check</button>';
+    window.zippioZia = {
+      mode: 'website',
+      proxyBaseUrl: 'https://proxy.example.com/api/external/proxy/zia',
+      photoUrl: 'https://example.com/zia.webp',
+      bootDiagnostics: true,
+      labels: {
+        launcher: 'Will Zippio work on my website?',
+        errorGeneric: 'Something went wrong. Try again.',
+      },
+    };
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({ message: 'unavailable' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    vi.resetModules();
+    await import('../../common/zia-widget/src/main');
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('.zippio-zia-root--boot-failure')).not.toBeNull();
+    });
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-site-check-trigger')!.click();
+    expect(document.querySelector<HTMLElement>('.zippio-zia-panel')!.hidden).toBe(false);
+    expect(document.querySelector('.zippio-zia-boot-failure__diagnostic')!.textContent).toContain(
+      'proxy.example.com',
+    );
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
