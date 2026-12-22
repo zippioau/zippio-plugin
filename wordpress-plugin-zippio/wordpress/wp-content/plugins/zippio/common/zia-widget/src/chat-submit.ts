@@ -2,7 +2,7 @@ import { sendPluginMessage } from './plugin-boot';
 import { sendWebsiteMessage } from './website-boot';
 import type { ZiaAttachmentStack } from './attachments';
 import type { AppendZiaMessage } from './widget-transcript';
-import { formatScreenshotsAttached } from './widget-utils';
+import { formatScreenshotsAttached, trimChatHistoryInPlace } from './widget-utils';
 import type { ZiaChatTurn, ZiaHandoff, ZiaWidgetConfig } from './types';
 
 export type ZiaChatSubmitController = {
@@ -74,6 +74,7 @@ export function createZiaChatSubmit(options: {
           : await sendPluginMessage(config, text, history.slice(0, -1), screenshots);
       appendMessage('assistant', chatResult.reply);
       history.push({ role: 'assistant', content: chatResult.reply });
+      trimChatHistoryInPlace(history);
       applyHandoff(chatResult.handoff);
     } catch (error) {
       const message = error instanceof Error ? error.message : config.labels.errorGeneric;

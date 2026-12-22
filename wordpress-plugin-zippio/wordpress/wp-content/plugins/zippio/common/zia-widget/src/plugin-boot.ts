@@ -1,8 +1,7 @@
 import { normalizeHandoff } from './handoff';
 import { readVisibleZippioAdminErrorText } from './plugin-admin-error-text';
+import { historyTurnsForChatRequest } from './widget-utils';
 import type { ZiaChatTurn, ZiaPluginConfig, ZiaPluginMessageResult } from './types';
-
-const historyLimit = 12;
 
 export async function sendPluginMessage(
   config: ZiaPluginConfig,
@@ -14,7 +13,7 @@ export async function sendPluginMessage(
   body.append('action', config.ajaxAction);
   body.append('nonce', config.nonce);
   body.append('message', message);
-  body.append('history', JSON.stringify(history.slice(-historyLimit)));
+  body.append('history', JSON.stringify(historyTurnsForChatRequest(history)));
   body.append('error_text', readVisibleZippioAdminErrorText());
   if (screenshots.length === 1) {
     const file = screenshots[0];

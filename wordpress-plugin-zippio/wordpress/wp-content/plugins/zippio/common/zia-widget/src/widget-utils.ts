@@ -1,7 +1,21 @@
-import type { ZiaWidgetConfig } from './types';
+import { ZIA_CHAT_HISTORY_MAX_TURNS } from './widget-constants';
+import type { ZiaChatTurn, ZiaWidgetConfig } from './types';
 
 export function isComposerEnabled(config: ZiaWidgetConfig): boolean {
   return config.mode === 'website' || config.licensed;
+}
+
+export function historyTurnsForChatRequest(turns: ZiaChatTurn[]): ZiaChatTurn[] {
+  return turns.slice(-ZIA_CHAT_HISTORY_MAX_TURNS);
+}
+
+export function trimChatHistoryInPlace(history: ZiaChatTurn[]): void {
+  if (history.length <= ZIA_CHAT_HISTORY_MAX_TURNS) {
+    return;
+  }
+
+  const trimmed = history.slice(-ZIA_CHAT_HISTORY_MAX_TURNS);
+  history.splice(0, history.length, ...trimmed);
 }
 
 /** Replaces `%d` in localized templates with the number of attached screenshots. */

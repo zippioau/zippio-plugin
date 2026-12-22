@@ -4,6 +4,9 @@ import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createZiaAttachmentStack } from '../../common/zia-widget/src/attachments';
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
+import { sendWebsiteMessage } from '../../common/zia-widget/src/website-boot';
+import { ZIA_CHAT_HISTORY_MAX_TURNS } from '../../common/zia-widget/src/widget-constants';
+import { trimChatHistoryInPlace } from '../../common/zia-widget/src/widget-utils';
 import { ZIA_SCREENSHOT_MAX_COUNT } from '../../common/zia-widget/src/screenshot';
 import {
   formatWebsiteBootDiagnostic,
@@ -536,6 +539,59 @@ describe('Zia widget', () => {
 
     const result = await sendPluginMessage(baseConfig, 'Tell me about the receptionist', []);
     expect(result).toEqual({ reply: 'Join the waitlist when ready.', handoff: 'waitlist' });
+  });
+
+  it('caps plugin chat history sent to admin-ajax', async () => {
+    const longHistory = Array.from({ length: 20 }, (_, index) => ({
+      role: 'user' as const,
+      content: `Turn ${index}`,
+    }));
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        data: { reply: 'ok' },
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sendPluginMessage(baseConfig, 'Next', longHistory);
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const parsed = JSON.parse(String((init.body as FormData).get('history'))) as Array<{ content: string }>;
+    expect(parsed).toHaveLength(ZIA_CHAT_HISTORY_MAX_TURNS);
+    expect(parsed[0]?.content).toBe(`Turn ${20 - ZIA_CHAT_HISTORY_MAX_TURNS}`);
+    expect(parsed[ZIA_CHAT_HISTORY_MAX_TURNS - 1]?.content).toBe('Turn 19');
+  });
+
+  it('caps website chat history sent to the proxy', async () => {
+    const longHistory = Array.from({ length: 20 }, (_, index) => ({
+      role: 'assistant' as const,
+      content: `Turn ${index}`,
+    }));
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ reply: 'ok', handoff: null }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sendWebsiteMessage(websiteConfig(), 'Next', longHistory);
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const parsed = JSON.parse(String((init.body as FormData).get('history'))) as Array<{ content: string }>;
+    expect(parsed).toHaveLength(ZIA_CHAT_HISTORY_MAX_TURNS);
+    expect(parsed[0]?.content).toBe(`Turn ${20 - ZIA_CHAT_HISTORY_MAX_TURNS}`);
+  });
+
+  it('trimChatHistoryInPlace keeps only the most recent turns', () => {
+    const history = Array.from({ length: 15 }, (_, index) => ({
+      role: 'user' as const,
+      content: `Turn ${index}`,
+    }));
+    trimChatHistoryInPlace(history);
+    expect(history).toHaveLength(ZIA_CHAT_HISTORY_MAX_TURNS);
+    expect(history[0]?.content).toBe(`Turn ${15 - ZIA_CHAT_HISTORY_MAX_TURNS}`);
+    expect(history[history.length - 1]?.content).toBe('Turn 14');
   });
 
   it('uses zippio-zia-* classes and avoids theme classes such as z-call', () => {

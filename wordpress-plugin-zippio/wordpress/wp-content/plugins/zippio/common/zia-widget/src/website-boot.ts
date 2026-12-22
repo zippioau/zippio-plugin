@@ -1,5 +1,6 @@
 import { normalizeHandoff } from './handoff';
 import { DEFAULT_SUPPORT_EMAIL, formatSupportLabel } from './support-label';
+import { historyTurnsForChatRequest } from './widget-utils';
 import type { ZiaChatTurn, ZiaWebsiteConfig, ZiaWidgetLabels, ZiaPluginMessageResult } from './types';
 
 const VISITOR_STORAGE_KEY = 'zippio_zia_visitor_id';
@@ -189,7 +190,7 @@ export async function sendWebsiteMessage(
   body.append('visitor_id', config.visitorId);
   body.append('visitor_token', config.visitorToken);
   body.append('message', message);
-  body.append('history', JSON.stringify(history));
+  body.append('history', JSON.stringify(historyTurnsForChatRequest(history)));
   if (screenshots.length === 1) {
     const file = screenshots[0];
     body.append('screenshot', file, file.name);
