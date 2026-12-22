@@ -1,3 +1,4 @@
+import { normalizeChatReply } from './chat-reply';
 import { errorFromJsonResponse, isJsonRecord, readResponseJson } from './fetch-json';
 import { normalizeHandoff } from './handoff';
 import { DEFAULT_SUPPORT_EMAIL, formatSupportLabel } from './support-label';
@@ -224,13 +225,15 @@ export async function sendWebsiteMessage(
     throw new Error(config.labels.errorGeneric);
   }
 
-  const reply = typeof responseBody.reply === 'string' ? responseBody.reply : '';
-  if (reply === '') {
+  const rawReply = typeof responseBody.reply === 'string' ? responseBody.reply : '';
+  if (rawReply === '') {
     throw new Error(config.labels.errorGeneric);
   }
 
-  return {
-    reply,
-    handoff: normalizeHandoff(responseBody.handoff),
-  };
+  const normalized = normalizeChatReply(rawReply, normalizeHandoff(responseBody.handoff));
+  if (normalized.reply === '') {
+    throw new Error(config.labels.errorGeneric);
+  }
+
+  return normalized;
 }

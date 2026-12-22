@@ -1,3 +1,4 @@
+import { normalizeChatReply } from './chat-reply';
 import { errorFromJsonResponse, isJsonRecord, messageFromJsonBody, readResponseJson } from './fetch-json';
 import { normalizeHandoff } from './handoff';
 import { readVisibleZippioAdminErrorText } from './plugin-admin-error-text';
@@ -43,10 +44,7 @@ export async function sendPluginMessage(
   };
 
   if (record.success && record.data?.reply) {
-    return {
-      reply: record.data.reply,
-      handoff: normalizeHandoff(record.data.handoff ?? null),
-    };
+    return normalizeChatReply(record.data.reply, normalizeHandoff(record.data.handoff ?? null));
   }
 
   const errorMessage = messageFromJsonBody(payload);

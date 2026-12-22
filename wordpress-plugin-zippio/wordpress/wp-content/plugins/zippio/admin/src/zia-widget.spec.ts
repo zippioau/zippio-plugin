@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createZiaAttachmentStack } from '../../common/zia-widget/src/attachments';
+import { normalizeChatReply } from '../../common/zia-widget/src/chat-reply';
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
 import { submitPluginWaitlist } from '../../common/zia-widget/src/waitlist-handoff';
 import { sendWebsiteMessage } from '../../common/zia-widget/src/website-boot';
@@ -25,6 +26,7 @@ function readZiaWidgetSources(): string {
   const files = [
     'after-setup-intro-storage.ts',
     'attachments.ts',
+    'chat-reply.ts',
     'chat-submit.ts',
     'fetch-json.ts',
     'handoff-forms.ts',
@@ -615,6 +617,37 @@ describe('Zia widget', () => {
 
     const result = await sendPluginMessage(baseConfig, 'Tell me about the receptionist', []);
     expect(result).toEqual({ reply: 'Join the waitlist when ready.', handoff: 'waitlist' });
+  });
+
+  it('unwraps structured JSON when the proxy passes through an unparsed model reply', () => {
+    const inner = 'Thanks for that — PHP 8.3 is all good.';
+    const malformed = `{"reply":"${inner}","handoff`;
+
+    expect(normalizeChatReply(malformed, null)).toEqual({ reply: inner, handoff: null });
+  });
+
+  it('unwraps valid structured JSON in reply and keeps top-level handoff', () => {
+    const payload = JSON.stringify({ reply: 'Book install?', handoff: 'install' });
+
+    expect(normalizeChatReply(payload, null)).toEqual({ reply: 'Book install?', handoff: 'install' });
+    expect(normalizeChatReply(payload, 'waitlist')).toEqual({ reply: 'Book install?', handoff: 'waitlist' });
+  });
+
+  it('shows assistant text instead of JSON when website chat reply is a truncated model payload', async () => {
+    const inner =
+      'Thanks for that — PHP 8.3 is all good, but WordPress 6.5 is below the 6.7.2 minimum.';
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        reply: `{"reply":"${inner}","handoff`,
+        handoff: null,
+        model_id: 'test-model',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await sendWebsiteMessage(websiteConfig(), 'Hello', []);
+    expect(result).toEqual({ reply: inner, handoff: null });
   });
 
   it('caps plugin chat history sent to admin-ajax', async () => {
