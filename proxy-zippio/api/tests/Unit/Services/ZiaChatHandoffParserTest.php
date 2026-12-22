@@ -27,4 +27,38 @@ describe('ZiaChatHandoffParser', function () {
       'handoff' => null,
     ]);
   });
+
+  it('extracts reply from truncated model JSON', function () {
+    $parser = new ZiaChatHandoffParser;
+    $reply = 'Thanks for that — PHP 8.3 is all good.';
+
+    $result = $parser->parse('{"reply":"'.$reply.'","handoff');
+
+    expect($result)->toBe([
+      'reply' => $reply,
+      'handoff' => null,
+    ]);
+  });
+
+  it('extracts handoff from truncated JSON when the handoff value is complete', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse('{"reply":"Book install?","handoff":"install","extra');
+
+    expect($result)->toBe([
+      'reply' => 'Book install?',
+      'handoff' => 'install',
+    ]);
+  });
+
+  it('decodes unicode escapes inside a recovered reply string', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse('{"reply":"Line one\u2014line two","handoff');
+
+    expect($result)->toBe([
+      'reply' => "Line one—line two",
+      'handoff' => null,
+    ]);
+  });
 });
