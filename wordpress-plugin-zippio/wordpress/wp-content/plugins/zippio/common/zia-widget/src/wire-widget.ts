@@ -1,0 +1,139 @@
+import { createZiaAttachmentStack } from './attachments';
+import { createZiaChatSubmit } from './chat-submit';
+import { wireZiaHandoffForms } from './handoff-forms';
+import { createZiaHandoffController } from './handoff-state';
+import {
+  applyLicenseNotice,
+  createPanelOpenController,
+  runAfterSetupIntroIfNeeded,
+  wireFirstOpenInstruction,
+  wirePluginShellChrome,
+} from './plugin-shell';
+import { createTranscriptAppender } from './widget-transcript';
+import { queryZiaWidgetElements } from './widget-dom';
+import { isComposerEnabled, isPublicHttpUrl } from './widget-utils';
+import type { ZiaChatTurn, ZiaWidgetConfig } from './types';
+
+export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
+  const elements = queryZiaWidgetElements(root);
+  if (!elements) {
+    return;
+  }
+
+  const showInstallAction = isPublicHttpUrl(config.installUrl);
+  elements.installLink.hidden = !showInstallAction;
+  elements.installLink.classList.toggle('zippio-zia-actions__install--hidden', !showInstallAction);
+
+  const appendMessage = createTranscriptAppender(config, elements.transcript, elements.panelBody);
+
+  const handoff = createZiaHandoffController(config, {
+    registerInterest: elements.registerInterest,
+    quoteYes: elements.quoteYes,
+    quoteNo: elements.quoteNo,
+    waitlistForm: elements.waitlistForm,
+    quoteForm: elements.quoteForm,
+    composer: elements.composer,
+    actionsFooter: elements.actionsFooter,
+  });
+
+  const history: ZiaChatTurn[] = [];
+  let sending = false;
+  const getSending = (): boolean => sending;
+  const setSending = (value: boolean): void => {
+    sending = value;
+  };
+
+  const attachments = createZiaAttachmentStack(elements.attachmentPreviews, getSending);
+
+  applyLicenseNotice(config, elements.licenseNotice);
+
+  const maybeShowFirstOpenInstruction = wireFirstOpenInstruction(
+    root,
+    config,
+    elements.transcript,
+    appendMessage,
+  );
+
+  const panelOpen = createPanelOpenController(elements.panel, elements.launcher, maybeShowFirstOpenInstruction);
+
+  const { afterSetupMode, setCollapsedAfterSetupChrome } = wirePluginShellChrome({
+    config,
+    launcher: elements.launcher,
+    needHelp: elements.needHelp,
+    close: elements.close,
+    panel: elements.panel,
+    waitlistForm: elements.waitlistForm,
+    panelOpen,
+    handoff,
+  });
+
+  if (config.mode === 'plugin') {
+    runAfterSetupIntroIfNeeded({
+      config,
+      afterSetupMode,
+      panelOpen,
+      appendMessage,
+      handoff,
+      setCollapsedAfterSetupChrome,
+    });
+  }
+
+  const composerEnabled = isComposerEnabled(config);
+
+  elements.attach.addEventListener('click', () => {
+    if (!composerEnabled || getSending()) {
+      return;
+    }
+
+    elements.fileInput.click();
+  });
+
+  elements.fileInput.addEventListener('change', () => {
+    const files = elements.fileInput.files ? [...elements.fileInput.files] : [];
+    elements.fileInput.value = '';
+    if (files.length === 0) {
+      return;
+    }
+
+    void attachments.addFiles(files, () => {
+      appendMessage('assistant', config.labels.screenshotInvalid);
+    });
+  });
+
+  const { submit } = createZiaChatSubmit({
+    config,
+    input: elements.input,
+    send: elements.send,
+    attach: elements.attach,
+    attachments,
+    appendMessage,
+    history,
+    applyHandoff: handoff.applyHandoff,
+    isComposerEnabled: composerEnabled,
+    getSending,
+    setSending,
+  });
+
+  elements.send.addEventListener('click', () => {
+    void submit();
+  });
+
+  elements.input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      void submit();
+    }
+  });
+
+  wireZiaHandoffForms({
+    config,
+    elements,
+    handoff,
+    panelOpen,
+    appendMessage,
+    history,
+    showInstallAction,
+    getSending,
+    setSending,
+  });
+}

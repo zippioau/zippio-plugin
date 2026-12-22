@@ -15,7 +15,32 @@ import type { ZiaPluginConfig } from '../../common/zia-widget/src/types';
 const ziaWidgetDir = join(dirname(fileURLToPath(import.meta.url)), '../../common/zia-widget/src');
 
 function readZiaWidgetSources(): string {
-  const files = ['widget.ts', 'markup.ts', 'styles.scss', 'plugin-boot.ts', 'main.ts'];
+  const files = [
+    'after-setup-intro-storage.ts',
+    'attachments.ts',
+    'chat-submit.ts',
+    'handoff-forms.ts',
+    'handoff-state.ts',
+    'handoff.ts',
+    'main.ts',
+    'markup.ts',
+    'plugin-admin-error-text.ts',
+    'plugin-boot.ts',
+    'plugin-shell.ts',
+    'quote-handoff.ts',
+    'screenshot.ts',
+    'styles.scss',
+    'support-label.ts',
+    'waitlist-handoff.ts',
+    'website-boot-failure.ts',
+    'website-boot.ts',
+    'widget-constants.ts',
+    'widget-dom.ts',
+    'widget-transcript.ts',
+    'widget-utils.ts',
+    'widget.ts',
+    'wire-widget.ts',
+  ];
   return files.map((file) => readFileSync(join(ziaWidgetDir, file), 'utf8')).join('\n');
 }
 
