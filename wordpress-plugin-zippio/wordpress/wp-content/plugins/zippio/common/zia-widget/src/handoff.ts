@@ -1,0 +1,11 @@
+import type { ZiaHandoff } from './types';
+
+const allowedHandoffs = new Set<ZiaHandoff>(['waitlist', 'website_quote', 'install']);
+
+export function normalizeHandoff(value: unknown): ZiaHandoff | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  return allowedHandoffs.has(value as ZiaHandoff) ? (value as ZiaHandoff) : null;
+}

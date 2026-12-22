@@ -1,16 +1,7 @@
+import { normalizeHandoff } from './handoff';
 import type { ZiaScreenshotPayload } from './screenshot';
 import { DEFAULT_SUPPORT_EMAIL, formatSupportLabel } from './support-label';
-import type { ZiaChatTurn, ZiaHandoff, ZiaWebsiteConfig, ZiaWidgetLabels, ZiaPluginMessageResult } from './types';
-
-const allowedHandoffs = new Set<ZiaHandoff>(['waitlist', 'website_quote', 'install']);
-
-function normalizeHandoff(value: unknown): ZiaHandoff | null {
-  if (typeof value !== 'string') {
-    return null;
-  }
-
-  return allowedHandoffs.has(value as ZiaHandoff) ? (value as ZiaHandoff) : null;
-}
+import type { ZiaChatTurn, ZiaWebsiteConfig, ZiaWidgetLabels, ZiaPluginMessageResult } from './types';
 
 const VISITOR_STORAGE_KEY = 'zippio_zia_visitor_id';
 const VISITOR_TOKEN_STORAGE_KEY = 'zippio_zia_visitor_token';

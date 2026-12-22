@@ -1,18 +1,9 @@
+import { normalizeHandoff } from './handoff';
 import { readVisibleZippioAdminErrorText } from './plugin-admin-error-text';
 import type { ZiaScreenshotPayload } from './screenshot';
-import type { ZiaChatTurn, ZiaHandoff, ZiaPluginConfig, ZiaPluginMessageResult } from './types';
+import type { ZiaChatTurn, ZiaPluginConfig, ZiaPluginMessageResult } from './types';
 
 const historyLimit = 12;
-
-const allowedHandoffs = new Set<ZiaHandoff>(['waitlist', 'website_quote', 'install']);
-
-function normalizeHandoff(value: unknown): ZiaHandoff | null {
-  if (typeof value !== 'string') {
-    return null;
-  }
-
-  return allowedHandoffs.has(value as ZiaHandoff) ? (value as ZiaHandoff) : null;
-}
 
 export async function sendPluginMessage(
   config: ZiaPluginConfig,
