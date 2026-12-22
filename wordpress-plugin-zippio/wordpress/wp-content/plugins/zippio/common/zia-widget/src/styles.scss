@@ -632,7 +632,6 @@
   .zippio-zia-actions__install,
   .zippio-zia-actions__websites,
   .zippio-zia-actions__support {
-    flex: 1;
     text-align: center;
     text-decoration: none;
     font-size: 13px;
@@ -654,15 +653,22 @@
     }
   }
 
+  .zippio-zia-actions__install {
+    flex: 1;
+  }
+
+  .zippio-zia-actions__websites,
+  .zippio-zia-actions__support {
+    flex: 1 1 100%;
+  }
+
   .zippio-zia-actions__install,
   .zippio-zia-actions__websites {
     background: rgba(163, 230, 53, 0.12);
     border-color: rgba(163, 230, 53, 0.45);
 
-    &.zippio-zia-actions__install--handoff,
-    &.zippio-zia-actions__websites--handoff {
+    &.zippio-zia-actions__install--handoff {
       flex: 1 1 100%;
-      box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.35);
     }
   }
 }
