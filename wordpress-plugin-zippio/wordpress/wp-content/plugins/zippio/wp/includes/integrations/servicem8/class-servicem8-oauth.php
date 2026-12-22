@@ -84,14 +84,20 @@ class Zippio_ServiceM8_OAuth {
    * @return string[]
    */
   public function allow_proxy_redirect_host(array $hosts): array {
-    $base_url = $this->proxy_config->get_proxy_base_url();
-    if ($base_url === '') {
-      return $hosts;
-    }
+    foreach (
+      [
+        $this->proxy_config->get_browser_proxy_base_url(),
+        $this->proxy_config->get_proxy_base_url(),
+      ] as $base_url
+    ) {
+      if ($base_url === '') {
+        continue;
+      }
 
-    $host = wp_parse_url($base_url, PHP_URL_HOST);
-    if (is_string($host) && $host !== '' && !in_array($host, $hosts, true)) {
-      $hosts[] = $host;
+      $host = wp_parse_url($base_url, PHP_URL_HOST);
+      if (is_string($host) && $host !== '' && !in_array($host, $hosts, true)) {
+        $hosts[] = $host;
+      }
     }
 
     return $hosts;

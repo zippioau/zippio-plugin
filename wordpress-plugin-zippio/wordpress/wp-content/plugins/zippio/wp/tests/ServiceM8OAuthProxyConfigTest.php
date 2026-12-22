@@ -246,6 +246,58 @@ final class ServiceM8OAuthProxyConfigTest extends TestCase {
    * @runInSeparateProcess
    * @preserveGlobalState disabled
    */
+  public function test_exchange_handoff_uses_docker_internal_proxy_base_for_local_traefik_url(): void {
+    $local_base = 'http://localhost:8200/api/external/servicem8';
+    $this->define_proxy_constants($local_base);
+    require_once dirname(__DIR__).'/includes/integrations/servicem8/class-servicem8-oauth-proxy-config.php';
+
+    zippio_test_set_remote_post_response([
+      'data' => [
+        'access_token' => 'access-from-handoff',
+        'refresh_token' => 'refresh-from-handoff',
+        'expires_in' => 3600,
+        'token_type' => 'Bearer',
+      ],
+    ]);
+
+    $config = new Zippio_ServiceM8_OAuth_Proxy_Config();
+    $this->assertNotNull($config->exchange_handoff('handoff-code-123'));
+
+    $request = zippio_test_get_last_remote_post();
+    $this->assertNotNull($request);
+    $this->assertSame(
+      'http://zippio-proxy-api/api/external/servicem8/oauth/exchange',
+      $request['url'],
+    );
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
+  public function test_get_connect_url_uses_browser_proxy_base_for_docker_internal_hostname(): void {
+    $this->define_proxy_constants('http://zippio-proxy-api/api/external/servicem8');
+    require_once dirname(__DIR__).'/includes/integrations/servicem8/class-servicem8-oauth-proxy-config.php';
+
+    add_filter(
+      'zippio_servicem8_oauth_connect_timestamp',
+      static fn (): int => 1_700_000_000,
+    );
+
+    $connect_url = (new Zippio_ServiceM8_OAuth_Proxy_Config())->get_connect_url(
+      'https://crm.example.com/wp-admin/admin.php?page=zippio-setup-wizard',
+    );
+
+    $this->assertStringStartsWith(
+      'http://localhost:8200/api/external/servicem8/oauth/connect?',
+      $connect_url,
+    );
+  }
+
+  /**
+   * @runInSeparateProcess
+   * @preserveGlobalState disabled
+   */
   public function test_exchange_handoff_skips_request_when_license_inactive_in_production_mode(): void {
     $GLOBALS['zippio_test_suppress_log_errors'] = true;
 

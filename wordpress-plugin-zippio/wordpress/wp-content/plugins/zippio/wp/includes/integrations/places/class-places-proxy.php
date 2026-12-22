@@ -206,7 +206,10 @@ class Zippio_Places_Proxy {
   }
 
   private function forward_to_proxy(string $proxy_path, array $body): void {
-    $url = rtrim($this->config->get_proxy_base_url(), '/').$proxy_path;
+    $url = rtrim(
+      zippio_resolve_zippio_proxy_internal_base_url($this->config->get_proxy_base_url()),
+      '/',
+    ).$proxy_path;
     $raw_body = wp_json_encode($body);
     if (!is_string($raw_body)) {
       wp_send_json_error(

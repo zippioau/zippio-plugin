@@ -27,6 +27,30 @@ class Zippio_ServiceM8_OAuth_Proxy_Config {
   }
 
   /**
+   * Proxy base URL for browser redirects (OAuth connect).
+   */
+  public function get_browser_proxy_base_url(): string {
+    $configured = $this->get_proxy_base_url();
+    if ($configured === '') {
+      return '';
+    }
+
+    return zippio_resolve_zippio_proxy_browser_base_url($configured);
+  }
+
+  /**
+   * Proxy base URL for server-side HTTP (handoff exchange, token refresh).
+   */
+  public function get_server_proxy_base_url(): string {
+    $configured = $this->get_proxy_base_url();
+    if ($configured === '') {
+      return '';
+    }
+
+    return zippio_resolve_zippio_proxy_internal_base_url($configured);
+  }
+
+  /**
    * Whether the proxy base URL is set and Freemius install auth is available.
    */
   public function is_configured(): bool {
@@ -60,7 +84,7 @@ class Zippio_ServiceM8_OAuth_Proxy_Config {
     }
     $timestamp = (int) apply_filters('zippio_servicem8_oauth_connect_timestamp', time());
 
-    $endpoint = rtrim($this->get_proxy_base_url(), '/').self::OAUTH_CONNECT_PATH;
+    $endpoint = rtrim($this->get_browser_proxy_base_url(), '/').self::OAUTH_CONNECT_PATH;
 
     $install_headers = Zippio_Proxy_Install_Auth::build_request_headers(
       'GET',
@@ -169,7 +193,7 @@ class Zippio_ServiceM8_OAuth_Proxy_Config {
       return null;
     }
 
-    $url = rtrim($this->get_proxy_base_url(), '/').$path;
+    $url = rtrim($this->get_server_proxy_base_url(), '/').$path;
     $encoded_body = wp_json_encode($body) ?: '';
 
     $headers = $this->build_post_headers($path, $encoded_body);

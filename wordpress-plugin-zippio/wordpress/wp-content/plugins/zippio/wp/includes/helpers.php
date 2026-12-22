@@ -558,6 +558,62 @@ function zippio_render_setup_wizard_resume_notice(): void {
 }
 
 /**
+ * Rewrite a zippio-proxy base URL for server-side HTTP from WordPress in Docker.
+ *
+ * Traefik URLs such as localhost:8200 and api.localhost:8200 reach the proxy on the host
+ * but not from the WordPress container; the shared Compose service hostname works there.
+ */
+function zippio_resolve_zippio_proxy_internal_base_url(string $configured): string {
+  $configured = untrailingslashit($configured);
+  if ($configured === '') {
+    return '';
+  }
+
+  $parsed = wp_parse_url($configured);
+  if (!is_array($parsed)) {
+    return $configured;
+  }
+
+  $host = strtolower((string) ($parsed['host'] ?? ''));
+  $port = isset($parsed['port']) ? (int) $parsed['port'] : null;
+  $is_local_traefik = ($host === 'localhost' || $host === 'api.localhost') && $port === 8200;
+
+  if (!$is_local_traefik) {
+    return $configured;
+  }
+
+  $path = $parsed['path'] ?? '';
+
+  return untrailingslashit('http://zippio-proxy-api'.$path);
+}
+
+/**
+ * Rewrite a zippio-proxy base URL for browser redirects from wp-admin.
+ *
+ * Docker internal hostnames are not reachable from the site operator's browser.
+ */
+function zippio_resolve_zippio_proxy_browser_base_url(string $configured): string {
+  $configured = untrailingslashit($configured);
+  if ($configured === '') {
+    return '';
+  }
+
+  $parsed = wp_parse_url($configured);
+  if (!is_array($parsed)) {
+    return $configured;
+  }
+
+  $host = strtolower((string) ($parsed['host'] ?? ''));
+  if ($host !== 'zippio-proxy-api') {
+    return $configured;
+  }
+
+  $path = $parsed['path'] ?? '';
+
+  return untrailingslashit('http://localhost:8200'.$path);
+}
+
+/**
  * Whether ServiceM8 OAuth can run via zippio-proxy (base URL + Freemius install auth).
  */
 function zippio_servicem8_oauth_proxy_is_configured(): bool {
