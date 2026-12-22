@@ -338,6 +338,46 @@ final class ZiaChatTest extends TestCase {
     $this->assertSame('waitlist', \Zippio_Zia_Chat::normalize_proxy_handoff('waitlist'));
   }
 
+  public function test_parse_history_from_request_returns_empty_when_history_is_missing(): void {
+    unset($_POST['history']);
+
+    $this->assertSame([], \Zippio_Zia_Chat::parse_history_from_request());
+  }
+
+  public function test_parse_history_from_request_filters_invalid_turns(): void {
+    $_POST['history'] = wp_json_encode([
+      ['role' => 'user', 'content' => 'Hello'],
+      ['role' => 'system', 'content' => 'ignored'],
+      ['role' => 'assistant', 'content' => ''],
+      'not-an-array',
+      ['role' => 'assistant', 'content' => 'Hi'],
+    ]);
+
+    $history = \Zippio_Zia_Chat::parse_history_from_request();
+
+    $this->assertSame([
+      ['role' => 'user', 'content' => 'Hello'],
+      ['role' => 'assistant', 'content' => 'Hi'],
+    ], $history);
+  }
+
+  public function test_parse_history_from_request_keeps_only_the_last_max_turns(): void {
+    $turns = [];
+    for ($i = 1; $i <= 15; $i++) {
+      $turns[] = [
+        'role' => $i % 2 === 1 ? 'user' : 'assistant',
+        'content' => 'Turn '.$i,
+      ];
+    }
+    $_POST['history'] = wp_json_encode($turns);
+
+    $history = \Zippio_Zia_Chat::parse_history_from_request();
+
+    $this->assertCount(\Zippio_Zia_Chat::CHAT_HISTORY_MAX_TURNS, $history);
+    $this->assertSame('Turn 4', $history[0]['content']);
+    $this->assertSame('Turn 15', $history[\Zippio_Zia_Chat::CHAT_HISTORY_MAX_TURNS - 1]['content']);
+  }
+
   public function test_resolve_support_url_falls_back_to_support_mailto_when_proxy_is_unreachable(): void {
     $this->assertSame('mailto:support@zippio.com.au', \Zippio_Zia_Chat::resolve_support_url());
   }

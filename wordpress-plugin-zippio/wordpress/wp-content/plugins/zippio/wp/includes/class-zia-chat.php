@@ -22,6 +22,9 @@ class Zippio_Zia_Chat {
 
   public const NONCE_ACTION = 'zippio_zia_chat';
 
+  /** Max conversation turns forwarded to the proxy (matches plugin widget client). */
+  public const CHAT_HISTORY_MAX_TURNS = 12;
+
   private const PROXY_HTTP_PATH = '/plugin-chat';
 
   private const PROXY_AUTH_PATH = 'zia/plugin-chat';
@@ -846,6 +849,9 @@ class Zippio_Zia_Chat {
     return null;
   }
 
+  /**
+   * @return list<array{role: string, content: string}>
+   */
   public static function parse_history_from_request(): array {
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_chat.
     if (!isset($_POST['history']) || !is_string($_POST['history'])) {
@@ -873,6 +879,11 @@ class Zippio_Zia_Chat {
         'role' => $role,
         'content' => $content,
       ];
+    }
+
+    $max = self::CHAT_HISTORY_MAX_TURNS;
+    if (count($history) > $max) {
+      $history = array_slice($history, -$max);
     }
 
     return $history;
