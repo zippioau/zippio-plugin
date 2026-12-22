@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -14,13 +14,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { DatePicker } from '@/components/ui/date-picker';
+import { Pagination } from '@/components/ui/pagination';
 import { Spinner } from '@/components/ui/spinner';
+import { usePagination } from '@/composables/shared';
 import ziaSettingsService from '@/services/zia-settings.service';
+import type { ApiResponse } from '@/types/api.types';
 import { useRootStore } from '@/stores/root';
 import type {
   TestZiaLlmPayload,
   UpdateZiaSettingsPayload,
   ZiaChatLog,
+  ZiaChatLogsQueryParams,
   ZiaKnowledgePack,
   ZiaServiceM8Connection,
   ZiaSettings,
@@ -36,14 +41,12 @@ const props = withDefaults(defineProps<{
   initialSettings?: ZiaSettings | null;
   initialPacks?: ZiaKnowledgePack[];
   initialServiceM8?: ZiaServiceM8Connection | null;
-  initialChatLogs?: ZiaChatLog[];
   errorMessage?: string | null;
   isSubmitting?: boolean;
 }>(), {
   initialSettings: null,
   initialPacks: () => [],
   initialServiceM8: null,
-  initialChatLogs: () => [],
   errorMessage: null,
   isSubmitting: false,
 });
@@ -64,10 +67,80 @@ const packBusyId = ref<number | null>(null);
 const packError = ref<string | null>(null);
 const serviceM8Busy = ref(false);
 const serviceM8Error = ref<string | null>(null);
-const chatLogs = ref<ZiaChatLog[]>([...props.initialChatLogs]);
+const ZIA_CHAT_LOGS_PER_PAGE = 10;
 
-watch(() => props.initialChatLogs, (value) => {
-  chatLogs.value = [...value];
+const chatLogs = ref<ZiaChatLog[]>([]);
+const chatLogsPagination = ref<ApiResponse['pagination'] | null>(null);
+const chatLogsPage = ref(1);
+const chatLogsFromDate = ref<Date | null>(null);
+const chatLogsToDate = ref<Date | null>(null);
+const chatLogsLoading = ref(false);
+const chatLogsError = ref<string | null>(null);
+
+const { pageNumbers: chatLogPageNumbers } = usePagination(chatLogsPagination, chatLogsPage);
+
+const dateToQueryParam = (date: Date) => {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+};
+
+const buildChatLogsQuery = (): ZiaChatLogsQueryParams => {
+  const params: ZiaChatLogsQueryParams = {
+    page: chatLogsPage.value,
+    per_page: ZIA_CHAT_LOGS_PER_PAGE,
+  };
+
+  if (chatLogsFromDate.value) {
+    params.created_from = dateToQueryParam(chatLogsFromDate.value);
+  }
+  if (chatLogsToDate.value) {
+    params.created_to = dateToQueryParam(chatLogsToDate.value);
+  }
+
+  return params;
+};
+
+const loadChatLogs = async () => {
+  chatLogsLoading.value = true;
+  chatLogsError.value = null;
+  try {
+    const response = await ziaSettingsService.listChatLogs(buildChatLogsQuery());
+    if (response.success) {
+      chatLogs.value = response.data ?? [];
+      chatLogsPagination.value = response.pagination ?? null;
+    } else {
+      chatLogsError.value = 'Failed to load chat logs';
+      chatLogs.value = [];
+      chatLogsPagination.value = null;
+    }
+  } catch (error) {
+    chatLogsError.value = getApiErrorMessage(error, 'Failed to load chat logs');
+    chatLogs.value = [];
+    chatLogsPagination.value = null;
+  } finally {
+    chatLogsLoading.value = false;
+  }
+};
+
+const onChatLogsPageChange = (page: number) => {
+  chatLogsPage.value = page;
+  void loadChatLogs();
+};
+
+const clearChatLogsDateFilter = () => {
+  chatLogsFromDate.value = null;
+  chatLogsToDate.value = null;
+};
+
+watch([chatLogsFromDate, chatLogsToDate], () => {
+  chatLogsPage.value = 1;
+  void loadChatLogs();
+});
+
+onMounted(() => {
+  void loadChatLogs();
 });
 
 const formatChatLogTranscript = (log: ZiaChatLog) => JSON.stringify(log.transcript, null, 2);
@@ -566,16 +639,50 @@ const disconnectServiceM8 = async () => {
       <CardHeader>
         <CardTitle>Recent chat logs</CardTitle>
       </CardHeader>
-      <CardContent>
-        <p v-if="chatLogs.length === 0" class="zia-settings-form__hint">No chat logs yet.</p>
-        <div v-for="log in chatLogs" :key="log.id" class="zia-settings-form__chat-log">
-          <p class="zia-settings-form__chat-log-meta">
-            <strong>{{ log.channel }}</strong>
-            <span v-if="log.created_at"> · {{ log.created_at }}</span>
-            <span v-if="log.plugin_version"> · v{{ log.plugin_version }}</span>
-          </p>
-          <pre class="zia-settings-form__chat-log-transcript">{{ formatChatLogTranscript(log) }}</pre>
+      <CardContent class="zia-settings-form__chat-logs">
+        <div class="zia-settings-form__chat-log-filters">
+          <DatePicker
+            v-model="chatLogsFromDate"
+            placeholder="From date"
+            button-class="zia-settings-form__chat-log-date"
+          />
+          <DatePicker
+            v-model="chatLogsToDate"
+            placeholder="To date"
+            button-class="zia-settings-form__chat-log-date"
+          />
+          <Button
+            type="button"
+            variant="primary"
+            class="zia-settings-form__chat-log-clear"
+            :disabled="!chatLogsFromDate && !chatLogsToDate"
+            @click="clearChatLogsDateFilter"
+          >
+            Clear dates
+          </Button>
         </div>
+
+        <p v-if="chatLogsError" class="zia-settings-form__error">{{ chatLogsError }}</p>
+        <div v-else-if="chatLogsLoading" class="zia-settings-form__chat-logs-loader">
+          <Spinner />
+        </div>
+        <template v-else>
+          <p v-if="chatLogs.length === 0" class="zia-settings-form__hint">No chat logs match your filters.</p>
+          <div v-for="log in chatLogs" :key="log.id" class="zia-settings-form__chat-log">
+            <p class="zia-settings-form__chat-log-meta">
+              <strong>{{ log.channel }}</strong>
+              <span v-if="log.created_at"> · {{ log.created_at }}</span>
+              <span v-if="log.plugin_version"> · v{{ log.plugin_version }}</span>
+            </p>
+            <pre class="zia-settings-form__chat-log-transcript">{{ formatChatLogTranscript(log) }}</pre>
+          </div>
+          <Pagination
+            :pagination="chatLogsPagination"
+            :current-page="chatLogsPage"
+            :page-numbers="chatLogPageNumbers"
+            @change="onChatLogsPageChange"
+          />
+        </template>
       </CardContent>
     </Card>
 
@@ -650,11 +757,55 @@ const disconnectServiceM8 = async () => {
   margin-right: calc(var(--spacing) * 2);
 }
 
+.zia-settings-form__chat-logs {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+}
+
+.zia-settings-form__chat-log-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.zia-settings-form__chat-log-filters :deep(.ui-date-picker) {
+  flex: 0 0 auto;
+}
+
+.zia-settings-form__chat-log-filters :deep(.zia-settings-form__chat-log-date) {
+  width: 11rem;
+  background-color: transparent;
+  border: 1px solid var(--border);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.zia-settings-form__chat-log-filters :deep(.zia-settings-form__chat-log-date:hover) {
+  background-color: transparent;
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.zia-settings-form__chat-log-filters :deep(.ui-date-picker__trigger--placeholder) {
+  color: var(--muted-foreground);
+}
+
+.zia-settings-form__chat-log-clear {
+  flex-shrink: 0;
+}
+
+.zia-settings-form__chat-logs-loader {
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--spacing) * 4);
+}
+
 .zia-settings-form__chat-log {
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 2);
-  margin-bottom: calc(var(--spacing) * 4);
 }
 
 .zia-settings-form__chat-log-meta {
@@ -668,8 +819,16 @@ const disconnectServiceM8 = async () => {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--muted);
+  color: var(--foreground);
   font-size: 0.75rem;
+  line-height: 1.5;
   overflow-x: auto;
   white-space: pre-wrap;
+}
+
+.dark .zia-settings-form__chat-log-transcript {
+  background: var(--accent);
+  color: var(--foreground);
+  border-color: var(--border);
 }
 </style>

@@ -109,3 +109,10 @@ export type ZiaChatLog = {
   transcript: ZiaChatLogTranscript;
   created_at?: string | null;
 };
+
+export type ZiaChatLogsQueryParams = {
+  page?: number;
+  per_page?: number;
+  created_from?: string;
+  created_to?: string;
+};
