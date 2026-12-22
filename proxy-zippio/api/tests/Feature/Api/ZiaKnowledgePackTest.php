@@ -79,6 +79,8 @@ describe('Zia knowledge pack seed data', function () {
       ->and($versionBody)->toContain('Never advise DIY WordPress')
       ->and($versionBody)->toContain('licence screen')
       ->and($versionBody)->toContain('live plugin context')
+      ->and($versionBody)->toContain('does not exist')
+      ->and($versionBody)->toContain('7.x')
       ->and($versionBody)->toContain('Match my website')
       ->and($versionBody)->toContain('shortcode')
       ->and($versionBody)->toContain('test enquiry')
@@ -109,6 +111,8 @@ describe('Zia knowledge pack seed data', function () {
       ->and($formNotificationsPos)->toBeLessThan($customerEmailPos);
 
     expect($fallbackBody)->toContain('WordPress version first, then PHP')
+      ->and($fallbackBody)->toContain('does not exist')
+      ->and($fallbackBody)->toContain('7.x')
       ->and($fallbackBody)->toContain('one at a time')
       ->and($fallbackBody)->toContain('screenshot')
       ->and($fallbackBody)->toContain('https://zippio.com.au/websites-seo/')

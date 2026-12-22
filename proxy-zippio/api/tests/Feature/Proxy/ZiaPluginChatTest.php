@@ -104,6 +104,7 @@ describe('ZiaChat plugin proxy', function () {
         && str_contains($firstBlock, 'not made by ServiceM8')
         && str_contains($firstBlock, '7-day free trial')
         && str_contains($firstBlock, 'Never tell customers to update WordPress')
+        && str_contains($firstBlock, 'Never tell customers their WordPress or PHP version does not exist')
         && str_contains($firstBlock, 'Install button')
         && str_contains($firstBlock, 'Never name Butler Build')
         && str_contains($firstBlock, '"handoff"')
