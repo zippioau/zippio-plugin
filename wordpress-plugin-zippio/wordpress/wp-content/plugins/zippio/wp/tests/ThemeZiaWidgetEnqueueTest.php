@@ -91,6 +91,7 @@ final class ThemeZiaWidgetEnqueueTest extends TestCase {
       'waitlistWebsite',
       'waitlistSubmit',
       'waitlistCancel',
+      'websiteQuotePrompt',
       'websiteQuoteYes',
       'websiteQuoteNo',
       'quoteCurrentWebsite',

@@ -13,6 +13,7 @@ export type ZiaWidgetElements = {
   licenseNotice: HTMLElement;
   waitlistForm: HTMLFormElement;
   registerInterest: HTMLButtonElement;
+  websiteQuoteOffer: HTMLElement;
   waitlistName: HTMLInputElement;
   waitlistBusiness: HTMLInputElement;
   waitlistEmail: HTMLInputElement;
@@ -52,6 +53,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
   const licenseNotice = root.querySelector<HTMLElement>('.zippio-zia-license-notice');
   const waitlistForm = root.querySelector<HTMLFormElement>('.zippio-zia-waitlist');
   const registerInterest = root.querySelector<HTMLButtonElement>('.zippio-zia-actions__register');
+  const websiteQuoteOffer = root.querySelector<HTMLElement>('.zippio-zia-actions__website-quote');
   const waitlistName = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__name');
   const waitlistBusiness = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__business');
   const waitlistEmail = root.querySelector<HTMLInputElement>('.zippio-zia-waitlist__email');
@@ -90,6 +92,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
     !licenseNotice ||
     !waitlistForm ||
     !registerInterest ||
+    !websiteQuoteOffer ||
     !waitlistName ||
     !waitlistBusiness ||
     !waitlistEmail ||
@@ -131,6 +134,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
     licenseNotice,
     waitlistForm,
     registerInterest,
+    websiteQuoteOffer,
     waitlistName,
     waitlistBusiness,
     waitlistEmail,

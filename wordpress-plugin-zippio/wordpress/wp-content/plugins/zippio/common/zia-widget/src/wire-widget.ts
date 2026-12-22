@@ -32,6 +32,7 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   const handoff = createZiaHandoffController(config, {
     registerInterest: elements.registerInterest,
+    websiteQuoteOffer: elements.websiteQuoteOffer,
     quoteYes: elements.quoteYes,
     quoteNo: elements.quoteNo,
     installLink: elements.installLink,

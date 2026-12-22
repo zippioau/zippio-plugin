@@ -3,8 +3,14 @@ import { isWebsiteQuoteOfferClosed, markWebsiteQuoteOfferClosed } from './websit
 import type { ZiaHandoff, ZiaPluginConfig, ZiaWidgetConfig } from './types';
 import { isAfterSetupIntroStoredLocally } from './after-setup-intro-storage';
 
+function setSectionVisible(section: HTMLElement, visible: boolean, hiddenClass: string): void {
+  section.hidden = !visible;
+  section.classList.toggle(hiddenClass, !visible);
+}
+
 export type ZiaHandoffDom = {
   registerInterest: HTMLButtonElement;
+  websiteQuoteOffer: HTMLElement;
   quoteYes: HTMLButtonElement;
   quoteNo: HTMLButtonElement;
   installLink: HTMLAnchorElement;
@@ -64,6 +70,7 @@ export function createZiaHandoffController(
 ): ZiaHandoffController {
   const {
     registerInterest,
+    websiteQuoteOffer,
     quoteYes,
     quoteNo,
     installLink,
@@ -98,11 +105,16 @@ export function createZiaHandoffController(
   let dismissWaitlistOfferOnPanelClose = false;
   let handoffPanelOpen = false;
 
+  const setWebsiteQuoteOfferVisible = (visible: boolean): void => {
+    setSectionVisible(websiteQuoteOffer, visible, 'zippio-zia-actions__website-quote--hidden');
+    setActionButtonVisible(quoteYes, visible, 'zippio-zia-actions__quote--hidden');
+    setActionButtonVisible(quoteNo, visible, 'zippio-zia-actions__quote-no--hidden');
+  };
+
   const syncActionsFooterChrome = (): void => {
     const hasVisibleChild =
       !registerInterest.hidden ||
-      !quoteYes.hidden ||
-      !quoteNo.hidden ||
+      !websiteQuoteOffer.hidden ||
       !installLink.hidden ||
       !websitesSeoLink.hidden ||
       !supportLink.hidden;
@@ -124,8 +136,7 @@ export function createZiaHandoffController(
 
   const applyHandoff = (handoff: ZiaHandoff | null): void => {
     setActionButtonVisible(registerInterest, false, 'zippio-zia-actions__register--hidden');
-    setActionButtonVisible(quoteYes, false, 'zippio-zia-actions__quote--hidden');
-    setActionButtonVisible(quoteNo, false, 'zippio-zia-actions__quote-no--hidden');
+    setWebsiteQuoteOfferVisible(false);
 
     if (handoff === 'waitlist' && isPluginWaitlistOfferOpen()) {
       waitlistOfferOpenSession = true;
@@ -140,8 +151,7 @@ export function createZiaHandoffController(
     }
 
     if (isWebsiteQuoteOfferOpen()) {
-      setActionButtonVisible(quoteYes, true, 'zippio-zia-actions__quote--hidden');
-      setActionButtonVisible(quoteNo, true, 'zippio-zia-actions__quote-no--hidden');
+      setWebsiteQuoteOfferVisible(true);
     }
 
     if (handoff === 'install' && showInstallAction) {
@@ -164,8 +174,7 @@ export function createZiaHandoffController(
       showWebsitesSeoAction && websitesSeoHandoffOpenSession,
     );
 
-    const handoffButtonsVisible =
-      !registerInterest.hidden || !quoteYes.hidden || !quoteNo.hidden;
+    const handoffButtonsVisible = !registerInterest.hidden || !websiteQuoteOffer.hidden;
     const showPersistentLinks =
       handoffButtonsVisible ||
       installHandoffOpenSession ||

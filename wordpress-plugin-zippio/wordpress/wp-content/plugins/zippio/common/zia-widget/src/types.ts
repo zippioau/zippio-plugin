@@ -40,6 +40,7 @@ export type ZiaWidgetLabels = {
   waitlistWebsite: string;
   waitlistSubmit: string;
   waitlistCancel: string;
+  websiteQuotePrompt: string;
   websiteQuoteYes: string;
   websiteQuoteNo: string;
   quoteCurrentWebsite: string;

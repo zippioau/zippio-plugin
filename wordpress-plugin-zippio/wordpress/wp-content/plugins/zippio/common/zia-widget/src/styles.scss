@@ -601,6 +601,33 @@
     display: none;
   }
 
+  .zippio-zia-actions__website-quote {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--zippio-zia-border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+
+    &.zippio-zia-actions__website-quote--hidden {
+      display: none;
+    }
+  }
+
+  .zippio-zia-actions__website-quote-prompt {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--zippio-zia-text);
+  }
+
+  .zippio-zia-actions__website-quote-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
   .zippio-zia-actions__quote,
   .zippio-zia-actions__quote-no,
   .zippio-zia-actions__register,

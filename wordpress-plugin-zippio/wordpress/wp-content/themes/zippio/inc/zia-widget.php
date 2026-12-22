@@ -225,6 +225,7 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'waitlistWebsite'       => __( 'Website', 'zippio' ),
 			'waitlistSubmit'        => __( 'Send my details', 'zippio' ),
 			'waitlistCancel'        => __( 'Cancel', 'zippio' ),
+			'websiteQuotePrompt'    => __( 'Interested in a new website? From $1,500 + GST.', 'zippio' ),
 			'websiteQuoteYes'       => __( 'Yes, quote my website', 'zippio' ),
 			'websiteQuoteNo'        => __( 'No', 'zippio' ),
 			'quoteCurrentWebsite'   => __( 'Current website address', 'zippio' ),

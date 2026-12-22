@@ -25,8 +25,13 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
         <p class="zippio-zia-license-notice${licenseHiddenClass}"${licenseHidden}></p>
       </div>
       <footer class="zippio-zia-actions zippio-zia-actions--hidden" hidden>
-        <button type="button" class="zippio-zia-actions__quote zippio-zia-actions__quote--hidden" hidden>${escapeHtml(config.labels.websiteQuoteYes)}</button>
-        <button type="button" class="zippio-zia-actions__quote-no zippio-zia-actions__quote-no--hidden" hidden>${escapeHtml(config.labels.websiteQuoteNo)}</button>
+        <div class="zippio-zia-actions__website-quote zippio-zia-actions__website-quote--hidden" hidden>
+          <p class="zippio-zia-actions__website-quote-prompt">${escapeHtml(config.labels.websiteQuotePrompt)}</p>
+          <div class="zippio-zia-actions__website-quote-buttons">
+            <button type="button" class="zippio-zia-actions__quote zippio-zia-actions__quote--hidden" hidden>${escapeHtml(config.labels.websiteQuoteYes)}</button>
+            <button type="button" class="zippio-zia-actions__quote-no zippio-zia-actions__quote-no--hidden" hidden>${escapeHtml(config.labels.websiteQuoteNo)}</button>
+          </div>
+        </div>
         <button type="button" class="zippio-zia-actions__register zippio-zia-actions__register--hidden" hidden>${escapeHtml(config.labels.registerInterest)}</button>
         <a class="zippio-zia-actions__install zippio-zia-actions__install--hidden" href="${escapeAttr(config.installUrl)}" target="_blank" rel="noopener noreferrer" hidden>${escapeHtml(config.labels.install)}</a>
         <a class="zippio-zia-actions__websites zippio-zia-actions__websites--hidden" href="${escapeAttr(config.websitesSeoUrl)}" target="_blank" rel="noopener noreferrer" hidden>${escapeHtml(config.labels.websitesSeo)}</a>
