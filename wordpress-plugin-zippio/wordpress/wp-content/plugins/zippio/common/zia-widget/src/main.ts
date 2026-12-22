@@ -1,5 +1,6 @@
 import './styles.scss';
 import ziaPhotoUrl from './assets/zia.webp';
+import { formatSupportLabel } from './support-label';
 import { buildWebsiteWidgetConfig, defaultWebsiteLabels } from './website-boot';
 import { mountZiaWidget, openZiaWidgetPanel } from './widget';
 import type { ZiaPluginConfig, ZiaWidgetLabels } from './types';
@@ -91,7 +92,14 @@ function bootPluginWidget(): void {
     return;
   }
 
-  const labels = { ...defaultWebsiteLabels, ...(partial.labels ?? {}) };
+  const labels = {
+    ...defaultWebsiteLabels,
+    ...(partial.labels ?? {}),
+    support: formatSupportLabel(
+      partial.labels?.support ?? defaultWebsiteLabels.support,
+      partial.supportUrl ?? '',
+    ),
+  };
   const config: ZiaPluginConfig = {
     mode: 'plugin',
     photoUrl: resolvePhotoUrl(partial),

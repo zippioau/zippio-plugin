@@ -223,7 +223,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
     zippio_test_define_servicem8_proxy_for_tests('https://proxy.example.com/api/external/servicem8');
 
     zippio_test_set_remote_request_response([
-      'body' => wp_json_encode(['support_url' => 'mailto:support@zippio.com.au']),
+      'body' => wp_json_encode(['support_url' => 'mailto:custom@example.com']),
       'response' => ['code' => 200],
       'headers' => [],
     ]);
@@ -232,8 +232,12 @@ final class ZiaWidgetAssetsTest extends TestCase {
 
     $localized = zippio_test_get_localized_scripts();
     $this->assertSame(
-      'mailto:support@zippio.com.au',
+      'mailto:custom@example.com',
       $localized['zippio-zia-widget']['zippioZia']['supportUrl'],
+    );
+    $this->assertSame(
+      'Email custom@example.com',
+      $localized['zippio-zia-widget']['zippioZia']['labels']['support'],
     );
 
     $request = zippio_test_get_last_remote_request();

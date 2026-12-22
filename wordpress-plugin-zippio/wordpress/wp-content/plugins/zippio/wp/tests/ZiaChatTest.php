@@ -342,6 +342,12 @@ final class ZiaChatTest extends TestCase {
     $this->assertSame('mailto:support@zippio.com.au', \Zippio_Zia_Chat::resolve_support_url());
   }
 
+  public function test_support_label_for_mailto_uses_address_from_proxy_config(): void {
+    $label = \Zippio_Zia_Chat::support_label_for_mailto('mailto:ops@example.com');
+
+    $this->assertStringContainsString('ops@example.com', $label);
+  }
+
   public function test_validated_screenshot_rejects_file_over_five_mb(): void {
     $path = sys_get_temp_dir().'/zia-chat-oversize-'.uniqid('', true).'.png';
     file_put_contents($path, "\x89PNG\r\n\x1a\n".str_repeat('a', 5_242_880));

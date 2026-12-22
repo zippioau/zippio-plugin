@@ -490,6 +490,26 @@ class Zippio_Zia_Chat {
     return in_array($value, self::ALLOWED_HANDOFFS, true) ? $value : null;
   }
 
+  public static function email_from_support_mailto(string $mailto_url): string {
+    if (str_starts_with($mailto_url, 'mailto:')) {
+      $address = explode('?', substr($mailto_url, strlen('mailto:')), 2)[0];
+      $sanitized = sanitize_email($address);
+      if ($sanitized !== '') {
+        return $sanitized;
+      }
+    }
+
+    return 'support@zippio.com.au';
+  }
+
+  public static function support_label_for_mailto(string $mailto_url): string {
+    return sprintf(
+      /* translators: %s: Zippio support email address from proxy Zia settings */
+      __('Email %s', 'zippio'),
+      self::email_from_support_mailto($mailto_url),
+    );
+  }
+
   public static function resolve_support_url(): string {
     $fetched = self::fetch_support_url_from_proxy();
     if ($fetched !== null) {

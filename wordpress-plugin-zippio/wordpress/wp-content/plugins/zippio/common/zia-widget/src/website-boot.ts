@@ -1,4 +1,5 @@
 import type { ZiaScreenshotPayload } from './screenshot';
+import { DEFAULT_SUPPORT_EMAIL, formatSupportLabel } from './support-label';
 import type { ZiaChatTurn, ZiaHandoff, ZiaWebsiteConfig, ZiaWidgetLabels, ZiaPluginMessageResult } from './types';
 
 const allowedHandoffs = new Set<ZiaHandoff>(['waitlist', 'website_quote', 'install']);
@@ -61,7 +62,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   screenshotInvalid: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
   send: 'Send',
   install: 'Book and pay for an install',
-  support: 'Email support@zippio.com.au',
+  support: 'Email %s',
   licenseRequired: '',
   sending: 'Sending…',
   errorGeneric: 'Something went wrong. Try again.',
@@ -153,7 +154,8 @@ export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<We
   return {
     visitor_id: visitorId,
     visitor_token: visitorToken,
-    support_url: typeof payload.support_url === 'string' ? payload.support_url : 'mailto:support@zippio.com.au',
+    support_url:
+      typeof payload.support_url === 'string' ? payload.support_url : `mailto:${DEFAULT_SUPPORT_EMAIL}`,
     install_url: typeof payload.install_url === 'string' ? payload.install_url : '',
   };
 }
@@ -165,6 +167,8 @@ export async function buildWebsiteWidgetConfig(
 ): Promise<ZiaWebsiteConfig> {
   const remote = await fetchWebsitePublicConfig(proxyBaseUrl);
 
+  const mergedLabels = { ...defaultWebsiteLabels, ...partialLabels };
+
   return {
     mode: 'website',
     photoUrl,
@@ -175,7 +179,10 @@ export async function buildWebsiteWidgetConfig(
     firstOpenLine: '',
     installUrl: remote.install_url,
     supportUrl: remote.support_url,
-    labels: { ...defaultWebsiteLabels, ...partialLabels },
+    labels: {
+      ...mergedLabels,
+      support: formatSupportLabel(mergedLabels.support, remote.support_url),
+    },
   };
 }
 

@@ -210,7 +210,9 @@ class Zippio_Asset_Loader {
         'screenshotInvalid' => __('Use a JPEG, PNG, or WebP image up to 5 MB.', 'zippio'),
         'send' => __('Send', 'zippio'),
         'install' => __('Book and pay for an install', 'zippio'),
-        'support' => __('Email support@zippio.com.au', 'zippio'),
+        'support' => class_exists('Zippio_Zia_Chat', false)
+          ? Zippio_Zia_Chat::support_label_for_mailto($support_url)
+          : sprintf(__('Email %s', 'zippio'), 'support@zippio.com.au'),
         'licenseRequired' => __('Activate your licence to chat with Zia.', 'zippio'),
         'sending' => __('Sending…', 'zippio'),
         'errorGeneric' => __('Something went wrong. Try again.', 'zippio'),

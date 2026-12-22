@@ -36,7 +36,7 @@ describe('Zia widget', () => {
     waitlistOfferClosed: false,
     waitlistCloseAjaxAction: 'zippio_zia_waitlist_offer_closed',
     installUrl: 'https://checkout.example.com/install',
-    supportUrl: 'mailto:info@zippio.com.au',
+    supportUrl: 'mailto:support@zippio.com.au',
     labels: {
       launcher: 'Chat with Zia',
       aiLabel: 'Zia · AI',

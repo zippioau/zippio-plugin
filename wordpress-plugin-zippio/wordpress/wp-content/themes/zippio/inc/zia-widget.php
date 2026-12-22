@@ -206,7 +206,7 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'screenshotInvalid'     => __( 'Use a JPEG, PNG, or WebP image up to 5 MB.', 'zippio' ),
 			'send'                  => __( 'Send', 'zippio' ),
 			'install'               => __( 'Book and pay for an install', 'zippio' ),
-			'support'               => __( 'Email support@zippio.com.au', 'zippio' ),
+			'support'               => __( 'Email %s', 'zippio' ),
 			'licenseRequired'       => '',
 			'sending'               => __( 'Sending…', 'zippio' ),
 			'errorGeneric'          => __( 'Something went wrong. Try again.', 'zippio' ),

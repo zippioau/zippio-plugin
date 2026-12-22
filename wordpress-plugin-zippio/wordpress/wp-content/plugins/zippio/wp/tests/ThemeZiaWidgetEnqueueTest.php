@@ -107,7 +107,7 @@ final class ThemeZiaWidgetEnqueueTest extends TestCase {
     }
 
     $this->assertStringContainsString('when it launches', $labels['registerInterest']);
-    $this->assertStringContainsString('support@zippio.com.au', $labels['support']);
+    $this->assertStringContainsString('%s', $labels['support']);
   }
 
   public function test_enqueue_localizes_website_first_open_line(): void {
