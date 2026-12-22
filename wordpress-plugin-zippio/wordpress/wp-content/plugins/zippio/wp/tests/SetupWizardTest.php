@@ -272,6 +272,33 @@ final class SetupWizardTest extends TestCase {
     $this->assertSame(4, Zippio_Setup_Wizard::get_current_step());
   }
 
+  public function test_filter_redirect_after_settings_save_returns_ajax_payload(): void {
+    $this->configure_core_admin_access();
+    Zippio_Setup_Wizard::set_current_step(3);
+    $_POST[Zippio_Setup_Wizard_Constants::WIZARD_CONTEXT_FIELD]
+      = Zippio_Setup_Wizard_Constants::WIZARD_CONTEXT_VALUE;
+    $_POST[Zippio_Setup_Wizard_Constants::WIZARD_TARGET_STEP_FIELD] = '4';
+    $_POST[Zippio_Setup_Wizard_Constants::WIZARD_AJAX_FIELD] = '1';
+
+    try {
+      Zippio_Setup_Wizard::filter_redirect_after_settings_save(
+        admin_url('admin.php?page=zippio-setup&step=3&settings-updated=true'),
+      );
+      $this->fail('Expected wp_send_json_success to exit.');
+    } catch (RuntimeException) {
+      // Expected from wp_send_json_success stub.
+    }
+
+    $response = zippio_test_get_last_json_response();
+    $this->assertNotNull($response);
+    $this->assertTrue($response['success']);
+    $this->assertIsArray($response['data']);
+    $this->assertSame(4, $response['data']['step']);
+    $this->assertStringContainsString('reCAPTCHA', $response['data']['html']['body']);
+
+    $this->assertSame(4, Zippio_Setup_Wizard::get_current_step());
+  }
+
   public function test_get_step_script_inits_for_places_step(): void {
     $inits = Zippio_Setup_Wizard::get_step_script_inits(3);
 

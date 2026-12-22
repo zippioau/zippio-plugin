@@ -823,17 +823,26 @@ final class Zippio_Setup_Wizard {
     }
 
     if (strpos($location, 'settings-updated=true') === false) {
+      if (self::is_wizard_ajax_submission()) {
+        self::finish_wizard_navigation_from_redirect($location);
+      }
+
       return $location;
     }
 
     if (self::platform_blocks_wizard()) {
-      return self::get_admin_url(self::get_current_step());
+      $location = self::get_admin_url(self::get_current_step());
+    } else {
+      $target_step = self::get_post_wizard_target_step();
+      self::record_settings_save_and_advance($target_step);
+      $location = self::get_admin_url_with_args($target_step, ['settings-updated' => 'true']);
     }
 
-    $target_step = self::get_post_wizard_target_step();
-    self::record_settings_save_and_advance($target_step);
+    if (self::is_wizard_ajax_submission()) {
+      self::finish_wizard_navigation_from_redirect($location);
+    }
 
-    return self::get_admin_url_with_args($target_step, ['settings-updated' => 'true']);
+    return $location;
   }
 
   public static function get_next_step(int $step): int {

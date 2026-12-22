@@ -2741,6 +2741,13 @@ function is_admin(): bool {
   return (bool) ($GLOBALS['zippio_test_is_admin'] ?? false);
 }
 
+function settings_errors(string $setting = '', bool $hide = false, bool $echo = true): string {
+  return '';
+}
+
+function settings_fields(string $option_group): void {
+}
+
 function zippio_test_set_is_admin(bool $is_admin): void {
   $GLOBALS['zippio_test_is_admin'] = $is_admin;
 }
