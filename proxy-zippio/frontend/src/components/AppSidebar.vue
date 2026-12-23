@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import SvgIcon from '@jamescoyle/vue-icon';
-import { mdiBellOutline, mdiEmailOutline, mdiGoogleMaps, mdiLinkVariant, mdiRobotOutline, mdiTextBoxOutline, mdiViewDashboard } from '@mdi/js';
+import { mdiBellOutline, mdiBookOutline, mdiEmailOutline, mdiGoogleMaps, mdiLinkVariant, mdiRobotOutline, mdiTextBoxOutline, mdiViewDashboard } from '@mdi/js';
 import {
   Sidebar,
   SidebarContent,
@@ -62,9 +62,15 @@ const mainItems: SidebarItem[] = [
 
 const ziaItems: SidebarItem[] = [
   {
-    title: 'Zia',
+    title: 'Zia settings',
     url: '/settings/zia',
     icon: mdiRobotOutline,
+    roles: ['superadmin', 'admin'],
+  },
+  {
+    title: 'Zia packs',
+    url: '/settings/zia-knowledge-packs',
+    icon: mdiBookOutline,
     roles: ['superadmin', 'admin'],
   },
   {

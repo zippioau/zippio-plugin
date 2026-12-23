@@ -128,6 +128,17 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/settings/zia-knowledge-packs',
+    name: 'zia-knowledge-packs',
+    component: () => import('@/views/settings/ZiaKnowledgePacks.vue'),
+    meta: {
+      layout: 'main',
+      auth: true,
+      roles: ['superadmin', 'admin'],
+      permissions: ['zia_knowledge_packs.show'],
+    },
+  },
+  {
     path: '/logs/zia',
     name: 'zia-logs',
     component: () => import('@/views/zia/ZiaLogs.vue'),

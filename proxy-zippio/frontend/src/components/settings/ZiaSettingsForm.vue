@@ -20,7 +20,6 @@ import { useRootStore } from '@/stores/root';
 import type {
   TestZiaLlmPayload,
   UpdateZiaSettingsPayload,
-  ZiaKnowledgePack,
   ZiaServiceM8Connection,
   ZiaSettings,
   ZiaSettingsFormSubmit,
@@ -33,13 +32,11 @@ import { getApiErrorMessage } from '@/utils/error.utils';
 
 const props = withDefaults(defineProps<{
   initialSettings?: ZiaSettings | null;
-  initialPacks?: ZiaKnowledgePack[];
   initialServiceM8?: ZiaServiceM8Connection | null;
   errorMessage?: string | null;
   isSubmitting?: boolean;
 }>(), {
   initialSettings: null,
-  initialPacks: () => [],
   initialServiceM8: null,
   errorMessage: null,
   isSubmitting: false,
@@ -47,7 +44,6 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   (e: 'submit', value: ZiaSettingsFormSubmit): void;
-  (e: 'packs-updated'): void;
   (e: 'servicem8-updated'): void;
 }>();
 
@@ -55,10 +51,7 @@ const rootStore = useRootStore();
 
 const showLlmApiKey = ref(false);
 const llmTestBusy = ref(false);
-const packs = ref<ZiaKnowledgePack[]>([...props.initialPacks]);
 const serviceM8 = ref<ZiaServiceM8Connection | null>(props.initialServiceM8);
-const packBusyId = ref<number | null>(null);
-const packError = ref<string | null>(null);
 const serviceM8Busy = ref(false);
 const serviceM8Error = ref<string | null>(null);
 
@@ -157,10 +150,6 @@ watch(() => props.initialSettings, (data) => {
   resetForm({ values: buildInitialValues(data) });
 });
 
-watch(() => props.initialPacks, (value) => {
-  packs.value = [...value];
-});
-
 watch(() => props.initialServiceM8, (value) => {
   serviceM8.value = value;
 });
@@ -191,41 +180,6 @@ const onSubmit = handleSubmit((values) => {
 
   emit('submit', { payload });
 });
-
-const savePack = async (pack: ZiaKnowledgePack) => {
-  packBusyId.value = pack.id;
-  packError.value = null;
-  try {
-  await ziaSettingsService.updateKnowledgePack(pack.id, {
-    body: pack.body,
-    is_fallback: pack.is_fallback,
-    plugin_version: pack.is_fallback ? null : pack.plugin_version,
-  });
-    emit('packs-updated');
-  } catch (error) {
-    packError.value = getApiErrorMessage(error, 'Failed to save knowledge pack');
-  } finally {
-    packBusyId.value = null;
-  }
-};
-
-const addVersionedPack = async () => {
-  packError.value = null;
-  try {
-    await ziaSettingsService.createKnowledgePack({
-      plugin_version: '1.0.0',
-      body: '',
-    });
-    emit('packs-updated');
-  } catch (error) {
-    packError.value = getApiErrorMessage(error, 'Failed to create knowledge pack');
-  }
-};
-
-const markFallback = async (pack: ZiaKnowledgePack) => {
-  pack.is_fallback = true;
-  await savePack(pack);
-};
 
 const connectServiceM8 = async () => {
   serviceM8Busy.value = true;
@@ -535,39 +489,6 @@ const disconnectServiceM8 = async () => {
       </CardContent>
     </Card>
 
-    <Card>
-      <CardHeader>
-        <CardTitle>Knowledge packs</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p v-if="packError" class="zia-settings-form__error">{{ packError }}</p>
-        <div v-for="pack in packs" :key="pack.id" class="zia-settings-form__pack">
-          <div class="zia-settings-form__pack-meta">
-            <span v-if="pack.is_fallback">Fallback pack</span>
-            <span v-else>Version {{ pack.plugin_version }}</span>
-            <Button
-              v-if="!pack.is_fallback"
-              type="button"
-              variant="secondary-outline"
-              :disabled="packBusyId === pack.id"
-              @click="markFallback(pack)"
-            >
-              Use as fallback
-            </Button>
-          </div>
-          <textarea v-model="pack.body" class="zia-settings-form__textarea" rows="8" />
-          <Button
-            type="button"
-            :disabled="packBusyId === pack.id"
-            @click="savePack(pack)"
-          >
-            Save pack
-          </Button>
-        </div>
-        <Button type="button" variant="secondary-outline" @click="addVersionedPack">Add version pack</Button>
-      </CardContent>
-    </Card>
-
     <div class="zia-settings-form__actions">
       <Button type="submit" :disabled="isSubmitting">
         <Spinner v-if="isSubmitting" class="zia-settings-form__btn-spinner" />
@@ -602,21 +523,6 @@ const disconnectServiceM8 = async () => {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font: inherit;
-}
-
-.zia-settings-form__pack {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing) * 2);
-  margin-bottom: calc(var(--spacing) * 4);
-}
-
-.zia-settings-form__pack-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 2);
-  font-weight: 600;
 }
 
 .zia-settings-form__actions {
