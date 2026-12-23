@@ -3,10 +3,10 @@
 use App\Http\Middleware\AlertExternalProxyFailures;
 use App\Http\Middleware\AuthenticateZippioInstall;
 use App\Http\Middleware\ZiaWebsiteCors;
+use App\Support\TrustedProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -34,14 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
     $middleware->throttleApi();
 
-    // env() is required here: config() is not bootstrapped during withMiddleware registration.
-    if (env('APP_ENV') === 'local') {
+    $trustedAt = TrustedProxies::resolveAt(env('APP_ENV'), env('TRUSTED_PROXIES'));
+    if ($trustedAt !== null) {
       $middleware->trustProxies(
-        headers: Request::HEADER_X_FORWARDED_FOR |
-                 Request::HEADER_X_FORWARDED_HOST |
-                 Request::HEADER_X_FORWARDED_PORT |
-                 Request::HEADER_X_FORWARDED_PROTO,
-        at: '*'
+        headers: TrustedProxies::forwardedHeaderBitmask(),
+        at: $trustedAt,
       );
     }
   })

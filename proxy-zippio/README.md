@@ -59,6 +59,7 @@ Single `.env` at the repo root is mounted into API containers. Important variabl
 |----------|---------|
 | `APP_KEY` | Laravel encryption |
 | `APP_URL` | Public app/API base URL; also builds ServiceM8 OAuth `redirect_uri` (`{APP_URL}/api/external/servicem8/oauth/callback`) — must match Store Connect |
+| `TRUSTED_PROXIES` | Production/staging: `*` or comma-separated proxy IPs so Laravel honors `X-Forwarded-*` for HTTPS URLs and OAuth redirects behind your edge. Unset in `APP_ENV=local` (Docker trusts all proxies automatically). |
 | `DB_*` | MariaDB connection |
 | `FRONTEND_URL` | Links in auth emails |
 | `FREEMIUS_PRODUCT_ID` | Freemius product ID (same numeric value as plugin `ZIPPIO_FS_ID`) |
