@@ -65,7 +65,7 @@ class Zippio_Zia_Chat {
       wp_send_json_error(['code' => 'forbidden'], 403);
     }
 
-    if (!Zippio_License::is_subscription_active()) {
+    if (!Zippio_License::can_use_zia()) {
       wp_send_json_error(['code' => 'license_required'], 403);
     }
 
@@ -87,7 +87,7 @@ class Zippio_Zia_Chat {
       wp_send_json_error(['code' => 'forbidden'], 403);
     }
 
-    if (!Zippio_License::is_subscription_active()) {
+    if (!Zippio_License::can_use_zia()) {
       wp_send_json_error(['code' => 'license_required'], 403);
     }
 
@@ -109,7 +109,7 @@ class Zippio_Zia_Chat {
       wp_send_json_error(['code' => 'forbidden'], 403);
     }
 
-    if (!Zippio_License::is_subscription_active()) {
+    if (!Zippio_License::can_use_zia()) {
       wp_send_json_error(['code' => 'license_required'], 403);
     }
 
@@ -163,7 +163,7 @@ class Zippio_Zia_Chat {
       wp_send_json_error(['code' => 'forbidden'], 403);
     }
 
-    if (!Zippio_License::is_subscription_active()) {
+    if (!Zippio_License::can_use_zia()) {
       wp_send_json_error(['code' => 'license_required'], 403);
     }
 

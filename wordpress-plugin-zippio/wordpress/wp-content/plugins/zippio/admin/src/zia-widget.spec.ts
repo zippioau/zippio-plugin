@@ -14,6 +14,7 @@ import {
   formatWebsiteBootDiagnostic,
   mountWebsiteWidgetBootFailure,
 } from '../../common/zia-widget/src/website-boot-failure';
+import { parseLocalizedBoolean } from '../../common/zia-widget/src/localized-boolean';
 import { createZiaWidgetRoot, mountZiaWidget, openZiaWidgetPanel } from '../../common/zia-widget/src/widget';
 import { websiteQuoteClosedStorageKey } from '../../common/zia-widget/src/website-boot';
 import { formatScreenshotsAttached } from '../../common/zia-widget/src/widget-utils';
@@ -72,6 +73,18 @@ function readZiaWidgetSources(): string {
   ];
   return files.map((file) => readFileSync(join(ziaWidgetDir, file), 'utf8')).join('\n');
 }
+
+describe('parseLocalizedBoolean', () => {
+  it('accepts boolean and wp_localize-style scalar values', () => {
+    expect(parseLocalizedBoolean(true)).toBe(true);
+    expect(parseLocalizedBoolean(1)).toBe(true);
+    expect(parseLocalizedBoolean('1')).toBe(true);
+    expect(parseLocalizedBoolean(false)).toBe(false);
+    expect(parseLocalizedBoolean(0)).toBe(false);
+    expect(parseLocalizedBoolean('0')).toBe(false);
+    expect(parseLocalizedBoolean(undefined)).toBe(false);
+  });
+});
 
 describe('Zia widget', () => {
   const baseConfig: ZiaPluginConfig = {
@@ -1776,5 +1789,23 @@ describe('Zia widget', () => {
     );
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('boots plugin widget when PHP localized licensed is the string "1"', async () => {
+    window.zippioZia = {
+      ajaxUrl: '/wp-admin/admin-ajax.php',
+      ajaxAction: 'zippio_zia_chat',
+      nonce: 'test-nonce',
+      licensed: '1' as unknown as boolean,
+      labels: baseConfig.labels,
+    };
+
+    vi.resetModules();
+    await import('../../common/zia-widget/src/main');
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
+    const input = document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!;
+    expect(input.disabled).toBe(false);
+    expect(document.querySelector('.zippio-zia-license-notice')!.hidden).toBe(true);
   });
 });

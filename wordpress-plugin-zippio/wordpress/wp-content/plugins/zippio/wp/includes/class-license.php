@@ -136,6 +136,47 @@ class Zippio_License {
   }
 
   /**
+   * Whether the admin Zia setup assistant chat may be used.
+   *
+   * Active trial or subscription always qualifies. During setup wizard, a Freemius-connected
+   * site may chat before billing/trial starts so onboarding help matches the licence prompt.
+   */
+  public static function can_use_zia(): bool {
+    if (self::is_subscription_active()) {
+      return true;
+    }
+
+    if (!self::can_access_core_features() || !self::is_plugin_connected()) {
+      return false;
+    }
+
+    $fs = self::get_freemius();
+    if ($fs !== null && self::is_license_expired($fs)) {
+      return false;
+    }
+
+    return self::is_setup_wizard_open();
+  }
+
+  private static function is_setup_wizard_open(): bool {
+    if (!class_exists('Zippio_Setup_Wizard_Constants', false)
+      || !class_exists('Zippio_Setup_Wizard', false)) {
+      return false;
+    }
+
+    $status = Zippio_Setup_Wizard::get_status();
+
+    return in_array(
+      $status,
+      [
+        Zippio_Setup_Wizard_Constants::STATUS_PENDING,
+        Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+      ],
+      true,
+    );
+  }
+
+  /**
    * Email delivery is intentionally not gated by subscription status.
    */
   public static function can_send_email(): bool {

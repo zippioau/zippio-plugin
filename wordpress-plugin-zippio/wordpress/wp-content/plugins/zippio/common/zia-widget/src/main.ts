@@ -7,6 +7,7 @@ import {
 } from './website-boot-failure';
 import { buildWebsiteWidgetConfig, defaultWebsiteLabels } from './website-boot';
 import { mountZiaWidget, openZiaWidgetPanel } from './widget';
+import { parseLocalizedBoolean } from './localized-boolean';
 import type { ZiaPluginConfig, ZiaWidgetLabels } from './types';
 
 declare global {
@@ -113,15 +114,15 @@ function bootPluginWidget(): void {
     ajaxAction: partial.ajaxAction ?? '',
     waitlistAjaxAction: partial.waitlistAjaxAction ?? partial.ajaxAction ?? '',
     nonce: partial.nonce ?? '',
-    licensed: partial.licensed === true,
+    licensed: parseLocalizedBoolean(partial.licensed),
     shellMode: partial.shellMode === 'after_setup' ? 'after_setup' : 'setup',
     afterSetupIntro: {
       congratulations: partial.afterSetupIntro?.congratulations ?? '',
       waitlist_mention: partial.afterSetupIntro?.waitlist_mention ?? '',
     },
-    afterSetupIntroPlayed: partial.afterSetupIntroPlayed === true,
+    afterSetupIntroPlayed: parseLocalizedBoolean(partial.afterSetupIntroPlayed),
     introMarkAjaxAction: partial.introMarkAjaxAction ?? '',
-    waitlistOfferClosed: partial.waitlistOfferClosed === true,
+    waitlistOfferClosed: parseLocalizedBoolean(partial.waitlistOfferClosed),
     waitlistCloseAjaxAction: partial.waitlistCloseAjaxAction ?? '',
     firstOpenLine: partial.firstOpenLine ?? '',
     installUrl: partial.installUrl ?? '',

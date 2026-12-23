@@ -180,7 +180,7 @@ class Zippio_Asset_Loader {
       'ajaxAction' => 'zippio_zia_chat',
       'waitlistAjaxAction' => 'zippio_zia_waitlist',
       'nonce' => wp_create_nonce('zippio_zia_chat'),
-      'licensed' => Zippio_License::is_subscription_active(),
+      'licensed' => Zippio_License::can_use_zia(),
       'shellMode' => class_exists('Zippio_Zia_Chat', false) ? Zippio_Zia_Chat::resolve_shell_mode() : 'setup',
       'afterSetupIntro' => $after_setup_intro,
       'afterSetupIntroPlayed' => class_exists('Zippio_Zia_Chat', false)

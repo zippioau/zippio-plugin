@@ -670,4 +670,55 @@ final class LicenseTest extends TestCase {
 
     $this->assertFalse(\Zippio_License::is_plugin_connected());
   }
+
+  public function test_can_use_zia_during_setup_when_connected_without_active_subscription(): void {
+    zippio_test_set_option(\Zippio_Setup_Wizard_Constants::OPTION_KEY, [
+      'status' => \Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+      'current_step' => 1,
+    ]);
+
+    $stub = new \Zippio_Test_Freemius_Stub();
+    $stub->registered = true;
+    $stub->paying = false;
+    $stub->trial = false;
+    $stub->active_valid_license = false;
+    $stub->can_use_premium = false;
+    zippio_test_set_fs_stub($stub);
+    \Zippio_License::invalidate_cache();
+
+    $this->assertFalse(\Zippio_License::is_subscription_active());
+    $this->assertTrue(\Zippio_License::can_access_core_features());
+    $this->assertTrue(\Zippio_License::can_use_zia());
+  }
+
+  public function test_can_use_zia_requires_subscription_after_setup_wizard(): void {
+    zippio_test_set_option(\Zippio_Setup_Wizard_Constants::OPTION_KEY, [
+      'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
+      'current_step' => 11,
+    ]);
+
+    $stub = new \Zippio_Test_Freemius_Stub();
+    $stub->registered = true;
+    $stub->paying = false;
+    $stub->trial = false;
+    $stub->active_valid_license = false;
+    $stub->can_use_premium = false;
+    zippio_test_set_fs_stub($stub);
+    \Zippio_License::invalidate_cache();
+
+    $this->assertFalse(\Zippio_License::is_subscription_active());
+    $this->assertFalse(\Zippio_License::can_use_zia());
+  }
+
+  public function test_can_use_zia_false_when_expired_even_during_setup(): void {
+    zippio_test_set_option(\Zippio_Setup_Wizard_Constants::OPTION_KEY, [
+      'status' => \Zippio_Setup_Wizard_Constants::STATUS_IN_PROGRESS,
+      'current_step' => 2,
+    ]);
+
+    $this->configure_expired_license();
+    \Zippio_License::invalidate_cache();
+
+    $this->assertFalse(\Zippio_License::can_use_zia());
+  }
 }
