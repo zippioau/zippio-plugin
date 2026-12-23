@@ -90,6 +90,20 @@ describe('ZiaSettingsForm', () => {
     expect(wrapper.text()).toContain('Connect ServiceM8');
   });
 
+  it('renders multiline destination fields from initial settings', () => {
+    const wrapper = mountForm(buildSettings({
+      website_quote_recipients: ['quote-a@example.com', 'quote-b@example.com'],
+      marketing_cors_origins: ['https://a.example.com', 'https://b.example.com'],
+    }));
+
+    expect(
+      (wrapper.find('textarea[name="website_quote_recipients"]').element as HTMLTextAreaElement).value,
+    ).toBe('quote-a@example.com\nquote-b@example.com');
+    expect(
+      (wrapper.find('textarea[name="marketing_cors_origins"]').element as HTMLTextAreaElement).value,
+    ).toBe('https://a.example.com\nhttps://b.example.com');
+  });
+
   it('does not submit when support email is invalid', async () => {
     const wrapper = mountForm();
 

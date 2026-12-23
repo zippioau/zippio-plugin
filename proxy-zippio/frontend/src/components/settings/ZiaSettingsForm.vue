@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input, InputPasswordToggle, InputRoot } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -523,7 +524,7 @@ const disconnectServiceM8 = async () => {
           <FormItem class="zia-settings-form__full">
             <FormLabel>Website quote recipients (one per line)</FormLabel>
             <FormControl>
-              <textarea v-bind="componentField" class="zia-settings-form__textarea" rows="3" />
+              <Textarea v-bind="componentField" class="zia-settings-form__textarea" rows="3" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -532,7 +533,7 @@ const disconnectServiceM8 = async () => {
           <FormItem class="zia-settings-form__full">
             <FormLabel>Marketing CORS origins (one per line)</FormLabel>
             <FormControl>
-              <textarea v-bind="componentField" class="zia-settings-form__textarea" rows="3" />
+              <Textarea v-bind="componentField" class="zia-settings-form__textarea" rows="3" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -602,12 +603,7 @@ const disconnectServiceM8 = async () => {
 }
 
 .zia-settings-form__textarea {
-  width: 100%;
   min-height: 4rem;
-  padding: calc(var(--spacing) * 2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font: inherit;
 }
 
 .zia-settings-form__actions {
