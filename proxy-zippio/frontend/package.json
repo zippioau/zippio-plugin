@@ -10,6 +10,7 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build --force",
     "lint": "eslint . --fix",
+    "lint:ci": "eslint .",
     "format": "prettier --write src/",
     "test": "NODE_OPTIONS='--localstorage-file=/tmp/vitest-localstorage' vitest run",
     "test:watch": "NODE_OPTIONS='--localstorage-file=/tmp/vitest-localstorage' vitest"

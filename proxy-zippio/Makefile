@@ -1,8 +1,8 @@
 COMPOSE_PHPMYADMIN_PROFILE := --profile phpmyadmin
 
-.PHONY: ci api-test phpmyadmin
+.PHONY: ci api-test phpmyadmin frontend-npm-lint frontend-npm-test
 
-ci: api-test frontend-npm-type-check
+ci: api-test frontend-npm-lint frontend-npm-test frontend-npm-build
 
 api-test:
 	docker-compose run --rm api-php-cli php artisan test
@@ -106,6 +106,12 @@ frontend-npm-upgrade:
 
 frontend-npm-type-check:
 	docker-compose run --rm frontend-node-cli npm run type-check
+
+frontend-npm-lint:
+	docker-compose run --rm frontend-node-cli npm run lint:ci
+
+frontend-npm-test:
+	docker-compose run --rm frontend-node-cli npm test
 
 frontend-npm-build:
 	docker-compose run --rm frontend-node-cli npm run build

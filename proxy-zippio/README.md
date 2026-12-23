@@ -41,12 +41,15 @@ Run tooling **only inside Docker** (never on the host):
 
 | Task | Command |
 |------|---------|
+| CI (API tests, ESLint, Vitest, frontend build) | `make ci` |
 | Start / stop | `make up` / `make down` |
 | phpMyAdmin | `make phpmyadmin` (optional; `make down` stops it too) |
 | Full reset + init | `make init` |
 | Artisan | `docker compose exec api php artisan <command>` |
 | Composer (API) | `docker compose run --rm api-php-cli composer <command>` |
 | npm (frontend) | `docker compose run --rm frontend-node-cli npm run <script>` |
+| Frontend lint (CI, no auto-fix) | `make frontend-npm-lint` |
+| Frontend unit tests | `make frontend-npm-test` |
 | Frontend typecheck | `make frontend-npm-type-check` |
 | Frontend build | `make frontend-npm-build` |
 | Clear API caches | `make api-clear-cache` |
