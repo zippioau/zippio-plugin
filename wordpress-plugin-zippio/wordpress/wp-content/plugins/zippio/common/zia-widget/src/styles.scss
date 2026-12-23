@@ -685,15 +685,16 @@
     cursor: pointer;
   }
 
-  .zippio-zia-actions__quote-no {
+  .zippio-zia-actions__quote-no,
+  .zippio-zia-actions__support {
     background: transparent;
-    color: var(--zippio-zia-text);
-    border: 1px solid var(--zippio-zia-border);
+    color: #BEF264;
+    border: 1px solid #BEF264;
 
     &:hover {
-      border-color: #A3E635;
-      background: transparent;
-      color: #A3E635;
+      border-color: #BEF264;
+      background: #BEF264;
+      color: #111827;
     }
   }
 

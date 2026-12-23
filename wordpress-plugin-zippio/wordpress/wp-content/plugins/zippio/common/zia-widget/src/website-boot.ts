@@ -58,7 +58,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   send: 'Send',
   install: 'Book and pay for an install',
   websitesSeo: 'Websites & SEO',
-  support: 'Email %s',
+  support: 'Email support',
   licenseRequired: '',
   sending: 'Sending…',
   assistantTyping: 'Zia is typing',

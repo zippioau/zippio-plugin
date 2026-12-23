@@ -11,18 +11,14 @@ export function emailFromMailto(mailtoUrl: string): string {
   return address;
 }
 
-/** Replaces `%s` in theme/plugin-localized templates with the address from proxy config. */
+/** Replaces `%s` in legacy theme/plugin-localized templates with the support address. */
 export function formatSupportLabel(template: string, mailtoUrl: string): string {
+  if (!template.includes('%s')) {
+    return template;
+  }
+
   const email = emailFromMailto(mailtoUrl);
   const resolved = email !== '' ? email : DEFAULT_SUPPORT_EMAIL;
 
-  if (template.includes('%s')) {
-    return template.replace('%s', resolved);
-  }
-
-  if (email !== '') {
-    return `Email ${email}`;
-  }
-
-  return template;
+  return template.replace('%s', resolved);
 }

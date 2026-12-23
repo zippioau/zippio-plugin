@@ -108,7 +108,7 @@ describe('Zia widget', () => {
       send: 'Send',
       install: 'Book and pay for an install',
       websitesSeo: 'Websites & SEO',
-      support: 'Email support@zippio.com.au',
+      support: 'Email support',
       licenseRequired: 'Activate your licence to chat with Zia.',
       sending: 'Sending…',
       assistantTyping: 'Zia is typing',
@@ -371,10 +371,10 @@ describe('Zia widget', () => {
     expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
   });
 
-  it('shows the support email in the footer support link label', () => {
+  it('shows Email support in the footer support link label', () => {
     mountZiaWidget(baseConfig);
     const support = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__support')!;
-    expect(support.textContent).toContain('support@zippio.com.au');
+    expect(support.textContent).toBe('Email support');
   });
 
   it('hides register interest and website quote actions by default', () => {

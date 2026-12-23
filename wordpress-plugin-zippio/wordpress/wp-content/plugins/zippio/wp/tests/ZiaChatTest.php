@@ -382,10 +382,10 @@ final class ZiaChatTest extends TestCase {
     $this->assertSame('mailto:support@zippio.com.au', \Zippio_Zia_Chat::resolve_support_url());
   }
 
-  public function test_support_label_for_mailto_uses_address_from_proxy_config(): void {
+  public function test_support_label_for_mailto_is_email_support(): void {
     $label = \Zippio_Zia_Chat::support_label_for_mailto('mailto:ops@example.com');
 
-    $this->assertStringContainsString('ops@example.com', $label);
+    $this->assertSame('Email support', $label);
   }
 
   public function test_validated_screenshot_rejects_file_over_five_mb(): void {

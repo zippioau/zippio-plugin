@@ -211,7 +211,7 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'send'                  => __( 'Send', 'zippio' ),
 			'install'               => __( 'Book and pay for an install', 'zippio' ),
 			'websitesSeo'           => __( 'Websites & SEO', 'zippio' ),
-			'support'               => __( 'Email %s', 'zippio' ),
+			'support'               => __( 'Email support', 'zippio' ),
 			'licenseRequired'       => '',
 			'sending'               => __( 'Sending…', 'zippio' ),
 			'assistantTyping'       => __( 'Zia is typing', 'zippio' ),

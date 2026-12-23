@@ -542,11 +542,7 @@ class Zippio_Zia_Chat {
   }
 
   public static function support_label_for_mailto(string $mailto_url): string {
-    return sprintf(
-      /* translators: %s: Zippio support email address from proxy Zia settings */
-      __('Email %s', 'zippio'),
-      self::email_from_support_mailto($mailto_url),
-    );
+    return __('Email support', 'zippio');
   }
 
   public static function resolve_support_url(): string {

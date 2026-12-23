@@ -236,7 +236,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
       $localized['zippio-zia-widget']['zippioZia']['supportUrl'],
     );
     $this->assertSame(
-      'Email custom@example.com',
+      'Email support',
       $localized['zippio-zia-widget']['zippioZia']['labels']['support'],
     );
 
