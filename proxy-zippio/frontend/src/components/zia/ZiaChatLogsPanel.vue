@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -11,6 +11,9 @@ import type { ApiResponse } from '@/types/api.types';
 import type { ZiaChatLog, ZiaChatLogsQueryParams } from '@/types/zia-settings.types';
 import { getApiErrorMessage } from '@/utils/error.utils';
 
+/** Matches `zia:purge-chat-logs` retention (--days=90). */
+const ZIA_CHAT_LOG_MAX_FILTER_DAYS = 90;
+
 const ZIA_CHAT_LOGS_PER_PAGE = 10;
 
 const chatLogs = ref<ZiaChatLog[]>([]);
@@ -20,6 +23,105 @@ const chatLogsFromDate = ref<Date | null>(null);
 const chatLogsToDate = ref<Date | null>(null);
 const chatLogsLoading = ref(false);
 const chatLogsError = ref<string | null>(null);
+
+const startOfDay = (date: Date) => {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+const addDays = (date: Date, days: number) => {
+  const d = startOfDay(date);
+  d.setDate(d.getDate() + days);
+  return d;
+};
+
+const chatLogsToday = computed(() => startOfDay(new Date()));
+
+const chatLogsEarliestDate = computed(() =>
+  addDays(chatLogsToday.value, -ZIA_CHAT_LOG_MAX_FILTER_DAYS),
+);
+
+const chatLogsFromMinDate = computed(() => {
+  if (!chatLogsToDate.value) {
+    return chatLogsEarliestDate.value;
+  }
+  const byRange = addDays(chatLogsToDate.value, -ZIA_CHAT_LOG_MAX_FILTER_DAYS);
+  return byRange > chatLogsEarliestDate.value ? byRange : chatLogsEarliestDate.value;
+});
+
+const chatLogsFromMaxDate = computed(() => {
+  if (chatLogsToDate.value) {
+    return startOfDay(chatLogsToDate.value);
+  }
+  return chatLogsToday.value;
+});
+
+const chatLogsToMinDate = computed(() => {
+  if (chatLogsFromDate.value) {
+    return startOfDay(chatLogsFromDate.value);
+  }
+  return chatLogsEarliestDate.value;
+});
+
+const chatLogsToMaxDate = computed(() => {
+  if (chatLogsFromDate.value) {
+    const byRange = addDays(chatLogsFromDate.value, ZIA_CHAT_LOG_MAX_FILTER_DAYS);
+    return byRange < chatLogsToday.value ? byRange : chatLogsToday.value;
+  }
+  return chatLogsToday.value;
+});
+
+const normalizeChatLogsDateFilter = () => {
+  const earliest = chatLogsEarliestDate.value;
+  const today = chatLogsToday.value;
+
+  if (chatLogsFromDate.value) {
+    let from = startOfDay(chatLogsFromDate.value);
+    if (from < earliest) {
+      from = earliest;
+    }
+    if (from > today) {
+      from = today;
+    }
+    if (chatLogsToDate.value) {
+      const to = startOfDay(chatLogsToDate.value);
+      const minFrom = addDays(to, -ZIA_CHAT_LOG_MAX_FILTER_DAYS);
+      if (from < minFrom) {
+        from = minFrom > earliest ? minFrom : earliest;
+      }
+      if (from > to) {
+        from = to;
+      }
+    }
+    if (from.getTime() !== chatLogsFromDate.value.getTime()) {
+      chatLogsFromDate.value = from;
+    }
+  }
+
+  if (chatLogsToDate.value) {
+    let to = startOfDay(chatLogsToDate.value);
+    if (to > today) {
+      to = today;
+    }
+    if (to < earliest) {
+      to = earliest;
+    }
+    if (chatLogsFromDate.value) {
+      const from = startOfDay(chatLogsFromDate.value);
+      const maxTo = addDays(from, ZIA_CHAT_LOG_MAX_FILTER_DAYS);
+      if (to > maxTo) {
+        to = maxTo < today ? maxTo : today;
+      }
+      if (to < from) {
+        to = from;
+      }
+    }
+    if (to.getTime() !== chatLogsToDate.value.getTime()) {
+      chatLogsToDate.value = to;
+    }
+  }
+};
 
 const { pageNumbers: chatLogPageNumbers } = usePagination(chatLogsPagination, chatLogsPage);
 
@@ -79,6 +181,7 @@ const clearChatLogsDateFilter = () => {
 };
 
 watch([chatLogsFromDate, chatLogsToDate], () => {
+  normalizeChatLogsDateFilter();
   chatLogsPage.value = 1;
   void loadChatLogs();
 });
@@ -101,11 +204,15 @@ const formatChatLogTranscript = (log: ZiaChatLog) => JSON.stringify(log.transcri
           v-model="chatLogsFromDate"
           placeholder="From date"
           button-class="zia-chat-logs__date"
+          :min-date="chatLogsFromMinDate"
+          :max-date="chatLogsFromMaxDate"
         />
         <DatePicker
           v-model="chatLogsToDate"
           placeholder="To date"
           button-class="zia-chat-logs__date"
+          :min-date="chatLogsToMinDate"
+          :max-date="chatLogsToMaxDate"
         />
         <Button
           type="button"
