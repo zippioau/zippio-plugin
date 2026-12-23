@@ -1,3 +1,4 @@
+import { formatAssistantReplyForDisplay } from './format-assistant-reply';
 import type { ZiaChatTurn } from './types';
 
 export type AppendZiaMessage = (role: ZiaChatTurn['role'], content: string) => HTMLElement;
@@ -88,7 +89,7 @@ export function createZiaTranscript(
     const body = document.createElement('div');
     body.className =
       role === 'user' ? 'zippio-zia-message__body zippio-zia-message__body--user' : 'zippio-zia-message__body';
-    body.textContent = content;
+    body.textContent = role === 'assistant' ? formatAssistantReplyForDisplay(content) : content;
     item.append(body);
     transcript.append(item);
     scrollTranscriptToBottom();

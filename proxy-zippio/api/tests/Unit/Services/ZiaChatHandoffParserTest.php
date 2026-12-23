@@ -61,4 +61,38 @@ describe('ZiaChatHandoffParser', function () {
       'handoff' => null,
     ]);
   });
+
+  it('strips handoff leaks and markdown from plain-text replies', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse("Please delete that key.\n\nHandoff: null.");
+
+    expect($result['reply'])->toBe('Please delete that key.')
+      ->and($result['handoff'])->toBeNull();
+  });
+
+  it('strips markdown emphasis and infers install handoff when the Install button is mentioned', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse(json_encode([
+      'reply' => 'Just hit the **Install** button and we will sort it.',
+      'handoff' => null,
+    ], JSON_THROW_ON_ERROR));
+
+    expect($result)->toBe([
+      'reply' => 'Just hit the Install button and we will sort it.',
+      'handoff' => 'install',
+    ]);
+  });
+
+  it('infers website_quote when a new-website yes or no prompt is present', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse(json_encode([
+      'reply' => 'Interested in a new website? From $1,500 + GST. Just hit Yes or No below.',
+      'handoff' => null,
+    ], JSON_THROW_ON_ERROR));
+
+    expect($result['handoff'])->toBe('website_quote');
+  });
 });

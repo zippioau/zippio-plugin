@@ -29,24 +29,101 @@ class ZiaChatHandoffParser
     $decoded = json_decode($trimmed, true);
 
     if (is_array($decoded)) {
-      return $this->parseDecodedArray($decoded, $raw);
+      return $this->finalize($this->parseDecodedArray($decoded, $raw));
     }
 
     if (str_starts_with($trimmed, '{')) {
       $extractedReply = $this->extractReplyFromBrokenJson($trimmed);
 
       if ($extractedReply !== null && trim($extractedReply) !== '') {
-        return [
+        return $this->finalize([
           'reply' => trim($extractedReply),
           'handoff' => $this->extractHandoffFromBrokenJson($trimmed),
-        ];
+        ]);
       }
     }
 
-    return [
+    return $this->finalize([
       'reply' => $raw,
       'handoff' => null,
+    ]);
+  }
+
+  /**
+   * @param  array{reply: string, handoff: string|null}  $parsed
+   * @return array{reply: string, handoff: string|null}
+   */
+  private function finalize(array $parsed): array
+  {
+    $reply = $this->sanitizeReplyText($parsed['reply']);
+    $handoff = $parsed['handoff'];
+
+    if ($handoff === null && $reply !== '') {
+      $handoff = $this->inferHandoffFromReply($reply);
+    }
+
+    return [
+      'reply' => $reply,
+      'handoff' => $handoff,
     ];
+  }
+
+  public function sanitizeReplyText(string $reply): string
+  {
+    $text = trim($reply);
+
+    if ($text === '') {
+      return '';
+    }
+
+    $allowedHandoffs = implode('|', self::ALLOWED_HANDOFFS);
+
+    $text = (string) preg_replace(
+      '/\n?\s*"?handoff"?\s*:\s*(?:null|"?(?:'.$allowedHandoffs.')"?)\.?\s*$/iu',
+      '',
+      $text,
+    );
+
+    $text = (string) preg_replace(
+      '/\n?\s*Handoff\s*:\s*(?:null|waitlist|website[_ ]quote|install|websites[_ ]seo)\b\.?\s*$/iu',
+      '',
+      $text,
+    );
+
+    $text = (string) preg_replace('/\*\*([^*]+)\*\*/', '$1', $text);
+
+    return rtrim($text);
+  }
+
+  private function inferHandoffFromReply(string $reply): ?string
+  {
+    if ($this->replySuggestsWebsiteQuoteHandoff($reply)) {
+      return 'website_quote';
+    }
+
+    if (preg_match('/\bInstall button\b/u', $reply) === 1) {
+      return 'install';
+    }
+
+    if (preg_match('/\bWebsites?\s*(?:&|and)\s*SEO\b/ui', $reply) === 1) {
+      return 'websites_seo';
+    }
+
+    if (preg_match('/\bRegister interest\b/ui', $reply) === 1) {
+      return 'waitlist';
+    }
+
+    return null;
+  }
+
+  private function replySuggestsWebsiteQuoteHandoff(string $reply): bool
+  {
+    if (! preg_match('/\bnew website\b/ui', $reply)) {
+      return false;
+    }
+
+    return preg_match('/\b(?:tap|hit|press)\s+(?:the\s+)?yes\b/ui', $reply) === 1
+      || preg_match('/\byes or no\b/ui', $reply) === 1;
   }
 
   /**
