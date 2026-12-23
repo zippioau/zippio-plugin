@@ -123,7 +123,7 @@ describe('Zia widget', () => {
       waitlistSubmit: 'Send my details',
       waitlistCancel: 'Cancel',
       websiteQuotePrompt: 'Interested in a new website? From $1,500 + GST.',
-      websiteQuoteYes: 'Yes, quote my website',
+      websiteQuoteYes: 'Yes',
       websiteQuoteNo: 'No',
       quoteCurrentWebsite: 'Current website address',
       quoteSubmit: 'Request quote',
@@ -1596,8 +1596,8 @@ describe('Zia widget', () => {
       expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(3);
     });
 
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote')).toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote-no')).toBeNull();
   });
 
   it('keeps website Yes/No after quote Cancel for the same open offer', async () => {
@@ -1621,13 +1621,14 @@ describe('Zia widget', () => {
     });
 
     document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.click();
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(false);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(false);
+    expect(queryVisibleInTranscript('.zippio-zia-actions__website-quote')).toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-quote')).not.toBeNull();
 
     document.querySelector<HTMLButtonElement>('.zippio-zia-quote__cancel')!.click();
 
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(false);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(false);
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote')).not.toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote-no')).not.toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-quote')).toBeNull();
   });
 
   it('shows website Yes/No for a second visitor after the first visitor closed the offer', async () => {

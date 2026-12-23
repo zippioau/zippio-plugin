@@ -41,7 +41,6 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       supportLink: elements.supportLink,
       waitlistForm: elements.waitlistForm,
       quoteForm: elements.quoteForm,
-      composer: elements.composer,
       actionTemplates: elements.actionTemplates,
       showInstallAction,
       showWebsitesSeoAction,
@@ -94,7 +93,6 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     needHelp: elements.needHelp,
     close: elements.close,
     panel: elements.panel,
-    waitlistForm: elements.waitlistForm,
     panelOpen,
     handoff,
   });
@@ -165,7 +163,6 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
 
   wireZiaHandoffForms({
     config,
-    elements,
     handoff,
     panelOpen,
     transcript: elements.transcript,

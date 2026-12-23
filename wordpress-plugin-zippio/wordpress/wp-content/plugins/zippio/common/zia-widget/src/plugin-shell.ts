@@ -89,11 +89,10 @@ export function wirePluginShellChrome(options: {
   needHelp: HTMLButtonElement;
   close: HTMLButtonElement;
   panel: HTMLElement;
-  waitlistForm: HTMLFormElement;
   panelOpen: PanelOpenController;
   handoff: ZiaHandoffController;
 }): { afterSetupMode: boolean; setCollapsedAfterSetupChrome: () => void } {
-  const { config, launcher, needHelp, close, panel, waitlistForm, panelOpen, handoff } = options;
+  const { config, launcher, needHelp, close, panel, panelOpen, handoff } = options;
   const afterSetupMode = config.mode === 'plugin' && config.shellMode === 'after_setup';
 
   const setCollapsedAfterSetupChrome = (): void => {
@@ -125,7 +124,7 @@ export function wirePluginShellChrome(options: {
   });
 
   close.addEventListener('click', () => {
-    if (handoff.getDismissWaitlistOfferOnPanelClose() && waitlistForm.hidden) {
+    if (handoff.getDismissWaitlistOfferOnPanelClose() && !handoff.isInlineWaitlistFormOpen()) {
       handoff.closePluginWaitlistOffer();
     }
     panelOpen.setOpen(false);

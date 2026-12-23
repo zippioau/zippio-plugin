@@ -18,6 +18,34 @@
   bottom: 24px;
   z-index: 100000;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+
+  .zippio-zia-composer__input:where(:hover, :focus, :focus-visible, :active) {
+    outline: none;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+  }
+
+  .zippio-zia-quote__name,
+  .zippio-zia-quote__business,
+  .zippio-zia-quote__email,
+  .zippio-zia-quote__phone,
+  .zippio-zia-quote__website,
+  .zippio-zia-waitlist__name,
+  .zippio-zia-waitlist__business,
+  .zippio-zia-waitlist__email,
+  .zippio-zia-waitlist__phone,
+  .zippio-zia-waitlist__website {
+    &:where(:hover, :focus, :focus-visible, :active) {
+      outline: none;
+      box-shadow: none;
+      border: 1px solid var(--zippio-zia-border);
+      background: #111827;
+      color: var(--zippio-zia-text);
+    }
+  }
 }
 
 .zippio-zia-boot-failure__message {
@@ -146,8 +174,6 @@
     }
   }
 
-  > .zippio-zia-waitlist,
-  > .zippio-zia-quote,
   > .zippio-zia-composer {
     flex-shrink: 0;
   }
@@ -432,18 +458,6 @@
       color: rgba(255, 255, 255, 0.55);
     }
 
-    &:hover,
-    &:focus,
-    &:focus-visible,
-    &:active {
-      outline: none;
-      box-shadow: none;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: #fff;
-    }
-
     &:disabled {
       opacity: 0.55;
       cursor: not-allowed;
@@ -491,11 +505,18 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--zippio-zia-border);
 
   &.zippio-zia-quote--hidden {
     display: none;
+  }
+
+  &.zippio-zia-handoff-form--inline {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--zippio-zia-border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
   }
 
   .zippio-zia-quote__field {
@@ -511,11 +532,13 @@
   .zippio-zia-quote__email,
   .zippio-zia-quote__phone,
   .zippio-zia-quote__website {
+    box-sizing: border-box;
     border-radius: 10px;
     border: 1px solid var(--zippio-zia-border);
     background: #111827;
     color: var(--zippio-zia-text);
     padding: 8px 10px;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .zippio-zia-quote__buttons {
@@ -558,11 +581,18 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--zippio-zia-border);
 
   &.zippio-zia-waitlist--hidden {
     display: none;
+  }
+
+  &.zippio-zia-handoff-form--inline {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--zippio-zia-border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
   }
 
   .zippio-zia-waitlist__field {
@@ -578,11 +608,13 @@
   .zippio-zia-waitlist__email,
   .zippio-zia-waitlist__phone,
   .zippio-zia-waitlist__website {
+    box-sizing: border-box;
     border-radius: 10px;
     border: 1px solid var(--zippio-zia-border);
     background: #111827;
     color: var(--zippio-zia-text);
     padding: 8px 10px;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .zippio-zia-waitlist__buttons {
@@ -741,5 +773,10 @@
   .zippio-zia-actions__websites,
   .zippio-zia-actions__support {
     flex: 1 1 100%;
+  }
+
+  .zippio-zia-handoff-form--inline {
+    flex: 1 1 100%;
+    width: 100%;
   }
 }

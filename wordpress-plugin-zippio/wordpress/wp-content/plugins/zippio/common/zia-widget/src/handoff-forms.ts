@@ -1,3 +1,4 @@
+import { isHandoffFormTemplate } from './inline-message-actions';
 import { submitWebsiteQuote } from './quote-handoff';
 import { submitPluginWaitlist } from './waitlist-handoff';
 import { pushChatHistoryTurn } from './widget-utils';
@@ -5,11 +6,9 @@ import type { ZiaHandoffController } from './handoff-state';
 import type { AppendZiaMessage } from './widget-transcript';
 import type { ZiaChatTurn, ZiaPluginConfig, ZiaWebsiteConfig, ZiaWidgetConfig } from './types';
 import type { PanelOpenController } from './plugin-shell';
-import type { ZiaWidgetElements } from './widget-dom';
 
 export function wireZiaHandoffForms(options: {
   config: ZiaWidgetConfig;
-  elements: ZiaWidgetElements;
   handoff: ZiaHandoffController;
   panelOpen: PanelOpenController;
   transcript: HTMLElement;
@@ -21,7 +20,6 @@ export function wireZiaHandoffForms(options: {
 }): void {
   const {
     config,
-    elements,
     handoff,
     panelOpen,
     transcript,
@@ -32,28 +30,26 @@ export function wireZiaHandoffForms(options: {
     setSending,
   } = options;
 
-  const {
-    waitlistForm,
-    waitlistName,
-    waitlistBusiness,
-    waitlistEmail,
-    waitlistPhone,
-    waitlistWebsite,
-    waitlistCancel,
-    waitlistSubmit,
-    quoteForm,
-    quoteName,
-    quoteBusiness,
-    quoteEmail,
-    quotePhone,
-    quoteWebsite,
-    quoteCancel,
-    quoteSubmit,
-  } = elements;
-
   transcript.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) {
+      return;
+    }
+
+    if (isHandoffFormTemplate(target)) {
+      return;
+    }
+
+    const waitlistCancel = target.closest<HTMLButtonElement>('.zippio-zia-waitlist__cancel');
+    if (waitlistCancel) {
+      handoff.closeInlineHandoffForms();
+      handoff.closePluginWaitlistOffer();
+      return;
+    }
+
+    const quoteCancel = target.closest<HTMLButtonElement>('.zippio-zia-quote__cancel');
+    if (quoteCancel) {
+      handoff.cancelInlineQuoteForm(quoteCancel.closest<HTMLFormElement>('.zippio-zia-quote'));
       return;
     }
 
@@ -61,14 +57,15 @@ export function wireZiaHandoffForms(options: {
     if (register && handoff.isPluginWaitlistOfferOpen() && !getSending()) {
       handoff.setDismissWaitlistOfferOnPanelClose(false);
       panelOpen.setOpen(true);
-      handoff.setHandoffPanelsOpen(true, false);
+      handoff.openInlineWaitlistForm(register);
       return;
     }
 
     const quoteYes = target.closest<HTMLButtonElement>('.zippio-zia-actions__quote:not([hidden])');
     if (quoteYes && config.mode === 'website' && !getSending()) {
+      const quoteBlock = quoteYes.closest<HTMLElement>('.zippio-zia-actions__website-quote');
       panelOpen.setOpen(true);
-      handoff.setHandoffPanelsOpen(false, true);
+      handoff.openInlineQuoteForm(quoteBlock);
       return;
     }
 
@@ -87,82 +84,102 @@ export function wireZiaHandoffForms(options: {
     }
   });
 
-  waitlistCancel.addEventListener('click', () => {
-    handoff.setHandoffPanelsOpen(false, false);
-    handoff.closePluginWaitlistOffer();
-  });
-
-  quoteCancel.addEventListener('click', () => {
-    handoff.setHandoffPanelsOpen(false, false);
-  });
-
-  waitlistForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!handoff.isPluginWaitlistOfferOpen() || getSending()) {
+  transcript.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || isHandoffFormTemplate(form)) {
       return;
     }
 
-    void (async () => {
-      setSending(true);
-      waitlistSubmit.disabled = true;
-
-      try {
-        const values = {
-          permission: true,
-          name: waitlistName.value.trim(),
-          business: waitlistBusiness.value.trim(),
-          email: waitlistEmail.value.trim(),
-          phone: waitlistPhone.value.trim(),
-          website: waitlistWebsite.value.trim(),
-        };
-
-        const message = await submitPluginWaitlist(config as ZiaPluginConfig, values);
-
-        waitlistForm.reset();
-        handoff.setHandoffPanelsOpen(false, false);
-        handoff.closePluginWaitlistOffer();
-        appendMessage('assistant', message);
-      } catch (error) {
-        const message = error instanceof Error ? error.message : config.labels.errorGeneric;
-        appendMessage('assistant', message);
-      } finally {
-        setSending(false);
-        waitlistSubmit.disabled = false;
+    if (form.classList.contains('zippio-zia-waitlist')) {
+      event.preventDefault();
+      if (!handoff.isPluginWaitlistOfferOpen() || getSending()) {
+        return;
       }
-    })();
-  });
 
-  quoteForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (config.mode !== 'website' || getSending()) {
+      const name = form.querySelector<HTMLInputElement>('.zippio-zia-waitlist__name');
+      const business = form.querySelector<HTMLInputElement>('.zippio-zia-waitlist__business');
+      const email = form.querySelector<HTMLInputElement>('.zippio-zia-waitlist__email');
+      const phone = form.querySelector<HTMLInputElement>('.zippio-zia-waitlist__phone');
+      const website = form.querySelector<HTMLInputElement>('.zippio-zia-waitlist__website');
+      const submitButton = form.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__submit');
+      if (!name || !business || !email || !phone || !website || !submitButton) {
+        return;
+      }
+
+      void (async () => {
+        setSending(true);
+        submitButton.disabled = true;
+
+        try {
+          const values = {
+            permission: true,
+            name: name.value.trim(),
+            business: business.value.trim(),
+            email: email.value.trim(),
+            phone: phone.value.trim(),
+            website: website.value.trim(),
+          };
+
+          const message = await submitPluginWaitlist(config as ZiaPluginConfig, values);
+
+          form.reset();
+          handoff.closeInlineHandoffForms();
+          handoff.closePluginWaitlistOffer();
+          appendMessage('assistant', message);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : config.labels.errorGeneric;
+          appendMessage('assistant', message);
+          handoff.closeInlineHandoffForms({ restoreTriggers: true });
+        } finally {
+          setSending(false);
+          submitButton.disabled = false;
+        }
+      })();
       return;
     }
 
-    void (async () => {
-      setSending(true);
-      quoteSubmit.disabled = true;
-
-      try {
-        const values = {
-          name: quoteName.value.trim(),
-          business: quoteBusiness.value.trim(),
-          email: quoteEmail.value.trim(),
-          phone: quotePhone.value.trim(),
-          website: quoteWebsite.value.trim(),
-        };
-
-        const message = await submitWebsiteQuote(config as ZiaWebsiteConfig, values);
-        quoteForm.reset();
-        handoff.setHandoffPanelsOpen(false, false);
-        handoff.closeWebsiteQuoteOfferSession();
-        appendMessage('assistant', message);
-      } catch (error) {
-        const message = error instanceof Error ? error.message : config.labels.errorGeneric;
-        appendMessage('assistant', message);
-      } finally {
-        setSending(false);
-        quoteSubmit.disabled = false;
+    if (form.classList.contains('zippio-zia-quote')) {
+      event.preventDefault();
+      if (config.mode !== 'website' || getSending()) {
+        return;
       }
-    })();
+
+      const name = form.querySelector<HTMLInputElement>('.zippio-zia-quote__name');
+      const business = form.querySelector<HTMLInputElement>('.zippio-zia-quote__business');
+      const email = form.querySelector<HTMLInputElement>('.zippio-zia-quote__email');
+      const phone = form.querySelector<HTMLInputElement>('.zippio-zia-quote__phone');
+      const website = form.querySelector<HTMLInputElement>('.zippio-zia-quote__website');
+      const submitButton = form.querySelector<HTMLButtonElement>('.zippio-zia-quote__submit');
+      if (!name || !business || !email || !phone || !website || !submitButton) {
+        return;
+      }
+
+      void (async () => {
+        setSending(true);
+        submitButton.disabled = true;
+
+        try {
+          const values = {
+            name: name.value.trim(),
+            business: business.value.trim(),
+            email: email.value.trim(),
+            phone: phone.value.trim(),
+            website: website.value.trim(),
+          };
+
+          const message = await submitWebsiteQuote(config as ZiaWebsiteConfig, values);
+          form.reset();
+          handoff.closeInlineHandoffForms();
+          handoff.closeWebsiteQuoteOfferSession();
+          appendMessage('assistant', message);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : config.labels.errorGeneric;
+          appendMessage('assistant', message);
+        } finally {
+          setSending(false);
+          submitButton.disabled = false;
+        }
+      })();
+    }
   });
 }

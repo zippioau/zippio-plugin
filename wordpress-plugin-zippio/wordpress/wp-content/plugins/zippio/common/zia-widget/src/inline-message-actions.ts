@@ -89,9 +89,38 @@ export function hideWebsiteQuoteBlocksIn(root: ParentNode): void {
   }
 }
 
+export function removeWebsiteQuoteUiIn(root: ParentNode): void {
+  for (const block of root.querySelectorAll<HTMLElement>('.zippio-zia-actions__website-quote')) {
+    block.remove();
+  }
+  for (const form of root.querySelectorAll<HTMLFormElement>('.zippio-zia-quote.zippio-zia-handoff-form--inline')) {
+    form.remove();
+  }
+}
+
 export function hideRegisterButtonsIn(root: ParentNode): void {
   for (const button of root.querySelectorAll<HTMLButtonElement>('.zippio-zia-actions__register')) {
     button.hidden = true;
     button.classList.add('zippio-zia-actions__register--hidden');
   }
+}
+
+export function cloneVisibleWaitlistForm(template: HTMLFormElement): HTMLFormElement {
+  return cloneVisibleHandoffForm(template);
+}
+
+export function cloneVisibleQuoteForm(template: HTMLFormElement): HTMLFormElement {
+  return cloneVisibleHandoffForm(template);
+}
+
+function cloneVisibleHandoffForm<T extends HTMLFormElement>(template: T): T {
+  const form = template.cloneNode(true) as T;
+  form.hidden = false;
+  form.classList.remove('zippio-zia-waitlist--hidden', 'zippio-zia-quote--hidden');
+  form.classList.add('zippio-zia-handoff-form--inline');
+  return form;
+}
+
+export function isHandoffFormTemplate(node: ParentNode | null): boolean {
+  return node?.closest('.zippio-zia-actions--templates') != null;
 }
