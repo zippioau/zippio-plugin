@@ -24,35 +24,48 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   const showInstallAction = isPublicHttpUrl(config.installUrl);
   const showWebsitesSeoAction = isPublicHttpUrl(config.websitesSeoUrl);
 
-  const { appendMessage, setTypingVisible } = createZiaTranscript(
+  const transcriptController = createZiaTranscript(
     elements.transcript,
     elements.panelBody,
     config.labels.assistantTyping,
   );
+  const { appendMessage, setTypingVisible } = transcriptController;
 
-  const handoff = createZiaHandoffController(config, {
-    registerInterest: elements.registerInterest,
-    websiteQuoteOffer: elements.websiteQuoteOffer,
-    quoteYes: elements.quoteYes,
-    quoteNo: elements.quoteNo,
-    installLink: elements.installLink,
-    websitesSeoLink: elements.websitesSeoLink,
-    supportLink: elements.supportLink,
-    waitlistForm: elements.waitlistForm,
-    quoteForm: elements.quoteForm,
-    composer: elements.composer,
-    actionsFooter: elements.actionsFooter,
-    showInstallAction,
-    showWebsitesSeoAction,
-    supportUrl: config.supportUrl,
-  });
+  const handoff = createZiaHandoffController(
+    config,
+    {
+      registerInterest: elements.registerInterest,
+      websiteQuoteOffer: elements.websiteQuoteOffer,
+      installLink: elements.installLink,
+      websitesSeoLink: elements.websitesSeoLink,
+      supportLink: elements.supportLink,
+      waitlistForm: elements.waitlistForm,
+      quoteForm: elements.quoteForm,
+      composer: elements.composer,
+      actionTemplates: elements.actionTemplates,
+      showInstallAction,
+      showWebsitesSeoAction,
+      supportUrl: config.supportUrl,
+    },
+    transcriptController,
+  );
 
-  elements.installLink.addEventListener('click', () => {
-    handoff.dismissInstallHandoff();
-  });
+  elements.transcript.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
 
-  elements.websitesSeoLink.addEventListener('click', () => {
-    handoff.dismissWebsitesSeoHandoff();
+    const installLink = target.closest<HTMLAnchorElement>('.zippio-zia-actions__install:not([hidden])');
+    if (installLink) {
+      handoff.dismissInstallHandoff(installLink);
+      return;
+    }
+
+    const websitesLink = target.closest<HTMLAnchorElement>('.zippio-zia-actions__websites:not([hidden])');
+    if (websitesLink) {
+      handoff.dismissWebsitesSeoHandoff(websitesLink);
+    }
   });
 
   const history: ZiaChatTurn[] = [];
@@ -155,6 +168,7 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
     elements,
     handoff,
     panelOpen,
+    transcript: elements.transcript,
     appendMessage,
     history,
     showInstallAction,

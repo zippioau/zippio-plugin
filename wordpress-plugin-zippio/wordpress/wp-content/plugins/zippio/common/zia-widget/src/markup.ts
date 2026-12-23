@@ -24,7 +24,7 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
         <div class="zippio-zia-transcript" role="log" aria-live="polite"></div>
         <p class="zippio-zia-license-notice${licenseHiddenClass}"${licenseHidden}></p>
       </div>
-      <footer class="zippio-zia-actions zippio-zia-actions--hidden" hidden>
+      <footer class="zippio-zia-actions zippio-zia-actions--templates" hidden aria-hidden="true">
         <div class="zippio-zia-actions__website-quote zippio-zia-actions__website-quote--hidden" hidden>
           <p class="zippio-zia-actions__website-quote-prompt">${escapeHtml(config.labels.websiteQuotePrompt)}</p>
           <div class="zippio-zia-actions__website-quote-buttons">

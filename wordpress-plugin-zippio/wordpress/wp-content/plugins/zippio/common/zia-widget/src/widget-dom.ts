@@ -22,7 +22,7 @@ export type ZiaWidgetElements = {
   waitlistCancel: HTMLButtonElement;
   waitlistSubmit: HTMLButtonElement;
   composer: HTMLElement;
-  actionsFooter: HTMLElement;
+  actionTemplates: HTMLElement;
   quoteForm: HTMLFormElement;
   quoteYes: HTMLButtonElement;
   quoteNo: HTMLButtonElement;
@@ -62,7 +62,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
   const waitlistCancel = root.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__cancel');
   const waitlistSubmit = root.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__submit');
   const composer = root.querySelector<HTMLElement>('.zippio-zia-composer');
-  const actionsFooter = root.querySelector<HTMLElement>('.zippio-zia-actions');
+  const actionTemplates = root.querySelector<HTMLElement>('.zippio-zia-actions--templates');
   const quoteForm = root.querySelector<HTMLFormElement>('.zippio-zia-quote');
   const quoteYes = root.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote');
   const quoteNo = root.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no');
@@ -101,7 +101,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
     !waitlistCancel ||
     !waitlistSubmit ||
     !composer ||
-    !actionsFooter ||
+    !actionTemplates ||
     !quoteForm ||
     !quoteYes ||
     !quoteNo ||
@@ -143,7 +143,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
     waitlistCancel,
     waitlistSubmit,
     composer,
-    actionsFooter,
+    actionTemplates,
     quoteForm,
     quoteYes,
     quoteNo,

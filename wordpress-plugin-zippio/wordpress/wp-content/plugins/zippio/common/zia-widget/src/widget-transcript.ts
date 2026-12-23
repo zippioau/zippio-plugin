@@ -1,10 +1,13 @@
 import type { ZiaChatTurn } from './types';
 
-export type AppendZiaMessage = (role: ZiaChatTurn['role'], content: string) => void;
+export type AppendZiaMessage = (role: ZiaChatTurn['role'], content: string) => HTMLElement;
 
 export type ZiaTranscript = {
   appendMessage: AppendZiaMessage;
   setTypingVisible: (visible: boolean) => void;
+  getHandoffAnchorMessage: () => HTMLElement | null;
+  getOrphanActionsRow: () => HTMLElement;
+  scrollTranscriptToBottom: () => void;
 };
 
 export function createZiaTranscript(
@@ -14,8 +17,31 @@ export function createZiaTranscript(
 ): ZiaTranscript {
   let typingMessage: HTMLElement | null = null;
 
-  const scrollToBottom = (): void => {
+  const orphanActionsRow = document.createElement('div');
+  orphanActionsRow.className =
+    'zippio-zia-transcript__orphan-actions zippio-zia-message__actions zippio-zia-transcript__orphan-actions--hidden';
+  orphanActionsRow.hidden = true;
+  transcript.append(orphanActionsRow);
+
+  const scrollTranscriptToBottom = (): void => {
     panelBody.scrollTop = panelBody.scrollHeight;
+  };
+
+  const getHandoffAnchorMessage = (): HTMLElement | null => {
+    const messages = transcript.querySelectorAll<HTMLElement>(
+      '.zippio-zia-message--assistant:not(.zippio-zia-message--typing)',
+    );
+    if (messages.length === 0) {
+      return null;
+    }
+
+    return messages[messages.length - 1] ?? null;
+  };
+
+  const getOrphanActionsRow = (): HTMLElement => {
+    orphanActionsRow.hidden = false;
+    orphanActionsRow.classList.remove('zippio-zia-transcript__orphan-actions--hidden');
+    return orphanActionsRow;
   };
 
   const setTypingVisible = (visible: boolean): void => {
@@ -52,7 +78,7 @@ export function createZiaTranscript(
     item.append(body);
     transcript.append(item);
     typingMessage = item;
-    scrollToBottom();
+    scrollTranscriptToBottom();
   };
 
   const appendMessage: AppendZiaMessage = (role, content) => {
@@ -65,8 +91,15 @@ export function createZiaTranscript(
     body.textContent = content;
     item.append(body);
     transcript.append(item);
-    scrollToBottom();
+    scrollTranscriptToBottom();
+    return item;
   };
 
-  return { appendMessage, setTypingVisible };
+  return {
+    appendMessage,
+    setTypingVisible,
+    getHandoffAnchorMessage,
+    getOrphanActionsRow,
+    scrollTranscriptToBottom,
+  };
 }

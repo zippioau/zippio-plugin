@@ -12,6 +12,7 @@ export function wireZiaHandoffForms(options: {
   elements: ZiaWidgetElements;
   handoff: ZiaHandoffController;
   panelOpen: PanelOpenController;
+  transcript: HTMLElement;
   appendMessage: AppendZiaMessage;
   history: ZiaChatTurn[];
   showInstallAction: boolean;
@@ -23,6 +24,7 @@ export function wireZiaHandoffForms(options: {
     elements,
     handoff,
     panelOpen,
+    transcript,
     appendMessage,
     history,
     showInstallAction,
@@ -31,9 +33,6 @@ export function wireZiaHandoffForms(options: {
   } = options;
 
   const {
-    registerInterest,
-    quoteYes,
-    quoteNo,
     waitlistForm,
     waitlistName,
     waitlistBusiness,
@@ -52,35 +51,40 @@ export function wireZiaHandoffForms(options: {
     quoteSubmit,
   } = elements;
 
-  registerInterest.addEventListener('click', () => {
-    if (!handoff.isPluginWaitlistOfferOpen() || getSending()) {
+  transcript.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
       return;
     }
-    handoff.setDismissWaitlistOfferOnPanelClose(false);
-    panelOpen.setOpen(true);
-    handoff.setHandoffPanelsOpen(true, false);
-  });
 
-  quoteYes.addEventListener('click', () => {
-    if (config.mode !== 'website' || getSending()) {
+    const register = target.closest<HTMLButtonElement>('.zippio-zia-actions__register:not([hidden])');
+    if (register && handoff.isPluginWaitlistOfferOpen() && !getSending()) {
+      handoff.setDismissWaitlistOfferOnPanelClose(false);
+      panelOpen.setOpen(true);
+      handoff.setHandoffPanelsOpen(true, false);
       return;
     }
-    panelOpen.setOpen(true);
-    handoff.setHandoffPanelsOpen(false, true);
-  });
 
-  quoteNo.addEventListener('click', () => {
-    if (config.mode !== 'website' || getSending()) {
+    const quoteYes = target.closest<HTMLButtonElement>('.zippio-zia-actions__quote:not([hidden])');
+    if (quoteYes && config.mode === 'website' && !getSending()) {
+      panelOpen.setOpen(true);
+      handoff.setHandoffPanelsOpen(false, true);
       return;
     }
-    handoff.declineWebsiteQuote({
-      showInstallAction,
-      appendMessage,
-      pushHistory: (turn) => {
-        pushChatHistoryTurn(history, turn);
-      },
-      labels: config.labels,
-    });
+
+    const quoteNo = target.closest<HTMLButtonElement>('.zippio-zia-actions__quote-no:not([hidden])');
+    if (quoteNo && config.mode === 'website' && !getSending()) {
+      const quoteBlock = quoteNo.closest<HTMLElement>('.zippio-zia-actions__website-quote');
+      handoff.declineWebsiteQuote({
+        showInstallAction,
+        appendMessage,
+        pushHistory: (turn) => {
+          pushChatHistoryTurn(history, turn);
+        },
+        labels: config.labels,
+        quoteBlock,
+      });
+    }
   });
 
   waitlistCancel.addEventListener('click', () => {

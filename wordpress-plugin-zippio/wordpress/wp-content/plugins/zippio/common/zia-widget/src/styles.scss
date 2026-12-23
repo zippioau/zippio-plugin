@@ -146,7 +146,6 @@
     }
   }
 
-  > .zippio-zia-actions,
   > .zippio-zia-waitlist,
   > .zippio-zia-quote,
   > .zippio-zia-composer {
@@ -190,7 +189,13 @@
 
 .zippio-zia-message {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
+  width: 100%;
+
+  &.zippio-zia-message--user {
+    align-items: flex-end;
+  }
 
   .zippio-zia-message__body {
     max-width: 85%;
@@ -214,6 +219,32 @@
 
   &.zippio-zia-message--typing .zippio-zia-message__body {
     padding-block: 14px;
+  }
+
+  .zippio-zia-message__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 85%;
+    margin-top: 8px;
+  }
+
+  &.zippio-zia-message--user .zippio-zia-message__actions {
+    align-self: flex-end;
+  }
+
+  .zippio-zia-message__action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+  }
+}
+
+.zippio-zia-transcript__orphan-actions {
+  &.zippio-zia-transcript__orphan-actions--hidden {
+    display: none;
   }
 }
 
@@ -590,16 +621,12 @@
   }
 }
 
-.zippio-zia-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 14px 14px;
-  border-top: 1px solid var(--zippio-zia-border);
+.zippio-zia-actions.zippio-zia-actions--templates {
+  display: none;
+}
 
-  &.zippio-zia-actions--hidden {
-    display: none;
-  }
+.zippio-zia-message__actions,
+.zippio-zia-transcript__orphan-actions {
 
   .zippio-zia-actions__website-quote {
     flex: 1 1 100%;
@@ -697,6 +724,19 @@
     flex: 1 1 100%;
   }
 
+  .zippio-zia-actions__websites,
+  .zippio-zia-actions__support {
+    flex: 1 1 100%;
+  }
+}
+
+.zippio-zia-message__action-group {
+  .zippio-zia-actions__website-quote {
+    flex: 1 1 100%;
+  }
+
+  .zippio-zia-actions__register,
+  .zippio-zia-actions__install,
   .zippio-zia-actions__websites,
   .zippio-zia-actions__support {
     flex: 1 1 100%;

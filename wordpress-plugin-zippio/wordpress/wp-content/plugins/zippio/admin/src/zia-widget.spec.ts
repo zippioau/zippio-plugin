@@ -22,6 +22,24 @@ import type { ZiaPluginConfig } from '../../common/zia-widget/src/types';
 
 const ziaWidgetDir = join(dirname(fileURLToPath(import.meta.url)), '../../common/zia-widget/src');
 
+function queryVisibleInTranscript<T extends Element>(selector: string): T | null {
+  const transcript = document.querySelector('.zippio-zia-transcript');
+  if (!transcript) {
+    return null;
+  }
+
+  return [...transcript.querySelectorAll<T>(selector)].find((node) => !node.hidden) ?? null;
+}
+
+function countVisibleInTranscript(selector: string): number {
+  const transcript = document.querySelector('.zippio-zia-transcript');
+  if (!transcript) {
+    return 0;
+  }
+
+  return [...transcript.querySelectorAll(selector)].filter((node) => !(node as HTMLElement).hidden).length;
+}
+
 function readZiaWidgetSources(): string {
   const files = [
     'after-setup-intro-storage.ts',
@@ -31,6 +49,7 @@ function readZiaWidgetSources(): string {
     'fetch-json.ts',
     'handoff-forms.ts',
     'handoff-state.ts',
+    'inline-message-actions.ts',
     'handoff.ts',
     'main.ts',
     'markup.ts',
@@ -203,8 +222,7 @@ describe('Zia widget', () => {
       expect(fetchMock).toHaveBeenCalled();
     });
 
-    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
-    expect(installLink.hidden).toBe(false);
+    const installLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__install')!;
     expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(false);
   });
 
@@ -231,13 +249,10 @@ describe('Zia widget', () => {
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Install please';
     document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
 
-    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
-
     await vi.waitFor(() => {
-      expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
+      const installLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__install');
+      expect(installLink?.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
     });
-
-    expect(installLink.hidden).toBe(false);
   });
 
   it('keeps install handoff emphasis after a follow-up reply with handoff null', async () => {
@@ -272,7 +287,7 @@ describe('Zia widget', () => {
       expect(document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.disabled).toBe(false);
     });
 
-    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
+    const installLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__install')!;
     expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
 
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Thanks';
@@ -301,14 +316,11 @@ describe('Zia widget', () => {
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I have no website';
     document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
 
-    const websitesLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__websites')!;
-
     await vi.waitFor(() => {
-      expect(websitesLink.classList.contains('zippio-zia-actions__websites--handoff')).toBe(true);
+      const websitesLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__websites');
+      expect(websitesLink?.classList.contains('zippio-zia-actions__websites--handoff')).toBe(true);
+      expect(websitesLink?.href).toContain('/websites-seo/');
     });
-
-    expect(websitesLink.hidden).toBe(false);
-    expect(websitesLink.href).toContain('/websites-seo/');
   });
 
   it('clears install handoff emphasis when the install link is clicked', async () => {
@@ -326,15 +338,14 @@ describe('Zia widget', () => {
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Install please';
     document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
 
-    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
-
+    let installLink!: HTMLAnchorElement;
     await vi.waitFor(() => {
+      installLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__install')!;
       expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(true);
     });
 
     installLink.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(installLink.classList.contains('zippio-zia-actions__install--handoff')).toBe(false);
-    expect(installLink.hidden).toBe(false);
   });
 
   it('hides install when install URL is empty even if chat returns handoff install', async () => {
@@ -370,14 +381,13 @@ describe('Zia widget', () => {
     mountZiaWidget(baseConfig);
     document.querySelector<HTMLButtonElement>('.zippio-zia-launcher')!.click();
 
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
-    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
-    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__support')!.hidden).toBe(true);
-    const actionsFooter = document.querySelector<HTMLElement>('.zippio-zia-actions')!;
-    expect(actionsFooter.hidden).toBe(true);
-    expect(actionsFooter.classList.contains('zippio-zia-actions--hidden')).toBe(true);
+    expect(queryVisibleInTranscript('.zippio-zia-actions__register')).toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote')).toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote-no')).toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-actions__install')).toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-actions__support')).toBeNull();
+    const actionTemplates = document.querySelector<HTMLElement>('.zippio-zia-actions--templates')!;
+    expect(actionTemplates.hidden).toBe(true);
   });
 
   it('does not render a waitlist permission checkbox', () => {
@@ -1157,6 +1167,45 @@ describe('Zia widget', () => {
     expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(1);
   });
 
+  it('keeps earlier website Yes/No visible when a later reply adds another quote offer', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          reply: 'Want a quote on your first site?',
+          handoff: 'website_quote',
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          reply: 'Want a quote on your second idea?',
+          handoff: 'website_quote',
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(websiteConfig({ visitorId: 'visitor-2', firstOpenLine: '' }));
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'First site';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(countVisibleInTranscript('.zippio-zia-actions__website-quote')).toBe(1);
+    });
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Second site';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBe(2);
+      expect(countVisibleInTranscript('.zippio-zia-actions__website-quote')).toBe(2);
+    });
+    expect(countVisibleInTranscript('.zippio-zia-actions__quote-no')).toBe(2);
+  });
+
   it('keeps website Yes/No visible after a follow-up reply with handoff null', async () => {
     const fetchMock = vi
       .fn()
@@ -1222,7 +1271,7 @@ describe('Zia widget', () => {
     document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.click();
 
     expect(window.localStorage.getItem(websiteQuoteClosedStorageKey('visitor-1'))).toBe('1');
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote-no')).toBeNull();
 
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -1236,8 +1285,8 @@ describe('Zia widget', () => {
       expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
     });
 
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote')).toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote-no')).toBeNull();
   });
 
   it('appends tune-up transcript and history when website quote No is clicked', async () => {
@@ -1261,18 +1310,17 @@ describe('Zia widget', () => {
     });
 
     const callsBeforeNo = fetchMock.mock.calls.length;
-    document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.click();
+    queryVisibleInTranscript<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.click();
 
     expect(fetchMock.mock.calls.length).toBe(callsBeforeNo);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.hidden).toBe(true);
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(true);
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote-no')).toBeNull();
+    expect(queryVisibleInTranscript('.zippio-zia-actions__quote')).toBeNull();
 
     const bodies = [...document.querySelectorAll('.zippio-zia-message__body')].map((node) => node.textContent);
     expect(bodies).toContain('No');
     expect(bodies).toContain(baseConfig.labels.websiteQuoteNoTuneUp);
 
-    const installLink = document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!;
-    expect(installLink.hidden).toBe(false);
+    const installLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__install')!;
     expect(installLink.className).not.toMatch(/emphasis|highlight|pulse/i);
 
     fetchMock.mockResolvedValueOnce({
