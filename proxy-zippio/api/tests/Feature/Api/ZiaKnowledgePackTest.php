@@ -4,12 +4,12 @@ use App\Models\ZiaKnowledgePack;
 use Database\Seeders\ZiaKnowledgePackSeeder;
 use App\Services\ZiaKnowledgePackSelector;
 
-function assertPackAllowsServicePricesButNotSubscriptions(string $body): void
+function assertPackUsesPricePlaceholdersNotHardcodedSubscriptions(string $body): void
 {
-  expect($body)->toContain('$275')
+  expect($body)->toContain('{{price_install}}')
     ->and($body)->toContain('7-day free trial')
-    ->and($body)->not->toContain('$15')
-    ->and($body)->not->toContain('$149');
+    ->and($body)->not->toContain('$19')
+    ->and($body)->not->toContain('$189');
 }
 
 describe('Zia knowledge pack seed data', function () {
@@ -68,7 +68,7 @@ describe('Zia knowledge pack seed data', function () {
       ->and($emailDeliveryPos)->toBeLessThan($formNotificationsPos)
       ->and($formNotificationsPos)->toBeLessThan($customerEmailPos);
 
-    assertPackAllowsServicePricesButNotSubscriptions($versionBody);
+    assertPackUsesPricePlaceholdersNotHardcodedSubscriptions($versionBody);
 
     expect($versionBody)->toContain('6.7.2')
       ->and($versionBody)->toContain('8.2')
@@ -84,7 +84,7 @@ describe('Zia knowledge pack seed data', function () {
       ->and($versionBody)->toContain('Match my website')
       ->and($versionBody)->toContain('shortcode')
       ->and($versionBody)->toContain('test enquiry')
-      ->and($versionBody)->toContain('live subscription prices')
+      ->and($versionBody)->toContain('subscription prices in the system prompt')
       ->and($versionBody)->toContain('Butler Build')
       ->and($versionBody)->toContain('not made by ServiceM8')
       ->and($versionBody)->toContain('receptionist')
@@ -117,15 +117,15 @@ describe('Zia knowledge pack seed data', function () {
       ->and($fallbackBody)->toContain('screenshot')
       ->and($fallbackBody)->toContain('Websites & SEO button')
       ->and($fallbackBody)->toContain('`websites_seo`')
-      ->and($fallbackBody)->toContain('Interested in a new website? From $1,500 + GST')
+      ->and($fallbackBody)->toContain('Interested in a new website? From {{price_website_quote_from}} + GST')
       ->and($fallbackBody)->toContain('book-a-quote-visit')
       ->and($fallbackBody)->toContain('Register interest')
       ->and($fallbackBody)->toContain('Handoff field (website widget)')
       ->and($fallbackBody)->toContain('`website_quote`')
       ->and($fallbackBody)->toContain('`install`');
 
-    assertPackAllowsServicePricesButNotSubscriptions($fallbackBody);
-    expect($fallbackBody)->toContain('$1,500');
+    assertPackUsesPricePlaceholdersNotHardcodedSubscriptions($fallbackBody);
+    expect($fallbackBody)->toContain('{{price_website_quote_from}}');
   });
 
   it('selects seeded packs for version and website chat', function () {

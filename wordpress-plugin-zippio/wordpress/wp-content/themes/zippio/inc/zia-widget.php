@@ -225,18 +225,18 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'waitlistWebsite'       => __( 'Website', 'zippio' ),
 			'waitlistSubmit'        => __( 'Send my details', 'zippio' ),
 			'waitlistCancel'        => __( 'Cancel', 'zippio' ),
-			'websiteQuotePrompt'    => __( 'Interested in a new website? From $1,500 + GST.', 'zippio' ),
+			'websiteQuotePrompt'    => __( 'Interested in a new website? From {{price_website_quote_from}} + GST.', 'zippio' ),
 			'websiteQuoteYes'       => __( 'Yes, quote my website', 'zippio' ),
 			'websiteQuoteNo'        => __( 'No', 'zippio' ),
 			'quoteCurrentWebsite'   => __( 'Current website address', 'zippio' ),
 			'quoteSubmit'           => __( 'Request quote', 'zippio' ),
 			'quoteCancel'           => __( 'Cancel', 'zippio' ),
 			'websiteQuoteNoTuneUp'  => __(
-				'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
+				'No worries. Our team can run a tune-up from {{price_install}} — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
 				'zippio'
 			),
 			'websiteQuoteNoTuneUpWithoutInstall' => __(
-				'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready.',
+				'No worries. Our team can run a tune-up from {{price_install}} — backup and updates, then install — when you are ready.',
 				'zippio'
 			),
 		),

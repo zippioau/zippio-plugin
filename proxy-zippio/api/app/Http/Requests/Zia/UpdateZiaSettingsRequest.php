@@ -22,6 +22,12 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
     if ($this->has('websites_seo_url') && $this->input('websites_seo_url') === '') {
       $this->merge(['websites_seo_url' => null]);
     }
+
+    if ($this->has('price_currency') && $this->input('price_currency') === '') {
+      $this->merge(['price_currency' => null]);
+    } elseif ($this->has('price_currency') && is_string($this->input('price_currency'))) {
+      $this->merge(['price_currency' => strtolower($this->input('price_currency'))]);
+    }
   }
 
   public function rules(): array
@@ -43,6 +49,11 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
       'website_quote_recipients.*' => ['email', 'max:255'],
       'marketing_cors_origins' => ['sometimes', 'array'],
       'marketing_cors_origins.*' => ['string', 'max:255'],
+      'price_currency' => ['sometimes', 'nullable', 'string', 'size:3', 'alpha'],
+      'price_subscription_monthly' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+      'price_subscription_yearly' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+      'price_install' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+      'price_website_quote_from' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
     ];
   }
 }

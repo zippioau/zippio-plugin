@@ -62,6 +62,14 @@ const linesToList = (value: string) => value
 
 const listToLines = (value: string[] | undefined) => (value ?? []).join('\n');
 
+const optionalPriceFormValue = (value: number | string | null | undefined) => {
+  if (value === null || value === undefined || value === '') {
+    return '';
+  }
+
+  return value;
+};
+
 const httpOrHttpsUrlSchema = z.string().url().refine((value) => {
   try {
     const protocol = new URL(value).protocol;
@@ -103,6 +111,11 @@ const formSchema = toTypedSchema(z.object({
   waitlist_email: z.string().email(),
   website_quote_recipients: z.string(),
   marketing_cors_origins: z.string(),
+  price_currency: z.union([z.literal(''), z.string().length(3)]),
+  price_subscription_monthly: z.union([z.literal(''), z.coerce.number().min(0)]),
+  price_subscription_yearly: z.union([z.literal(''), z.coerce.number().min(0)]),
+  price_install: z.union([z.literal(''), z.coerce.number().min(0)]),
+  price_website_quote_from: z.union([z.literal(''), z.coerce.number().min(0)]),
 }));
 
 const storedLlmApiKey = computed(() => props.initialSettings?.llm_api_key ?? '');
@@ -122,6 +135,11 @@ const buildInitialValues = (data: ZiaSettings | null) => ({
   waitlist_email: data?.waitlist_email ?? '',
   website_quote_recipients: listToLines(data?.website_quote_recipients),
   marketing_cors_origins: listToLines(data?.marketing_cors_origins),
+  price_currency: data?.price_currency ?? '',
+  price_subscription_monthly: optionalPriceFormValue(data?.price_subscription_monthly),
+  price_subscription_yearly: optionalPriceFormValue(data?.price_subscription_yearly),
+  price_install: optionalPriceFormValue(data?.price_install),
+  price_website_quote_from: optionalPriceFormValue(data?.price_website_quote_from),
 });
 
 const { handleSubmit, resetForm, values: formValues, setFieldValue } = useForm({
@@ -169,6 +187,15 @@ const onSubmit = handleSubmit((values) => {
     waitlist_email: values.waitlist_email,
     website_quote_recipients: linesToList(values.website_quote_recipients),
     marketing_cors_origins: linesToList(values.marketing_cors_origins),
+    price_currency: values.price_currency === '' ? null : values.price_currency.toLowerCase(),
+    price_subscription_monthly: values.price_subscription_monthly === ''
+      ? null
+      : values.price_subscription_monthly,
+    price_subscription_yearly: values.price_subscription_yearly === ''
+      ? null
+      : values.price_subscription_yearly,
+    price_install: values.price_install === '' ? null : values.price_install,
+    price_website_quote_from: values.price_website_quote_from === '' ? null : values.price_website_quote_from,
   };
 
   if (
@@ -373,6 +400,64 @@ const disconnectServiceM8 = async () => {
             <FormLabel>Plugin after setup (per licence)</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="number" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Prices</CardTitle>
+      </CardHeader>
+      <CardContent class="zia-settings-form__grid">
+        <p v-pre class="zia-settings-form__hint zia-settings-form__full">
+          Zia quotes these amounts everywhere (chat prompts and widget copy). Knowledge packs can use
+          placeholders: {{price_subscription_monthly}}, {{price_subscription_yearly}},
+          {{price_install}}, {{price_website_quote_from}}.
+        </p>
+        <FormField v-slot="{ componentField }" name="price_currency">
+          <FormItem>
+            <FormLabel>Currency (ISO code)</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" maxlength="3" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="price_subscription_monthly">
+          <FormItem>
+            <FormLabel>Subscription — monthly</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="number" step="0.01" min="0" placeholder="Optional" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="price_subscription_yearly">
+          <FormItem>
+            <FormLabel>Subscription — yearly</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="number" step="0.01" min="0" placeholder="Optional" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="price_install">
+          <FormItem>
+            <FormLabel>Professional install / tune-up</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="number" step="0.01" min="0" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="price_website_quote_from">
+          <FormItem>
+            <FormLabel>Website quote — from</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="number" step="0.01" min="0" />
             </FormControl>
             <FormMessage />
           </FormItem>

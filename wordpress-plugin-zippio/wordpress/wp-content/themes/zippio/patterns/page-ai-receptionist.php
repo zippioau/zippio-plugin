@@ -67,7 +67,7 @@ $plans = '
 <div class="z-rplans">
 <div class="z-rplan"><p class="z-eyebrow">Standard</p><p class="z-price">$249 <small>/ month</small></p><p>300 minutes, about 100 calls</p></div>
 <div class="z-rplan"><p class="z-eyebrow">Busy</p><p class="z-price">$299 <small>/ month</small></p><p>400 minutes, about 130 calls</p></div>
-<div class="z-rplan is-main"><span class="z-save">Launch bundle</span><h3>AI Receptionist + Zippio web form</h3><p>The web form plugin free (save $15 a month), and no $299 setup fee for a limited time.</p></div>
+<div class="z-rplan is-main"><span class="z-save">Launch bundle</span><h3>AI Receptionist + Zippio web form</h3><p>The web form plugin free (save $19 a month), and no $299 setup fee for a limited time.</p></div>
 </div>';
 
 echo zippio_b_section(
@@ -164,7 +164,7 @@ echo zippio_b_section(
 	array(
 		zippio_b_intro( 'Pricing', 'Less than one missed job a month.' ),
 		zippio_b_html( $plans ),
-		zippio_b_p( 'AUD, GST included. Extra minutes $0.60 each. 30-day money-back guarantee. Prices to be confirmed at launch.', 'z-muted z-small' ),
+		zippio_b_p( 'AUD, GST not included. Extra minutes $0.60 each. 30-day money-back guarantee. Prices to be confirmed at launch.', 'z-muted z-small' ),
 	),
 	'pricing'
 );

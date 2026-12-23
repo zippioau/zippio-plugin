@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Proxy;
 
 use App\Http\Controllers\Controller;
+use App\Services\ZiaPriceService;
 use App\Services\ZiaSettingsService;
 use App\Services\ZiaWebsiteVisitorTokenService;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +14,7 @@ class ZiaWebsiteConfigController extends Controller
   public function show(
     Request $request,
     ZiaSettingsService $settingsService,
+    ZiaPriceService $priceService,
     ZiaWebsiteVisitorTokenService $visitorTokenService,
   ): JsonResponse {
     $settings = $settingsService->current();
@@ -28,6 +30,7 @@ class ZiaWebsiteConfigController extends Controller
       'support_url' => $settings->resolveSupportMailtoUrl(),
       'install_url' => $settings->resolveWebsiteInstallUrl(),
       'websites_seo_url' => $settings->resolveWebsitesSeoUrl(),
+      'prices' => $priceService->publicTokens($settings),
     ]);
   }
 }

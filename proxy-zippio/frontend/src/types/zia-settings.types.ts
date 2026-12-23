@@ -34,8 +34,20 @@ export type ZiaSettings = {
   waitlist_email: string;
   website_quote_recipients: string[];
   marketing_cors_origins: string[];
+  price_currency: string | null;
+  price_subscription_monthly: number | string | null;
+  price_subscription_yearly: number | string | null;
+  price_install: number | string | null;
+  price_website_quote_from: number | string | null;
   updated_at?: string | null;
 };
+
+export const ZIA_PRICE_PLACEHOLDER_HINTS = [
+  '{{price_subscription_monthly}}',
+  '{{price_subscription_yearly}}',
+  '{{price_install}}',
+  '{{price_website_quote_from}}',
+] as const;
 
 export type TestZiaLlmPayload = {
   llm_api_format: ZiaLlmApiFormat;
@@ -65,6 +77,11 @@ export type UpdateZiaSettingsPayload = {
   waitlist_email?: string;
   website_quote_recipients?: string[];
   marketing_cors_origins?: string[];
+  price_currency?: string | null;
+  price_subscription_monthly?: number | null;
+  price_subscription_yearly?: number | null;
+  price_install?: number | null;
+  price_website_quote_from?: number | null;
 };
 
 export type ZiaKnowledgePack = {

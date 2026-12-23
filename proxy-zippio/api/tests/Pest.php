@@ -257,6 +257,11 @@ function configureZiaSettings(array $attributes = []): ZiaSetting
       'info@tradeseo.com.au',
     ],
     'marketing_cors_origins' => ZiaSetting::DEFAULT_MARKETING_CORS_ORIGINS,
+    'price_currency' => 'aud',
+    'price_subscription_monthly' => 19,
+    'price_subscription_yearly' => 189,
+    'price_install' => 275,
+    'price_website_quote_from' => 1500,
   ];
 
   $settings = ZiaSetting::current();

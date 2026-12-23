@@ -3,7 +3,6 @@
 use App\Models\ZiaChatLog;
 use App\Models\ZiaKnowledgePack;
 use App\Models\ZiaSetting;
-use App\Services\FreemiusPlanPriceCache;
 use App\Services\ZiaMessageCapService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -62,13 +61,6 @@ describe('ZiaWebsiteChat public proxy', function () {
   }
 
   it('returns a Claude reply and logs the website channel', function () {
-    Cache::put(FreemiusPlanPriceCache::CACHE_KEY, [
-      'monthly' => 15.0,
-      'yearly' => 149.0,
-      'currency' => 'aud',
-      'fetched_at' => now()->toIso8601String(),
-    ], now()->addDay());
-
     fakeWebsiteClaude();
 
     $payload = baseWebsiteChatPayload();
@@ -89,7 +81,7 @@ describe('ZiaWebsiteChat public proxy', function () {
       $systemText = json_encode($request->data()['system'] ?? []);
 
       return str_contains((string) $systemText, 'Fallback marketing pack')
-        && str_contains((string) $systemText, 'Monthly: AUD 15')
+        && str_contains((string) $systemText, 'Monthly: AUD 19')
         && ! str_contains((string) $systemText, 'Versioned plugin pack');
     });
 
@@ -201,7 +193,9 @@ describe('ZiaWebsiteChat public proxy', function () {
       ->getJson(proxyZiaWebsiteConfigPath().'?visitor_id='.Str::uuid()->toString());
 
     $second->assertOk()
-      ->assertJsonPath('visitor_id', $visitorId);
+      ->assertJsonPath('visitor_id', $visitorId)
+      ->assertJsonPath('prices.price_install', '$275')
+      ->assertJsonPath('prices.price_website_quote_from', '$1,500');
   });
 
   it('does not bypass the visitor cap via a fresh website-config UUID hint', function () {

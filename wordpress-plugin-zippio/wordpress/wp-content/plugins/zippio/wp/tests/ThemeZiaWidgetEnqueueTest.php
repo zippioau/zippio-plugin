@@ -108,7 +108,7 @@ final class ThemeZiaWidgetEnqueueTest extends TestCase {
     }
 
     $this->assertStringContainsString('when it launches', $labels['registerInterest']);
-    $this->assertStringContainsString('%s', $labels['support']);
+    $this->assertSame('Email support', $labels['support']);
   }
 
   public function test_enqueue_sets_boot_diagnostics_for_site_admins(): void {

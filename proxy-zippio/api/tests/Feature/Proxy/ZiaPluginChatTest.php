@@ -3,7 +3,6 @@
 use App\Models\ZiaChatLog;
 use App\Models\ZiaKnowledgePack;
 use App\Models\ZiaSetting;
-use App\Services\FreemiusPlanPriceCache;
 use App\Services\ZiaMessageCapService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -116,12 +115,10 @@ describe('ZiaChat plugin proxy', function () {
   });
 
   it('returns a Claude reply and logs a redacted transcript', function () {
-    Cache::put(FreemiusPlanPriceCache::CACHE_KEY, [
-      'monthly' => 29.0,
-      'yearly' => 290.0,
-      'currency' => 'aud',
-      'fetched_at' => now()->toIso8601String(),
-    ], now()->addDay());
+    configureZiaSettings([
+      'price_subscription_monthly' => 29,
+      'price_subscription_yearly' => 290,
+    ]);
 
     fakeClaudeReply('Check the ServiceM8 step in your wizard.');
 

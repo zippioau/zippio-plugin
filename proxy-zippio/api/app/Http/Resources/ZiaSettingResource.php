@@ -30,6 +30,13 @@ class ZiaSettingResource extends JsonResource
       'waitlist_email' => $settings->waitlist_email,
       'website_quote_recipients' => $settings->website_quote_recipients ?? [],
       'marketing_cors_origins' => $settings->marketing_cors_origins ?? [],
+      'price_currency' => is_string($settings->price_currency) && trim($settings->price_currency) !== ''
+        ? strtolower(trim($settings->price_currency))
+        : null,
+      'price_subscription_monthly' => $settings->price_subscription_monthly,
+      'price_subscription_yearly' => $settings->price_subscription_yearly,
+      'price_install' => $settings->price_install,
+      'price_website_quote_from' => $settings->price_website_quote_from,
       'updated_at' => $settings->updated_at?->toIso8601String(),
     ];
   }

@@ -57,7 +57,7 @@
 <!-- /wp:buttons -->
 
 <!-- wp:paragraph {"className":"z-muted z-small"} -->
-<p class="z-muted z-small">From $15 a month. Works with WordPress and ServiceM8.</p>
+<p class="z-muted z-small">From $19 a month. Works with WordPress and ServiceM8.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:column -->
 

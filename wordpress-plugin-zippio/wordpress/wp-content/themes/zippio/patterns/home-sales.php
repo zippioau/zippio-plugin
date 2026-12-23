@@ -14,7 +14,7 @@ $rows = array(
 	array( 'Address autocomplete', $n, 'Depends on form plugin', $y ),
 	array( 'One product, no extra accounts', $y, 'Zapier + form plugin', $y ),
 	array( 'Setup', 'Set up inside ServiceM8', 'Map every field yourself', 'Guided wizard, or we do it' ),
-	array( 'Cost', 'Free', 'Paid Zapier plan + form plugin', '$15/month' ),
+	array( 'Cost', 'Free', 'Paid Zapier plan + form plugin', '$19/month' ),
 );
 $install = 'mailto:' . ZIPPIO_EMAIL . '?subject=' . rawurlencode( 'Zippio professional install' ) . '&body=' . rawurlencode( "Name:\nBusiness name:\nWebsite:\nPhone:\n" );
 ?>
@@ -78,8 +78,8 @@ $install = 'mailto:' . ZIPPIO_EMAIL . '?subject=' . rawurlencode( 'Zippio profes
 <div class="wp-block-column" style="flex-basis:62%"><!-- wp:group {"className":"z-plan is-main","layout":{"type":"flex","orientation":"vertical"}} -->
 <div class="wp-block-group z-plan is-main"><!-- wp:html -->
 <div style="display:flex;align-items:center;gap:10px"><svg width="32" height="32" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#A3E635"></rect><path d="M38 38 L60 60 L38 82 M62 38 L84 60 L62 82" fill="none" stroke="#111827" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></path></svg><h3 style="margin:0;font-family:var(--wp--preset--font-family--heading);font-size:28px;letter-spacing:-0.03em">Zippio Web Form</h3></div>
-<p class="z-price">$15 <small>/ month</small></p>
-<p class="z-or">or $149 a year <span class="z-save">Save $31</span> &nbsp;·&nbsp; AUD, GST included. One licence per website.</p>
+<p class="z-price">$19 <small>/ month</small></p>
+<p class="z-or">or $189 a year <span class="z-save">Save $39</span> &nbsp;·&nbsp; AUD, GST not included. One licence per website.</p>
 <!-- /wp:html -->
 
 <!-- wp:list {"className":"z-ticks"} -->
@@ -139,7 +139,7 @@ $install = 'mailto:' . ZIPPIO_EMAIL . '?subject=' . rawurlencode( 'Zippio profes
 <!-- /wp:html -->
 
 <!-- wp:paragraph {"className":"z-muted"} -->
-<p class="z-muted">We install Zippio, style your form to match your website and get you connected to ServiceM8. Pay online, tell us about your business, and we do the rest. Started yourself and got stuck? Book it any time. AUD, GST included.</p>
+<p class="z-muted">We install Zippio, style your form to match your website and get you connected to ServiceM8. Pay online, tell us about your business, and we do the rest. Started yourself and got stuck? Book it any time. AUD, GST not included.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->

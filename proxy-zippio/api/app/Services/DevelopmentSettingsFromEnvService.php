@@ -247,6 +247,26 @@ class DevelopmentSettingsFromEnvService
       $attributes['marketing_cors_origins'] = $corsOrigins;
     }
 
+    if (($priceCurrency = DevelopmentEnv::optionalString('ZIA_PRICE_CURRENCY')) !== null) {
+      $attributes['price_currency'] = strtolower($priceCurrency);
+    }
+
+    if (($monthly = DevelopmentEnv::optionalFloat('ZIA_PRICE_SUBSCRIPTION_MONTHLY')) !== null) {
+      $attributes['price_subscription_monthly'] = $monthly;
+    }
+
+    if (($yearly = DevelopmentEnv::optionalFloat('ZIA_PRICE_SUBSCRIPTION_YEARLY')) !== null) {
+      $attributes['price_subscription_yearly'] = $yearly;
+    }
+
+    if (($install = DevelopmentEnv::optionalFloat('ZIA_PRICE_INSTALL')) !== null) {
+      $attributes['price_install'] = $install;
+    }
+
+    if (($websiteQuoteFrom = DevelopmentEnv::optionalFloat('ZIA_PRICE_WEBSITE_QUOTE_FROM')) !== null) {
+      $attributes['price_website_quote_from'] = $websiteQuoteFrom;
+    }
+
     if ($attributes === []) {
       return;
     }

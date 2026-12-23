@@ -38,6 +38,11 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
     'ZIA_WAITLIST_EMAIL',
     'ZIA_WEBSITE_QUOTE_RECIPIENTS',
     'ZIA_MARKETING_CORS_ORIGINS',
+    'ZIA_PRICE_CURRENCY',
+    'ZIA_PRICE_SUBSCRIPTION_MONTHLY',
+    'ZIA_PRICE_SUBSCRIPTION_YEARLY',
+    'ZIA_PRICE_INSTALL',
+    'ZIA_PRICE_WEBSITE_QUOTE_FROM',
   ];
 
   afterEach(function () use ($envKeys) {
@@ -81,6 +86,11 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
       'ZIA_WAITLIST_EMAIL' => 'waitlist@dev.example.com',
       'ZIA_WEBSITE_QUOTE_RECIPIENTS' => 'quotes@dev.example.com',
       'ZIA_MARKETING_CORS_ORIGINS' => 'http://localhost:8000,https://zippio.com.au',
+      'ZIA_PRICE_CURRENCY' => 'aud',
+      'ZIA_PRICE_SUBSCRIPTION_MONTHLY' => '19',
+      'ZIA_PRICE_SUBSCRIPTION_YEARLY' => '189',
+      'ZIA_PRICE_INSTALL' => '275',
+      'ZIA_PRICE_WEBSITE_QUOTE_FROM' => '1500',
     ]);
 
     app(DevelopmentSettingsFromEnvService::class)->apply();
@@ -120,6 +130,11 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
       ->and($zia->websites_seo_url)->toBe('https://zippio.dev.example.com/websites-seo/')
       ->and($zia->waitlist_email)->toBe('waitlist@dev.example.com')
       ->and($zia->website_quote_recipients)->toBe(['quotes@dev.example.com'])
-      ->and($zia->marketing_cors_origins)->toBe(['http://localhost:8000', 'https://zippio.com.au']);
+      ->and($zia->marketing_cors_origins)->toBe(['http://localhost:8000', 'https://zippio.com.au'])
+      ->and($zia->price_currency)->toBe('aud')
+      ->and((float) $zia->price_subscription_monthly)->toBe(19.0)
+      ->and((float) $zia->price_subscription_yearly)->toBe(189.0)
+      ->and((float) $zia->price_install)->toBe(275.0)
+      ->and((float) $zia->price_website_quote_from)->toBe(1500.0);
   });
 });

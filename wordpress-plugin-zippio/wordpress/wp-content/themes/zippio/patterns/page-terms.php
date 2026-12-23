@@ -71,7 +71,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>3.1 Zippio is a subscription: AUD $15 a month or AUD $149 a year, GST included. Prices are as shown at checkout or on our pricing page.</p>
+<p>3.1 Zippio is a subscription: AUD $19 a month or AUD $189 a year, GST not included. Prices are as shown at checkout or on our pricing page.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -99,7 +99,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>4.1 We offer an optional professional install for AUD $275, GST included, paid by card when you book. Card payments for installs are processed by Stripe.</p>
+<p>4.1 We offer an optional professional install for AUD $275, GST not included, paid by card when you book. Card payments for installs are processed by Stripe.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->

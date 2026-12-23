@@ -3,6 +3,11 @@ import { errorFromJsonResponse, isJsonRecord, readResponseJson } from './fetch-j
 import { normalizeHandoff } from './handoff';
 import { DEFAULT_SUPPORT_EMAIL, formatSupportLabel } from './support-label';
 import { historyTurnsForChatRequest } from './widget-utils';
+import {
+  applyZiaPricePlaceholders,
+  parseZiaPriceTokens,
+  type ZiaPriceTokens,
+} from './price-placeholders';
 import type { ZiaChatTurn, ZiaWebsiteConfig, ZiaWidgetLabels, ZiaPluginMessageResult } from './types';
 
 const VISITOR_STORAGE_KEY = 'zippio_zia_visitor_id';
@@ -72,16 +77,16 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   waitlistWebsite: 'Website',
   waitlistSubmit: 'Send my details',
   waitlistCancel: 'Cancel',
-  websiteQuotePrompt: 'Interested in a new website? From $1,500 + GST.',
+  websiteQuotePrompt: 'Interested in a new website? From {{price_website_quote_from}} + GST.',
   websiteQuoteYes: 'Yes, quote my website',
   websiteQuoteNo: 'No',
   quoteCurrentWebsite: 'Current website address',
   quoteSubmit: 'Request quote',
   quoteCancel: 'Cancel',
   websiteQuoteNoTuneUp:
-    'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
+    'No worries. Our team can run a tune-up from {{price_install}} — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
   websiteQuoteNoTuneUpWithoutInstall:
-    'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready.',
+    'No worries. Our team can run a tune-up from {{price_install}} — backup and updates, then install — when you are ready.',
 };
 
 type WebsitePublicConfig = {
@@ -90,6 +95,7 @@ type WebsitePublicConfig = {
   support_url: string;
   install_url: string;
   websites_seo_url: string;
+  prices: ZiaPriceTokens;
 };
 
 export function getOrCreateVisitorId(): string {
@@ -163,7 +169,20 @@ export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<We
     install_url: typeof payload.install_url === 'string' ? payload.install_url : '',
     websites_seo_url:
       typeof payload.websites_seo_url === 'string' ? payload.websites_seo_url : '',
+    prices: parseZiaPriceTokens(payload.prices),
   };
+}
+
+function applyPricesToLabels(labels: ZiaWidgetLabels, prices: ZiaPriceTokens): ZiaWidgetLabels {
+  const next = { ...labels };
+  (Object.keys(next) as (keyof ZiaWidgetLabels)[]).forEach((key) => {
+    const value = next[key];
+    if (typeof value === 'string') {
+      next[key] = applyZiaPricePlaceholders(value, prices);
+    }
+  });
+
+  return next;
 }
 
 export async function buildWebsiteWidgetConfig(
@@ -173,7 +192,10 @@ export async function buildWebsiteWidgetConfig(
 ): Promise<ZiaWebsiteConfig> {
   const remote = await fetchWebsitePublicConfig(proxyBaseUrl);
 
-  const mergedLabels = { ...defaultWebsiteLabels, ...partialLabels };
+  const mergedLabels = applyPricesToLabels(
+    { ...defaultWebsiteLabels, ...partialLabels },
+    remote.prices,
+  );
 
   return {
     mode: 'website',

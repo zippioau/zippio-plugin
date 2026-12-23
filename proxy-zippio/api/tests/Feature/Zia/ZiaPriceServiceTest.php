@@ -1,0 +1,66 @@
+<?php
+
+use App\Models\ZiaSetting;
+use App\Services\ZiaPriceService;
+
+describe('Zia price service', function () {
+  it('formats display placeholders from settings', function () {
+    $settings = configureZiaSettings([
+      'price_subscription_monthly' => 19,
+      'price_subscription_yearly' => 189,
+      'price_install' => 275,
+      'price_website_quote_from' => 1500,
+    ]);
+
+    $service = app(ZiaPriceService::class);
+    $replacements = $service->placeholderReplacements($settings);
+
+    expect($replacements[ZiaPriceService::PLACEHOLDER_INSTALL])->toBe('$275')
+      ->and($replacements[ZiaPriceService::PLACEHOLDER_WEBSITE_QUOTE_FROM])->toBe('$1,500')
+      ->and($replacements[ZiaPriceService::PLACEHOLDER_SUBSCRIPTION_MONTHLY])->toBe('$19')
+      ->and($replacements[ZiaPriceService::PLACEHOLDER_SUBSCRIPTION_YEARLY])->toBe('$189');
+  });
+
+  it('substitutes placeholders in knowledge pack text', function () {
+    $settings = configureZiaSettings([
+      'price_install' => 275,
+      'price_website_quote_from' => 1500,
+    ]);
+
+    $service = app(ZiaPriceService::class);
+    $text = 'Tune-up from {{price_install}}. Website from {{price_website_quote_from}} + GST.';
+
+    expect($service->substitutePlaceholders($text, $settings))
+      ->toBe('Tune-up from $275. Website from $1,500 + GST.');
+  });
+
+  it('exposes prompt prices from settings only', function () {
+    $settings = configureZiaSettings([
+      'price_subscription_monthly' => 29,
+      'price_subscription_yearly' => 290,
+      'price_currency' => 'aud',
+    ]);
+
+    $service = app(ZiaPriceService::class);
+    $prices = $service->resolveForPrompt($settings);
+
+    expect($prices)->toMatchArray([
+      'monthly' => 29.0,
+      'yearly' => 290.0,
+      'currency' => 'aud',
+      'source' => 'Zia settings',
+    ]);
+  });
+
+  it('does not seed catalogue prices when creating the settings row', function () {
+    ZiaSetting::query()->delete();
+
+    $settings = ZiaSetting::current();
+
+    expect($settings->price_subscription_monthly)->toBeNull()
+      ->and($settings->price_subscription_yearly)->toBeNull()
+      ->and($settings->price_install)->toBeNull()
+      ->and($settings->price_website_quote_from)->toBeNull()
+      ->and($settings->price_currency)->toBeNull();
+  });
+});

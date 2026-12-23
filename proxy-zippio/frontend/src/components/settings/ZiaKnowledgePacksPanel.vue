@@ -67,6 +67,12 @@ const markFallback = async (pack: ZiaKnowledgePack) => {
       <CardTitle>Knowledge packs</CardTitle>
     </CardHeader>
     <CardContent>
+      <p v-pre class="zia-knowledge-packs__hint">
+        Use price placeholders in pack text (values come from Zia settings):
+        {{price_install}}, {{price_website_quote_from}},
+        {{price_subscription_monthly}}, {{price_subscription_yearly}}.
+        Do not hard-code subscription dollar amounts in packs.
+      </p>
       <p v-if="packError" class="zia-knowledge-packs__error">{{ packError }}</p>
       <div v-for="pack in packs" :key="pack.id" class="zia-knowledge-packs__pack">
         <div class="zia-knowledge-packs__pack-meta">
@@ -98,6 +104,12 @@ const markFallback = async (pack: ZiaKnowledgePack) => {
 </template>
 
 <style scoped>
+.zia-knowledge-packs__hint {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  margin-bottom: calc(var(--spacing) * 3);
+}
+
 .zia-knowledge-packs__textarea {
   width: 100%;
   min-height: 4rem;

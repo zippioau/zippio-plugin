@@ -13,7 +13,7 @@ class ZiaChatService
   public function __construct(
     private readonly ZiaSettingsService $settingsService,
     private readonly ZiaKnowledgePackSelector $packSelector,
-    private readonly FreemiusPlanPriceCache $priceCache,
+    private readonly ZiaPriceService $priceService,
     private readonly ZiaMessageCapService $capService,
     private readonly ZiaChatLogRedactor $redactor,
     private readonly ZiaWebsiteVisitorTokenService $visitorTokenService,
@@ -44,10 +44,11 @@ class ZiaChatService
     $this->capService->assertPluginDailyCap($install->installId, $capMode, $settings);
 
     $pack = $this->packSelector->packForVersion($validated['plugin_version']);
-    $prices = $this->priceCache->resolveForPrompt();
+    $prices = $this->priceService->resolveForPrompt($settings);
     $context = $validated['context'] ?? [];
 
-    $systemBlocks = $this->buildSystemBlocks($pack->body, $prices, $context);
+    $packBody = $this->priceService->substitutePlaceholders($pack->body, $settings);
+    $systemBlocks = $this->buildSystemBlocks($packBody, $prices, $context);
     $screenshots = $this->normalizeScreenshots($validated);
     $userMessage = $this->normalizeUserMessage($validated['message'] ?? null, $screenshots !== []);
 
@@ -104,9 +105,10 @@ class ZiaChatService
     $this->capService->reserveWebsiteVisitorDailyCap($validated['visitor_id'], $settings);
 
     $pack = $this->packSelector->packForWebsite();
-    $prices = $this->priceCache->resolveForPrompt();
+    $prices = $this->priceService->resolveForPrompt($settings);
 
-    $systemBlocks = $this->buildSystemBlocks($pack->body, $prices, []);
+    $packBody = $this->priceService->substitutePlaceholders($pack->body, $settings);
+    $systemBlocks = $this->buildSystemBlocks($packBody, $prices, []);
     $screenshots = $this->normalizeScreenshots($validated);
     $userMessage = $this->normalizeUserMessage($validated['message'] ?? null, $screenshots !== []);
 
@@ -190,7 +192,7 @@ TEXT;
     $yearly = $prices['yearly'] ?? null;
     $source = $prices['source'] ?? 'unknown';
 
-    $parts = ['Current Zippio subscription prices (from '.$source.'):'];
+    $parts = ['Current Zippio subscription prices ('.$source.'):'];
 
     if ($monthly !== null) {
       $parts[] = '- Monthly: '.$currency.' '.$monthly;
@@ -202,6 +204,8 @@ TEXT;
 
     if ($monthly === null && $yearly === null) {
       $parts[] = '- Prices are temporarily unavailable; do not invent amounts.';
+    } else {
+      $parts[] = '- Amounts are exclusive of GST (GST may apply at checkout for Australian customers).';
     }
 
     return implode("\n", $parts);

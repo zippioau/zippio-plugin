@@ -52,6 +52,11 @@ class ZiaSetting extends Model
     'waitlist_email',
     'website_quote_recipients',
     'marketing_cors_origins',
+    'price_currency',
+    'price_subscription_monthly',
+    'price_subscription_yearly',
+    'price_install',
+    'price_website_quote_from',
   ];
 
   protected function casts(): array
@@ -63,6 +68,10 @@ class ZiaSetting extends Model
       'plugin_post_setup_daily_cap' => 'integer',
       'website_quote_recipients' => 'array',
       'marketing_cors_origins' => 'array',
+      'price_subscription_monthly' => 'decimal:2',
+      'price_subscription_yearly' => 'decimal:2',
+      'price_install' => 'decimal:2',
+      'price_website_quote_from' => 'decimal:2',
     ];
   }
 

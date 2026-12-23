@@ -43,6 +43,17 @@ class DevelopmentEnv
     return (int) $value;
   }
 
+  public static function optionalFloat(string $key): ?float
+  {
+    $value = self::optionalString($key);
+
+    if ($value === null || ! is_numeric($value)) {
+      return null;
+    }
+
+    return (float) $value;
+  }
+
   /**
    * @return list<string>|null
    */

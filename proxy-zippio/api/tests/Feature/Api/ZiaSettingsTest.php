@@ -45,7 +45,9 @@ describe('Zia settings admin API', function () {
       ->assertJsonPath('data.website_quote_recipients', [
         'info@zippio.com.au',
         'info@tradeseo.com.au',
-      ]);
+      ])
+      ->assertJsonPath('data.price_install', '275.00')
+      ->assertJsonPath('data.price_subscription_monthly', '19.00');
   });
 
   it('rejects llm_api_url values that do not use http or https', function () {
@@ -69,6 +71,22 @@ describe('Zia settings admin API', function () {
     ]);
 
     $response->assertForbidden();
+  });
+
+  it('updates catalogue prices for users with update permission', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $response = $this->putJson('/api/zia-settings', [
+      'price_install' => 300,
+      'price_website_quote_from' => 2000,
+      'price_subscription_monthly' => 18,
+    ]);
+
+    $response->assertOk()
+      ->assertJsonPath('data.price_install', '300.00')
+      ->assertJsonPath('data.price_website_quote_from', '2000.00')
+      ->assertJsonPath('data.price_subscription_monthly', '18.00');
   });
 
   it('updates settings for users with update permission', function () {
