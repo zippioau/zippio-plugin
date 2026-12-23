@@ -18,14 +18,10 @@ Integrations include ServiceM8 job sync (OAuth 2), SMTP email delivery, server-s
 == Changelog ==
 
 = 1.0.8 =
-* Zia AI setup assistant: hosted-proxy chat widget in admin during setup and after completion (Need help?), with screenshot attach and licence gate.
+* Zia widget: hosted-proxy chat in plugin admin (setup wizard and after-setup Need help?) and on the marketing theme for site checks, website quotes, and register interest; screenshot attach, licence gate, and Freemius plan-price cache (with stale fallback) for assistant copy; proxy handoff actions stay visible until the visitor acts when later replies omit handoff; visitor token for public chat, waitlist, and quotes; register interest is plugin after-setup only (Yes, let me know when it launches, permission without a checkbox); website quote Yes/No once per visitor; optional Book and pay for an install when checkout URL is configured; support@zippio.com.au support footer; Zia on all Zippio admin screens during setup.
 * Setup wizard email steps reordered to Email delivery, Form email notifications, then Customer email; in-progress wizard step remap on upgrade.
-* Marketing theme bundles the Zia website widget for site checks, waitlist interest, and website quote requests.
 * Active Freemius trial unlocks paid plugin features (Places, ServiceM8, Zia) alongside a paying licence.
-* Zia widget action blocks follow proxy handoff; Install and Support keep labelled destinations with support@zippio.com.au fallback when the proxy is unreachable.
-* Canned first-open lines for site check and setup; after-setup intro stays open until closed or Register interest is used, then Need help? reopens chat without replaying the intro.
-* Setup-only Zia bubble on the wizard screen until ServiceM8 test enquiry qualifies after-setup mode; Register interest is plugin after-setup only with once-only waitlist offer; marketing site quote Yes/No once per visitor.
-* Home hero adds Will Zippio work on my website?; wizard step 11 asks for a test enquiry to ServiceM8.
+* Home hero adds Will Zippio work on my website? to open Zia; wizard step 11 asks for a test enquiry to ServiceM8.
 
 = 1.0.7 =
 * Tested up to WordPress 7.2.

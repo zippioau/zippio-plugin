@@ -2,27 +2,11 @@
 
 Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` (stable tag 1.0.8).
 
-## Unreleased
-
-- Zia widget Stage 1 handoff compliance: website quote and register-interest action blocks stay visible until the visitor acts, even when a later chat reply omits `handoff`.
-- Website quote **No** tune-up copy omits footer Install wording when no checkout URL is configured; support footer label includes **support@zippio.com.au**.
-- Plugin Zia loads on all Zippio admin screens while setup shell mode is active (not only the setup wizard page); after-setup shell still enqueues everywhere.
-- After-setup congratulations intro collapses to **Need help?** immediately after the one-time messages and register-interest offer are shown.
-- Configure a valid Freemius/proxy install checkout URL for the **Book and pay for an install** footer link to appear; empty URL hides Install without blocking chat.
-- Zia widget: register-interest footer uses **Yes, let me know when it launches**; waitlist submit records permission without a checkbox.
-- Register interest is plugin after-setup only (not on the marketing site or during setup); once dismissed or submitted, a site option hides later waitlist handoffs.
-- Website Yes/No quote buttons respect per-visitor close state (localStorage) after **No** or successful quote submit.
-
 ## 1.0.8
 
-- Zia AI setup assistant: hosted-proxy chat widget in admin during setup and after completion (Need help?), with screenshot attach and licence gate.
+- Zia widget: hosted-proxy chat in plugin admin (setup wizard and after-setup **Need help?**) and on the marketing theme for site checks, website quotes, and register interest; screenshot attach, licence gate, and Freemius plan-price cache (with stale fallback) for assistant copy; proxy `handoff` actions stay visible until the visitor acts when later replies omit `handoff`; visitor token for public chat, waitlist, and quotes with ServiceM8 company matching by email; register interest is plugin after-setup only (**Yes, let me know when it launches**, permission recorded without a checkbox); website quote Yes/No once per visitor (localStorage); optional **Book and pay for an install** when checkout URL is configured; support footer uses **support@zippio.com.au**; plugin Zia loads on all Zippio admin screens during setup shell mode.
 - Setup wizard email steps reordered to Email delivery, Form email notifications, then Customer email; in-progress wizard step remap on upgrade.
-- Marketing theme bundles the Zia website widget for site checks, waitlist interest, and website quote requests.
-- Website Zia chat, waitlist, and quote use a server-issued visitor token; public handoffs match ServiceM8 companies by email and merge badges instead of trusting business name alone.
-- Plugin chat prompt prices prefer the Freemius plan-price cache with stale fallback when the API is unavailable.
 - Active Freemius trial unlocks paid plugin features (Places, ServiceM8, Zia) alongside a paying licence.
-- Zia widget action blocks follow proxy `handoff`; Install and Support keep labelled destinations with `support@zippio.com.au` fallback when the proxy is unreachable.
-- Canned first-open lines for site check and setup; after-setup congratulations and receptionist mention play once per site (stored option), then **Need help?** reopens the panel without replaying the intro.
 - Home hero adds **Will Zippio work on my website?** to open Zia; wizard step 11 asks for a test enquiry to ServiceM8.
 
 ## 1.0.7
