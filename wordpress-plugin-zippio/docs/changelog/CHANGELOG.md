@@ -4,10 +4,8 @@ Source of the same notes as `wordpress/wp-content/plugins/zippio/wp/readme.txt` 
 
 ## 1.0.8
 
-- Zia widget: hosted-proxy chat in plugin admin (setup wizard and after-setup **Need help?**) and on the marketing theme for site checks, website quotes, and register interest; screenshot attach, licence gate, and Freemius plan-price cache (with stale fallback) for assistant copy; proxy `handoff` actions stay visible until the visitor acts when later replies omit `handoff`; visitor token for public chat, waitlist, and quotes with ServiceM8 company matching by email; register interest is plugin after-setup only (**Yes, let me know when it launches**, permission recorded without a checkbox); website quote Yes/No once per visitor (localStorage); optional **Book and pay for an install** when checkout URL is configured; support footer uses **support@zippio.com.au**; plugin Zia loads on all Zippio admin screens during setup shell mode.
+- Zia widget: chat assistant in WordPress admin.
 - Setup wizard email steps reordered to Email delivery, Form email notifications, then Customer email; in-progress wizard step remap on upgrade.
-- Active Freemius trial unlocks paid plugin features (Places, ServiceM8, Zia) alongside a paying licence.
-- Home hero adds **Will Zippio work on my website?** to open Zia; wizard step 11 asks for a test enquiry to ServiceM8.
 
 ## 1.0.7
 
