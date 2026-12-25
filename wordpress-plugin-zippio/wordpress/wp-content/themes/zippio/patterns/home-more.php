@@ -32,7 +32,7 @@ $waitlist = 'mailto:' . ZIPPIO_EMAIL . '?subject=' . rawurlencode( 'Zippio – k
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Meet Jazzy. When you can't answer, she picks up in a natural Aussie voice, takes the details and books the quote into ServiceM8. Choice of male and female voices.</p>
+<p>Meet Zia. When you can't answer, she picks up in a natural Aussie voice, takes the details and books the quote into ServiceM8. Choice of male and female voices.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"className":"z-more"} -->

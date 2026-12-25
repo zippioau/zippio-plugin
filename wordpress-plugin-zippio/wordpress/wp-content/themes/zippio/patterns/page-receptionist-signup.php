@@ -23,7 +23,7 @@ echo zippio_b_section(
 	'z-dark z-hero z-shero',
 	zippio_b_wrap( array(
 		zippio_b_html( '<span class="z-pill"><i></i>AI Receptionist sign-up</span>' ),
-		'<!-- wp:heading {"level":1} -->' . "\n" . '<h1 class="wp-block-heading">Set up Jazzy in <span class="z-accent">about 15 minutes.</span></h1>' . "\n<!-- /wp:heading -->",
+		'<!-- wp:heading {"level":1} -->' . "\n" . '<h1 class="wp-block-heading">Set up Zia in <span class="z-accent">about 15 minutes.</span></h1>' . "\n<!-- /wp:heading -->",
 		zippio_b_p( 'Answer a few questions about your business. We build your receptionist, text you a test number, and switch it on when you\'re happy.', 'z-lead' ),
 	) )
 );

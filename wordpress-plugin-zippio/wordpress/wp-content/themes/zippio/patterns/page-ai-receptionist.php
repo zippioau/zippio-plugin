@@ -6,7 +6,7 @@
  * Inserter: yes
  */
 $wait  = home_url( '/contact/' );
-$jazzy = get_theme_file_uri( 'assets/jazzy.webp' );
+$zia = get_theme_file_uri( 'assets/zia.webp' );
 
 $wave = '<svg class="z-wave" viewBox="0 0 120 24" aria-hidden="true">';
 foreach ( array( 6, 12, 18, 10, 20, 14, 8, 16, 22, 12, 6, 14, 18, 10, 16, 8, 12, 20, 14, 6 ) as $i => $h ) {
@@ -51,10 +51,10 @@ foreach ( $rows as $r ) {
 $table .= '</tbody></table></div>';
 
 $call = '
-<div class="z-call" role="img" aria-label="Sample call: Jazzy answers for a renovation business, checks the job and address, and books a quote time into ServiceM8.">
+<div class="z-call" role="img" aria-label="Sample call: Zia answers for a renovation business, checks the job and address, and books a quote time into ServiceM8.">
 <div class="z-call-head"><span class="z-live"><i></i>Sample call</span><span>Smith &amp; Co Renovations</span><span class="z-call-time">2:14</span></div>
 <div class="z-call-body">
-<p class="z-say is-ai"><b>Jazzy · AI</b>Hi, welcome to Smith &amp; Co Renovations. I\'m Jazzy, the AI assistant, and this call is recorded. Are you after a bathroom, kitchen, laundry or full house renovation?</p>
+<p class="z-say is-ai"><b>Zia · AI</b>Hi, welcome to Smith &amp; Co Renovations. I\'m Zia, the AI assistant, and this call is recorded. Are you after a bathroom, kitchen, laundry or full house renovation?</p>
 <p class="z-say is-caller">Bathroom. It\'s about 2.5 by 1.8.</p>
 <p class="z-say is-ai">Lovely. What\'s the address? … So that\'s 12 Glen Huntly Road, Elwood. Is that right?</p>
 <p class="z-say is-caller">Yep, that\'s it.</p>
@@ -129,10 +129,10 @@ echo zippio_b_section(
 	'z-section z-dark z-voices-sec',
 	zippio_b_columns(
 		array(
-			zippio_b_html( '<img class="z-jazzy" src="' . esc_url( $jazzy ) . '" alt="Jazzy, the Zippio AI Receptionist" width="300" height="300" loading="lazy">' ),
+			zippio_b_html( '<img class="z-zia" src="' . esc_url( $zia ) . '" alt="Zia, the Zippio AI Receptionist" width="300" height="300" loading="lazy">' ),
 			zippio_b_p( 'Real Aussie voices', 'z-eyebrow' ),
-			zippio_b_heading( "Choose Jazzy's voice." ),
-			zippio_b_p( 'Meet Jazzy. Callers only hear her voice, so pick the one that suits your business: 3 female and 3 male natural Australian voices. Hear your own greeting before you sign up, and try a test call in your browser.', 'z-muted-dark' ),
+			zippio_b_heading( "Choose Zia's voice." ),
+			zippio_b_p( 'Meet Zia. Callers only hear her voice, so pick the one that suits your business: 3 female and 3 male natural Australian voices. Hear your own greeting before you sign up, and try a test call in your browser.', 'z-muted-dark' ),
 		),
 		zippio_b_html( $voice_html ),
 		'42%',
