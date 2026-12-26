@@ -117,7 +117,7 @@ describe('Zia knowledge pack seed data', function () {
       ->and($fallbackBody)->toContain('screenshot')
       ->and($fallbackBody)->toContain('Websites & SEO button')
       ->and($fallbackBody)->toContain('`websites_seo`')
-      ->and($fallbackBody)->toContain('Interested in a new website? From {{price_website_quote_from}} + GST')
+      ->and($fallbackBody)->toContain('Interested in a new website? From {{price_website_quote_from}}.')
       ->and($fallbackBody)->toContain('book-a-quote-visit')
       ->and($fallbackBody)->toContain('Register interest')
       ->and($fallbackBody)->toContain('Handoff field (website widget)')

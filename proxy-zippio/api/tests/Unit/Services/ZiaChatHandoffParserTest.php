@@ -89,7 +89,7 @@ describe('ZiaChatHandoffParser', function () {
     $parser = new ZiaChatHandoffParser;
 
     $result = $parser->parse(json_encode([
-      'reply' => 'Interested in a new website? From $1,500 + GST. Just hit Yes or No below.',
+      'reply' => 'Interested in a new website? From $1,500. Just hit Yes or No below.',
       'handoff' => null,
     ], JSON_THROW_ON_ERROR));
 

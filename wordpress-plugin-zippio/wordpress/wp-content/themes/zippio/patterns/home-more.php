@@ -98,7 +98,7 @@ $waitlist = 'mailto:' . ZIPPIO_EMAIL . '?subject=' . rawurlencode( 'Zippio – k
 
 <!-- wp:details -->
 <details class="wp-block-details"><summary>Do I need to be technical?</summary><!-- wp:paragraph -->
-<p>No. A setup wizard walks you through it, or we can install it for you for a one-off $275, even if you've already started and got stuck.</p>
+<p>No. A setup wizard walks you through it, or we can install it for you for a one-off $299, even if you've already started and got stuck.</p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details -->
 

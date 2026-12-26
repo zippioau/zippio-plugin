@@ -28,10 +28,10 @@ describe('Zia price service', function () {
     ]);
 
     $service = app(ZiaPriceService::class);
-    $text = 'Tune-up from {{price_install}}. Website from {{price_website_quote_from}} + GST.';
+    $text = 'Tune-up from {{price_install}}. Website from {{price_website_quote_from}}.';
 
     expect($service->substitutePlaceholders($text, $settings))
-      ->toBe('Tune-up from $275. Website from $1,500 + GST.');
+      ->toBe('Tune-up from $275. Website from $1,500.');
   });
 
   it('exposes prompt prices from settings only', function () {
@@ -47,6 +47,8 @@ describe('Zia price service', function () {
     expect($prices)->toMatchArray([
       'monthly' => 29.0,
       'yearly' => 290.0,
+      'install' => null,
+      'website_quote_from' => null,
       'currency' => 'aud',
       'source' => 'Zia settings',
     ]);

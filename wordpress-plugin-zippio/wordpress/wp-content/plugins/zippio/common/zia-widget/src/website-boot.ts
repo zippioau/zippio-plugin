@@ -77,7 +77,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   waitlistWebsite: 'Website',
   waitlistSubmit: 'Send my details',
   waitlistCancel: 'Cancel',
-  websiteQuotePrompt: 'Interested in a new website? From {{price_website_quote_from}} + GST.',
+  websiteQuotePrompt: 'Interested in a new website? From {{price_website_quote_from}}.',
   websiteQuoteYes: 'Yes',
   websiteQuoteNo: 'No',
   quoteCurrentWebsite: 'Current website address',

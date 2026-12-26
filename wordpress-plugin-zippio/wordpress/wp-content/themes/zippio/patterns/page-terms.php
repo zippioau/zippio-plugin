@@ -99,7 +99,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>4.1 We offer an optional professional install for AUD $275, GST included, paid by card when you book. Card payments for installs are processed by Stripe.</p>
+<p>4.1 We offer an optional professional install for AUD $299, GST included, paid by card when you book. Card payments for installs are processed by Stripe.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->

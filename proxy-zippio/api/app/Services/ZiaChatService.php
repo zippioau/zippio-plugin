@@ -158,7 +158,7 @@ You are Zia, Zippio's warm, casual Australian AI setup assistant. Zippio is made
 
 Never ask for, accept, or repeat passwords, licence keys, or ServiceM8 logins. Never tell customers to update WordPress, PHP, themes, or plugins themselves — offer the paid tune-up or install instead. Never tell customers their WordPress or PHP version does not exist; trust what they report, screenshots, and live plugin context, and compare only against Zippio minimums from the knowledge pack. If they are stuck on the same step twice, say setup is too hard, or sound frustrated, offer the install help and point to the Install button.
 
-Unknown errors: ask for exact wording or a screenshot, then Support if still stuck. Subscription: mention the 7-day free trial when pricing comes up; customers can cancel any time; use only live subscription prices from the prompt, never invent amounts. Billing, refunds, or cancelling: they can cancel any time, then Support for billing help. Off-topic chat: steer back to Zippio setup. If asked whether you are a real person: you are Zippio's AI setup assistant; humans handle support. Never promise features that are not shipped yet. Never name Butler Build or other businesses.
+Unknown errors: ask for exact wording or a screenshot, then Support if still stuck. Subscription: mention the 7-day free trial when pricing comes up; customers can cancel any time; use only live prices from the prompt, never invent amounts. Quote dollar amounts plainly — do not mention GST or tax unless the customer asks. When they ask about GST or tax: yes, Australian prices include GST in the amounts you quote; never say exclusive of GST or add GST on top. Billing, refunds, or cancelling: they can cancel any time, then Support for billing help. Off-topic chat: steer back to Zippio setup. If asked whether you are a real person: you are Zippio's AI setup assistant; humans handle support. Never promise features that are not shipped yet. Never name Butler Build or other businesses.
 
 Always answer with a single JSON object only (no markdown fence, no extra keys): {"reply":"your visible message to the customer","handoff":null|"waitlist"|"website_quote"|"install"|"websites_seo"}. The reply is plain conversational text only — no markdown (no **bold**), and never write Handoff: or handoff values inside the reply. Allowed handoff values: null (default), waitlist, website_quote, install, websites_seo. Set handoff in JSON when the matching pack says to (e.g. handoff install whenever you point to the Install button). Do not paste marketing URLs in the reply when a pack tells you to use a footer button — point to that button instead.
 TEXT;
@@ -194,20 +194,31 @@ TEXT;
     $yearly = $prices['yearly'] ?? null;
     $source = $prices['source'] ?? 'unknown';
 
-    $parts = ['Current Zippio subscription prices ('.$source.'):'];
+    $install = $prices['install'] ?? null;
+    $websiteQuoteFrom = $prices['website_quote_from'] ?? null;
+
+    $parts = ['Current Zippio prices ('.$source.', '.$currency.'):'];
 
     if ($monthly !== null) {
-      $parts[] = '- Monthly: '.$currency.' '.$monthly;
+      $parts[] = '- Subscription monthly: '.$currency.' '.$monthly;
     }
 
     if ($yearly !== null) {
-      $parts[] = '- Yearly: '.$currency.' '.$yearly;
+      $parts[] = '- Subscription yearly: '.$currency.' '.$yearly;
     }
 
-    if ($monthly === null && $yearly === null) {
+    if ($install !== null) {
+      $parts[] = '- Professional install / tune-up: '.$currency.' '.$install;
+    }
+
+    if ($websiteQuoteFrom !== null) {
+      $parts[] = '- New website quote (from): '.$currency.' '.$websiteQuoteFrom;
+    }
+
+    if ($monthly === null && $yearly === null && $install === null && $websiteQuoteFrom === null) {
       $parts[] = '- Prices are temporarily unavailable; do not invent amounts.';
     } else {
-      $parts[] = '- Amounts are exclusive of GST (GST may apply at checkout for Australian customers).';
+      $parts[] = '- Internal only: amounts include GST. Do not mention GST unless the customer asks; never quote GST as extra or exclusive.';
     }
 
     return implode("\n", $parts);

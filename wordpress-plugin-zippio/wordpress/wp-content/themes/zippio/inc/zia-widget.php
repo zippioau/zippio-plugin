@@ -290,7 +290,7 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'waitlistWebsite'       => __( 'Website', 'zippio' ),
 			'waitlistSubmit'        => __( 'Send my details', 'zippio' ),
 			'waitlistCancel'        => __( 'Cancel', 'zippio' ),
-			'websiteQuotePrompt'    => __( 'Interested in a new website? From {{price_website_quote_from}} + GST.', 'zippio' ),
+			'websiteQuotePrompt'    => __( 'Interested in a new website? From {{price_website_quote_from}}.', 'zippio' ),
 			'websiteQuoteYes'       => __( 'Yes', 'zippio' ),
 			'websiteQuoteNo'        => __( 'No', 'zippio' ),
 			'quoteCurrentWebsite'   => __( 'Current website address', 'zippio' ),

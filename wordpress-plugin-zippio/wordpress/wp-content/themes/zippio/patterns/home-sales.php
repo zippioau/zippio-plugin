@@ -166,7 +166,7 @@ for ( $i = 1; $i <= 4; $i++ ) :
 <!-- /wp:heading -->
 
 <!-- wp:html -->
-<p class="z-price">$275 <small>one-off</small></p>
+<p class="z-price">$299 <small>one-off</small></p>
 <!-- /wp:html -->
 
 <!-- wp:paragraph {"className":"z-muted"} -->

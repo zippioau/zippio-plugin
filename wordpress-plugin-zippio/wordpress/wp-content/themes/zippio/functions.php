@@ -22,7 +22,7 @@ require_once __DIR__ . '/inc/zia-widget.php';
 define( 'ZIPPIO_BUY_MONTHLY', 'https://checkout.freemius.com/plugin/37895/plan/63034/?trial=paid&billing_cycle=monthly' );
 define( 'ZIPPIO_BUY_YEARLY', 'https://checkout.freemius.com/plugin/37895/plan/63034/?trial=paid&billing_cycle=annual' );
 define( 'ZIPPIO_EMAIL', 'support@zippio.com.au' );
-// Professional install ($275): paste the Stripe Payment Link here. Empty = the button goes to the Contact page.
+// Professional install: paste the Stripe Payment Link here. Empty = the button goes to the Contact page.
 define( 'ZIPPIO_INSTALL_CHECKOUT', '' );
 // Email address customers add as a temporary WordPress admin, so the installer can get in. Forward it to the installer.
 define( 'ZIPPIO_INSTALL_EMAIL', 'install@zippio.com.au' );

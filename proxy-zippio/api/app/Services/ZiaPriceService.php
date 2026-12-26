@@ -73,6 +73,8 @@ class ZiaPriceService
    * @return array{
    *   monthly: ?float,
    *   yearly: ?float,
+   *   install: ?float,
+   *   website_quote_from: ?float,
    *   currency: ?string,
    *   source: string,
    * }
@@ -82,6 +84,8 @@ class ZiaPriceService
     return [
       'monthly' => $this->amountToFloat($settings->price_subscription_monthly),
       'yearly' => $this->amountToFloat($settings->price_subscription_yearly),
+      'install' => $this->amountToFloat($settings->price_install),
+      'website_quote_from' => $this->amountToFloat($settings->price_website_quote_from),
       'currency' => $this->resolveCurrencyCode($settings),
       'source' => 'Zia settings',
     ];

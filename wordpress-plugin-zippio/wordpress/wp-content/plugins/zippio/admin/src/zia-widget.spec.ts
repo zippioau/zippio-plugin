@@ -135,7 +135,7 @@ describe('Zia widget', () => {
       waitlistWebsite: 'Website',
       waitlistSubmit: 'Send my details',
       waitlistCancel: 'Cancel',
-      websiteQuotePrompt: 'Interested in a new website? From $1,500 + GST.',
+      websiteQuotePrompt: 'Interested in a new website? From $1,500.',
       websiteQuoteYes: 'Yes',
       websiteQuoteNo: 'No',
       quoteCurrentWebsite: 'Current website address',
