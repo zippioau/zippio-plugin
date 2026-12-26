@@ -59,7 +59,7 @@
 
 <!-- wp:details -->
 <details class="wp-block-details"><summary>How much is it?</summary><!-- wp:paragraph -->
-<p>$19 a month, or $189 a year (save $39). AUD, GST not included. One licence per website.</p>
+<p>$19 a month, or $189 a year (save $39). AUD, GST included. One licence per website.</p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details -->
 

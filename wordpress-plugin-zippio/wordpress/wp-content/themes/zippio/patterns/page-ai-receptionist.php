@@ -164,7 +164,7 @@ echo zippio_b_section(
 	array(
 		zippio_b_intro( 'Pricing', 'Less than one missed job a month.' ),
 		zippio_b_html( $plans ),
-		zippio_b_p( 'AUD, GST not included. Extra minutes $0.60 each. 30-day money-back guarantee. Prices to be confirmed at launch.', 'z-muted z-small' ),
+		zippio_b_p( 'AUD, GST included. Extra minutes $0.60 each. 30-day money-back guarantee. Prices to be confirmed at launch.', 'z-muted z-small' ),
 	),
 	'pricing'
 );
