@@ -86,7 +86,7 @@ final class FormTemplateAccessibilityTest extends TestCase {
 
     $this->assertStringContainsString('zippio-field--required', $html);
     $this->assertStringContainsString(
-      '<label for="zippio-form-3-name" class="zippio-field__label">Name*</label>',
+      '<label for="zippio-form-3-name" class="zippio-field__label">Name</label>',
       $html,
     );
     $this->assertStringContainsString('data-label="Name"', $html);

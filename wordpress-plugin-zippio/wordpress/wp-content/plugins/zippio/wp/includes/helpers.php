@@ -944,9 +944,6 @@ function zippio_public_form_field_aria_required_attr(array $field): string {
 function zippio_public_form_field_label_html(array $field, string $control_id): string {
   $label = !empty($field['label']) && is_string($field['label']) ? $field['label'] : '';
   $text = esc_html($label);
-  if (!empty($field['is_required'])) {
-    $text .= '*';
-  }
 
   return '<label for="'.esc_attr($control_id).'" class="zippio-field__label">'.$text.'</label>';
 }
