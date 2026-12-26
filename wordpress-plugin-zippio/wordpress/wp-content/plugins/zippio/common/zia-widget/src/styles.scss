@@ -90,7 +90,9 @@
   .zippio-zia-quote__submit,
   .zippio-zia-waitlist__cancel,
   .zippio-zia-waitlist__submit {
-    font: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.25;
 
     &:focus,
     &:focus-visible {
