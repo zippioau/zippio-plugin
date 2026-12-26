@@ -26,6 +26,9 @@ assert_file_contains "$TARGET_FILE" \
   "'places_proxy_url' => 'https://places-proxy.example.com/api/external/proxy/google'" \
   'injects places proxy URL without trailing slash'
 assert_file_contains "$TARGET_FILE" \
+  "'zia_proxy_base_url' => 'https://places-proxy.example.com/api/external/proxy/zia'" \
+  'derives Zia proxy URL from places URL when ZIPPIO_ZIA_PROXY_BASE_URL is unset'
+assert_file_contains "$TARGET_FILE" \
   "'install_checkout_url' => ''" \
   'writes empty install_checkout_url when ZIPPIO_INSTALL_CHECKOUT_URL is unset'
 assert_file_not_contains "$TARGET_FILE" 'HMAC_SECRET' 'does not inject shared secrets'

@@ -186,7 +186,7 @@ Address suggestions are provided through a **server-side proxy**. Enable address
 make plugin-wp-zip
 ```
 
-This builds frontend assets, verifies release artifacts, injects Freemius config from `.env.production` (or `.env` if production file is missing), and outputs `dist/zippio-<version>.zip`.
+This builds frontend assets, verifies release artifacts, injects Freemius config from `.env.production` (or `.env` if production file is missing), and outputs `dist/zippio-<version>.zip`. Proxy URLs from that file (including the marketing-site Zia widget base) are written into the plugin’s shipped `proxy-product-config.php`; the live theme host does not need a `.env` file — only the Zippio plugin installed with those baked constants.
 
 To test the ZIP locally with compiled assets instead of Vite dev servers, create `.env.production` (see `.env.production.example`) and restart with production overrides:
 

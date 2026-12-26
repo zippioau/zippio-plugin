@@ -9,18 +9,74 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! defined( 'ZIPPIO_ZIA_PROXY_BASE_URL' ) ) {
+/**
+ * Resolve the Zia proxy base URL configured on the server (before browser/local rewrites).
+ *
+ * Production (no runtime .env): values are baked into the plugin ZIP via
+ * `make plugin-wp-zip` and exposed as ZIPPIO_ZIA_PROXY_BASE_URL /
+ * ZIPPIO_PLACES_PROXY_URL when the Zippio plugin boots (before this theme code runs).
+ * Docker Compose .env is for local dev and release builds only.
+ */
+function zippio_theme_zia_proxy_configured_base_url(): string {
+	if ( defined( 'ZIPPIO_ZIA_PROXY_BASE_URL' ) && ZIPPIO_ZIA_PROXY_BASE_URL !== '' ) {
+		return untrailingslashit( (string) ZIPPIO_ZIA_PROXY_BASE_URL );
+	}
+
 	$zia_proxy_env = getenv( 'ZIPPIO_ZIA_PROXY_BASE_URL' );
-	if ( ! is_string( $zia_proxy_env ) || $zia_proxy_env === '' ) {
+	if ( is_string( $zia_proxy_env ) ) {
+		$zia_proxy_env = trim( $zia_proxy_env );
+	} else {
+		$zia_proxy_env = '';
+	}
+
+	if ( $zia_proxy_env === '' ) {
 		$places_proxy = getenv( 'ZIPPIO_PLACES_PROXY_URL' );
-		if ( is_string( $places_proxy ) && $places_proxy !== '' ) {
+		if ( ! is_string( $places_proxy ) || trim( $places_proxy ) === '' ) {
+			if ( defined( 'ZIPPIO_PLACES_PROXY_URL' ) && ZIPPIO_PLACES_PROXY_URL !== '' ) {
+				$places_proxy = (string) ZIPPIO_PLACES_PROXY_URL;
+			} else {
+				$places_proxy = '';
+			}
+		}
+
+		$places_proxy = is_string( $places_proxy ) ? trim( $places_proxy ) : '';
+		if ( $places_proxy !== '' ) {
 			$zia_proxy_env = preg_replace( '#/proxy/google/?$#', '/proxy/zia', rtrim( $places_proxy, '/' ) );
 		}
 	}
-	if ( ! is_string( $zia_proxy_env ) || $zia_proxy_env === '' ) {
+
+	if ( ( ! is_string( $zia_proxy_env ) || $zia_proxy_env === '' ) && zippio_theme_zia_proxy_use_local_docker_default() ) {
 		$zia_proxy_env = 'http://zippio-proxy-api/api/external/proxy/zia';
 	}
-	define( 'ZIPPIO_ZIA_PROXY_BASE_URL', untrailingslashit( $zia_proxy_env ) );
+
+	if ( ! is_string( $zia_proxy_env ) || $zia_proxy_env === '' ) {
+		return '';
+	}
+
+	return untrailingslashit( $zia_proxy_env );
+}
+
+/**
+ * Whether the marketing theme may fall back to the Compose service hostname for Zia.
+ */
+function zippio_theme_zia_proxy_use_local_docker_default(): bool {
+	if ( defined( 'WORDPRESS_ENV' ) && WORDPRESS_ENV === 'development' ) {
+		return true;
+	}
+
+	$env = getenv( 'WORDPRESS_ENV' );
+	if ( $env !== false && $env === 'development' ) {
+		return true;
+	}
+
+	if ( defined( 'ZIPPIO_DEV_ASSETS' ) && ZIPPIO_DEV_ASSETS ) {
+		return true;
+	}
+
+	$dev_assets = getenv( 'ZIPPIO_DEV_ASSETS' );
+	return $dev_assets !== false
+		&& $dev_assets !== ''
+		&& filter_var( $dev_assets, FILTER_VALIDATE_BOOLEAN );
 }
 
 /**
@@ -30,14 +86,23 @@ if ( ! defined( 'ZIPPIO_ZIA_PROXY_BASE_URL' ) ) {
  * Local proxy-zippio exposes the API at api.localhost:8200 (see proxy-zippio README).
  */
 function zippio_theme_zia_browser_proxy_base_url( string $configured ): string {
+	$configured = untrailingslashit( $configured );
+	if ( $configured === '' ) {
+		return '';
+	}
+
+	if ( ! zippio_theme_zia_proxy_use_local_docker_default() ) {
+		return $configured;
+	}
+
 	$parsed = wp_parse_url( $configured );
 	if ( ! is_array( $parsed ) ) {
-		return untrailingslashit( $configured );
+		return $configured;
 	}
 
 	$host = $parsed['host'] ?? '';
 	if ( $host !== 'zippio-proxy-api' ) {
-		return untrailingslashit( $configured );
+		return $configured;
 	}
 
 	$path = $parsed['path'] ?? '';
@@ -191,7 +256,7 @@ add_filter( 'script_loader_tag', 'zippio_theme_zia_widget_script_loader_tag', 10
 function zippio_theme_localize_zia_widget_script( string $handle, string $photo_url = '' ): void {
 	$localized = array(
 		'mode'          => 'website',
-		'proxyBaseUrl'  => zippio_theme_zia_browser_proxy_base_url( ZIPPIO_ZIA_PROXY_BASE_URL ),
+		'proxyBaseUrl'  => zippio_theme_zia_browser_proxy_base_url( zippio_theme_zia_proxy_configured_base_url() ),
 		'installUrl'    => '',
 		'firstOpenLine' => __(
 			'To see if Zippio will work on your site, what WordPress version are you running? In your WordPress dashboard, open Dashboard — the version is shown in the At a Glance box.',

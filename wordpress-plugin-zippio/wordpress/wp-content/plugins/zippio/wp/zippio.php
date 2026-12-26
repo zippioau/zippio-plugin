@@ -152,6 +152,16 @@ if (!defined('ZIPPIO_PLACES_PROXY_URL')) {
   );
 }
 
+if (!defined('ZIPPIO_ZIA_PROXY_BASE_URL')) {
+  $zippio_zia_proxy_base_url = getenv('ZIPPIO_ZIA_PROXY_BASE_URL');
+  define(
+    'ZIPPIO_ZIA_PROXY_BASE_URL',
+    ($zippio_zia_proxy_base_url !== false && $zippio_zia_proxy_base_url !== '')
+      ? $zippio_zia_proxy_base_url
+      : $zippio_proxy_defaults['zia_proxy_base_url'],
+  );
+}
+
 if (!function_exists('zippio_fs_is_configured')) {
   /**
    * Whether Freemius product credentials are set for SDK initialization.
