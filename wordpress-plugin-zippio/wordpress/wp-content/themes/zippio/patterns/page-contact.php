@@ -7,7 +7,7 @@
  */
 ?>
 <!-- wp:paragraph {"className":"z-lead"} -->
-<p class="z-lead">Book a professional install, ask a question or get on the list for the AI Receptionist. This form is Zippio itself: your enquiry goes straight into our ServiceM8 and you pick a time for us to call you.</p>
+<p class="z-lead">Book a professional install, ask a question or get on the list for the AI Receptionist. This form is Zippio itself: your enquiry goes straight into our ServiceM8.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
