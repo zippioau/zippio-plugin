@@ -4,47 +4,66 @@
  * Slug: zippio/home-sales
  * Categories: zippio
  */
-$y = '<span class="yes" role="img" aria-label="Yes"></span>';
-$n = '<span class="no" role="img" aria-label="No"></span>';
-$rows = array(
-	array( 'No more copying enquiries into ServiceM8', $y, $y, $y ),
-	array( 'Form sits on your own website', 'Button linking to a ServiceM8 page', $y, $y ),
-	array( "Matches your website's look", $n, 'Depends on form plugin', $y ),
-	array( 'Customers pick your quote times', $y, $n, $y ),
-	array( 'Address autocomplete', $n, 'Depends on form plugin', $y ),
-	array( 'One product, no extra accounts', $y, 'Zapier + form plugin', $y ),
-	array( 'Setup', 'Set up inside ServiceM8', 'Map every field yourself', 'Guided wizard, or we do it' ),
-	array( 'Cost', 'Free', 'Paid Zapier plan + form plugin', '$19/month' ),
+$compare_yes = '<div><span class="z-compare-tick" aria-hidden="true">✓</span><span class="screen-reader-text">Yes</span></div>';
+$compare_no  = '<div><span class="z-compare-no" aria-hidden="true">✕</span><span class="screen-reader-text">No</span></div>';
+$compare_zia = '<div><span class="z-compare-tick" aria-hidden="true">✓</span><span class="z-compare-label">Zia</span></div>';
+$compare_cols = array(
+	'ServiceM8 booking pages',
+	'Zapier + a form plugin',
+	'AI phone receptionists',
+	'Zippio + Zia',
+);
+$compare_rows = array(
+	array( 'Enquiries go into ServiceM8', $compare_yes, $compare_yes, 'Some', $compare_yes ),
+	array( 'AI chat on your website', $compare_no, $compare_no, 'Some', $compare_zia ),
+	array( 'Form on your own site, in your style', 'Button to a ServiceM8 page', 'Depends on the plugin', 'Varies', $compare_yes ),
+	array( 'Customers pick your quote times', $compare_yes, $compare_no, 'Some', $compare_yes ),
+	array( 'Answers phone calls', 'Separate product', $compare_no, $compare_yes, 'Coming soon' ),
+	array( 'Setup', 'You do it', 'Map every field yourself', 'Varies', 'Zia guides you, or we do it' ),
+	array( 'Cost', 'Free', 'Two products to pay for', 'Often hundreds a month', '$19 a month + GST' ),
 );
 $install = 'mailto:' . ZIPPIO_EMAIL . '?subject=' . rawurlencode( 'Zippio professional install' ) . '&body=' . rawurlencode( "Name:\nBusiness name:\nWebsite:\nPhone:\n" );
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"z-section z-paper","layout":{"type":"constrained"}} -->
-<section id="compare" class="wp-block-group alignfull z-section z-paper"><!-- wp:group {"className":"z-intro","layout":{"type":"flex","orientation":"vertical"}} -->
+<!-- wp:group {"tagName":"section","align":"full","className":"z-section z-dark z-compare-sec","layout":{"type":"constrained"}} -->
+<section id="compare" class="wp-block-group alignfull z-section z-dark z-compare-sec"><!-- wp:group {"className":"z-intro","layout":{"type":"flex","orientation":"vertical"}} -->
 <div class="wp-block-group z-intro"><!-- wp:paragraph {"className":"z-eyebrow"} -->
 <p class="z-eyebrow">How Zippio compares</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading -->
-<h2 class="wp-block-heading">No extra plugins. No setup headaches.</h2>
+<h2 class="wp-block-heading">Most web forms just sit there. <span class="z-accent">Zippio talks back.</span></h2>
 <!-- /wp:heading -->
 
-<!-- wp:paragraph {"className":"z-muted"} -->
-<p class="z-muted">There are other ways to get web enquiries into ServiceM8. Zippio is the one built to do it all, on your own site.</p>
+<!-- wp:paragraph {"className":"z-lead"} -->
+<p class="z-lead">Zia chats to your customers, gets their details and puts the job in ServiceM8, while you’re still on the tools.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 
 <!-- wp:html -->
 <div class="z-compare-wrap"><table class="z-compare">
-<thead><tr><th scope="col"><span class="screen-reader-text">Feature</span></th><th scope="col">ServiceM8 booking pages</th><th scope="col">Zapier + a form plugin</th><th scope="col" class="is-zip">Zippio</th></tr></thead>
+<colgroup><col class="z-compare-col-feature"><col><col><col><col></colgroup>
+<thead><tr><td><span class="screen-reader-text">Feature</span></td>
+<?php foreach ( $compare_cols as $i => $label ) : ?>
+<th scope="col"<?php echo ( 3 === $i ) ? ' class="is-zip"' : ''; ?>><?php echo esc_html( $label ); ?></th>
+<?php endforeach; ?>
+</tr></thead>
 <tbody>
-<?php foreach ( $rows as $r ) : ?>
-<tr><th scope="row"><?php echo esc_html( $r[0] ); ?></th><td><?php echo wp_kses_post( $r[1] ); ?></td><td><?php echo wp_kses_post( $r[2] ); ?></td><td class="is-zip"><?php echo wp_kses_post( $r[3] ); ?></td></tr>
+<?php foreach ( $compare_rows as $r ) : ?>
+<tr><th scope="row"><?php echo esc_html( $r[0] ); ?></th>
+<?php
+for ( $i = 1; $i <= 4; $i++ ) :
+	$is_zip = ( 4 === $i );
+	$cell   = $r[ $i ];
+	?>
+<td class="z-compare-cell<?php echo $is_zip ? ' is-zip' : ''; ?>" data-l="<?php echo esc_attr( $compare_cols[ $i - 1 ] ); ?>"><?php echo wp_kses_post( is_string( $cell ) && false !== strpos( $cell, '<' ) ? $cell : '<div>' . esc_html( $cell ) . '</div>' ); ?></td>
+<?php endfor; ?>
+</tr>
 <?php endforeach; ?>
 </tbody></table></div>
 <!-- /wp:html -->
 
-<!-- wp:paragraph {"className":"z-small z-muted"} -->
-<p class="z-small z-muted">Based on publicly available information as at November 2026. Zapier is a trade mark of Zapier, Inc. ServiceM8 is a trade mark of its owner. Zippio is not affiliated with either.</p>
+<!-- wp:paragraph {"className":"z-compare-foot"} -->
+<p class="z-compare-foot">Based on publicly available information as at January 2027. Features and prices of other products vary and may change. Zapier is a trade mark of Zapier, Inc. ServiceM8 is a trade mark of its owner. Zippio is not affiliated with either.</p>
 <!-- /wp:paragraph --></section>
 <!-- /wp:group -->
 
