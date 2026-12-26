@@ -68,7 +68,7 @@ $waitlist = 'mailto:' . ZIPPIO_EMAIL . '?subject=' . rawurlencode( 'Zippio – k
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>One-on-one marketing and business strategy with our founder: over 30 years in the trades and a double degree in business and marketing.</p>
+<p>One-on-one marketing and business strategy with our team. Over 30 years in the trades, with the business and marketing know-how to match.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"className":"z-more"} -->

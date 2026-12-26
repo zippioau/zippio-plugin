@@ -154,7 +154,7 @@ echo zippio_b_section(
 echo zippio_b_section(
 	'z-section z-paper',
 	array(
-		zippio_b_intro( 'Why Zippio', 'Booked in ServiceM8. Not just synced.', 'Built by a builder with over 30 years in the trades who runs his own businesses on ServiceM8.' ),
+		zippio_b_intro( 'Why Zippio', 'Booked in ServiceM8. Not just synced.', 'Built by tradies with over 30 years in the trades, who run their own businesses on ServiceM8.' ),
 		zippio_b_html( $table ),
 	)
 );

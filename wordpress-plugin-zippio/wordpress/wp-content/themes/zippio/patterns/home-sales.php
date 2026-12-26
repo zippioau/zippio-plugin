@@ -69,15 +69,27 @@ for ( $i = 1; $i <= 4; $i++ ) :
 
 <!-- wp:group {"tagName":"section","align":"full","className":"z-section z-forest","layout":{"type":"constrained"}} -->
 <section class="wp-block-group alignfull z-section z-forest"><!-- wp:paragraph {"className":"z-eyebrow"} -->
-<p class="z-eyebrow">Built by a tradie, for all tradies</p>
+<p class="z-eyebrow">Built by tradies, for all tradies</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:paragraph {"className":"z-quote"} -->
-<p class="z-quote">"I built Zippio for my own business because I was sick of copying enquiries into ServiceM8 every night. My nights are now free and my business's efficiency is up by 30%."</p>
+<!-- wp:heading -->
+<h2 class="wp-block-heading">ServiceM8 changed how we work. One gap was left.</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>We're tradies. We ran jobs on pen and paper for years, then found ServiceM8, and it cut our admin right down.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p><strong>Justin Butler</strong>, founder, 30 years in the building industry</p>
+<p>But every night we were still copying website enquiries into it. Name. Number. Address. Job. Next one.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>ServiceM8 had the jobs sorted. Nothing was sorting the gap between our website and ServiceM8.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>So we built Zippio to close it. Now the enquiries put themselves in, and we get our nights back.</p>
 <!-- /wp:paragraph --></section>
 <!-- /wp:group -->
 
