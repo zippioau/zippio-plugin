@@ -95,4 +95,33 @@ describe('ZiaChatHandoffParser', function () {
 
     expect($result['handoff'])->toBe('website_quote');
   });
+
+  it('parses markdown-fenced JSON completions', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse("```json\n".json_encode([
+      'reply' => 'Yes — professional plugin install is available.',
+      'handoff' => 'install',
+    ], JSON_THROW_ON_ERROR)."\n```");
+
+    expect($result)->toBe([
+      'reply' => 'Yes — professional plugin install is available.',
+      'handoff' => 'install',
+    ]);
+  });
+
+  it('unwraps nested JSON when the reply field contains another envelope', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse(json_encode([
+      'reply' => json_encode([
+        'reply' => 'Website setup and plugin install are separate services — use Install for help.',
+        'handoff' => 'install',
+      ], JSON_THROW_ON_ERROR),
+      'handoff' => 'install',
+    ], JSON_THROW_ON_ERROR));
+
+    expect($result['reply'])->toBe('Website setup and plugin install are separate services — use Install for help.')
+      ->and($result['handoff'])->toBe('install');
+  });
 });

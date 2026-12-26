@@ -1,6 +1,31 @@
 import { normalizeHandoff } from './handoff';
 import type { ZiaHandoff } from './types';
 
+const MAX_REPLY_UNWRAP_DEPTH = 4;
+
+/** Strips markdown fences and leading prose so model JSON envelopes can be parsed. */
+export function peelModelCompletionCandidate(text: string): string {
+  let trimmed = text.trim();
+  if (trimmed === '') {
+    return trimmed;
+  }
+
+  const fenceMatch = /^```(?:json)?\s*\r?\n([\s\S]*?)\r?\n?```\s*$/i.exec(trimmed);
+  if (fenceMatch?.[1] !== undefined) {
+    trimmed = fenceMatch[1].trim();
+  }
+
+  if (!trimmed.startsWith('{') && trimmed.includes('"reply"')) {
+    const start = trimmed.indexOf('{');
+    const end = trimmed.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      trimmed = trimmed.slice(start, end + 1);
+    }
+  }
+
+  return trimmed;
+}
+
 function decodeCapturedJsonString(raw: string): string {
   try {
     return JSON.parse(`"${raw}"`) as string;
@@ -48,17 +73,13 @@ function extractReplyFieldFromBrokenJson(text: string): string | null {
   return null;
 }
 
-/**
- * When the proxy cannot parse model JSON (e.g. truncated completion), `reply` may be a raw JSON fragment.
- * Prefer the top-level `handoff` from the API; fall back to a parsed handoff inside structured JSON.
- */
-export function normalizeChatReply(
+function normalizeChatReplyOnce(
   reply: string,
   handoff: ZiaHandoff | null,
 ): { reply: string; handoff: ZiaHandoff | null } {
-  const trimmed = reply.trim();
+  const trimmed = peelModelCompletionCandidate(reply);
   if (!trimmed.startsWith('{')) {
-    return { reply, handoff };
+    return { reply: trimmed, handoff };
   }
 
   const structured = structuredReplyFromJson(trimmed);
@@ -74,5 +95,34 @@ export function normalizeChatReply(
     return { reply: extracted, handoff };
   }
 
-  return { reply, handoff };
+  return { reply: trimmed, handoff };
+}
+
+/**
+ * When the proxy cannot parse model JSON (e.g. truncated completion), `reply` may be a raw JSON fragment.
+ * Prefer the top-level `handoff` from the API; fall back to a parsed handoff inside structured JSON.
+ */
+export function normalizeChatReply(
+  reply: string,
+  handoff: ZiaHandoff | null,
+): { reply: string; handoff: ZiaHandoff | null } {
+  let current = normalizeChatReplyOnce(reply, handoff);
+
+  for (let depth = 0; depth < MAX_REPLY_UNWRAP_DEPTH; depth += 1) {
+    if (!current.reply.trim().startsWith('{')) {
+      break;
+    }
+
+    const inner = normalizeChatReplyOnce(current.reply, current.handoff);
+    if (inner.reply === current.reply && inner.handoff === current.handoff) {
+      break;
+    }
+
+    current = {
+      reply: inner.reply,
+      handoff: current.handoff ?? inner.handoff,
+    };
+  }
+
+  return current;
 }

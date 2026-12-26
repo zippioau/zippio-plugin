@@ -4,6 +4,8 @@ namespace App\Services;
 
 class ZiaChatHandoffParser
 {
+  private const MAX_REPLY_UNWRAP_DEPTH = 4;
+
   /** @var list<string> */
   public const ALLOWED_HANDOFFS = [
     'waitlist',
@@ -26,27 +28,86 @@ class ZiaChatHandoffParser
       ];
     }
 
-    $decoded = json_decode($trimmed, true);
+    $result = $this->finalize($this->parseCandidate($this->normalizeRawCompletion($raw), $raw));
 
-    if (is_array($decoded)) {
-      return $this->finalize($this->parseDecodedArray($decoded, $raw));
+    for ($depth = 0; $depth < self::MAX_REPLY_UNWRAP_DEPTH; $depth++) {
+      $reply = trim($result['reply']);
+      if ($reply === '' || ! str_starts_with($reply, '{')) {
+        break;
+      }
+
+      $inner = $this->finalize($this->parseCandidate($this->normalizeRawCompletion($reply), $reply));
+
+      if ($inner['reply'] === $result['reply'] && $inner['handoff'] === $result['handoff']) {
+        break;
+      }
+
+      $result = [
+        'reply' => $inner['reply'],
+        'handoff' => $result['handoff'] ?? $inner['handoff'],
+      ];
     }
 
-    if (str_starts_with($trimmed, '{')) {
-      $extractedReply = $this->extractReplyFromBrokenJson($trimmed);
+    return $this->finalize($result);
+  }
+
+  /**
+   * @return array{reply: string, handoff: string|null}
+   */
+  private function parseCandidate(string $candidate, string $rawFallback): array
+  {
+    if ($candidate === '') {
+      return [
+        'reply' => '',
+        'handoff' => null,
+      ];
+    }
+
+    $decoded = json_decode($candidate, true);
+
+    if (is_array($decoded)) {
+      return $this->parseDecodedArray($decoded, $rawFallback);
+    }
+
+    if (str_starts_with($candidate, '{')) {
+      $extractedReply = $this->extractReplyFromBrokenJson($candidate);
 
       if ($extractedReply !== null && trim($extractedReply) !== '') {
-        return $this->finalize([
+        return [
           'reply' => trim($extractedReply),
-          'handoff' => $this->extractHandoffFromBrokenJson($trimmed),
-        ]);
+          'handoff' => $this->extractHandoffFromBrokenJson($candidate),
+        ];
       }
     }
 
-    return $this->finalize([
-      'reply' => $raw,
+    return [
+      'reply' => $candidate !== $rawFallback ? $candidate : $rawFallback,
       'handoff' => null,
-    ]);
+    ];
+  }
+
+  private function normalizeRawCompletion(string $raw): string
+  {
+    $trimmed = trim($raw);
+
+    if ($trimmed === '') {
+      return $trimmed;
+    }
+
+    if (preg_match('/^```(?:json)?\s*\R([\s\S]*?)\R?```\s*$/i', $trimmed, $matches) === 1) {
+      $trimmed = trim($matches[1]);
+    }
+
+    if (! str_starts_with($trimmed, '{') && str_contains($trimmed, '"reply"')) {
+      $start = strpos($trimmed, '{');
+      $end = strrpos($trimmed, '}');
+
+      if ($start !== false && $end !== false && $end > $start) {
+        $trimmed = substr($trimmed, $start, $end - $start + 1);
+      }
+    }
+
+    return $trimmed;
   }
 
   /**

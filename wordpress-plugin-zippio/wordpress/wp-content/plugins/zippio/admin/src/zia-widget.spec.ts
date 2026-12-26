@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createZiaAttachmentStack } from '../../common/zia-widget/src/attachments';
-import { normalizeChatReply } from '../../common/zia-widget/src/chat-reply';
+import { normalizeChatReply, peelModelCompletionCandidate } from '../../common/zia-widget/src/chat-reply';
 import { sendPluginMessage } from '../../common/zia-widget/src/plugin-boot';
 import { submitPluginWaitlist } from '../../common/zia-widget/src/waitlist-handoff';
 import { sendWebsiteMessage } from '../../common/zia-widget/src/website-boot';
@@ -724,6 +724,33 @@ describe('Zia widget', () => {
 
     expect(normalizeChatReply(payload, null)).toEqual({ reply: 'Book install?', handoff: 'install' });
     expect(normalizeChatReply(payload, 'waitlist')).toEqual({ reply: 'Book install?', handoff: 'waitlist' });
+  });
+
+  it('unwraps markdown-fenced JSON model payloads', () => {
+    const fenced = '```json\n{"reply":"Yes — we can help with setup.","handoff":"install"}\n```';
+
+    expect(peelModelCompletionCandidate(fenced)).toBe(
+      '{"reply":"Yes — we can help with setup.","handoff":"install"}',
+    );
+    expect(normalizeChatReply(fenced, null)).toEqual({
+      reply: 'Yes — we can help with setup.',
+      handoff: 'install',
+    });
+  });
+
+  it('unwraps nested JSON when the reply field contains another envelope', () => {
+    const nested = JSON.stringify({
+      reply: JSON.stringify({
+        reply: 'Zippio plugin install is a separate paid service — tap Install when you are ready.',
+        handoff: 'install',
+      }),
+      handoff: 'install',
+    });
+
+    expect(normalizeChatReply(nested, null)).toEqual({
+      reply: 'Zippio plugin install is a separate paid service — tap Install when you are ready.',
+      handoff: 'install',
+    });
   });
 
   it('shows assistant text instead of JSON when website chat reply is a truncated model payload', async () => {
