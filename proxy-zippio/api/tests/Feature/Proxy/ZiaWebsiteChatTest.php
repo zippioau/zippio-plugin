@@ -81,7 +81,7 @@ describe('ZiaWebsiteChat public proxy', function () {
       $systemText = json_encode($request->data()['system'] ?? []);
 
       return str_contains((string) $systemText, 'Fallback marketing pack')
-        && str_contains((string) $systemText, 'Monthly: AUD 19')
+        && str_contains((string) $systemText, 'Subscription monthly: AUD 19')
         && ! str_contains((string) $systemText, 'Versioned plugin pack');
     });
 
@@ -194,7 +194,7 @@ describe('ZiaWebsiteChat public proxy', function () {
 
     $second->assertOk()
       ->assertJsonPath('visitor_id', $visitorId)
-      ->assertJsonPath('prices.price_install', '$275')
+      ->assertJsonPath('prices.price_install', '$299')
       ->assertJsonPath('prices.price_website_quote_from', '$1,500');
   });
 

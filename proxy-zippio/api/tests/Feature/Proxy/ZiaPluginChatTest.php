@@ -147,7 +147,7 @@ describe('ZiaChat plugin proxy', function () {
 
       return ($body['model'] ?? null) === ZiaSetting::DEFAULT_LLM_MODEL_ID
         && str_contains((string) $systemText, 'Knowledge pack for plugin 1.0.8')
-        && str_contains((string) $systemText, 'Monthly: AUD 29');
+        && str_contains((string) $systemText, 'Subscription monthly: AUD 29');
     });
 
     $log = ZiaChatLog::query()->first();

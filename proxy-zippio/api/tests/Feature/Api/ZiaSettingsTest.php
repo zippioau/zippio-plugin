@@ -46,7 +46,7 @@ describe('Zia settings admin API', function () {
         'info@zippio.com.au',
         'info@tradeseo.com.au',
       ])
-      ->assertJsonPath('data.price_install', '275.00')
+      ->assertJsonPath('data.price_install', '299.00')
       ->assertJsonPath('data.price_subscription_monthly', '19.00');
   });
 

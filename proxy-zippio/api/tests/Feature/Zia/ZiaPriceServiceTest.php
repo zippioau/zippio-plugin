@@ -8,14 +8,14 @@ describe('Zia price service', function () {
     $settings = configureZiaSettings([
       'price_subscription_monthly' => 19,
       'price_subscription_yearly' => 189,
-      'price_install' => 275,
+      'price_install' => 299,
       'price_website_quote_from' => 1500,
     ]);
 
     $service = app(ZiaPriceService::class);
     $replacements = $service->placeholderReplacements($settings);
 
-    expect($replacements[ZiaPriceService::PLACEHOLDER_INSTALL])->toBe('$275')
+    expect($replacements[ZiaPriceService::PLACEHOLDER_INSTALL])->toBe('$299')
       ->and($replacements[ZiaPriceService::PLACEHOLDER_WEBSITE_QUOTE_FROM])->toBe('$1,500')
       ->and($replacements[ZiaPriceService::PLACEHOLDER_SUBSCRIPTION_MONTHLY])->toBe('$19')
       ->and($replacements[ZiaPriceService::PLACEHOLDER_SUBSCRIPTION_YEARLY])->toBe('$189');
@@ -23,7 +23,7 @@ describe('Zia price service', function () {
 
   it('substitutes placeholders in knowledge pack text', function () {
     $settings = configureZiaSettings([
-      'price_install' => 275,
+      'price_install' => 299,
       'price_website_quote_from' => 1500,
     ]);
 
@@ -31,13 +31,15 @@ describe('Zia price service', function () {
     $text = 'Tune-up from {{price_install}}. Website from {{price_website_quote_from}}.';
 
     expect($service->substitutePlaceholders($text, $settings))
-      ->toBe('Tune-up from $275. Website from $1,500.');
+      ->toBe('Tune-up from $299. Website from $1,500.');
   });
 
   it('exposes prompt prices from settings only', function () {
     $settings = configureZiaSettings([
       'price_subscription_monthly' => 29,
       'price_subscription_yearly' => 290,
+      'price_install' => null,
+      'price_website_quote_from' => null,
       'price_currency' => 'aud',
     ]);
 

@@ -142,9 +142,9 @@ describe('Zia widget', () => {
       quoteSubmit: 'Request quote',
       quoteCancel: 'Cancel',
       websiteQuoteNoTuneUp:
-        'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready. Use Book and pay for an install in the footer below.',
+        'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is separate when you are ready. Use Book and pay for an install in the footer below.',
       websiteQuoteNoTuneUpWithoutInstall:
-        'No worries. Our team can run a tune-up from $275 — backup and updates, then install — when you are ready.',
+        'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is priced separately when you are ready.',
     },
   };
 
@@ -1373,7 +1373,7 @@ describe('Zia widget', () => {
     const labels = {
       ...baseConfig.labels,
       websiteQuoteNoTuneUpWithoutInstall:
-        'No worries. Our team can run a tune-up from $275 when you are ready.',
+        'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is priced separately when you are ready.',
     };
 
     const root = mountZiaWidget(websiteConfig({ installUrl: '', firstOpenLine: '', labels }));

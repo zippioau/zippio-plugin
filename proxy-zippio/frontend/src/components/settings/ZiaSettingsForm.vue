@@ -447,7 +447,7 @@ const disconnectServiceM8 = async () => {
         </FormField>
         <FormField v-slot="{ componentField }" name="price_install">
           <FormItem>
-            <FormLabel>Professional install / tune-up</FormLabel>
+            <FormLabel>WordPress tune-up</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="number" step="0.01" min="0" />
             </FormControl>

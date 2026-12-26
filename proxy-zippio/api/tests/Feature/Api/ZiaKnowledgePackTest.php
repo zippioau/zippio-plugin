@@ -84,7 +84,7 @@ describe('Zia knowledge pack seed data', function () {
       ->and($versionBody)->toContain('Match my website')
       ->and($versionBody)->toContain('shortcode')
       ->and($versionBody)->toContain('test enquiry')
-      ->and($versionBody)->toContain('subscription prices in the system prompt')
+      ->and($versionBody)->toContain('prices in the system prompt')
       ->and($versionBody)->toContain('Butler Build')
       ->and($versionBody)->toContain('not made by ServiceM8')
       ->and($versionBody)->toContain('receptionist')

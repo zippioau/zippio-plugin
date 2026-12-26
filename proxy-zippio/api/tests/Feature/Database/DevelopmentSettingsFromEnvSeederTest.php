@@ -89,7 +89,7 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
       'ZIA_PRICE_CURRENCY' => 'aud',
       'ZIA_PRICE_SUBSCRIPTION_MONTHLY' => '19',
       'ZIA_PRICE_SUBSCRIPTION_YEARLY' => '189',
-      'ZIA_PRICE_INSTALL' => '275',
+      'ZIA_PRICE_INSTALL' => '299',
       'ZIA_PRICE_WEBSITE_QUOTE_FROM' => '1500',
     ]);
 
@@ -134,7 +134,7 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
       ->and($zia->price_currency)->toBe('aud')
       ->and((float) $zia->price_subscription_monthly)->toBe(19.0)
       ->and((float) $zia->price_subscription_yearly)->toBe(189.0)
-      ->and((float) $zia->price_install)->toBe(275.0)
+      ->and((float) $zia->price_install)->toBe(299.0)
       ->and((float) $zia->price_website_quote_from)->toBe(1500.0);
   });
 });
