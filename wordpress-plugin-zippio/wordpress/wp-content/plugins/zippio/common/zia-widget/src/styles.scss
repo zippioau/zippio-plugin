@@ -19,31 +19,83 @@
   z-index: 100000;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 
-  .zippio-zia-composer__input:where(:hover, :focus, :focus-visible, :active) {
-    outline: none;
-    box-shadow: none;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: #fff;
-  }
-
-  .zippio-zia-quote__name,
-  .zippio-zia-quote__business,
-  .zippio-zia-quote__email,
-  .zippio-zia-quote__phone,
-  .zippio-zia-quote__website,
-  .zippio-zia-waitlist__name,
-  .zippio-zia-waitlist__business,
-  .zippio-zia-waitlist__email,
-  .zippio-zia-waitlist__phone,
-  .zippio-zia-waitlist__website {
-    &:where(:hover, :focus, :focus-visible, :active) {
+  textarea.zippio-zia-composer__input {
+    &:hover,
+    &:focus,
+    &:focus-visible,
+    &:active {
       outline: none;
       box-shadow: none;
-      border: 1px solid var(--zippio-zia-border);
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #fff;
+    }
+  }
+
+  input.zippio-zia-quote__name,
+  input.zippio-zia-quote__business,
+  input.zippio-zia-quote__email,
+  input.zippio-zia-quote__phone,
+  input.zippio-zia-quote__website,
+  input.zippio-zia-waitlist__name,
+  input.zippio-zia-waitlist__business,
+  input.zippio-zia-waitlist__email,
+  input.zippio-zia-waitlist__phone,
+  input.zippio-zia-waitlist__website {
+    outline: none;
+    box-shadow: none;
+    font: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+
+    &:hover {
+      border-color: var(--zippio-zia-border);
       background: #111827;
       color: var(--zippio-zia-text);
+    }
+
+    &:focus,
+    &:focus-visible {
+      border-color: var(--zippio-zia-lime);
+      background: #111827;
+      color: var(--zippio-zia-text);
+    }
+
+    &:active {
+      border-color: var(--zippio-zia-lime);
+      background: #111827;
+      color: var(--zippio-zia-text);
+    }
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus,
+    &:-webkit-autofill:focus-visible {
+      -webkit-text-fill-color: var(--zippio-zia-text);
+      caret-color: var(--zippio-zia-text);
+      border: 1px solid var(--zippio-zia-border);
+      -webkit-box-shadow: 0 0 0 1000px #111827 inset;
+      box-shadow: 0 0 0 1000px #111827 inset;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    &:-webkit-autofill:focus,
+    &:-webkit-autofill:focus-visible {
+      border-color: var(--zippio-zia-lime);
+    }
+  }
+
+  .zippio-zia-quote__cancel,
+  .zippio-zia-quote__submit,
+  .zippio-zia-waitlist__cancel,
+  .zippio-zia-waitlist__submit {
+    font: inherit;
+
+    &:focus,
+    &:focus-visible {
+      outline: 2px solid var(--zippio-zia-lime);
+      outline-offset: 2px;
     }
   }
 }
@@ -247,25 +299,25 @@
     padding-block: 14px;
   }
 
-  .zippio-zia-message__actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    max-width: 85%;
-    margin-top: 8px;
-  }
-
   &.zippio-zia-message--user .zippio-zia-message__actions {
     align-self: flex-end;
   }
+}
 
-  .zippio-zia-message__action-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    width: 100%;
-  }
+.zippio-zia-message__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 85%;
+  margin-top: 8px;
+}
+
+.zippio-zia-message__action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
 }
 
 .zippio-zia-transcript__orphan-actions {
