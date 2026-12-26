@@ -133,7 +133,7 @@ $features = array(
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"className":"z-lead"} -->
-<p class="z-lead">Our own contact form runs on Zippio. Send us a message and pick a time, and it lands in our ServiceM8 as a job in seconds, exactly the way it will for your customers.</p>
+<p class="z-lead">Our own contact form runs on Zippio. Send us a message, and it lands in our ServiceM8 as a job in seconds, exactly the way it will for your customers.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->
