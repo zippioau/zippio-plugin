@@ -77,7 +77,8 @@ describe('ZiaSettingsForm', () => {
     });
 
     expect(wrapper.text()).toContain('Connected');
-    expect(wrapper.text()).toContain('token expires 2026-12-31T00:00:00Z');
+    expect(wrapper.text()).toContain('renew automatically');
+    expect(wrapper.text()).not.toContain('token expires');
     expect(wrapper.text()).toContain('Disconnect');
   });
 

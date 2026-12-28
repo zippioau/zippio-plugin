@@ -148,6 +148,61 @@ describe('Zia operator ServiceM8 connection API', function () {
       ->and(ZiaServiceM8Connection::current()->access_token)->toBe('fresh-access');
   });
 
+  it('refreshes connection when loading status and the access token is near expiry', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $connection = ZiaServiceM8Connection::current();
+    $connection->fill([
+      'access_token' => 'stale-access',
+      'refresh_token' => 'refresh-value',
+      'expires_at' => now()->subMinutes(10),
+    ]);
+    $connection->save();
+
+    Http::fake([
+      'go.servicem8.com/oauth/access_token' => Http::response([
+        'access_token' => 'fresh-access',
+        'refresh_token' => 'refresh-value',
+        'expires_in' => 3600,
+        'token_type' => 'bearer',
+      ], 200),
+    ]);
+
+    $response = $this->getJson('/api/zia-servicem8-connection');
+
+    $response->assertOk()
+      ->assertJsonPath('data.connected', true);
+
+    expect(ZiaServiceM8Connection::current()->access_token)->toBe('fresh-access');
+  });
+
+  it('reports disconnected after status load when refresh fails', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $connection = ZiaServiceM8Connection::current();
+    $connection->fill([
+      'access_token' => 'stale-access',
+      'refresh_token' => 'refresh-value',
+      'expires_at' => now()->subMinute(),
+    ]);
+    $connection->save();
+
+    Http::fake([
+      'go.servicem8.com/oauth/access_token' => Http::response([
+        'error' => 'invalid_grant',
+      ], 400),
+    ]);
+
+    $response = $this->getJson('/api/zia-servicem8-connection');
+
+    $response->assertOk()
+      ->assertJsonPath('data.connected', false);
+
+    expect(ZiaServiceM8Connection::current()->isConnected())->toBeFalse();
+  });
+
   it('keeps customer ServiceM8 connect using install-scoped signatures', function () {
     configureZippioInstallAuthForFeatureTests();
     fakeFreemiusApiForInstall();

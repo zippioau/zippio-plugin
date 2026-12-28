@@ -9,3 +9,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('zia:purge-chat-logs')->daily();
+Schedule::job(new \App\Jobs\RefreshZiaServiceM8ConnectionJob)
+  ->everyFifteenMinutes()
+  ->name('zia-refresh-servicem8-connection')
+  ->withoutOverlapping();

@@ -13,9 +13,11 @@ use Illuminate\Http\Request;
 
 class ZiaServiceM8ConnectionController extends Controller
 {
-  public function show(): JsonResponse
+  public function show(ZiaServiceM8OAuthService $oauthService): JsonResponse
   {
     $this->authorize('view', ZiaSetting::current());
+
+    $oauthService->refreshConnectionIfNeeded();
 
     return response()->json([
       'success' => true,

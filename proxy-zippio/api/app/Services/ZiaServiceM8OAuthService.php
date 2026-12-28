@@ -105,6 +105,21 @@ class ZiaServiceM8OAuthService
     $connection->save();
   }
 
+  /**
+   * Refresh the stored access token when it is expired or near expiry (e.g. before admin status is shown).
+   */
+  public function refreshConnectionIfNeeded(): void
+  {
+    $connection = ZiaServiceM8Connection::current();
+    if (! $connection->isConnected() || ! $connection->tokenExpiresSoon()) {
+      return;
+    }
+
+    if (! $this->refreshConnection($connection)) {
+      $this->disconnect();
+    }
+  }
+
   public function accessToken(): ?string
   {
     $connection = ZiaServiceM8Connection::current();
@@ -113,7 +128,11 @@ class ZiaServiceM8OAuthService
     }
 
     if ($connection->tokenExpiresSoon()) {
-      $this->refreshConnection($connection);
+      if (! $this->refreshConnection($connection)) {
+        $this->disconnect();
+
+        return null;
+      }
       $connection = $connection->fresh();
     }
 
@@ -161,18 +180,20 @@ class ZiaServiceM8OAuthService
     return $url.$separator.http_build_query($params);
   }
 
-  private function refreshConnection(ZiaServiceM8Connection $connection): void
+  private function refreshConnection(ZiaServiceM8Connection $connection): bool
   {
     $refreshToken = $connection->refresh_token;
     if (! is_string($refreshToken) || $refreshToken === '') {
-      return;
+      return false;
     }
 
     $payload = $this->tokenExchangeService->exchangeRefreshToken($refreshToken);
     if ($payload === null) {
-      return;
+      return false;
     }
 
     $this->persistTokenPayload($payload);
+
+    return true;
   }
 }

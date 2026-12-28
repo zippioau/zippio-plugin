@@ -548,8 +548,7 @@ const disconnectServiceM8 = async () => {
       <CardContent>
         <p v-if="serviceM8Error" class="zia-settings-form__error">{{ serviceM8Error }}</p>
         <p v-if="serviceM8?.connected" class="zia-settings-form__hint">
-          Connected
-          <span v-if="serviceM8.expires_at">(token expires {{ serviceM8.expires_at }})</span>
+          Connected. ServiceM8 access tokens renew automatically (typically about every hour).
         </p>
         <p v-else class="zia-settings-form__hint">Not connected</p>
         <div class="zia-settings-form__actions">
