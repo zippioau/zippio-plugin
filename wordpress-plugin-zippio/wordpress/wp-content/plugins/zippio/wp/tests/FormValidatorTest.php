@@ -14,7 +14,7 @@ class FormValidatorTest extends TestCase {
 
   protected function setUp(): void {
     parent::setUp();
-    zippio_test_set_option('timezone_string', 'Australia/Sydney');
+    zippio_test_set_option('timezone_string', 'Australia/Melbourne');
     $this->validator = new Zippio_Form_Validator();
   }
 
@@ -533,7 +533,7 @@ class FormValidatorTest extends TestCase {
       ],
     ];
 
-    $clock = new \DateTimeImmutable('2026-08-16 08:00:00', new \DateTimeZone('Australia/Sydney'));
+    $clock = new \DateTimeImmutable('2026-08-16 08:00:00', new \DateTimeZone('Australia/Melbourne'));
 
     // 17/08/2026 is a Monday (day 1).
     $valid = $this->validator->validate_submission(
@@ -872,6 +872,6 @@ class FormValidatorTest extends TestCase {
   }
 
   private function frozenClock(string $time): \DateTimeImmutable {
-    return new \DateTimeImmutable('2026-12-02 '.$time, new \DateTimeZone('Australia/Sydney'));
+    return new \DateTimeImmutable('2026-12-02 '.$time, new \DateTimeZone('Australia/Melbourne'));
   }
 }

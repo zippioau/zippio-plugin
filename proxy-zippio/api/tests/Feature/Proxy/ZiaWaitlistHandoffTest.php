@@ -4,6 +4,7 @@ use App\Models\ZiaServiceM8Connection;
 use App\Models\ZiaSetting;
 use App\Notifications\ZiaWaitlistInterestNotification;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -39,6 +40,7 @@ function websiteWaitlistPayload(array $overrides = []): array
 
 describe('Zia waitlist handoff', function () {
   beforeEach(function () {
+    Config::set('queue.default', 'sync');
     configureZippioInstallAuthForFeatureTests();
     fakeFreemiusApiForInstall();
     configureZiaSettings([
@@ -111,7 +113,11 @@ describe('Zia waitlist handoff', function () {
         return Http::response('', 200, ['x-record-uuid' => 'company-new-uuid']);
       }
 
-      if ($method === 'POST' && $path === 'note.json') {
+      if ($method === 'POST' && $path === 'job.json') {
+        return Http::response('', 200, ['x-record-uuid' => 'job-waitlist-uuid']);
+      }
+
+      if ($method === 'POST' && $path === 'jobcontact.json') {
         return Http::response('', 200);
       }
 
@@ -119,7 +125,7 @@ describe('Zia waitlist handoff', function () {
     });
   }
 
-  it('emails waitlist details and writes ServiceM8 note and badge on website waitlist', function () {
+  it('emails waitlist details and writes ServiceM8 quote job and badge on website waitlist', function () {
     Carbon::setTestNow('2026-06-15 10:30:00');
 
     Notification::fake();
@@ -133,7 +139,7 @@ describe('Zia waitlist handoff', function () {
     $response->assertOk()
       ->assertJsonPath('message', fn ($value) => is_string($value) && $value !== '');
 
-    $expectedDate = now()->timezone(config('app.timezone', 'UTC'))->format('Y-m-d H:i:s T');
+    $expectedDate = now()->format('Y-m-d H:i:s T');
 
     Notification::assertSentOnDemand(
       ZiaWaitlistInterestNotification::class,
@@ -152,13 +158,31 @@ describe('Zia waitlist handoff', function () {
     );
 
     Http::assertSent(function ($request) {
-      if (! str_contains($request->url(), 'note.json') || $request->method() !== 'POST') {
+      if (! str_contains($request->url(), 'job.json') || $request->method() !== 'POST') {
         return false;
       }
 
       $body = $request->data();
-      expect($body['related_object_uuid'] ?? null)->toBe('company-new-uuid');
-      expect($body['note'] ?? '')->toContain('Alex Tradie');
+      expect($body['company_uuid'] ?? null)->toBe('company-new-uuid');
+      expect($body['status'] ?? null)->toBe('Quote');
+      expect($body['job_description'] ?? '')->toContain('Alex Plumbing Pty Ltd');
+      expect($body['job_description'] ?? '')->not->toContain('Alex Tradie');
+
+      return true;
+    });
+
+    Http::assertSent(function ($request) {
+      if (! str_contains($request->url(), 'jobcontact.json') || $request->method() !== 'POST') {
+        return false;
+      }
+
+      $body = $request->data();
+      expect($body['job_uuid'] ?? null)->toBe('job-waitlist-uuid');
+      expect($body['type'] ?? null)->toBe('JOB');
+      expect($body['first'] ?? null)->toBe('Alex');
+      expect($body['email'] ?? null)->toBe('alex@example.test');
+      expect($body['mobile'] ?? null)->toBe('0400 000 000');
+      expect($body)->not->toHaveKey('phone');
 
       return true;
     });
@@ -234,7 +258,11 @@ describe('Zia waitlist handoff', function () {
         return Http::response('', 200, ['x-record-uuid' => 'company-new-lead-uuid']);
       }
 
-      if ($method === 'POST' && $path === 'note.json') {
+      if ($method === 'POST' && $path === 'job.json') {
+        return Http::response('', 200, ['x-record-uuid' => 'job-waitlist-uuid']);
+      }
+
+      if ($method === 'POST' && $path === 'jobcontact.json') {
         return Http::response('', 200);
       }
 
@@ -246,19 +274,19 @@ describe('Zia waitlist handoff', function () {
       ->assertOk();
 
     Http::assertSent(function ($request) {
-      if (! str_contains($request->url(), 'note.json')) {
+      if (! str_contains($request->url(), 'job.json')) {
         return false;
       }
 
-      return ($request->data()['related_object_uuid'] ?? null) === 'company-new-lead-uuid';
+      return ($request->data()['company_uuid'] ?? null) === 'company-new-lead-uuid';
     });
 
     Http::assertSent(function ($request) {
-      if (! str_contains($request->url(), 'note.json')) {
+      if (! str_contains($request->url(), 'job.json')) {
         return false;
       }
 
-      return ($request->data()['related_object_uuid'] ?? null) !== 'company-existing-name-only';
+      return ($request->data()['company_uuid'] ?? null) !== 'company-existing-name-only';
     });
   });
 
@@ -301,10 +329,6 @@ describe('Zia waitlist handoff', function () {
         return Http::response('badge update failed', 500);
       }
 
-      if ($method === 'POST' && $path === 'note.json') {
-        return Http::response('', 200);
-      }
-
       return Http::response('unexpected', 500);
     });
 
@@ -313,7 +337,7 @@ describe('Zia waitlist handoff', function () {
       ->assertOk();
 
     Notification::assertSentOnDemand(ZiaWaitlistInterestNotification::class);
-    Http::assertNotSent(fn ($request) => $request->method() === 'POST' && str_contains($request->url(), 'note.json'));
+    Http::assertNotSent(fn ($request) => $request->method() === 'POST' && str_contains($request->url(), 'job.json'));
     Log::shouldHaveReceived('error')->withArgs(function ($message) {
       return $message === 'zia_waitlist_servicem8_failed';
     });
@@ -362,7 +386,11 @@ describe('Zia waitlist handoff', function () {
         return Http::response('', 200);
       }
 
-      if ($method === 'POST' && $path === 'note.json') {
+      if ($method === 'POST' && $path === 'job.json') {
+        return Http::response('', 200, ['x-record-uuid' => 'job-waitlist-uuid']);
+      }
+
+      if ($method === 'POST' && $path === 'jobcontact.json') {
         return Http::response('', 200);
       }
 

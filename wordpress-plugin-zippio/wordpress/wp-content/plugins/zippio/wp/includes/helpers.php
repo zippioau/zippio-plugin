@@ -2075,6 +2075,18 @@ function zippio_collect_form_files(array $form_fields, string $submission_dir = 
 }
 
 /**
+ * Timezone for enquiry date/time in emails and ServiceM8 when the site has no offset configured.
+ */
+function zippio_submission_timezone(): DateTimeZone {
+  $site = wp_timezone();
+  if ($site->getName() !== 'UTC' || (float) get_option('gmt_offset', 0) !== 0.0) {
+    return $site;
+  }
+
+  return new DateTimeZone('Australia/Melbourne');
+}
+
+/**
  * Parse a submission date string into a Unix timestamp.
  *
  * @return int|null Null when the date is non-empty but unparseable.
@@ -2089,7 +2101,8 @@ function zippio_parse_submission_date_timestamp(string $date): ?int {
     $normalized = $matches[3].'-'.$matches[2].'-'.$matches[1];
     $timestamp = zippio_submission_datetime_timestamp($normalized);
   } else {
-    $timestamp = strtotime($date);
+    $parsed = date_create($date, zippio_submission_timezone());
+    $timestamp = $parsed instanceof DateTimeInterface ? $parsed->getTimestamp() : false;
   }
 
   if ($timestamp === false || $timestamp === null) {
@@ -2119,14 +2132,14 @@ function zippio_format_submission_time(string $time, string $date): ?string {
     return null;
   }
 
-  return wp_date('H:i:s', $timestamp);
+  return wp_date('H:i:s', $timestamp, zippio_submission_timezone());
 }
 
 /**
  * Build a Unix timestamp from date/time parts in the site timezone.
  */
 function zippio_submission_datetime_timestamp(string $date, ?string $time = null): ?int {
-  $zone = wp_timezone();
+  $zone = zippio_submission_timezone();
   $time = $time !== null && $time !== '' ? trim($time) : '00:00:00';
 
   $attempts = [];
@@ -2167,14 +2180,15 @@ function zippio_parse_submission_datetime(string $date, ?string $time = null): ?
   $date = trim($date);
   $time = $time !== null ? trim($time) : null;
 
+  $zone = zippio_submission_timezone();
   if ($date === '') {
-    $formatted_date = wp_date('Y-m-d');
+    $formatted_date = wp_date('Y-m-d', null, $zone);
   } else {
     $timestamp = zippio_parse_submission_date_timestamp($date);
     if ($timestamp === null) {
       return null;
     }
-    $formatted_date = wp_date('Y-m-d', $timestamp);
+    $formatted_date = wp_date('Y-m-d', $timestamp, $zone);
   }
 
   $formatted_time = null;
@@ -3026,8 +3040,8 @@ function zippio_slot_start_from_submission_parts(string $date, string $time_hm):
     return null;
   }
 
-  $formatted_date = wp_date('Y-m-d', $timestamp);
-  $zone = wp_timezone();
+  $zone = zippio_submission_timezone();
+  $formatted_date = wp_date('Y-m-d', $timestamp, $zone);
   $slot = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $formatted_date.' '.$time_hm, $zone);
   if (!$slot instanceof DateTimeImmutable) {
     return null;
@@ -3041,7 +3055,7 @@ function zippio_slot_start_from_submission_parts(string $date, string $time_hm):
 }
 
 function zippio_slot_start_from_parsed_datetime(array $parsed): ?string {
-  $zone = wp_timezone();
+  $zone = zippio_submission_timezone();
   $time = (string) ($parsed['time'] ?? '');
   $formatted = DateTimeImmutable::createFromFormat(
     '!Y-m-d H:i:s',
@@ -3069,7 +3083,7 @@ function zippio_slot_start_from_parsed_datetime(array $parsed): ?string {
 }
 
 function zippio_slot_end_from_start(string $slot_start): ?string {
-  $zone = wp_timezone();
+  $zone = zippio_submission_timezone();
   $start = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $slot_start, $zone);
   if (!$start instanceof DateTimeImmutable) {
     return null;
@@ -3082,7 +3096,7 @@ function zippio_slot_end_from_start(string $slot_start): ?string {
  * @return array{window_start: string, window_end: string}
  */
 function zippio_slot_diary_window_bounds(): array {
-  $zone = wp_timezone();
+  $zone = zippio_submission_timezone();
   $window_start = new DateTimeImmutable('today', $zone);
   $window_end = $window_start->modify('+366 days')->setTime(23, 59, 59);
 
@@ -3098,7 +3112,7 @@ function zippio_slot_interval_strings_overlap_half_open(
   string $interval_start,
   string $interval_end,
 ): bool {
-  $zone = wp_timezone();
+  $zone = zippio_submission_timezone();
 
   $start_a = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $slot_start, $zone);
   $end_a = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $slot_end, $zone);

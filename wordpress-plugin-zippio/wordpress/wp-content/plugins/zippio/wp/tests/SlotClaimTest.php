@@ -21,8 +21,8 @@ final class SlotClaimTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    date_default_timezone_set('Australia/Sydney');
-    zippio_test_set_option('timezone_string', 'Australia/Sydney');
+    date_default_timezone_set('Australia/Melbourne');
+    zippio_test_set_option('timezone_string', 'Australia/Melbourne');
 
     zippio_test_reset_fs_stub();
     zippio_test_reset_filters();
@@ -191,11 +191,11 @@ final class SlotClaimTest extends TestCase {
   }
 
   private function tomorrowDmy(): string {
-    return (new DateTimeImmutable('tomorrow', new DateTimeZone('Australia/Sydney')))->format('d/m/Y');
+    return (new DateTimeImmutable('tomorrow', new DateTimeZone('Australia/Melbourne')))->format('d/m/Y');
   }
 
   private function dateAt(string $dateDmy, string $time): string {
-    $parsed = DateTimeImmutable::createFromFormat('!d/m/Y', $dateDmy, new DateTimeZone('Australia/Sydney'));
+    $parsed = DateTimeImmutable::createFromFormat('!d/m/Y', $dateDmy, new DateTimeZone('Australia/Melbourne'));
     if (!$parsed instanceof DateTimeImmutable) {
       return '';
     }

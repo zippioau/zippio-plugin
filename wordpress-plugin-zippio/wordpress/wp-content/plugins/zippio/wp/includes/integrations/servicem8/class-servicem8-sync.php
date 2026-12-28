@@ -193,7 +193,7 @@ class Zippio_ServiceM8_Sync {
       }
       $payload['date'] = implode('T', $datetime);
     } else {
-      $payload['date'] = wp_date('Y-m-d');
+      $payload['date'] = wp_date('Y-m-d', null, zippio_submission_timezone());
     }
 
     $result = $this->client->request('POST', 'job.json', $payload, ['timeout' => 10]);
@@ -252,7 +252,7 @@ class Zippio_ServiceM8_Sync {
       $payload['start_date'] = $parsed['time'] !== null
         ? $parsed['date'].' '.$parsed['time']
         : $parsed['date'];
-      $payload['end_date'] = wp_date('Y-m-d H:i:s', $parsed['timestamp'] + HOUR_IN_SECONDS);
+      $payload['end_date'] = wp_date('Y-m-d H:i:s', $parsed['timestamp'] + HOUR_IN_SECONDS, zippio_submission_timezone());
     }
 
     $result = $this->client->request('POST', 'jobactivity.json', $payload, ['timeout' => 10]);

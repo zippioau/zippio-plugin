@@ -24,8 +24,8 @@ final class SlotListTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    date_default_timezone_set('Australia/Sydney');
-    zippio_test_set_option('timezone_string', 'Australia/Sydney');
+    date_default_timezone_set('Australia/Melbourne');
+    zippio_test_set_option('timezone_string', 'Australia/Melbourne');
     zippio_test_reset_transients();
     zippio_test_reset_filters();
     zippio_test_reset_slot_holds();
@@ -197,7 +197,7 @@ final class SlotListTest extends TestCase {
   }
 
   private function todayAt(string $time): string {
-    return (new \DateTimeImmutable('today', new \DateTimeZone('Australia/Sydney')))->format('Y-m-d').' '.$time;
+    return (new \DateTimeImmutable('today', new \DateTimeZone('Australia/Melbourne')))->format('Y-m-d').' '.$time;
   }
 
   /**

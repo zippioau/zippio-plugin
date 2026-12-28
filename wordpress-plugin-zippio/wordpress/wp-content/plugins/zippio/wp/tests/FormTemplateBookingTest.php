@@ -16,7 +16,7 @@ final class FormTemplateBookingTest extends TestCase {
     }
 
     require_once dirname(__DIR__).'/includes/class-form-appearance-renderer.php';
-    zippio_test_set_option('timezone_string', 'Australia/Sydney');
+    zippio_test_set_option('timezone_string', 'Australia/Melbourne');
   }
 
   public function test_diary_marker_renders_when_servicem8_mapping_qualifies(): void {

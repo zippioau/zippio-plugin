@@ -15,7 +15,7 @@ final class SlotOverlapTest extends TestCase {
 
   protected function setUp(): void {
     parent::setUp();
-    $this->zone = new DateTimeZone('Australia/Sydney');
+    $this->zone = new DateTimeZone('Australia/Melbourne');
     $GLOBALS['zippio_test_capture_log_errors'] = true;
     $GLOBALS['zippio_test_captured_logs'] = [];
   }

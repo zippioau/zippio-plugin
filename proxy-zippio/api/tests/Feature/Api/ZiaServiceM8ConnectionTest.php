@@ -55,6 +55,7 @@ describe('Zia operator ServiceM8 connection API', function () {
       ->and($authorizeUrl)->toContain('manage_customers')
       ->and($authorizeUrl)->toContain('create_jobs')
       ->and($authorizeUrl)->toContain('publish_job_notes')
+      ->and($authorizeUrl)->toContain('manage_job_contacts')
       ->and($authorizeUrl)->not->toContain('manage_job_notes')
       ->and($authorizeUrl)->not->toContain('read_job_tags');
   });

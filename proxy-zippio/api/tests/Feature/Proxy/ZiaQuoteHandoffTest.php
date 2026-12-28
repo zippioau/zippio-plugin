@@ -2,12 +2,14 @@
 
 use App\Models\ZiaServiceM8Connection;
 use App\Notifications\ZiaWebsiteQuoteNotification;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
 describe('Zia website quote handoff', function () {
   beforeEach(function () {
+    Config::set('queue.default', 'sync');
     configureZippioInstallAuthForFeatureTests();
     configureZiaSettings([
       'website_quote_recipients' => ['quotes-a@zippio.test', 'quotes-b@zippio.test'],
@@ -87,6 +89,10 @@ describe('Zia website quote handoff', function () {
         expect($body['badges'] ?? '')->toContain('badge-quote-uuid');
 
         return Http::response('', 200, ['x-record-uuid' => 'job-quote-uuid']);
+      }
+
+      if ($method === 'POST' && $path === 'jobcontact.json') {
+        return Http::response('', 200);
       }
 
       return Http::response('unexpected', 500);
@@ -179,6 +185,10 @@ describe('Zia website quote handoff', function () {
         expect($body['company_uuid'] ?? null)->toBe('company-fresh-lead');
 
         return Http::response('', 200, ['x-record-uuid' => 'job-fresh']);
+      }
+
+      if ($method === 'POST' && $path === 'jobcontact.json') {
+        return Http::response('', 200);
       }
 
       return Http::response('unexpected', 500);

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class ZiaOperatorServiceM8Client
@@ -189,13 +190,69 @@ class ZiaOperatorServiceM8Client
     return $uuid;
   }
 
-  public function createNote(string $relatedObjectUuid, string $note): bool
+  /**
+   * @param  array{first?: string, last?: string, email?: string, phone?: string, mobile?: string}  $fields
+   */
+  public function createJobContact(string $jobUuid, array $fields): bool
+  {
+    $type = isset($fields['type']) && is_string($fields['type']) && $fields['type'] !== ''
+      ? $fields['type']
+      : 'JOB';
+
+    $payload = [
+      'type' => $type,
+      'job_uuid' => $jobUuid,
+    ];
+
+    foreach (['first', 'last', 'email', 'phone', 'mobile'] as $key) {
+      $value = isset($fields[$key]) ? trim((string) $fields[$key]) : '';
+      if ($value !== '') {
+        $payload[$key] = $value;
+      }
+    }
+
+    $hasContactData = false;
+    foreach (['first', 'last', 'email', 'phone', 'mobile'] as $key) {
+      if (isset($payload[$key])) {
+        $hasContactData = true;
+        break;
+      }
+    }
+
+    if (! $hasContactData) {
+      return true;
+    }
+
+    $result = $this->request('POST', 'jobcontact.json', $payload);
+
+    if (! $result['ok']) {
+      Log::warning('zia_operator_servicem8_job_contact_failed', [
+        'status' => $result['status'],
+        'body' => mb_substr((string) $result['body'], 0, 500),
+        'job_uuid' => $jobUuid,
+      ]);
+    }
+
+    return $result['ok'];
+  }
+
+  public function createNote(string $relatedObjectUuid, string $note, string $relatedObject = 'company'): bool
   {
     $result = $this->request('POST', 'note.json', [
       'uuid' => (string) Str::uuid(),
+      'related_object' => $relatedObject,
       'related_object_uuid' => $relatedObjectUuid,
       'note' => $note,
     ]);
+
+    if (! $result['ok']) {
+      Log::warning('zia_operator_servicem8_note_failed', [
+        'status' => $result['status'],
+        'body' => mb_substr((string) $result['body'], 0, 500),
+        'related_object' => $relatedObject,
+        'related_object_uuid' => $relatedObjectUuid,
+      ]);
+    }
 
     return $result['ok'];
   }

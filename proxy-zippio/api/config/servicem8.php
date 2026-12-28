@@ -19,6 +19,8 @@ return [
     'manage_jobs',
     'read_job_notes',
     'publish_job_notes',
+    'read_job_contacts',
+    'manage_job_contacts',
     'manage_badges',
   ],
   'oauth_scopes' => [

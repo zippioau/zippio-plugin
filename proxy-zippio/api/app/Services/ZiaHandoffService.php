@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Jobs\ProcessZiaWaitlistServiceM8Job;
+use App\Jobs\ProcessZiaWebsiteQuoteServiceM8Job;
 use App\Notifications\ZiaWaitlistInterestNotification;
 use App\Notifications\ZiaWebsiteQuoteNotification;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 
 class ZiaHandoffService
@@ -21,7 +23,7 @@ class ZiaHandoffService
   public function registerWaitlistInterest(array $validated): array
   {
     $settings = $this->settingsService->current();
-    $recordedAt = now()->timezone(config('app.timezone', 'UTC'))->format('Y-m-d H:i:s T');
+    $recordedAt = $this->formatHandoffRecordedAt();
 
     $details = [
       'name' => $validated['name'],
@@ -35,14 +37,7 @@ class ZiaHandoffService
     $inbox = (string) $settings->waitlist_email;
     Notification::route('mail', $inbox)->notify(new ZiaWaitlistInterestNotification($details));
 
-    try {
-      $this->writeWaitlistToServiceM8($details);
-    } catch (\Throwable $exception) {
-      Log::error('zia_waitlist_servicem8_failed', [
-        'message' => $exception->getMessage(),
-        'email' => $details['email'],
-      ]);
-    }
+    ProcessZiaWaitlistServiceM8Job::dispatch($details)->afterResponse();
 
     return [
       'message' => 'Thanks — we have recorded your interest. We will be in touch when the receptionist launches.',
@@ -56,7 +51,7 @@ class ZiaHandoffService
   public function registerWebsiteQuote(array $validated): array
   {
     $settings = $this->settingsService->current();
-    $recordedAt = now()->timezone(config('app.timezone', 'UTC'))->format('Y-m-d H:i:s T');
+    $recordedAt = $this->formatHandoffRecordedAt();
 
     $details = [
       'name' => $validated['name'],
@@ -76,24 +71,24 @@ class ZiaHandoffService
       Notification::route('mail', $recipients)->notify(new ZiaWebsiteQuoteNotification($details));
     }
 
-    try {
-      $this->writeWebsiteQuoteToServiceM8($details);
-    } catch (\Throwable $exception) {
-      Log::error('zia_website_quote_servicem8_failed', [
-        'message' => $exception->getMessage(),
-        'email' => $details['email'],
-      ]);
-    }
+    ProcessZiaWebsiteQuoteServiceM8Job::dispatch($details)->afterResponse();
 
     return [
       'message' => 'Thanks — we have recorded your quote request. Our team will be in touch soon.',
     ];
   }
 
+  public function formatHandoffRecordedAt(?Carbon $moment = null): string
+  {
+    $moment ??= now();
+
+    return $moment->format('Y-m-d H:i:s T');
+  }
+
   /**
    * @param  array{name: string, business: string, email: string, phone: string, website: string, recorded_at: string}  $details
    */
-  private function writeWaitlistToServiceM8(array $details): void
+  public function writeWaitlistToServiceM8(array $details): void
   {
     $companyName = $details['business'] !== '' ? $details['business'] : $details['name'];
     $badgeName = (string) config('zia.waitlist_badge_name', 'Zia waitlist');
@@ -115,25 +110,18 @@ class ZiaHandoffService
       throw new \RuntimeException('Unable to apply ServiceM8 waitlist badge.');
     }
 
-    $note = implode("\n", [
+    $jobDescription = $this->formatHandoffJobDescription(
       'Zia receptionist waitlist registration',
-      'Name: '.$details['name'],
-      'Business: '.$details['business'],
-      'Email: '.$details['email'],
-      'Phone: '.$details['phone'],
-      'Website: '.$details['website'],
-      'Date: '.$details['recorded_at'],
-    ]);
+      $details,
+    );
 
-    if (! $this->operatorServiceM8->createNote($companyUuid, $note)) {
-      throw new \RuntimeException('Unable to create ServiceM8 note.');
-    }
+    $this->createQuoteHandoffJob($companyUuid, $badgeUuid, $jobDescription, $details);
   }
 
   /**
    * @param  array{name: string, business: string, email: string, phone: string, website: string, recorded_at: string}  $details
    */
-  private function writeWebsiteQuoteToServiceM8(array $details): void
+  public function writeWebsiteQuoteToServiceM8(array $details): void
   {
     $companyName = $details['business'] !== '' ? $details['business'] : $details['name'];
     $badgeName = (string) config('zia.website_quote_badge_name', 'Website quote');
@@ -151,26 +139,114 @@ class ZiaHandoffService
       throw new \RuntimeException('Unable to create or find ServiceM8 company.');
     }
 
-    $description = implode("\n", [
+    $jobDescription = $this->formatHandoffJobDescription(
       'Website quote request (Zia)',
-      'Name: '.$details['name'],
-      'Business: '.$details['business'],
-      'Email: '.$details['email'],
-      'Phone: '.$details['phone'],
-      'Current website: '.$details['website'],
-      'Date: '.$details['recorded_at'],
-    ]);
+      $details,
+      websiteLabel: 'Current website',
+    );
 
+    $this->createQuoteHandoffJob($companyUuid, $badgeUuid, $jobDescription, $details);
+  }
+
+  /**
+   * @param  array{name: string, business: string, email: string, phone: string, website: string, recorded_at: string}  $details
+   */
+  private function createQuoteHandoffJob(
+    string $companyUuid,
+    string $badgeUuid,
+    string $jobDescription,
+    array $details,
+  ): void {
     $jobUuid = $this->operatorServiceM8->createJob([
       'company_uuid' => $companyUuid,
       'status' => 'Quote',
-      'job_description' => $description,
+      'job_description' => $jobDescription,
       'badges' => json_encode([$badgeUuid], JSON_THROW_ON_ERROR),
     ]);
 
     if ($jobUuid === null) {
       throw new \RuntimeException('Unable to create ServiceM8 job.');
     }
+
+    if (! $this->operatorServiceM8->createJobContact($jobUuid, $this->handoffJobContactFields($details))) {
+      throw new \RuntimeException(
+        'Unable to create ServiceM8 job contact. Reconnect the Zia operator ServiceM8 connection in proxy settings if contact scopes were recently added.',
+      );
+    }
+  }
+
+  /**
+   * @param  array{name: string, business: string, email: string, phone: string, website: string, recorded_at: string}  $details
+   * @return array{first?: string, last?: string, email?: string, mobile?: string, type: string}
+   */
+  private function handoffJobContactFields(array $details): array
+  {
+    [$first, $last] = $this->splitHandoffPersonName((string) ($details['name'] ?? ''));
+    $mobile = trim((string) ($details['phone'] ?? ''));
+    $email = trim((string) ($details['email'] ?? ''));
+
+    $fields = ['type' => 'JOB'];
+    if ($first !== '') {
+      $fields['first'] = $first;
+    }
+    if ($last !== '') {
+      $fields['last'] = $last;
+    }
+    if ($email !== '') {
+      $fields['email'] = $email;
+    }
+    if ($mobile !== '') {
+      $fields['mobile'] = $mobile;
+    }
+
+    return $fields;
+  }
+
+  /**
+   * Job description for handoff leads (contact name/email/phone live on the job contact).
+   *
+   * @param  array{name: string, business: string, email: string, phone: string, website: string, recorded_at: string}  $details
+   */
+  private function formatHandoffJobDescription(
+    string $headline,
+    array $details,
+    string $websiteLabel = 'Website',
+  ): string {
+    $lines = [$headline];
+
+    $business = trim((string) ($details['business'] ?? ''));
+    if ($business !== '') {
+      $lines[] = 'Business: '.$business;
+    }
+
+    $website = trim((string) ($details['website'] ?? ''));
+    if ($website !== '') {
+      $lines[] = $websiteLabel.': '.$website;
+    }
+
+    $recordedAt = trim((string) ($details['recorded_at'] ?? ''));
+    if ($recordedAt !== '') {
+      $lines[] = 'Date: '.$recordedAt;
+    }
+
+    return implode("\n", $lines);
+  }
+
+  /**
+   * @return array{0: string, 1: string}
+   */
+  private function splitHandoffPersonName(string $name): array
+  {
+    $name = trim($name);
+    if ($name === '') {
+      return ['', ''];
+    }
+
+    $parts = preg_split('/\s+/', $name, 2);
+    $first = is_string($parts[0] ?? null) ? $parts[0] : '';
+    $last = is_string($parts[1] ?? null) ? $parts[1] : '';
+
+    return [$first, $last];
   }
 
   /**

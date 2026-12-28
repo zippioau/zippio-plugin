@@ -19,8 +19,8 @@ final class SlotDiaryReadTest extends TestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    date_default_timezone_set('Australia/Sydney');
-    zippio_test_set_option('timezone_string', 'Australia/Sydney');
+    date_default_timezone_set('Australia/Melbourne');
+    zippio_test_set_option('timezone_string', 'Australia/Melbourne');
 
     zippio_test_reset_transients();
     $GLOBALS['zippio_test_capture_log_errors'] = true;
@@ -385,13 +385,13 @@ final class SlotDiaryReadTest extends TestCase {
   }
 
   private function todayAt(string $time): string {
-    $today = new DateTimeImmutable('today', new DateTimeZone('Australia/Sydney'));
+    $today = new DateTimeImmutable('today', new DateTimeZone('Australia/Melbourne'));
 
     return $today->format('Y-m-d').' '.$time;
   }
 
   private function daysFromToday(int $days, string $time): string {
-    $day = (new DateTimeImmutable('today', new DateTimeZone('Australia/Sydney')))->modify($days.' days');
+    $day = (new DateTimeImmutable('today', new DateTimeZone('Australia/Melbourne')))->modify($days.' days');
 
     return $day->format('Y-m-d').' '.$time;
   }
