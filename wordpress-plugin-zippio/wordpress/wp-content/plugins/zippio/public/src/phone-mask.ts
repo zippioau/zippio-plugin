@@ -5,11 +5,16 @@ import {
   type PhoneCountryCode,
 } from './generated/phone-countries-schema';
 import {
+  callingCodeDigitsFromMask,
   nationalDigitsForCountryMask,
+  naiveNationalDigitsFromMaskedBuffer,
   normalizeDigitsForInternationalPhone,
 } from './phone-national-format';
 
 const PHONE_ALIAS_PREFIX = 'zippio_phone_';
+
+/** Inputmask uses `onBeforeMask(...) || value`; use when national digits are intentionally empty. */
+const EMPTY_NATIONAL_MASK_INPUT = '\u200b';
 
 let aliasesRegistered = false;
 
@@ -23,43 +28,39 @@ function preprocessPhoneValue(value: string, mask: string, country: PhoneCountry
   return nationalDigitsForCountryMask(normalized, mask, country);
 }
 
+function onBeforeMaskPhoneValue(value: string, preprocess: (value: string) => string): string {
+  const processed = preprocess(value);
+  if (processed !== '') {
+    return processed;
+  }
+
+  if (value.replace(/\D/g, '') === '') {
+    return value;
+  }
+
+  return EMPTY_NATIONAL_MASK_INPUT;
+}
+
 function createPhoneMaskOptions(mask: string, country: PhoneCountryCode): Inputmask.Options {
   const preprocess = (value: string) => preprocessPhoneValue(value, mask, country);
+  const beforeMask = (value: string) => onBeforeMaskPhoneValue(value, preprocess);
 
   return {
     mask,
     placeholder: '_',
-    onBeforeMask: preprocess,
-    onBeforePaste: preprocess,
-    onBeforeWrite(_event, buffer, caretPos) {
-      const digits = buffer.join('').replace(/\D/g, '');
-      const normalized = normalizeDigitsForInternationalPhone(digits, mask, country);
-      if (normalized === digits) {
-        return;
+    onBeforeMask: beforeMask,
+    onBeforePaste: beforeMask,
+    preValidation(buffer, _pos, char) {
+      if (char !== '0' || !callingCodeDigitsFromMask(mask)) {
+        return true;
       }
 
-      const forMask = nationalDigitsForCountryMask(normalized, mask, country);
-      const formatted = this.format(forMask);
-      const newBuffer = formatted.split('');
-      let caret = caretPos;
-      if (typeof caret === 'number' && digits.length > normalized.length) {
-        caret = Math.max(0, caret - (digits.length - normalized.length));
-      }
-
-      return {
-        refreshFromBuffer: true,
-        buffer: newBuffer,
-        caret: typeof caret === 'number' ? Math.min(caret, newBuffer.length) : newBuffer.length,
-      };
+      return naiveNationalDigitsFromMaskedBuffer(buffer, mask, country) !== '';
     },
   };
 }
 
 export function registerPhoneMaskAliases(): void {
-  if (aliasesRegistered) {
-    return;
-  }
-
   const aliases: Record<string, Inputmask.Options> = {};
   (Object.keys(PHONE_COUNTRY_MASKS) as PhoneCountryCode[]).forEach((country) => {
     const aliasKey = `${PHONE_ALIAS_PREFIX}${country}`;
@@ -69,6 +70,11 @@ export function registerPhoneMaskAliases(): void {
 
   Inputmask.extendAliases(aliases);
   aliasesRegistered = true;
+}
+
+/** @internal Test-only: Inputmask keeps alias defs on a global prototype. */
+export function resetPhoneMaskAliasesForTests(): void {
+  aliasesRegistered = false;
 }
 
 function resolvePhoneCountry(raw: string | undefined): PhoneCountryCode {

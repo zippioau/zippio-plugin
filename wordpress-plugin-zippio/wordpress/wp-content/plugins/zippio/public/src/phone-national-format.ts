@@ -90,6 +90,24 @@ export function normalizeDigitsForInternationalPhone(
     return digits;
   }
 
+  const embeddedCallingCode = callingCodeDigitsFromMask(mask);
+
+  if (embeddedCallingCode) {
+    if (digits.startsWith(callingCode)) {
+      const national = digits.slice(callingCode.length);
+      if (national.startsWith('0')) {
+        return callingCode + national.slice(1);
+      }
+      return digits;
+    }
+
+    if (digits.startsWith('0')) {
+      return digits.slice(1);
+    }
+
+    return digits;
+  }
+
   if (digits.startsWith(callingCode)) {
     const national = digits.slice(callingCode.length);
     if (national.startsWith('0')) {
@@ -103,6 +121,52 @@ export function normalizeDigitsForInternationalPhone(
   }
 
   return digits;
+}
+
+/**
+ * Digits the user entered in the national portion (mask literals such as +61 are excluded).
+ */
+export function nationalDigitsFromMaskedBuffer(
+  buffer: string[],
+  mask: string,
+  country: PhoneCountryCode,
+): string {
+  const allDigits = buffer.join('').replace(/\D/g, '');
+  if (allDigits === '') {
+    return allDigits;
+  }
+
+  const callingCode = resolveCallingCode(country, mask);
+  const embeddedCallingCode = callingCodeDigitsFromMask(mask);
+  if (!embeddedCallingCode || !callingCode) {
+    return allDigits;
+  }
+
+  let national = allDigits.startsWith(callingCode)
+    ? allDigits.slice(callingCode.length)
+    : allDigits;
+
+  if (national.startsWith('0')) {
+    national = national.slice(1);
+  }
+
+  return national;
+}
+
+/** National digits before trunk-zero stripping (embedded masks only). */
+export function naiveNationalDigitsFromMaskedBuffer(
+  buffer: string[],
+  mask: string,
+  country: PhoneCountryCode,
+): string {
+  const allDigits = buffer.join('').replace(/\D/g, '');
+  const callingCode = resolveCallingCode(country, mask);
+  const embeddedCallingCode = callingCodeDigitsFromMask(mask);
+  if (!embeddedCallingCode || !callingCode || allDigits === '') {
+    return allDigits;
+  }
+
+  return allDigits.startsWith(callingCode) ? allDigits.slice(callingCode.length) : allDigits;
 }
 
 /**

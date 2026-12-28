@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import Inputmask from 'inputmask';
 import { PHONE_COUNTRY_MASKS } from '../generated/phone-countries-schema';
-import { registerPhoneMaskAliases } from '../phone-mask';
+import { registerPhoneMaskAliases, resetPhoneMaskAliasesForTests } from '../phone-mask';
+
+beforeEach(() => {
+  resetPhoneMaskAliasesForTests();
+  registerPhoneMaskAliases();
+});
 
 function formatWithCountryAlias(country: keyof typeof PHONE_COUNTRY_MASKS, raw: string): string {
   registerPhoneMaskAliases();
@@ -12,6 +17,7 @@ function formatWithCountryAlias(country: keyof typeof PHONE_COUNTRY_MASKS, raw: 
 describe('phone mask', () => {
   it('formats Australian mobile without national trunk 0', () => {
     expect(formatWithCountryAlias('au', '0400000000')).toBe('+61 4 0000 0000');
+    expect(formatWithCountryAlias('au', '0')).toBe('+61 _ ____ ____');
   });
 
   it('formats UK landline without national trunk 0', () => {
