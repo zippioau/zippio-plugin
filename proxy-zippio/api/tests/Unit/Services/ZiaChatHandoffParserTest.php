@@ -96,6 +96,28 @@ describe('ZiaChatHandoffParser', function () {
     expect($result['handoff'])->toBe('website_quote');
   });
 
+  it('infers website_quote for the standard interested prompt without yes or no wording', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse(json_encode([
+      'reply' => 'Interested in a new website? From $1,500.',
+      'handoff' => null,
+    ], JSON_THROW_ON_ERROR));
+
+    expect($result['handoff'])->toBe('website_quote');
+  });
+
+  it('infers contact when Contact us is mentioned in the reply', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse(json_encode([
+      'reply' => 'Happy to book that — tap Contact us in this chat and mention installation and configuration.',
+      'handoff' => null,
+    ], JSON_THROW_ON_ERROR));
+
+    expect($result['handoff'])->toBe('contact');
+  });
+
   it('parses markdown-fenced JSON completions', function () {
     $parser = new ZiaChatHandoffParser;
 

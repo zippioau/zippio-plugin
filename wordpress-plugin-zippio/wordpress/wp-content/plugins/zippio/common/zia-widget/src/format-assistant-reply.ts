@@ -6,11 +6,11 @@ export function formatAssistantReplyForDisplay(content: string): string {
   }
 
   text = text.replace(
-    /\n?\s*"?handoff"?\s*:\s*(?:null|"?waitlist"?|"?website_quote"?|"?install"?|"?websites_seo"?)\.?\s*$/iu,
+    /\n?\s*"?handoff"?\s*:\s*(?:null|"?waitlist"?|"?website_quote"?|"?install"?|"?websites_seo"?|"?contact"?)\.?\s*$/iu,
     '',
   );
   text = text.replace(
-    /\n?\s*Handoff\s*:\s*(?:null|waitlist|website[_ ]quote|install|websites[_ ]seo)\b\.?\s*$/iu,
+    /\n?\s*Handoff\s*:\s*(?:null|waitlist|website[_ ]quote|install|websites[_ ]seo|contact)\b\.?\s*$/iu,
     '',
   );
   text = text.replace(/\*\*([^*]+)\*\*/g, '$1');

@@ -1,6 +1,6 @@
 import { isHandoffFormTemplate } from './inline-message-actions';
 import { submitWebsiteQuote } from './quote-handoff';
-import { submitPluginWaitlist } from './waitlist-handoff';
+import { submitPluginWaitlist, submitWebsiteWaitlist } from './waitlist-handoff';
 import { normalizeUserWebsiteInput, pushChatHistoryTurn } from './widget-utils';
 import type { ZiaHandoffController } from './handoff-state';
 import type { AppendZiaMessage } from './widget-transcript';
@@ -54,7 +54,9 @@ export function wireZiaHandoffForms(options: {
     }
 
     const register = target.closest<HTMLButtonElement>('.zippio-zia-actions__register:not([hidden])');
-    if (register && handoff.isPluginWaitlistOfferOpen() && !getSending()) {
+    const waitlistUiOpen =
+      (config.mode === 'plugin' && handoff.isPluginWaitlistOfferOpen()) || config.mode === 'website';
+    if (register && waitlistUiOpen && !getSending()) {
       handoff.setDismissWaitlistOfferOnPanelClose(false);
       panelOpen.setOpen(true);
       handoff.openInlineWaitlistForm(register);
@@ -92,7 +94,9 @@ export function wireZiaHandoffForms(options: {
 
     if (form.classList.contains('zippio-zia-waitlist')) {
       event.preventDefault();
-      if (!handoff.isPluginWaitlistOfferOpen() || getSending()) {
+      const pluginWaitlist = config.mode === 'plugin' && handoff.isPluginWaitlistOfferOpen();
+      const websiteWaitlist = config.mode === 'website';
+      if ((!pluginWaitlist && !websiteWaitlist) || getSending()) {
         return;
       }
 
@@ -120,11 +124,16 @@ export function wireZiaHandoffForms(options: {
             website: normalizeUserWebsiteInput(website.value),
           };
 
-          const message = await submitPluginWaitlist(config as ZiaPluginConfig, values);
+          const message =
+            config.mode === 'website'
+              ? await submitWebsiteWaitlist(config as ZiaWebsiteConfig, values)
+              : await submitPluginWaitlist(config as ZiaPluginConfig, values);
 
           form.reset();
           handoff.closeInlineHandoffForms();
-          handoff.closePluginWaitlistOffer();
+          if (config.mode === 'plugin') {
+            handoff.closePluginWaitlistOffer();
+          }
           appendMessage('assistant', message);
         } catch (error) {
           const message = error instanceof Error ? error.message : config.labels.errorGeneric;

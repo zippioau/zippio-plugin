@@ -85,9 +85,9 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   quoteSubmit: 'Request quote',
   quoteCancel: 'Cancel',
   websiteQuoteNoTuneUp:
-    'No worries. Our team can run a WordPress tune-up from {{price_install}}, GST included — backup and updates only. Zippio install is separate when you are ready. Use Contact us in the footer below to book a tune-up.',
+    'No worries. Professional installation and configuration starts from {{price_install}}, GST included. Tap the Install button in this chat to book, or Contact us if you prefer.',
   websiteQuoteNoTuneUpWithoutInstall:
-    'No worries. Our team can run a WordPress tune-up from {{price_install}}, GST included — backup and updates only. Zippio install is priced separately when you are ready.',
+    'No worries. Professional installation and configuration starts from {{price_install}}, GST included. Tap Contact us in this chat if you would like our team to help.',
 };
 
 type WebsitePublicConfig = {

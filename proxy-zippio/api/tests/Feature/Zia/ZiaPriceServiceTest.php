@@ -28,10 +28,10 @@ describe('Zia price service', function () {
     ]);
 
     $service = app(ZiaPriceService::class);
-    $text = 'Tune-up from {{price_install}}. Website from {{price_website_quote_from}}.';
+    $text = 'Install from {{price_install}}. Website from {{price_website_quote_from}}.';
 
     expect($service->substitutePlaceholders($text, $settings))
-      ->toBe('Tune-up from $299. Website from $1,500.');
+      ->toBe('Install from $299. Website from $1,500.');
   });
 
   it('exposes prompt prices from settings only', function () {

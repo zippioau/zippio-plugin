@@ -147,9 +147,9 @@ describe('Zia widget', () => {
       quoteSubmit: 'Request quote',
       quoteCancel: 'Cancel',
       websiteQuoteNoTuneUp:
-        'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is separate when you are ready. Use Contact us in the footer below to book a tune-up.',
+        'No worries. Professional installation and configuration starts from $299, GST included. Tap the Install button in this chat to book, or Contact us if you prefer.',
       websiteQuoteNoTuneUpWithoutInstall:
-        'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is priced separately when you are ready.',
+        'No worries. Professional installation and configuration starts from $299, GST included. Tap Contact us in this chat if you would like our team to help.',
     },
   };
 
@@ -539,7 +539,7 @@ describe('Zia widget', () => {
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
   });
 
-  it('hides register interest on the website after a waitlist handoff', async () => {
+  it('shows register interest on the website after a waitlist handoff', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -549,17 +549,15 @@ describe('Zia widget', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const root = mountZiaWidget(websiteConfig());
+    const root = mountZiaWidget(websiteConfig({ firstOpenLine: '' }));
     openZiaWidgetPanel(root);
 
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Receptionist?';
     document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
 
     await vi.waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled();
+      expect(queryVisibleInTranscript<HTMLButtonElement>('.zippio-zia-actions__register')).not.toBeNull();
     });
-
-    expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
   });
 
   it('hides register interest during plugin setup after a waitlist handoff', async () => {
@@ -1360,7 +1358,7 @@ describe('Zia widget', () => {
     expect(queryVisibleInTranscript('.zippio-zia-actions__quote-no')).toBeNull();
   });
 
-  it('appends tune-up transcript and history when website quote No is clicked', async () => {
+  it('appends install-offer transcript and history when website quote No is clicked', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -1393,7 +1391,9 @@ describe('Zia widget', () => {
 
     const contactLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__contact')!;
     expect(contactLink.href).toBe('https://zippio.com.au/contact/');
-    expect(queryVisibleInTranscript('.zippio-zia-actions__install')).toBeNull();
+    expect(queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__install')!.href).toBe(
+      'https://checkout.example.com/install',
+    );
 
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -1419,7 +1419,7 @@ describe('Zia widget', () => {
     );
   });
 
-  it('uses tune-up copy without footer install reference when install URL is missing', async () => {
+  it('uses install-offer copy without Install button when install URL is missing', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -1429,13 +1429,9 @@ describe('Zia widget', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const labels = {
-      ...baseConfig.labels,
-      websiteQuoteNoTuneUpWithoutInstall:
-        'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is priced separately when you are ready.',
-    };
-
-    const root = mountZiaWidget(websiteConfig({ installUrl: '', contactUrl: '', firstOpenLine: '', labels }));
+    const root = mountZiaWidget(
+      websiteConfig({ installUrl: '', contactUrl: 'https://zippio.com.au/contact/', firstOpenLine: '' }),
+    );
     openZiaWidgetPanel(root);
 
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I need a site';
@@ -1448,11 +1444,11 @@ describe('Zia widget', () => {
     document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote-no')!.click();
 
     const bodies = [...document.querySelectorAll('.zippio-zia-message__body')].map((node) => node.textContent);
-    expect(bodies).toContain(labels.websiteQuoteNoTuneUpWithoutInstall);
-    expect(bodies.join('\n')).not.toMatch(/footer/i);
-    expect(bodies.join('\n')).not.toMatch(/Book and pay for an install/i);
-    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
-    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__contact')!.hidden).toBe(true);
+    expect(bodies).toContain(baseConfig.labels.websiteQuoteNoTuneUpWithoutInstall);
+    expect(queryVisibleInTranscript('.zippio-zia-actions__install')).toBeNull();
+    expect(queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__contact')!.href).toBe(
+      'https://zippio.com.au/contact/',
+    );
   });
 
   it('opens the website panel when a site-check trigger is clicked', () => {

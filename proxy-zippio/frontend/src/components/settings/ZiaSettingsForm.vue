@@ -450,7 +450,11 @@ const disconnectServiceM8 = async () => {
         </FormField>
         <FormField v-slot="{ componentField }" name="price_install">
           <FormItem>
-            <FormLabel>WordPress tune-up</FormLabel>
+            <FormLabel>Installation and configuration</FormLabel>
+            <p v-pre class="zia-settings-form__hint">
+              Professional Zippio setup Zia quotes in chat ({{price_install}}). Covers installation only,
+              configuration only, or both — GST included in the amount you enter.
+            </p>
             <FormControl>
               <Input v-bind="componentField" type="number" step="0.01" min="0" />
             </FormControl>

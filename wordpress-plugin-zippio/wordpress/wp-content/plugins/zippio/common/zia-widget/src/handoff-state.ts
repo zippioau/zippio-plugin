@@ -102,6 +102,8 @@ export function createZiaHandoffController(
   let waitlistOfferOpenSession = restoreWaitlistOfferOnMount;
   let websiteQuoteOfferOpenSession = false;
   let websiteQuoteDeclinedSession = false;
+  let websiteWaitlistOfferOpenSession = false;
+  let contactHandoffOpenSession = false;
   let installHandoffOpenSession = false;
   let installLinkRevealedSession = false;
   let websitesSeoHandoffOpenSession = false;
@@ -122,7 +124,10 @@ export function createZiaHandoffController(
 
   const appendInlineHandoffUi = (handoff: ZiaHandoff | null, persistentOnly = false): void => {
     const appendRegister =
-      !persistentOnly && handoff === 'waitlist' && isPluginWaitlistOfferOpen() && waitlistOfferOpenSession;
+      !persistentOnly &&
+      handoff === 'waitlist' &&
+      ((config.mode === 'plugin' && isPluginWaitlistOfferOpen() && waitlistOfferOpenSession) ||
+        (config.mode === 'website' && websiteWaitlistOfferOpenSession));
     const appendWebsiteQuote =
       !persistentOnly &&
       handoff === 'website_quote' &&
@@ -136,18 +141,27 @@ export function createZiaHandoffController(
       installLinkRevealedSession ||
       websitesSeoHandoffOpenSession ||
       websitesSeoLinkRevealedSession ||
-      websiteQuoteDeclinedSession;
+      websiteQuoteDeclinedSession ||
+      contactHandoffOpenSession ||
+      websiteWaitlistOfferOpenSession;
 
     const tuneUpContactFooter =
       persistentOnly && websiteQuoteDeclinedSession && handoff === null && config.mode === 'website';
 
     const appendInstall =
       showInstallAction &&
-      !tuneUpContactFooter &&
+      !contactHandoffOpenSession &&
       showPersistentLinks &&
       (persistentOnly || handoff !== null) &&
-      (config.mode === 'plugin' || installHandoffOpenSession || installLinkRevealedSession);
-    const appendContact = showContactAction && tuneUpContactFooter;
+      (config.mode === 'plugin' ||
+        installHandoffOpenSession ||
+        installLinkRevealedSession ||
+        tuneUpContactFooter);
+    const appendContact =
+      showContactAction &&
+      (tuneUpContactFooter ||
+        contactHandoffOpenSession ||
+        (handoff === 'contact' && !persistentOnly));
     const appendWebsites =
       showWebsitesSeoAction &&
       (showPersistentLinks || websitesSeoHandoffOpenSession) &&
@@ -238,6 +252,14 @@ export function createZiaHandoffController(
 
     if (handoff === 'website_quote' && config.mode === 'website' && !isWebsiteQuoteOfferClosed(config.visitorId)) {
       websiteQuoteOfferOpenSession = true;
+    }
+
+    if (handoff === 'waitlist' && config.mode === 'website') {
+      websiteWaitlistOfferOpenSession = true;
+    }
+
+    if (handoff === 'contact' && config.mode === 'website') {
+      contactHandoffOpenSession = true;
     }
 
     if (handoff === 'install' && showInstallAction) {

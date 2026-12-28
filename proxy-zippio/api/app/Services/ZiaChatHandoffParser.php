@@ -12,6 +12,7 @@ class ZiaChatHandoffParser
     'website_quote',
     'install',
     'websites_seo',
+    'contact',
   ];
 
   /**
@@ -146,7 +147,7 @@ class ZiaChatHandoffParser
     );
 
     $text = (string) preg_replace(
-      '/\n?\s*Handoff\s*:\s*(?:null|waitlist|website[_ ]quote|install|websites[_ ]seo)\b\.?\s*$/iu',
+      '/\n?\s*Handoff\s*:\s*(?:null|waitlist|website[_ ]quote|install|websites[_ ]seo|contact)\b\.?\s*$/iu',
       '',
       $text,
     );
@@ -174,17 +175,21 @@ class ZiaChatHandoffParser
       return 'waitlist';
     }
 
+    if (preg_match('/\bContact us\b/ui', $reply) === 1) {
+      return 'contact';
+    }
+
     return null;
   }
 
   private function replySuggestsWebsiteQuoteHandoff(string $reply): bool
   {
-    if (! preg_match('/\bnew website\b/ui', $reply)) {
-      return false;
+    if (preg_match('/\b(?:tap|hit|press)\s+(?:the\s+)?yes\b/ui', $reply) === 1
+      || preg_match('/\byes or no\b/ui', $reply) === 1) {
+      return preg_match('/\bnew website\b/ui', $reply) === 1;
     }
 
-    return preg_match('/\b(?:tap|hit|press)\s+(?:the\s+)?yes\b/ui', $reply) === 1
-      || preg_match('/\byes or no\b/ui', $reply) === 1;
+    return preg_match('/Interested in a new website\?/ui', $reply) === 1;
   }
 
   /**
