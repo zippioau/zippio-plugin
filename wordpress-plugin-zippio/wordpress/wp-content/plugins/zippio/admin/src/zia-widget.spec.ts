@@ -17,7 +17,10 @@ import {
 import { parseLocalizedBoolean } from '../../common/zia-widget/src/localized-boolean';
 import { createZiaWidgetRoot, mountZiaWidget, openZiaWidgetPanel } from '../../common/zia-widget/src/widget';
 import { websiteQuoteClosedStorageKey } from '../../common/zia-widget/src/website-boot';
-import { formatScreenshotsAttached } from '../../common/zia-widget/src/widget-utils';
+import {
+  formatScreenshotsAttached,
+  normalizeUserWebsiteInput,
+} from '../../common/zia-widget/src/widget-utils';
 import type { ZiaWebsiteConfig } from '../../common/zia-widget/src/types';
 import type { ZiaPluginConfig } from '../../common/zia-widget/src/types';
 
@@ -662,6 +665,12 @@ describe('Zia widget', () => {
   it('formats multi-screenshot attachment labels from localized %d templates', () => {
     expect(formatScreenshotsAttached('%d screenshots attached', 3)).toBe('3 screenshots attached');
     expect(formatScreenshotsAttached('Anexos: %d', 2)).toBe('Anexos: 2');
+  });
+
+  it('normalizes visitor website input without a scheme', () => {
+    expect(normalizeUserWebsiteInput('mysite.com.au')).toBe('https://mysite.com.au');
+    expect(normalizeUserWebsiteInput('  https://example.com ')).toBe('https://example.com');
+    expect(normalizeUserWebsiteInput('http://legacy.test')).toBe('http://legacy.test');
   });
 
   it('caps pending screenshots at the server maximum', async () => {
@@ -1580,6 +1589,51 @@ describe('Zia widget', () => {
     });
     expect(closeCall).toBeUndefined();
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
+  });
+
+  it('submits website quote with https added when the visitor omits the scheme', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          reply: 'Want a quote?',
+          handoff: 'website_quote',
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ message: 'Thanks — we will email you a quote.' }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(websiteConfig({ firstOpenLine: '' }));
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I need a site';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.hidden).toBe(false);
+    });
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-actions__quote')!.click();
+    document.querySelector<HTMLInputElement>('.zippio-zia-quote__name')!.value = 'Alex';
+    document.querySelector<HTMLInputElement>('.zippio-zia-quote__business')!.value = 'Acme';
+    document.querySelector<HTMLInputElement>('.zippio-zia-quote__email')!.value = 'alex@example.com';
+    document.querySelector<HTMLInputElement>('.zippio-zia-quote__phone')!.value = '0400000000';
+    document.querySelector<HTMLInputElement>('.zippio-zia-quote__website')!.value = 'mysite.com.au';
+    expect(document.querySelector<HTMLInputElement>('.zippio-zia-quote__website')!.type).toBe('text');
+    document.querySelector<HTMLButtonElement>('.zippio-zia-quote__submit')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    const quoteCall = fetchMock.mock.calls.find(([url]) => String(url).includes('/website-quote'));
+    expect(quoteCall).toBeDefined();
+    const quoteBody = JSON.parse(String((quoteCall![1] as RequestInit).body));
+    expect(quoteBody.website).toBe('https://mysite.com.au');
   });
 
   it('hides website Yes/No after successful quote submit and later website_quote handoffs', async () => {

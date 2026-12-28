@@ -1,7 +1,7 @@
 import { isHandoffFormTemplate } from './inline-message-actions';
 import { submitWebsiteQuote } from './quote-handoff';
 import { submitPluginWaitlist } from './waitlist-handoff';
-import { pushChatHistoryTurn } from './widget-utils';
+import { normalizeUserWebsiteInput, pushChatHistoryTurn } from './widget-utils';
 import type { ZiaHandoffController } from './handoff-state';
 import type { AppendZiaMessage } from './widget-transcript';
 import type { ZiaChatTurn, ZiaPluginConfig, ZiaWebsiteConfig, ZiaWidgetConfig } from './types';
@@ -164,7 +164,7 @@ export function wireZiaHandoffForms(options: {
             business: business.value.trim(),
             email: email.value.trim(),
             phone: phone.value.trim(),
-            website: website.value.trim(),
+            website: normalizeUserWebsiteInput(website.value),
           };
 
           const message = await submitWebsiteQuote(config as ZiaWebsiteConfig, values);

@@ -81,7 +81,15 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
           </label>
           <label class="zippio-zia-quote__field">
             <span class="zippio-zia-quote__field-label">${escapeHtml(config.labels.quoteCurrentWebsite)}</span>
-            <input type="url" class="zippio-zia-quote__website" required />
+            <input
+              type="text"
+              class="zippio-zia-quote__website"
+              required
+              inputmode="url"
+              autocomplete="url"
+              autocapitalize="off"
+              spellcheck="false"
+            />
           </label>
           <div class="zippio-zia-quote__buttons">
             <button type="button" class="zippio-zia-quote__cancel">${escapeHtml(config.labels.quoteCancel)}</button>

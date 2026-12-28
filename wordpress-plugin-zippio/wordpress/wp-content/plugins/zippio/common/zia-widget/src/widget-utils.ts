@@ -44,3 +44,17 @@ export function isPublicHttpUrl(url: string): boolean {
     return false;
   }
 }
+
+/** Prepends https:// when the visitor omits a scheme (e.g. mysite.com.au). */
+export function normalizeUserWebsiteInput(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed === '') {
+    return trimmed;
+  }
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  return `https://${trimmed}`;
+}
