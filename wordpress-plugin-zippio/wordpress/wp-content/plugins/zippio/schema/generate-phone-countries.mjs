@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const schemaPath = join(__dirname, 'phone-countries.json');
 const overridesPath = join(__dirname, 'phone-mask-overrides.json');
+const callingCodesPath = join(__dirname, 'phone-calling-codes.json');
 const exportCountriesPhp = join(__dirname, 'export-countries.php');
 const phpOutputPath = join(__dirname, '../wp/includes/generated/class-phone-countries-schema.php');
 const adminTsOutputPath = join(__dirname, '../admin/src/generated/phone-countries-schema.ts');
@@ -21,6 +22,7 @@ const countryLabels = JSON.parse(
 );
 
 const overrides = JSON.parse(readFileSync(overridesPath, 'utf8'));
+const callingCodesByCountry = JSON.parse(readFileSync(callingCodesPath, 'utf8')).codes;
 
 function buildCountryDefinitions() {
   const countries = {};
@@ -28,10 +30,14 @@ function buildCountryDefinitions() {
   for (const [code, label] of Object.entries(countryLabels)) {
     const iso = code.toUpperCase();
     const override = overrides[iso] ?? {};
+    const callingCode = callingCodesByCountry[code];
     const entry = {
       label,
       mask: typeof override.mask === 'string' ? override.mask : DEFAULT_MASK,
     };
+    if (typeof callingCode === 'string' && callingCode !== '') {
+      entry.callingCode = callingCode;
+    }
     if (override.pasteNormalize) {
       entry.pasteNormalize = override.pasteNormalize;
     }
@@ -97,6 +103,11 @@ function phpExportAssocArray(record, indent = '    ') {
 
 const labels = Object.fromEntries(countryCodes.map((code) => [code, countries[code].label]));
 const masks = Object.fromEntries(countryCodes.map((code) => [code, countries[code].mask]));
+const callingCodes = Object.fromEntries(
+  countryCodes
+    .filter((code) => countries[code].callingCode)
+    .map((code) => [code, countries[code].callingCode]),
+);
 const pasteNormalize = Object.fromEntries(
   countryCodes
     .filter((code) => countries[code].pasteNormalize)
@@ -177,6 +188,12 @@ export const PHONE_COUNTRY_MASKS: Record<PhoneCountryCode, string> = ${JSON.stri
   PhoneCountryCode,
   string
 >;
+
+export const PHONE_COUNTRY_CALLING_CODES: Record<PhoneCountryCode, string> = ${JSON.stringify(
+  callingCodes,
+  null,
+  2,
+)} as Record<PhoneCountryCode, string>;
 
 export const PHONE_COUNTRY_PASTE_NORMALIZE: Partial<Record<PhoneCountryCode, string>> = ${JSON.stringify(
   pasteNormalize,

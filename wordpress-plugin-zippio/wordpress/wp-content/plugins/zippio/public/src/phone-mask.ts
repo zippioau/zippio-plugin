@@ -2,29 +2,52 @@ import Inputmask from 'inputmask';
 import {
   DEFAULT_PHONE_COUNTRY,
   PHONE_COUNTRY_MASKS,
-  PHONE_COUNTRY_PASTE_NORMALIZE,
   type PhoneCountryCode,
 } from './generated/phone-countries-schema';
+import { normalizeDigitsForInternationalPhone } from './phone-national-format';
 
 const PHONE_ALIAS_PREFIX = 'zippio_phone_';
 
 let aliasesRegistered = false;
 
-function normalizeRussiaPaste(value: string): string {
-  let digits = value.replace(/[^\d;]/g, '');
-  if (digits.length === 11 && (digits.startsWith('8') || digits.startsWith('7'))) {
-    digits = digits.substring(1);
+function preprocessPhoneValue(value: string, mask: string, country: PhoneCountryCode): string {
+  const digits = value.replace(/\D/g, '');
+  if (digits === '') {
+    return value;
   }
-  return digits;
+
+  return normalizeDigitsForInternationalPhone(digits, mask, country);
 }
 
-function pasteNormalizerForCountry(country: PhoneCountryCode): ((value: string) => string) | undefined {
-  const rule = PHONE_COUNTRY_PASTE_NORMALIZE[country];
-  if (rule === 'ru') {
-    return normalizeRussiaPaste;
-  }
+function createPhoneMaskOptions(mask: string, country: PhoneCountryCode): Inputmask.Options {
+  const preprocess = (value: string) => preprocessPhoneValue(value, mask, country);
 
-  return undefined;
+  return {
+    mask,
+    placeholder: '_',
+    onBeforeMask: preprocess,
+    onBeforePaste: preprocess,
+    onBeforeWrite(_event, buffer, caretPos) {
+      const digits = buffer.join('').replace(/\D/g, '');
+      const normalized = normalizeDigitsForInternationalPhone(digits, mask, country);
+      if (normalized === digits) {
+        return;
+      }
+
+      const formatted = this.format(normalized);
+      const newBuffer = formatted.split('');
+      let caret = caretPos;
+      if (typeof caret === 'number' && digits.length > normalized.length) {
+        caret = Math.max(0, caret - (digits.length - normalized.length));
+      }
+
+      return {
+        refreshFromBuffer: true,
+        buffer: newBuffer,
+        caret: typeof caret === 'number' ? Math.min(caret, newBuffer.length) : newBuffer.length,
+      };
+    },
+  };
 }
 
 export function registerPhoneMaskAliases(): void {
@@ -35,15 +58,8 @@ export function registerPhoneMaskAliases(): void {
   const aliases: Record<string, Inputmask.Options> = {};
   (Object.keys(PHONE_COUNTRY_MASKS) as PhoneCountryCode[]).forEach((country) => {
     const aliasKey = `${PHONE_ALIAS_PREFIX}${country}`;
-    const options: Inputmask.Options = {
-      mask: PHONE_COUNTRY_MASKS[country],
-      placeholder: '_',
-    };
-    const onBeforePaste = pasteNormalizerForCountry(country);
-    if (onBeforePaste) {
-      options.onBeforePaste = onBeforePaste;
-    }
-    aliases[aliasKey] = options;
+    const mask = PHONE_COUNTRY_MASKS[country];
+    aliases[aliasKey] = createPhoneMaskOptions(mask, country);
   });
 
   Inputmask.extendAliases(aliases);
