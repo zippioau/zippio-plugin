@@ -5,6 +5,7 @@ export type ZiaInlineActionTemplates = {
   registerInterest: HTMLButtonElement;
   websiteQuoteOffer: HTMLElement;
   installLink: HTMLAnchorElement;
+  contactLink: HTMLAnchorElement;
   websitesSeoLink: HTMLAnchorElement;
   supportLink: HTMLAnchorElement;
 };
@@ -53,6 +54,13 @@ export function cloneVisibleInstallLink(
   link.hidden = false;
   link.classList.remove('zippio-zia-actions__install--hidden');
   link.classList.toggle(INSTALL_HANDOFF_CLASS, options.handoffEmphasis);
+  return link;
+}
+
+export function cloneVisibleContactLink(template: HTMLAnchorElement): HTMLAnchorElement {
+  const link = template.cloneNode(true) as HTMLAnchorElement;
+  link.hidden = false;
+  link.classList.remove('zippio-zia-actions__contact--hidden');
   return link;
 }
 

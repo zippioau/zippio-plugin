@@ -5,6 +5,7 @@ import { isAfterSetupIntroStoredLocally } from './after-setup-intro-storage';
 import {
   appendActionGroup,
   cloneVisibleInstallLink,
+  cloneVisibleContactLink,
   cloneVisibleQuoteForm,
   cloneVisibleRegisterButton,
   cloneVisibleSupportLink,
@@ -24,6 +25,7 @@ export type ZiaHandoffDom = ZiaInlineActionTemplates & {
   quoteForm: HTMLFormElement;
   actionTemplates: HTMLElement;
   showInstallAction: boolean;
+  showContactAction: boolean;
   showWebsitesSeoAction: boolean;
   supportUrl: string;
 };
@@ -66,12 +68,14 @@ export function createZiaHandoffController(
     registerInterest,
     websiteQuoteOffer,
     installLink,
+    contactLink,
     websitesSeoLink,
     supportLink,
     waitlistForm,
     quoteForm,
     actionTemplates,
     showInstallAction,
+    showContactAction,
     showWebsitesSeoAction,
     supportUrl,
   } = dom;
@@ -80,6 +84,7 @@ export function createZiaHandoffController(
     registerInterest,
     websiteQuoteOffer,
     installLink,
+    contactLink,
     websitesSeoLink,
     supportLink,
   };
@@ -133,8 +138,16 @@ export function createZiaHandoffController(
       websitesSeoLinkRevealedSession ||
       websiteQuoteDeclinedSession;
 
+    const tuneUpContactFooter =
+      persistentOnly && websiteQuoteDeclinedSession && handoff === null && config.mode === 'website';
+
     const appendInstall =
-      showInstallAction && showPersistentLinks && (persistentOnly || handoff !== null);
+      showInstallAction &&
+      !tuneUpContactFooter &&
+      showPersistentLinks &&
+      (persistentOnly || handoff !== null) &&
+      (config.mode === 'plugin' || installHandoffOpenSession || installLinkRevealedSession);
+    const appendContact = showContactAction && tuneUpContactFooter;
     const appendWebsites =
       showWebsitesSeoAction &&
       (showPersistentLinks || websitesSeoHandoffOpenSession) &&
@@ -143,7 +156,14 @@ export function createZiaHandoffController(
     const appendSupport =
       showPersistentLinks && supportUrl.trim() !== '' && (persistentOnly || handoff !== null);
 
-    if (!appendRegister && !appendWebsiteQuote && !appendInstall && !appendWebsites && !appendSupport) {
+    if (
+      !appendRegister &&
+      !appendWebsiteQuote &&
+      !appendInstall &&
+      !appendContact &&
+      !appendWebsites &&
+      !appendSupport
+    ) {
       return;
     }
 
@@ -167,6 +187,10 @@ export function createZiaHandoffController(
           handoffEmphasis: emphasize,
         }),
       );
+    }
+
+    if (appendContact) {
+      group.append(cloneVisibleContactLink(templates.contactLink));
     }
 
     if (appendWebsites) {

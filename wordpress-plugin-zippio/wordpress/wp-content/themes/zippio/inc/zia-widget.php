@@ -275,6 +275,7 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'screenshotTooMany'     => __( 'You can attach up to %d screenshots at a time.', 'zippio' ),
 			'send'                  => __( 'Send', 'zippio' ),
 			'install'               => __( 'Book and pay for an install', 'zippio' ),
+			'contact'               => __( 'Contact us', 'zippio' ),
 			'websitesSeo'           => __( 'Websites & SEO', 'zippio' ),
 			'support'               => __( 'Email support', 'zippio' ),
 			'licenseRequired'       => '',
@@ -297,7 +298,7 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'quoteSubmit'           => __( 'Request quote', 'zippio' ),
 			'quoteCancel'           => __( 'Cancel', 'zippio' ),
 			'websiteQuoteNoTuneUp'  => __(
-				'No worries. Our team can run a WordPress tune-up from {{price_install}}, GST included — backup and updates only. Zippio install is separate when you are ready. Use Book and pay for an install in the footer below.',
+				'No worries. Our team can run a WordPress tune-up from {{price_install}}, GST included — backup and updates only. Zippio install is separate when you are ready. Use Contact us in the footer below to book a tune-up.',
 				'zippio'
 			),
 			'websiteQuoteNoTuneUpWithoutInstall' => __(

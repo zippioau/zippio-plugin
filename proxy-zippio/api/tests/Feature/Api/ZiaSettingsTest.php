@@ -301,4 +301,48 @@ describe('Zia settings admin API', function () {
 
     expect(ZiaSetting::current()->websites_seo_url)->toBe($websitesUrl);
   });
+
+  it('rejects contact_url values that do not use http or https', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $response = $this->putJson('/api/zia-settings', [
+      'contact_url' => 'javascript:alert(1)',
+    ]);
+
+    $response->assertUnprocessable()
+      ->assertJsonValidationErrors(['contact_url']);
+  });
+
+  it('stores a website contact url for users with update permission', function () {
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $contactUrl = 'https://zippio.com.au/contact/';
+
+    $response = $this->putJson('/api/zia-settings', [
+      'contact_url' => $contactUrl,
+    ]);
+
+    $response->assertOk()
+      ->assertJsonPath('data.contact_url', $contactUrl);
+
+    expect(ZiaSetting::current()->contact_url)->toBe($contactUrl);
+  });
+
+  it('clears the contact url when update sends an empty value', function () {
+    configureZiaSettings(['contact_url' => 'https://zippio.com.au/contact/']);
+
+    $user = createApiUser(['admin']);
+    actingAsApiUser($user);
+
+    $response = $this->putJson('/api/zia-settings', [
+      'contact_url' => '',
+    ]);
+
+    $response->assertOk()
+      ->assertJsonPath('data.contact_url', null);
+
+    expect(ZiaSetting::current()->contact_url)->toBeNull();
+  });
 });

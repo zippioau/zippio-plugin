@@ -235,6 +235,10 @@ class DevelopmentSettingsFromEnvService
       $attributes['websites_seo_url'] = $websitesSeoUrl;
     }
 
+    if (($contactUrl = DevelopmentEnv::optionalString('ZIA_CONTACT_URL')) !== null) {
+      $attributes['contact_url'] = $contactUrl;
+    }
+
     if (($waitlistEmail = DevelopmentEnv::optionalString('ZIA_WAITLIST_EMAIL')) !== null) {
       $attributes['waitlist_email'] = $waitlistEmail;
     }

@@ -22,6 +22,7 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
   }
 
   const showInstallAction = isPublicHttpUrl(config.installUrl);
+  const showContactAction = config.mode === 'website' && isPublicHttpUrl(config.contactUrl);
   const showWebsitesSeoAction = isPublicHttpUrl(config.websitesSeoUrl);
 
   const transcriptController = createZiaTranscript(
@@ -37,12 +38,14 @@ export function wireWidget(root: HTMLElement, config: ZiaWidgetConfig): void {
       registerInterest: elements.registerInterest,
       websiteQuoteOffer: elements.websiteQuoteOffer,
       installLink: elements.installLink,
+      contactLink: elements.contactLink,
       websitesSeoLink: elements.websitesSeoLink,
       supportLink: elements.supportLink,
       waitlistForm: elements.waitlistForm,
       quoteForm: elements.quoteForm,
       actionTemplates: elements.actionTemplates,
       showInstallAction,
+      showContactAction,
       showWebsitesSeoAction,
       supportUrl: config.supportUrl,
     },

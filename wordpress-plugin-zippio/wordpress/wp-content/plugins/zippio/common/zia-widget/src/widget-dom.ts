@@ -34,6 +34,7 @@ export type ZiaWidgetElements = {
   quoteCancel: HTMLButtonElement;
   quoteSubmit: HTMLButtonElement;
   installLink: HTMLAnchorElement;
+  contactLink: HTMLAnchorElement;
   websitesSeoLink: HTMLAnchorElement;
   supportLink: HTMLAnchorElement;
 };
@@ -74,6 +75,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
   const quoteCancel = root.querySelector<HTMLButtonElement>('.zippio-zia-quote__cancel');
   const quoteSubmit = root.querySelector<HTMLButtonElement>('.zippio-zia-quote__submit');
   const installLink = root.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install');
+  const contactLink = root.querySelector<HTMLAnchorElement>('.zippio-zia-actions__contact');
   const websitesSeoLink = root.querySelector<HTMLAnchorElement>('.zippio-zia-actions__websites');
   const supportLink = root.querySelector<HTMLAnchorElement>('.zippio-zia-actions__support');
 
@@ -113,6 +115,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
     !quoteCancel ||
     !quoteSubmit ||
     !installLink ||
+    !contactLink ||
     !websitesSeoLink ||
     !supportLink
   ) {
@@ -155,6 +158,7 @@ export function queryZiaWidgetElements(root: HTMLElement): ZiaWidgetElements | n
     quoteCancel,
     quoteSubmit,
     installLink,
+    contactLink,
     websitesSeoLink,
     supportLink,
   };

@@ -109,6 +109,7 @@ const formSchema = toTypedSchema(z.object({
   install_email: z.string().email(),
   install_checkout_url: optionalHttpOrHttpsUrlSchema,
   websites_seo_url: optionalHttpOrHttpsUrlSchema,
+  contact_url: optionalHttpOrHttpsUrlSchema,
   waitlist_email: z.string().email(),
   website_quote_recipients: z.string(),
   marketing_cors_origins: z.string(),
@@ -133,6 +134,7 @@ const buildInitialValues = (data: ZiaSettings | null) => ({
   install_email: data?.install_email ?? '',
   install_checkout_url: data?.install_checkout_url ?? '',
   websites_seo_url: data?.websites_seo_url ?? '',
+  contact_url: data?.contact_url ?? '',
   waitlist_email: data?.waitlist_email ?? '',
   website_quote_recipients: listToLines(data?.website_quote_recipients),
   marketing_cors_origins: listToLines(data?.marketing_cors_origins),
@@ -185,6 +187,7 @@ const onSubmit = handleSubmit((values) => {
     install_email: values.install_email,
     install_checkout_url: values.install_checkout_url === '' ? null : values.install_checkout_url,
     websites_seo_url: values.websites_seo_url === '' ? null : values.websites_seo_url,
+    contact_url: values.contact_url === '' ? null : values.contact_url,
     waitlist_email: values.waitlist_email,
     website_quote_recipients: linesToList(values.website_quote_recipients),
     marketing_cors_origins: linesToList(values.marketing_cors_origins),
@@ -515,6 +518,19 @@ const disconnectServiceM8 = async () => {
                 v-bind="componentField"
                 type="url"
                 placeholder="https://zippio.com.au/websites-seo/"
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="contact_url">
+          <FormItem>
+            <FormLabel>Contact URL (website widget)</FormLabel>
+            <FormControl>
+              <Input
+                v-bind="componentField"
+                type="url"
+                placeholder="https://zippio.com.au/contact/"
               />
             </FormControl>
             <FormMessage />

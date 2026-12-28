@@ -22,6 +22,7 @@ function buildSettings(overrides: Partial<ZiaSettings> = {}): ZiaSettings {
     install_email: 'install@example.com',
     install_checkout_url: 'https://checkout.example.com',
     websites_seo_url: null,
+    contact_url: null,
     waitlist_email: 'waitlist@example.com',
     website_quote_recipients: ['quotes@example.com'],
     marketing_cors_origins: ['https://marketing.example.com'],

@@ -62,6 +62,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   screenshotTooMany: 'You can attach up to %d screenshots at a time.',
   send: 'Send',
   install: 'Book and pay for an install',
+  contact: 'Contact us',
   websitesSeo: 'Websites & SEO',
   support: 'Email support',
   licenseRequired: '',
@@ -84,7 +85,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   quoteSubmit: 'Request quote',
   quoteCancel: 'Cancel',
   websiteQuoteNoTuneUp:
-    'No worries. Our team can run a WordPress tune-up from {{price_install}}, GST included — backup and updates only. Zippio install is separate when you are ready. Use Book and pay for an install in the footer below.',
+    'No worries. Our team can run a WordPress tune-up from {{price_install}}, GST included — backup and updates only. Zippio install is separate when you are ready. Use Contact us in the footer below to book a tune-up.',
   websiteQuoteNoTuneUpWithoutInstall:
     'No worries. Our team can run a WordPress tune-up from {{price_install}}, GST included — backup and updates only. Zippio install is priced separately when you are ready.',
 };
@@ -94,6 +95,7 @@ type WebsitePublicConfig = {
   visitor_token: string;
   support_url: string;
   install_url: string;
+  contact_url: string;
   websites_seo_url: string;
   prices: ZiaPriceTokens;
 };
@@ -167,6 +169,7 @@ export async function fetchWebsitePublicConfig(proxyBaseUrl: string): Promise<We
     support_url:
       typeof payload.support_url === 'string' ? payload.support_url : `mailto:${DEFAULT_SUPPORT_EMAIL}`,
     install_url: typeof payload.install_url === 'string' ? payload.install_url : '',
+    contact_url: typeof payload.contact_url === 'string' ? payload.contact_url : '',
     websites_seo_url:
       typeof payload.websites_seo_url === 'string' ? payload.websites_seo_url : '',
     prices: parseZiaPriceTokens(payload.prices),
@@ -206,6 +209,7 @@ export async function buildWebsiteWidgetConfig(
     licensed: true,
     firstOpenLine: '',
     installUrl: remote.install_url,
+    contactUrl: remote.contact_url,
     websitesSeoUrl: remote.websites_seo_url,
     supportUrl: remote.support_url,
     labels: {

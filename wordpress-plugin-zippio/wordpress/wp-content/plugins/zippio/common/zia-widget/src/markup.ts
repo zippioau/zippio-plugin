@@ -34,6 +34,7 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
         </div>
         <button type="button" class="zippio-zia-actions__register zippio-zia-actions__register--hidden" hidden>${escapeHtml(config.labels.registerInterest)}</button>
         <a class="zippio-zia-actions__install zippio-zia-actions__install--hidden" href="${escapeAttr(config.installUrl)}" target="_blank" rel="noopener noreferrer" hidden>${escapeHtml(config.labels.install)}</a>
+        <a class="zippio-zia-actions__contact zippio-zia-actions__contact--hidden" href="${escapeAttr(config.contactUrl)}" target="_blank" rel="noopener noreferrer" hidden>${escapeHtml(config.labels.contact)}</a>
         <a class="zippio-zia-actions__websites zippio-zia-actions__websites--hidden" href="${escapeAttr(config.websitesSeoUrl)}" target="_blank" rel="noopener noreferrer" hidden>${escapeHtml(config.labels.websitesSeo)}</a>
         <a class="zippio-zia-actions__support zippio-zia-actions__support--hidden" href="${escapeAttr(config.supportUrl)}" hidden>${escapeHtml(config.labels.support)}</a>
         <form class="zippio-zia-waitlist zippio-zia-waitlist--hidden" hidden>

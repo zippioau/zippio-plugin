@@ -110,6 +110,7 @@ describe('Zia widget', () => {
     waitlistOfferClosed: false,
     waitlistCloseAjaxAction: 'zippio_zia_waitlist_offer_closed',
     installUrl: 'https://checkout.example.com/install',
+    contactUrl: '',
     websitesSeoUrl: '',
     supportUrl: 'mailto:support@zippio.com.au',
     labels: {
@@ -123,6 +124,7 @@ describe('Zia widget', () => {
       screenshotTooMany: 'You can attach up to %d screenshots at a time.',
       send: 'Send',
       install: 'Book and pay for an install',
+      contact: 'Contact us',
       websitesSeo: 'Websites & SEO',
       support: 'Email support',
       licenseRequired: 'Activate your licence to chat with Zia.',
@@ -145,7 +147,7 @@ describe('Zia widget', () => {
       quoteSubmit: 'Request quote',
       quoteCancel: 'Cancel',
       websiteQuoteNoTuneUp:
-        'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is separate when you are ready. Use Book and pay for an install in the footer below.',
+        'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is separate when you are ready. Use Contact us in the footer below to book a tune-up.',
       websiteQuoteNoTuneUpWithoutInstall:
         'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is priced separately when you are ready.',
     },
@@ -160,6 +162,7 @@ describe('Zia widget', () => {
       visitorToken: 'token-1',
       licensed: true,
       installUrl: 'https://checkout.example.com/install',
+      contactUrl: 'https://zippio.com.au/contact/',
       websitesSeoUrl: 'https://zippio.com.au/websites-seo/',
       supportUrl: 'mailto:support@zippio.com.au',
       firstOpenLine: '',
@@ -1369,8 +1372,9 @@ describe('Zia widget', () => {
     expect(bodies).toContain('No');
     expect(bodies).toContain(baseConfig.labels.websiteQuoteNoTuneUp);
 
-    const installLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__install')!;
-    expect(installLink.className).not.toMatch(/emphasis|highlight|pulse/i);
+    const contactLink = queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__contact')!;
+    expect(contactLink.href).toBe('https://zippio.com.au/contact/');
+    expect(queryVisibleInTranscript('.zippio-zia-actions__install')).toBeNull();
 
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -1412,7 +1416,7 @@ describe('Zia widget', () => {
         'No worries. Our team can run a WordPress tune-up from $299, GST included — backup and updates only. Zippio install is priced separately when you are ready.',
     };
 
-    const root = mountZiaWidget(websiteConfig({ installUrl: '', firstOpenLine: '', labels }));
+    const root = mountZiaWidget(websiteConfig({ installUrl: '', contactUrl: '', firstOpenLine: '', labels }));
     openZiaWidgetPanel(root);
 
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'I need a site';
@@ -1429,6 +1433,7 @@ describe('Zia widget', () => {
     expect(bodies.join('\n')).not.toMatch(/footer/i);
     expect(bodies.join('\n')).not.toMatch(/Book and pay for an install/i);
     expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__install')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLAnchorElement>('.zippio-zia-actions__contact')!.hidden).toBe(true);
   });
 
   it('opens the website panel when a site-check trigger is clicked', () => {

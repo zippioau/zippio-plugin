@@ -25,6 +25,7 @@ export type ZiaWidgetLabels = {
   screenshotTooMany: string;
   send: string;
   install: string;
+  contact: string;
   websitesSeo: string;
   support: string;
   licenseRequired: string;
@@ -73,6 +74,7 @@ export type ZiaPluginConfig = {
   waitlistCloseAjaxAction: string;
   firstOpenLine: string;
   installUrl: string;
+  contactUrl: string;
   websitesSeoUrl: string;
   supportUrl: string;
   labels: ZiaWidgetLabels;
@@ -87,6 +89,7 @@ export type ZiaWebsiteConfig = {
   licensed: true;
   firstOpenLine: string;
   installUrl: string;
+  contactUrl: string;
   websitesSeoUrl: string;
   supportUrl: string;
   labels: ZiaWidgetLabels;

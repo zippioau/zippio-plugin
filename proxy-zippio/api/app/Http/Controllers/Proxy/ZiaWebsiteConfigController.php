@@ -30,6 +30,7 @@ class ZiaWebsiteConfigController extends Controller
       'support_url' => $settings->resolveSupportMailtoUrl(),
       'install_url' => $settings->resolveWebsiteInstallUrl(),
       'websites_seo_url' => $settings->resolveWebsitesSeoUrl(),
+      'contact_url' => $settings->resolveWebsiteContactUrl(),
       'prices' => $priceService->publicTokens($settings),
     ]);
   }

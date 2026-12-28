@@ -745,6 +745,7 @@
   .zippio-zia-actions__quote-no,
   .zippio-zia-actions__register,
   .zippio-zia-actions__install,
+  .zippio-zia-actions__contact,
   .zippio-zia-actions__websites,
   .zippio-zia-actions__support {
     box-sizing: border-box;
@@ -795,19 +796,22 @@
   }
 
   .zippio-zia-actions__install,
+  .zippio-zia-actions__contact,
   .zippio-zia-actions__websites,
   .zippio-zia-actions__support {
     text-align: center;
     text-decoration: none;
 
     &.zippio-zia-actions__install--hidden,
+    &.zippio-zia-actions__contact--hidden,
     &.zippio-zia-actions__websites--hidden,
     &.zippio-zia-actions__support--hidden {
       display: none;
     }
   }
 
-  .zippio-zia-actions__install {
+  .zippio-zia-actions__install,
+  .zippio-zia-actions__contact {
     flex: 1 1 100%;
   }
 
@@ -824,6 +828,7 @@
 
   .zippio-zia-actions__register,
   .zippio-zia-actions__install,
+  .zippio-zia-actions__contact,
   .zippio-zia-actions__websites,
   .zippio-zia-actions__support {
     flex: 1 1 100%;

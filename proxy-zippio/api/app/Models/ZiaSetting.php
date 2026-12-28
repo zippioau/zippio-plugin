@@ -49,6 +49,7 @@ class ZiaSetting extends Model
     'install_email',
     'install_checkout_url',
     'websites_seo_url',
+    'contact_url',
     'waitlist_email',
     'website_quote_recipients',
     'marketing_cors_origins',
@@ -133,6 +134,11 @@ class ZiaSetting extends Model
   public function resolveWebsiteInstallUrl(): string
   {
     return $this->resolvePublicHttpUrl($this->install_checkout_url);
+  }
+
+  public function resolveWebsiteContactUrl(): string
+  {
+    return $this->resolvePublicHttpUrl($this->contact_url);
   }
 
   public function resolveWebsitesSeoUrl(): string

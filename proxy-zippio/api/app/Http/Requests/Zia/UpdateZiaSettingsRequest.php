@@ -23,6 +23,10 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
       $this->merge(['websites_seo_url' => null]);
     }
 
+    if ($this->has('contact_url') && $this->input('contact_url') === '') {
+      $this->merge(['contact_url' => null]);
+    }
+
     if ($this->has('price_currency') && $this->input('price_currency') === '') {
       $this->merge(['price_currency' => null]);
     } elseif ($this->has('price_currency') && is_string($this->input('price_currency'))) {
@@ -44,6 +48,7 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
       'install_email' => ['sometimes', 'email', 'max:255'],
       'install_checkout_url' => ['sometimes', 'nullable', 'string', 'max:512', 'url:https,http'],
       'websites_seo_url' => ['sometimes', 'nullable', 'string', 'max:512', 'url:https,http'],
+      'contact_url' => ['sometimes', 'nullable', 'string', 'max:512', 'url:https,http'],
       'waitlist_email' => ['sometimes', 'email', 'max:255'],
       'website_quote_recipients' => ['sometimes', 'array'],
       'website_quote_recipients.*' => ['email', 'max:255'],
