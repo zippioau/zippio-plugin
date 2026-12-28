@@ -56,7 +56,15 @@ export function createZiaWidgetMarkup(config: ZiaWidgetConfig): string {
           </label>
           <label class="zippio-zia-waitlist__field">
             <span class="zippio-zia-waitlist__field-label">${escapeHtml(config.labels.waitlistWebsite)}</span>
-            <input type="url" class="zippio-zia-waitlist__website" required />
+            <input
+              type="text"
+              class="zippio-zia-waitlist__website"
+              required
+              inputmode="url"
+              autocomplete="url"
+              autocapitalize="off"
+              spellcheck="false"
+            />
           </label>
           <div class="zippio-zia-waitlist__buttons">
             <button type="button" class="zippio-zia-waitlist__cancel">${escapeHtml(config.labels.waitlistCancel)}</button>

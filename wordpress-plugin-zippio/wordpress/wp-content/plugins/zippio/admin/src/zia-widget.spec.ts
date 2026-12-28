@@ -1615,6 +1615,46 @@ describe('Zia widget', () => {
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(false);
   });
 
+  it('submits waitlist with https added when the visitor omits the scheme', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          success: true,
+          data: { message: 'Thanks — we will be in touch.' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ success: true, data: { closed: true } }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mountZiaWidget(afterSetupPluginConfig());
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.click();
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__name')!.value = 'Alex';
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__business')!.value = 'Acme';
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__email')!.value = 'alex@example.com';
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__phone')!.value = '0400000000';
+    document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__website')!.value = 'mysite.com.au';
+    expect(document.querySelector<HTMLInputElement>('.zippio-zia-waitlist__website')!.type).toBe('text');
+    document.querySelector<HTMLButtonElement>('.zippio-zia-waitlist__submit')!.click();
+
+    await vi.waitFor(() => {
+      expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(1);
+    });
+
+    const waitlistCall = fetchMock.mock.calls.find(([, init]) => {
+      return init.body instanceof FormData && (init.body as FormData).get('action') === 'zippio_zia_waitlist';
+    });
+    expect(waitlistCall).toBeDefined();
+    const [, waitlistInit] = waitlistCall as [string, RequestInit];
+    expect((waitlistInit.body as FormData).get('website')).toBe('https://mysite.com.au');
+  });
+
   it('submits website quote with https added when the visitor omits the scheme', async () => {
     const fetchMock = vi
       .fn()

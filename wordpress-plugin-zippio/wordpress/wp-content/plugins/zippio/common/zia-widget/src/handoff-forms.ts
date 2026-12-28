@@ -117,7 +117,7 @@ export function wireZiaHandoffForms(options: {
             business: business.value.trim(),
             email: email.value.trim(),
             phone: phone.value.trim(),
-            website: website.value.trim(),
+            website: normalizeUserWebsiteInput(website.value),
           };
 
           const message = await submitPluginWaitlist(config as ZiaPluginConfig, values);
