@@ -72,7 +72,7 @@ export function normalizeDigitsForInternationalPhone(
   mask: string,
   country: PhoneCountryCode,
 ): string {
-  let digits = rawDigits.replace(/\D/g, '');
+  const digits = rawDigits.replace(/\D/g, '');
   if (digits === '') {
     return digits;
   }
@@ -103,4 +103,25 @@ export function normalizeDigitsForInternationalPhone(
   }
 
   return digits;
+}
+
+/**
+ * Country-specific masks embed the calling code as literals; Inputmask expects only national digits.
+ */
+export function nationalDigitsForCountryMask(
+  internationalDigits: string,
+  mask: string,
+  country: PhoneCountryCode,
+): string {
+  const embeddedCallingCode = callingCodeDigitsFromMask(mask);
+  if (!embeddedCallingCode) {
+    return internationalDigits;
+  }
+
+  const callingCode = resolveCallingCode(country, mask);
+  if (callingCode && internationalDigits.startsWith(callingCode)) {
+    return internationalDigits.slice(callingCode.length);
+  }
+
+  return internationalDigits;
 }

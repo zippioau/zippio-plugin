@@ -4,7 +4,10 @@ import {
   PHONE_COUNTRY_MASKS,
   type PhoneCountryCode,
 } from './generated/phone-countries-schema';
-import { normalizeDigitsForInternationalPhone } from './phone-national-format';
+import {
+  nationalDigitsForCountryMask,
+  normalizeDigitsForInternationalPhone,
+} from './phone-national-format';
 
 const PHONE_ALIAS_PREFIX = 'zippio_phone_';
 
@@ -16,7 +19,8 @@ function preprocessPhoneValue(value: string, mask: string, country: PhoneCountry
     return value;
   }
 
-  return normalizeDigitsForInternationalPhone(digits, mask, country);
+  const normalized = normalizeDigitsForInternationalPhone(digits, mask, country);
+  return nationalDigitsForCountryMask(normalized, mask, country);
 }
 
 function createPhoneMaskOptions(mask: string, country: PhoneCountryCode): Inputmask.Options {
@@ -34,7 +38,8 @@ function createPhoneMaskOptions(mask: string, country: PhoneCountryCode): Inputm
         return;
       }
 
-      const formatted = this.format(normalized);
+      const forMask = nationalDigitsForCountryMask(normalized, mask, country);
+      const formatted = this.format(forMask);
       const newBuffer = formatted.split('');
       let caret = caretPos;
       if (typeof caret === 'number' && digits.length > normalized.length) {

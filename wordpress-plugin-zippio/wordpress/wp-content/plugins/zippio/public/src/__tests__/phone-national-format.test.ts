@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PHONE_COUNTRY_MASKS } from '../generated/phone-countries-schema';
-import { normalizeDigitsForInternationalPhone } from '../phone-national-format';
+import {
+  nationalDigitsForCountryMask,
+  normalizeDigitsForInternationalPhone,
+} from '../phone-national-format';
 
 describe('normalizeDigitsForInternationalPhone', () => {
   it('strips national trunk 0 for Australia', () => {
@@ -24,6 +27,16 @@ describe('normalizeDigitsForInternationalPhone', () => {
   it('strips national trunk 0 for generic-mask countries', () => {
     const mask = PHONE_COUNTRY_MASKS.at;
     expect(normalizeDigitsForInternationalPhone('06601234567', mask, 'at')).toBe('436601234567');
+  });
+
+  it('strips embedded calling code for country-specific masks', () => {
+    const auMask = PHONE_COUNTRY_MASKS.au;
+    const international = normalizeDigitsForInternationalPhone('0400000000', auMask, 'au');
+    expect(nationalDigitsForCountryMask(international, auMask, 'au')).toBe('400000000');
+
+    const genericMask = PHONE_COUNTRY_MASKS.at;
+    const atInternational = normalizeDigitsForInternationalPhone('06601234567', genericMask, 'at');
+    expect(nationalDigitsForCountryMask(atInternational, genericMask, 'at')).toBe(atInternational);
   });
 
   it('normalizes Russian national trunk 8', () => {
