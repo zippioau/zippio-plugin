@@ -30,6 +30,11 @@ php bin/phpunit.phar -c phpunit.xml.dist
 
 # Or if phpunit is installed globally
 phpunit -c phpunit.xml.dist
+
+# Manual runs: many tests use @runInSeparateProcess and write into sys_get_temp_dir().
+# If /tmp is tight (tmpfs quota), set TMPDIR like `make plugin-wp-test` does:
+mkdir -p .tmp
+TMPDIR="$(pwd)/.tmp" php bin/phpunit.phar -c phpunit.xml.dist
 ```
 
 ## Layout

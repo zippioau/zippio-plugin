@@ -3,6 +3,7 @@
 /graphify-out/
 /wordpress/wp-content/plugins/zippio/wp/assets/
 /wordpress/wp-content/plugins/zippio/wp/tests/.phpunit.cache/
+/wordpress/wp-content/plugins/zippio/wp/tests/.tmp/
 /wordpress/wp-content/plugins/zippio/wp/tests/bin/
 /wordpress/wp-content/themes/zippio/assets/zia-widget/
 /tools/**/vendor/

@@ -68,6 +68,8 @@ PLUGIN_WP_VERSION ?= $(shell grep ZIPPIO_VERSION $(PLUGIN_WP_DIR)/zippio.php | g
 PLUGIN_WP_PHPUNIT_PHAR := $(PLUGIN_WP_DIR)/tests/bin/phpunit.phar
 PLUGIN_WP_PHPUNIT_URL := https://phar.phpunit.de/phpunit-10.5.phar
 PLUGIN_WP_PHPUNIT := $(if $(shell command -v phpunit 2>/dev/null),phpunit,php $(PLUGIN_WP_PHPUNIT_PHAR))
+# @runInSeparateProcess tests write config into sys_get_temp_dir(); avoid tmpfs /tmp quota (EDQUOT).
+PLUGIN_WP_PHPUNIT_TMPDIR := $(abspath $(PLUGIN_WP_DIR)/tests/.tmp)
 
 # Vendored Freemius SDK — pinned in plugin/wp/freemius/VERSION (audit A21/S19).
 # To upgrade: edit VERSION, run `make plugin-wp-freemius-update`, then `make plugin-wp-test`.
@@ -99,30 +101,32 @@ plugin-wp-test-ensure-assets:
 	@./scripts/verify-plugin-release-assets.sh >/dev/null 2>&1 || $(MAKE) plugin-assets-build
 
 plugin-wp-test: plugin-schema-codegen plugin-wp-test-ensure-assets
-	@mkdir -p $(PLUGIN_WP_DIR)/tests/bin
+	@mkdir -p $(PLUGIN_WP_DIR)/tests/bin $(PLUGIN_WP_PHPUNIT_TMPDIR)
 	@if ! command -v phpunit >/dev/null 2>&1 && [ ! -f $(PLUGIN_WP_PHPUNIT_PHAR) ]; then \
 		echo "Downloading PHPUnit phar..."; \
 		curl -LsSf $(PLUGIN_WP_PHPUNIT_URL) -o $(PLUGIN_WP_PHPUNIT_PHAR); \
 	fi
-	$(PLUGIN_WP_PHPUNIT) -c $(PLUGIN_WP_DIR)/tests/phpunit.xml.dist
+	TMPDIR="$(PLUGIN_WP_PHPUNIT_TMPDIR)" $(PLUGIN_WP_PHPUNIT) -c $(PLUGIN_WP_DIR)/tests/phpunit.xml.dist
 	@$(MAKE) --no-print-directory plugin-wp-test-post
 
 # PHPUnit stubs rewrite bind-mounted plugin/wp/assets manifests; restore Docker readability.
 plugin-wp-test-post:
 	@chmod a+r $(PLUGIN_WP_DIR)/assets/admin/manifest.json $(PLUGIN_WP_DIR)/assets/public/manifest.json $(PLUGIN_WP_DIR)/assets/zia-widget/manifest.json 2>/dev/null || true
 	@./scripts/fix-bind-mount-permissions.sh
+	@rm -rf "$(PLUGIN_WP_PHPUNIT_TMPDIR)"
 
 PLUGIN_WP_GATE_PHPUNIT_FILTER ?= SetupWizardPlatform|SetupWizardActions|SetupWizardTest|AdminFormController
 
 plugin-wp-gate-test: plugin-schema-codegen
-	@mkdir -p $(PLUGIN_WP_DIR)/tests/bin
+	@mkdir -p $(PLUGIN_WP_DIR)/tests/bin $(PLUGIN_WP_PHPUNIT_TMPDIR)
 	@if ! command -v phpunit >/dev/null 2>&1 && [ ! -f $(PLUGIN_WP_PHPUNIT_PHAR) ]; then \
 		echo "Downloading PHPUnit phar..."; \
 		curl -LsSf $(PLUGIN_WP_PHPUNIT_URL) -o $(PLUGIN_WP_PHPUNIT_PHAR); \
 	fi
-	$(PLUGIN_WP_PHPUNIT) -c $(PLUGIN_WP_DIR)/tests/phpunit.xml.dist \
+	TMPDIR="$(PLUGIN_WP_PHPUNIT_TMPDIR)" $(PLUGIN_WP_PHPUNIT) -c $(PLUGIN_WP_DIR)/tests/phpunit.xml.dist \
 		--do-not-fail-on-warning --do-not-fail-on-deprecation \
 		--filter '$(PLUGIN_WP_GATE_PHPUNIT_FILTER)'
+	@rm -rf "$(PLUGIN_WP_PHPUNIT_TMPDIR)"
 
 PLUGIN_WP_ENV_FILE := $(if $(wildcard $(CURDIR)/.env.production),$(CURDIR)/.env.production,$(CURDIR)/.env)
 
