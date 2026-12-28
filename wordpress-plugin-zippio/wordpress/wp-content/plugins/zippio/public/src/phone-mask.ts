@@ -61,6 +61,10 @@ function createPhoneMaskOptions(mask: string, country: PhoneCountryCode): Inputm
 }
 
 export function registerPhoneMaskAliases(): void {
+  if (aliasesRegistered) {
+    return;
+  }
+
   const aliases: Record<string, Inputmask.Options> = {};
   (Object.keys(PHONE_COUNTRY_MASKS) as PhoneCountryCode[]).forEach((country) => {
     const aliasKey = `${PHONE_ALIAS_PREFIX}${country}`;
