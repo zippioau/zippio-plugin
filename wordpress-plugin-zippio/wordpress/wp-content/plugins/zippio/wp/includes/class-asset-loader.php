@@ -196,8 +196,7 @@ class Zippio_Asset_Loader {
         ? Zippio_Zia_Chat::WAITLIST_OFFER_CLOSED_AJAX_ACTION
         : '',
       'firstOpenLine' => class_exists('Zippio_Zia_Chat', false)
-      && Zippio_Zia_Chat::resolve_shell_mode() === 'setup'
-        ? Zippio_Zia_Chat::setup_first_open_instruction()
+        ? Zippio_Zia_Chat::resolve_first_open_instruction()
         : '',
       'installUrl' => $install_url,
       'supportUrl' => $support_url,

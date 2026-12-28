@@ -48,10 +48,6 @@ export function wireFirstOpenInstruction(
       return;
     }
 
-    if (config.mode === 'plugin' && config.shellMode !== 'setup') {
-      return;
-    }
-
     if (transcript.querySelectorAll('.zippio-zia-message').length > 0) {
       return;
     }

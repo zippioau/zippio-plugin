@@ -502,6 +502,26 @@ class Zippio_Zia_Chat {
     );
   }
 
+  public static function after_setup_first_open_instruction(): string {
+    return __(
+      'Need a hand with Zippio or ServiceM8? Tell me what you’re working on.',
+      'zippio',
+    );
+  }
+
+  public static function resolve_first_open_instruction(): string {
+    $shell_mode = self::resolve_shell_mode();
+    if ($shell_mode === 'setup') {
+      return self::setup_first_open_instruction();
+    }
+
+    if ($shell_mode === 'after_setup') {
+      return self::after_setup_first_open_instruction();
+    }
+
+    return '';
+  }
+
   public static function setup_first_open_instruction(): string {
     if (!class_exists('Zippio_Setup_Wizard', false)) {
       return '';

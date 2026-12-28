@@ -178,7 +178,7 @@ final class ZiaWidgetAssetsTest extends TestCase {
     );
   }
 
-  public function test_enqueue_admin_omits_first_open_line_after_setup_shell_mode(): void {
+  public function test_enqueue_admin_localizes_after_setup_first_open_line(): void {
     zippio_test_set_option('zippio_setup_wizard', [
       'status' => \Zippio_Setup_Wizard_Constants::STATUS_COMPLETED,
       'current_step' => 11,
@@ -191,7 +191,9 @@ final class ZiaWidgetAssetsTest extends TestCase {
     $this->loader->enqueue_admin('zippio_page_zippio-settings');
 
     $localized = zippio_test_get_localized_scripts();
-    $this->assertSame('', $localized['zippio-zia-widget']['zippioZia']['firstOpenLine'] ?? null);
+    $line = $localized['zippio-zia-widget']['zippioZia']['firstOpenLine'] ?? '';
+    $this->assertIsString($line);
+    $this->assertSame(\Zippio_Zia_Chat::after_setup_first_open_instruction(), $line);
   }
 
   public function test_enqueue_admin_localizes_absolute_zia_photo_url_in_vite_dev_mode(): void {

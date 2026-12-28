@@ -665,6 +665,25 @@ describe('Zia widget', () => {
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
   });
 
+  it('shows after-setup greeting when waitlist was closed and transcript is empty', () => {
+    const firstOpenLine = 'Need a hand with Zippio or ServiceM8? Tell me what you’re working on.';
+    mountZiaWidget(
+      afterSetupPluginConfig({
+        waitlistOfferClosed: true,
+        firstOpenLine,
+      }),
+    );
+
+    expect(document.querySelectorAll('.zippio-zia-message--assistant').length).toBe(0);
+
+    document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
+
+    const bodies = [...document.querySelectorAll('.zippio-zia-message--assistant .zippio-zia-message__body')].map(
+      (node) => node.textContent,
+    );
+    expect(bodies).toEqual([firstOpenLine]);
+  });
+
   it('formats multi-screenshot attachment labels from localized %d templates', () => {
     expect(formatScreenshotsAttached('%d screenshots attached', 3)).toBe('3 screenshots attached');
     expect(formatScreenshotsAttached('Anexos: %d', 2)).toBe('Anexos: 2');
