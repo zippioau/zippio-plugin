@@ -17,10 +17,7 @@ class ZiaPluginChatController extends Controller
    */
   private function chatPayload(ZiaPluginChatRequest $request): array
   {
-    return array_merge($request->validated(), [
-      'screenshot' => $request->input('screenshot'),
-      'screenshots' => $request->input('screenshots'),
-    ]);
+    return array_merge($request->validated(), $request->ziaNormalizedScreenshotPayload());
   }
 
   public function store(ZiaPluginChatRequest $request, ZiaChatService $chatService): JsonResponse

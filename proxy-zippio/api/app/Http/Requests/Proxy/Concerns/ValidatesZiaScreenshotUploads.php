@@ -9,6 +9,10 @@ use Illuminate\Validation\ValidationException;
 
 trait ValidatesZiaScreenshotUploads
 {
+  public const NORMALIZED_SCREENSHOT_ATTRIBUTE = 'zia_normalized_screenshot';
+
+  public const NORMALIZED_SCREENSHOTS_ATTRIBUTE = 'zia_normalized_screenshots';
+
   protected function mergeDecodedJsonFields(): void
   {
     foreach (['history', 'context'] as $key) {
@@ -20,6 +24,26 @@ trait ValidatesZiaScreenshotUploads
         }
       }
     }
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  public function ziaNormalizedScreenshotPayload(): array
+  {
+    $payload = [];
+
+    $screenshot = $this->attributes->get(self::NORMALIZED_SCREENSHOT_ATTRIBUTE);
+    if (is_array($screenshot)) {
+      $payload['screenshot'] = $screenshot;
+    }
+
+    $screenshots = $this->attributes->get(self::NORMALIZED_SCREENSHOTS_ATTRIBUTE);
+    if (is_array($screenshots) && $screenshots !== []) {
+      $payload['screenshots'] = $screenshots;
+    }
+
+    return $payload;
   }
 
   protected function normalizeScreenshotUploads(Validator $validator): void
@@ -57,7 +81,7 @@ trait ValidatesZiaScreenshotUploads
       }
 
       if ($validator->errors()->isEmpty()) {
-        $this->merge(['screenshots' => $validatedScreenshots, 'screenshot' => null]);
+        $this->attributes->set(self::NORMALIZED_SCREENSHOTS_ATTRIBUTE, $validatedScreenshots);
       }
 
       return;
@@ -80,6 +104,6 @@ trait ValidatesZiaScreenshotUploads
       return;
     }
 
-    $this->merge(['screenshot' => $validated, 'screenshots' => null]);
+    $this->attributes->set(self::NORMALIZED_SCREENSHOT_ATTRIBUTE, $validated);
   }
 }
