@@ -155,13 +155,13 @@ class ZiaChatHandoffParser
 
     $text = (string) preg_replace('/\*\*([^*]+)\*\*/', '$1', $text);
 
-    $text = (string) preg_replace('/\bin the (?:chat )?footer below\b/iu', 'in this chat', $text);
-    $text = (string) preg_replace('/\bbelow in the (?:chat )?footer\b/iu', 'in this chat', $text);
     $text = (string) preg_replace(
       '/\bUse Book and pay for an install in the footer below\.?/iu',
       'Tap the Install button in this chat to book, or Contact us if you prefer.',
       $text,
     );
+    $text = (string) preg_replace('/\bin the (?:chat )?footer below\b/iu', 'in this chat', $text);
+    $text = (string) preg_replace('/\bbelow in the (?:chat )?footer\b/iu', 'in this chat', $text);
 
     return rtrim($text);
   }
