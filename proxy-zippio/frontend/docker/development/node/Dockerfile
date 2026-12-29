@@ -1,6 +1,9 @@
 FROM node:26-alpine
 
-RUN apk add --no-cache curl
+ENV NPM_CONFIG_REGISTRY=https://registry.npmmirror.com
+
+RUN apk add --no-cache curl \
+  && npm install -g npm@latest
 
 WORKDIR /app
 
