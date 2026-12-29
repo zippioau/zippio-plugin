@@ -1,9 +1,9 @@
+@use 'appearance';
+@use 'setup-wizard';
+
 .zippio-admin {
   --zippio-admin-color-primary: #2271b1;
 }
-
-@import 'appearance';
-@import 'setup-wizard';
 
 // Utility
 .zippio-hidden {
