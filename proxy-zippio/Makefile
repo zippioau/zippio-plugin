@@ -2,7 +2,7 @@ COMPOSE_PHPMYADMIN_PROFILE := --profile phpmyadmin
 
 .PHONY: ci api-test phpmyadmin frontend-npm-lint frontend-npm-test
 
-ci: api-test frontend-npm-lint frontend-npm-test frontend-npm-build
+ci: api-test frontend-npm-lint frontend-npm-type-check frontend-npm-test frontend-npm-build
 
 api-test:
 	docker-compose run --rm api-php-cli php artisan test
