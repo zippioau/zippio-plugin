@@ -70,7 +70,7 @@ export const defaultWebsiteLabels: ZiaWidgetLabels = {
   assistantTyping: 'Zia is typing',
   errorGeneric: 'Something went wrong. Try again.',
   needHelp: 'Need help?',
-  registerInterest: 'Yes, let me know when it launches',
+  registerInterest: 'Register interest',
   waitlistName: 'Your name',
   waitlistBusiness: 'Business name',
   waitlistEmail: 'Email',

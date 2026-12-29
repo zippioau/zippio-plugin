@@ -1,4 +1,4 @@
-import { normalizeHandoff } from './handoff';
+import { inferHandoffFromReply, normalizeHandoff } from './handoff';
 import type { ZiaHandoff } from './types';
 
 const MAX_REPLY_UNWRAP_DEPTH = 4;
@@ -121,6 +121,13 @@ export function normalizeChatReply(
     current = {
       reply: inner.reply,
       handoff: current.handoff ?? inner.handoff,
+    };
+  }
+
+  if (current.handoff === null && current.reply.trim() !== '') {
+    current = {
+      ...current,
+      handoff: inferHandoffFromReply(current.reply),
     };
   }
 

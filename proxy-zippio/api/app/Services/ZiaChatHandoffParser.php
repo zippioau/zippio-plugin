@@ -13,6 +13,7 @@ class ZiaChatHandoffParser
     'install',
     'websites_seo',
     'contact',
+    'support',
   ];
 
   /**
@@ -147,12 +148,20 @@ class ZiaChatHandoffParser
     );
 
     $text = (string) preg_replace(
-      '/\n?\s*Handoff\s*:\s*(?:null|waitlist|website[_ ]quote|install|websites[_ ]seo|contact)\b\.?\s*$/iu',
+      '/\n?\s*Handoff\s*:\s*(?:null|waitlist|website[_ ]quote|install|websites[_ ]seo|contact|support)\b\.?\s*$/iu',
       '',
       $text,
     );
 
     $text = (string) preg_replace('/\*\*([^*]+)\*\*/', '$1', $text);
+
+    $text = (string) preg_replace('/\bin the (?:chat )?footer below\b/iu', 'in this chat', $text);
+    $text = (string) preg_replace('/\bbelow in the (?:chat )?footer\b/iu', 'in this chat', $text);
+    $text = (string) preg_replace(
+      '/\bUse Book and pay for an install in the footer below\.?/iu',
+      'Tap the Install button in this chat to book, or Contact us if you prefer.',
+      $text,
+    );
 
     return rtrim($text);
   }
@@ -173,6 +182,10 @@ class ZiaChatHandoffParser
 
     if (preg_match('/\bRegister interest\b/ui', $reply) === 1) {
       return 'waitlist';
+    }
+
+    if (preg_match('/\bEmail support\b/ui', $reply) === 1 || preg_match('/\bsupport team\b/ui', $reply) === 1) {
+      return 'support';
     }
 
     if (preg_match('/\bContact us\b/ui', $reply) === 1) {

@@ -104,6 +104,7 @@ export function createZiaHandoffController(
   let websiteQuoteDeclinedSession = false;
   let websiteWaitlistOfferOpenSession = false;
   let contactHandoffOpenSession = false;
+  let supportHandoffOpenSession = false;
   let installHandoffOpenSession = false;
   let installLinkRevealedSession = false;
   let websitesSeoHandoffOpenSession = false;
@@ -143,7 +144,8 @@ export function createZiaHandoffController(
       websitesSeoLinkRevealedSession ||
       websiteQuoteDeclinedSession ||
       contactHandoffOpenSession ||
-      websiteWaitlistOfferOpenSession;
+      websiteWaitlistOfferOpenSession ||
+      supportHandoffOpenSession;
 
     const tuneUpContactFooter =
       persistentOnly && websiteQuoteDeclinedSession && handoff === null && config.mode === 'website';
@@ -168,7 +170,9 @@ export function createZiaHandoffController(
       !persistentOnly &&
       handoff !== null;
     const appendSupport =
-      showPersistentLinks && supportUrl.trim() !== '' && (persistentOnly || handoff !== null);
+      supportUrl.trim() !== '' &&
+      supportHandoffOpenSession &&
+      (persistentOnly || handoff === 'support');
 
     if (
       !appendRegister &&
@@ -262,6 +266,10 @@ export function createZiaHandoffController(
       contactHandoffOpenSession = true;
     }
 
+    if (handoff === 'support') {
+      supportHandoffOpenSession = true;
+    }
+
     if (handoff === 'install' && showInstallAction) {
       installHandoffOpenSession = true;
       installLinkRevealedSession = true;
@@ -274,6 +282,11 @@ export function createZiaHandoffController(
 
     if (handoff === null && restoreWaitlistOfferOnMount && isPluginWaitlistOfferOpen() && waitlistOfferOpenSession) {
       appendInlineHandoffUi('waitlist');
+      return;
+    }
+
+    if (handoff === null && supportHandoffOpenSession) {
+      appendInlineHandoffUi(null, true);
       return;
     }
 

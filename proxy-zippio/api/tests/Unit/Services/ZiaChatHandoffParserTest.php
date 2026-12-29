@@ -118,6 +118,27 @@ describe('ZiaChatHandoffParser', function () {
     expect($result['handoff'])->toBe('contact');
   });
 
+  it('infers support when the reply mentions the support team', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse(json_encode([
+      'reply' => 'If you would like to speak with a real person about Zippio, our support team can help.',
+      'handoff' => null,
+    ], JSON_THROW_ON_ERROR));
+
+    expect($result['handoff'])->toBe('support');
+  });
+
+  it('rewrites legacy footer copy in replies', function () {
+    $parser = new ZiaChatHandoffParser;
+
+    $result = $parser->parse('Use Book and pay for an install in the footer below.');
+
+    expect($result['reply'])->toBe(
+      'Tap the Install button in this chat to book, or Contact us if you prefer.',
+    );
+  });
+
   it('parses markdown-fenced JSON completions', function () {
     $parser = new ZiaChatHandoffParser;
 

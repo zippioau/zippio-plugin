@@ -44,6 +44,9 @@ class Zippio_Zia_Chat {
     'waitlist',
     'website_quote',
     'install',
+    'websites_seo',
+    'contact',
+    'support',
   ];
 
   private const SUPPORT_URL_TRANSIENT = 'zippio_zia_support_url';

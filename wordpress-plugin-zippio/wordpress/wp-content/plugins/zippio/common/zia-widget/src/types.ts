@@ -5,7 +5,13 @@ export type ZiaChatTurn = {
   content: string;
 };
 
-export type ZiaHandoff = 'waitlist' | 'website_quote' | 'install' | 'websites_seo' | 'contact';
+export type ZiaHandoff =
+  | 'waitlist'
+  | 'website_quote'
+  | 'install'
+  | 'websites_seo'
+  | 'contact'
+  | 'support';
 
 export type ZiaPluginMessageResult = {
   reply: string;

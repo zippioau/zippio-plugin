@@ -132,7 +132,7 @@ describe('Zia widget', () => {
       assistantTyping: 'Zia is typing',
       errorGeneric: 'Something went wrong. Try again.',
       needHelp: 'Need help?',
-      registerInterest: 'Yes, let me know when it launches',
+      registerInterest: 'Register interest',
       waitlistName: 'Your name',
       waitlistBusiness: 'Business name',
       waitlistEmail: 'Email',
@@ -430,7 +430,7 @@ describe('Zia widget', () => {
     document.querySelector<HTMLButtonElement>('.zippio-zia-need-help')!.click();
     const register = document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!;
     expect(register.hidden).toBe(false);
-    expect(register.textContent).toBe('Yes, let me know when it launches');
+    expect(register.textContent).toBe('Register interest');
 
     document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Receptionist?';
     document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
@@ -537,6 +537,48 @@ describe('Zia widget', () => {
       expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(3);
     });
     expect(document.querySelector<HTMLButtonElement>('.zippio-zia-actions__register')!.hidden).toBe(true);
+  });
+
+  it('infers waitlist handoff on the website when the API omits handoff but mentions Register interest', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        reply: 'Tap Register interest in this chat when you are ready.',
+        handoff: null,
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(websiteConfig({ firstOpenLine: '' }));
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Simpro?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(queryVisibleInTranscript<HTMLButtonElement>('.zippio-zia-actions__register')).not.toBeNull();
+    });
+  });
+
+  it('shows Email support on the website when the API infers support handoff', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        reply: 'Our support team can help — tap Email support in this chat.',
+        handoff: 'support',
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const root = mountZiaWidget(websiteConfig({ firstOpenLine: '' }));
+    openZiaWidgetPanel(root);
+
+    document.querySelector<HTMLTextAreaElement>('.zippio-zia-composer__input')!.value = 'Real person?';
+    document.querySelector<HTMLButtonElement>('.zippio-zia-composer__send')!.click();
+
+    await vi.waitFor(() => {
+      expect(queryVisibleInTranscript<HTMLAnchorElement>('.zippio-zia-actions__support')).not.toBeNull();
+    });
   });
 
   it('shows register interest on the website after a waitlist handoff', async () => {

@@ -223,7 +223,7 @@ class Zippio_Asset_Loader {
         'assistantTyping' => __('Zia is typing', 'zippio'),
         'errorGeneric' => __('Something went wrong. Try again.', 'zippio'),
         'needHelp' => __('Need help?', 'zippio'),
-        'registerInterest' => __('Yes, let me know when it launches', 'zippio'),
+        'registerInterest' => __('Register interest', 'zippio'),
         'waitlistName' => __('Your name', 'zippio'),
         'waitlistBusiness' => __('Business name', 'zippio'),
         'waitlistEmail' => __('Email', 'zippio'),

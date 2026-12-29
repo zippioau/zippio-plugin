@@ -107,7 +107,7 @@ final class ThemeZiaWidgetEnqueueTest extends TestCase {
       $this->assertNotSame('', $labels[$key], "Expected non-empty label for {$key}");
     }
 
-    $this->assertStringContainsString('when it launches', $labels['registerInterest']);
+    $this->assertSame('Register interest', $labels['registerInterest']);
     $this->assertSame('Email support', $labels['support']);
   }
 
