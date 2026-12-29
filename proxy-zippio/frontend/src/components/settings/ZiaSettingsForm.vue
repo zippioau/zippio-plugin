@@ -63,12 +63,12 @@ const linesToList = (value: string) => value
 
 const listToLines = (value: string[] | undefined) => (value ?? []).join('\n');
 
-const optionalPriceFormValue = (value: number | string | null | undefined) => {
+const optionalPriceFormValue = (value: number | string | null | undefined): number | '' => {
   if (value === null || value === undefined || value === '') {
     return '';
   }
 
-  return value;
+  return typeof value === 'number' ? value : Number(value);
 };
 
 const httpOrHttpsUrlSchema = z.string().url().refine((value) => {

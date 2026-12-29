@@ -39,7 +39,7 @@ const formSchema = toTypedSchema(z.object({
 
 const buildInitialValues = (data: SmtpSettings | null) => ({
   host: data?.host ?? '',
-  port: data?.port ?? '',
+  port: (data?.port ?? '') as number | '',
   username: data?.username ?? '',
   password: data?.password ?? '',
   from_address: data?.from_address ?? '',
