@@ -298,11 +298,11 @@ function zippio_theme_localize_zia_widget_script( string $handle, string $photo_
 			'quoteSubmit'           => __( 'Request quote', 'zippio' ),
 			'quoteCancel'           => __( 'Cancel', 'zippio' ),
 			'websiteQuoteNoTuneUp'  => __(
-				'No worries. Professional installation and configuration starts from {{price_install}}, GST included. Tap the Install button in this chat to book, or Contact us if you prefer.',
+				'No worries. WordPress Tune-up is {{price_wordpress_tune_up}} and Professional Install is {{price_professional_install}}, GST included each. Tap the Install button in this chat to book, or Contact us if you prefer.',
 				'zippio'
 			),
 			'websiteQuoteNoTuneUpWithoutInstall' => __(
-				'No worries. Professional installation and configuration starts from {{price_install}}, GST included. Tap Contact us in this chat if you would like our team to help.',
+				'No worries. WordPress Tune-up is {{price_wordpress_tune_up}} and Professional Install is {{price_professional_install}}, GST included each. Tap Contact us in this chat if you would like our team to help.',
 				'zippio'
 			),
 		),

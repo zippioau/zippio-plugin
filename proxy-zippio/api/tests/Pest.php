@@ -260,7 +260,8 @@ function configureZiaSettings(array $attributes = []): ZiaSetting
     'price_currency' => 'aud',
     'price_subscription_monthly' => 19,
     'price_subscription_yearly' => 189,
-    'price_install' => 299,
+    'price_wordpress_tune_up' => 299,
+    'price_professional_install' => 299,
     'price_website_quote_from' => 1500,
   ];
 

@@ -10,6 +10,11 @@ class ZiaPriceService
 
   public const PLACEHOLDER_SUBSCRIPTION_YEARLY = '{{price_subscription_yearly}}';
 
+  public const PLACEHOLDER_WORDPRESS_TUNE_UP = '{{price_wordpress_tune_up}}';
+
+  public const PLACEHOLDER_PROFESSIONAL_INSTALL = '{{price_professional_install}}';
+
+  /** @deprecated Use {{price_professional_install}} in new content; kept for legacy knowledge packs. */
   public const PLACEHOLDER_INSTALL = '{{price_install}}';
 
   public const PLACEHOLDER_WEBSITE_QUOTE_FROM = '{{price_website_quote_from}}';
@@ -20,7 +25,8 @@ class ZiaPriceService
     return [
       self::PLACEHOLDER_SUBSCRIPTION_MONTHLY,
       self::PLACEHOLDER_SUBSCRIPTION_YEARLY,
-      self::PLACEHOLDER_INSTALL,
+      self::PLACEHOLDER_WORDPRESS_TUNE_UP,
+      self::PLACEHOLDER_PROFESSIONAL_INSTALL,
       self::PLACEHOLDER_WEBSITE_QUOTE_FROM,
     ];
   }
@@ -37,10 +43,14 @@ class ZiaPriceService
    */
   public function placeholderReplacements(ZiaSetting $settings): array
   {
+    $professionalInstall = $this->formatDisplayAmount($settings->price_professional_install);
+
     return [
       self::PLACEHOLDER_SUBSCRIPTION_MONTHLY => $this->formatDisplayAmount($settings->price_subscription_monthly),
       self::PLACEHOLDER_SUBSCRIPTION_YEARLY => $this->formatDisplayAmount($settings->price_subscription_yearly),
-      self::PLACEHOLDER_INSTALL => $this->formatDisplayAmount($settings->price_install),
+      self::PLACEHOLDER_WORDPRESS_TUNE_UP => $this->formatDisplayAmount($settings->price_wordpress_tune_up),
+      self::PLACEHOLDER_PROFESSIONAL_INSTALL => $professionalInstall,
+      self::PLACEHOLDER_INSTALL => $professionalInstall,
       self::PLACEHOLDER_WEBSITE_QUOTE_FROM => $this->formatDisplayAmount($settings->price_website_quote_from),
     ];
   }
@@ -51,7 +61,8 @@ class ZiaPriceService
    * @return array{
    *   price_subscription_monthly: string,
    *   price_subscription_yearly: string,
-   *   price_install: string,
+   *   price_wordpress_tune_up: string,
+   *   price_professional_install: string,
    *   price_website_quote_from: string,
    *   currency: string,
    * }
@@ -63,7 +74,8 @@ class ZiaPriceService
     return [
       'price_subscription_monthly' => $replacements[self::PLACEHOLDER_SUBSCRIPTION_MONTHLY],
       'price_subscription_yearly' => $replacements[self::PLACEHOLDER_SUBSCRIPTION_YEARLY],
-      'price_install' => $replacements[self::PLACEHOLDER_INSTALL],
+      'price_wordpress_tune_up' => $replacements[self::PLACEHOLDER_WORDPRESS_TUNE_UP],
+      'price_professional_install' => $replacements[self::PLACEHOLDER_PROFESSIONAL_INSTALL],
       'price_website_quote_from' => $replacements[self::PLACEHOLDER_WEBSITE_QUOTE_FROM],
       'currency' => $this->resolveCurrencyCode($settings),
     ];
@@ -73,7 +85,8 @@ class ZiaPriceService
    * @return array{
    *   monthly: ?float,
    *   yearly: ?float,
-   *   install: ?float,
+   *   wordpress_tune_up: ?float,
+   *   professional_install: ?float,
    *   website_quote_from: ?float,
    *   currency: ?string,
    *   source: string,
@@ -84,7 +97,8 @@ class ZiaPriceService
     return [
       'monthly' => $this->amountToFloat($settings->price_subscription_monthly),
       'yearly' => $this->amountToFloat($settings->price_subscription_yearly),
-      'install' => $this->amountToFloat($settings->price_install),
+      'wordpress_tune_up' => $this->amountToFloat($settings->price_wordpress_tune_up),
+      'professional_install' => $this->amountToFloat($settings->price_professional_install),
       'website_quote_from' => $this->amountToFloat($settings->price_website_quote_from),
       'currency' => $this->resolveCurrencyCode($settings),
       'source' => 'Zia settings',

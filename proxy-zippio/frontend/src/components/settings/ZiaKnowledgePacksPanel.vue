@@ -69,7 +69,7 @@ const markFallback = async (pack: ZiaKnowledgePack) => {
     <CardContent>
       <p v-pre class="zia-knowledge-packs__hint">
         Use price placeholders in pack text (values come from Zia settings):
-        {{price_install}}, {{price_website_quote_from}},
+        {{price_wordpress_tune_up}}, {{price_professional_install}}, {{price_website_quote_from}},
         {{price_subscription_monthly}}, {{price_subscription_yearly}}.
         Do not hard-code subscription dollar amounts in packs.
       </p>

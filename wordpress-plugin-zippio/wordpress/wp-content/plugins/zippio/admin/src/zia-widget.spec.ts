@@ -147,9 +147,9 @@ describe('Zia widget', () => {
       quoteSubmit: 'Request quote',
       quoteCancel: 'Cancel',
       websiteQuoteNoTuneUp:
-        'No worries. Professional installation and configuration starts from $299, GST included. Tap the Install button in this chat to book, or Contact us if you prefer.',
+        'No worries. WordPress Tune-up is $299 and Professional Install is $299, GST included each. Tap the Install button in this chat to book, or Contact us if you prefer.',
       websiteQuoteNoTuneUpWithoutInstall:
-        'No worries. Professional installation and configuration starts from $299, GST included. Tap Contact us in this chat if you would like our team to help.',
+        'No worries. WordPress Tune-up is $299 and Professional Install is $299, GST included each. Tap Contact us in this chat if you would like our team to help.',
     },
   };
 

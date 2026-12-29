@@ -57,7 +57,8 @@ class UpdateZiaSettingsRequest extends ApiFormRequest
       'price_currency' => ['sometimes', 'nullable', 'string', 'size:3', 'alpha'],
       'price_subscription_monthly' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
       'price_subscription_yearly' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
-      'price_install' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+      'price_wordpress_tune_up' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+      'price_professional_install' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
       'price_website_quote_from' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
     ];
   }

@@ -263,8 +263,17 @@ class DevelopmentSettingsFromEnvService
       $attributes['price_subscription_yearly'] = $yearly;
     }
 
-    if (($install = DevelopmentEnv::optionalFloat('ZIA_PRICE_INSTALL')) !== null) {
-      $attributes['price_install'] = $install;
+    $legacyInstall = DevelopmentEnv::optionalFloat('ZIA_PRICE_INSTALL');
+    if (($tuneUp = DevelopmentEnv::optionalFloat('ZIA_PRICE_WORDPRESS_TUNE_UP')) !== null) {
+      $attributes['price_wordpress_tune_up'] = $tuneUp;
+    } elseif ($legacyInstall !== null) {
+      $attributes['price_wordpress_tune_up'] = $legacyInstall;
+    }
+
+    if (($professionalInstall = DevelopmentEnv::optionalFloat('ZIA_PRICE_PROFESSIONAL_INSTALL')) !== null) {
+      $attributes['price_professional_install'] = $professionalInstall;
+    } elseif ($legacyInstall !== null) {
+      $attributes['price_professional_install'] = $legacyInstall;
     }
 
     if (($websiteQuoteFrom = DevelopmentEnv::optionalFloat('ZIA_PRICE_WEBSITE_QUOTE_FROM')) !== null) {

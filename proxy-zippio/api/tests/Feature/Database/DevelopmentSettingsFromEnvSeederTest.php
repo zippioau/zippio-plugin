@@ -137,7 +137,8 @@ describe('DevelopmentSettingsFromEnvSeeder', function () {
       ->and($zia->price_currency)->toBe('aud')
       ->and((float) $zia->price_subscription_monthly)->toBe(19.0)
       ->and((float) $zia->price_subscription_yearly)->toBe(189.0)
-      ->and((float) $zia->price_install)->toBe(299.0)
+      ->and((float) $zia->price_wordpress_tune_up)->toBe(299.0)
+      ->and((float) $zia->price_professional_install)->toBe(299.0)
       ->and((float) $zia->price_website_quote_from)->toBe(1500.0);
   });
 });

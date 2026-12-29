@@ -116,7 +116,8 @@ const formSchema = toTypedSchema(z.object({
   price_currency: z.union([z.literal(''), z.string().length(3)]),
   price_subscription_monthly: z.union([z.literal(''), z.coerce.number().min(0)]),
   price_subscription_yearly: z.union([z.literal(''), z.coerce.number().min(0)]),
-  price_install: z.union([z.literal(''), z.coerce.number().min(0)]),
+  price_wordpress_tune_up: z.union([z.literal(''), z.coerce.number().min(0)]),
+  price_professional_install: z.union([z.literal(''), z.coerce.number().min(0)]),
   price_website_quote_from: z.union([z.literal(''), z.coerce.number().min(0)]),
 }));
 
@@ -141,7 +142,8 @@ const buildInitialValues = (data: ZiaSettings | null) => ({
   price_currency: data?.price_currency ?? '',
   price_subscription_monthly: optionalPriceFormValue(data?.price_subscription_monthly),
   price_subscription_yearly: optionalPriceFormValue(data?.price_subscription_yearly),
-  price_install: optionalPriceFormValue(data?.price_install),
+  price_wordpress_tune_up: optionalPriceFormValue(data?.price_wordpress_tune_up),
+  price_professional_install: optionalPriceFormValue(data?.price_professional_install),
   price_website_quote_from: optionalPriceFormValue(data?.price_website_quote_from),
 });
 
@@ -198,7 +200,8 @@ const onSubmit = handleSubmit((values) => {
     price_subscription_yearly: values.price_subscription_yearly === ''
       ? null
       : values.price_subscription_yearly,
-    price_install: values.price_install === '' ? null : values.price_install,
+    price_wordpress_tune_up: values.price_wordpress_tune_up === '' ? null : values.price_wordpress_tune_up,
+    price_professional_install: values.price_professional_install === '' ? null : values.price_professional_install,
     price_website_quote_from: values.price_website_quote_from === '' ? null : values.price_website_quote_from,
   };
 
@@ -419,7 +422,7 @@ const disconnectServiceM8 = async () => {
         <p v-pre class="zia-settings-form__hint zia-settings-form__full">
           Zia quotes these amounts everywhere (chat prompts and widget copy). Knowledge packs can use
           placeholders: {{price_subscription_monthly}}, {{price_subscription_yearly}},
-          {{price_install}}, {{price_website_quote_from}}.
+          {{price_wordpress_tune_up}}, {{price_professional_install}}, {{price_website_quote_from}}.
         </p>
         <FormField v-slot="{ componentField }" name="price_currency">
           <FormItem>
@@ -448,9 +451,18 @@ const disconnectServiceM8 = async () => {
             <FormMessage />
           </FormItem>
         </FormField>
-        <FormField v-slot="{ componentField }" name="price_install">
+        <FormField v-slot="{ componentField }" name="price_wordpress_tune_up">
           <FormItem>
-            <FormLabel>Installation and configuration</FormLabel>
+            <FormLabel>WordPress Tune-up</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="number" step="0.01" min="0" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+        <FormField v-slot="{ componentField }" name="price_professional_install">
+          <FormItem>
+            <FormLabel>Professional Install</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="number" step="0.01" min="0" />
             </FormControl>

@@ -46,7 +46,8 @@ describe('Zia settings admin API', function () {
         'info@zippio.com.au',
         'info@tradeseo.com.au',
       ])
-      ->assertJsonPath('data.price_install', '299.00')
+      ->assertJsonPath('data.price_wordpress_tune_up', '299.00')
+      ->assertJsonPath('data.price_professional_install', '299.00')
       ->assertJsonPath('data.price_subscription_monthly', '19.00');
   });
 
@@ -78,13 +79,15 @@ describe('Zia settings admin API', function () {
     actingAsApiUser($user);
 
     $response = $this->putJson('/api/zia-settings', [
-      'price_install' => 300,
+      'price_wordpress_tune_up' => 310,
+      'price_professional_install' => 300,
       'price_website_quote_from' => 2000,
       'price_subscription_monthly' => 18,
     ]);
 
     $response->assertOk()
-      ->assertJsonPath('data.price_install', '300.00')
+      ->assertJsonPath('data.price_wordpress_tune_up', '310.00')
+      ->assertJsonPath('data.price_professional_install', '300.00')
       ->assertJsonPath('data.price_website_quote_from', '2000.00')
       ->assertJsonPath('data.price_subscription_monthly', '18.00');
   });

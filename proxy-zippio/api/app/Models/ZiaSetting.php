@@ -56,7 +56,8 @@ class ZiaSetting extends Model
     'price_currency',
     'price_subscription_monthly',
     'price_subscription_yearly',
-    'price_install',
+    'price_wordpress_tune_up',
+    'price_professional_install',
     'price_website_quote_from',
   ];
 
@@ -71,7 +72,8 @@ class ZiaSetting extends Model
       'marketing_cors_origins' => 'array',
       'price_subscription_monthly' => 'decimal:2',
       'price_subscription_yearly' => 'decimal:2',
-      'price_install' => 'decimal:2',
+      'price_wordpress_tune_up' => 'decimal:2',
+      'price_professional_install' => 'decimal:2',
       'price_website_quote_from' => 'decimal:2',
     ];
   }

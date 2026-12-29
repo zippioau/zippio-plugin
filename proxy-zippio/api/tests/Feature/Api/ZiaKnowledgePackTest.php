@@ -6,7 +6,8 @@ use App\Services\ZiaKnowledgePackSelector;
 
 function assertPackUsesPricePlaceholdersNotHardcodedSubscriptions(string $body): void
 {
-  expect($body)->toContain('{{price_install}}')
+  expect($body)->toContain('{{price_wordpress_tune_up}}')
+    ->and($body)->toContain('{{price_professional_install}}')
     ->and($body)->toContain('7-day free trial')
     ->and($body)->not->toContain('$19')
     ->and($body)->not->toContain('$189');

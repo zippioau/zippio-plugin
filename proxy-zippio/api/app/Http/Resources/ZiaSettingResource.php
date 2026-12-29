@@ -36,7 +36,8 @@ class ZiaSettingResource extends JsonResource
         : null,
       'price_subscription_monthly' => $settings->price_subscription_monthly,
       'price_subscription_yearly' => $settings->price_subscription_yearly,
-      'price_install' => $settings->price_install,
+      'price_wordpress_tune_up' => $settings->price_wordpress_tune_up,
+      'price_professional_install' => $settings->price_professional_install,
       'price_website_quote_from' => $settings->price_website_quote_from,
       'updated_at' => $settings->updated_at?->toIso8601String(),
     ];

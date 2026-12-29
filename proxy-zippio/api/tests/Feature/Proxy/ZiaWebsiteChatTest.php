@@ -194,7 +194,8 @@ describe('ZiaWebsiteChat public proxy', function () {
 
     $second->assertOk()
       ->assertJsonPath('visitor_id', $visitorId)
-      ->assertJsonPath('prices.price_install', '$299')
+      ->assertJsonPath('prices.price_wordpress_tune_up', '$299')
+      ->assertJsonPath('prices.price_professional_install', '$299')
       ->assertJsonPath('prices.price_website_quote_from', '$1,500');
   });
 
